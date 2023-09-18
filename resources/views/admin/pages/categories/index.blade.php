@@ -33,7 +33,6 @@
             <th>Actions</th>
             <th>Name</th>
             <th>Acronym</th>
-            <th>Target Time</th>
             <th>Created At</th>
           </tr>
         </thead>
@@ -52,7 +51,6 @@
               </td>
               <td>{{ $category->name }}</td>
               <td>{{ $category->acronym }}</td>
-              <td>{{ $category->target_time }}</td>
               <td>{{ $category->created_at }}</td>
             </tr>
           @empty

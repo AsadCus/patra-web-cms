@@ -15,12 +15,10 @@
             <td>{{ $category->name }}</td>
           </tr>
           <tr>
-            <td>Acronym</td>
-            <td>{{ $category->acronym }}</td>
-          </tr>
-          <tr>
-            <td>Target Time</td>
-            <td>{{ $category->target_time }}</td>
+            <td>Icon URL</td>
+            <td class="p-3">
+              <img src="{{ $attachment->icon_url }}" width="100" height="100">
+            </td>
           </tr>
           <tr>
             <td></td>

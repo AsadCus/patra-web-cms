@@ -23,14 +23,12 @@ class CategoryController extends Controller
         try {
             $request->validate([
                 'name' => 'required',
-                'acronym' => 'required',
-                'target_time' => 'required|after:yesterday',
+                'icon_url' => 'required',
             ]);
     
             $array = [
                 'name' => $request['name'],
-                'acronym' => strtoupper($request['acronym']),
-                'target_time' => $request['target_time'],
+                'acronym' => strtoupper(implode('', array_map(fn($word) => $word[0], preg_split('/\s+/', $request['name'])))),
                 'input_file' => $request['input_file'],
                 'input_location' => $request['input_location'],
                 'input_number_plate' => $request['input_number_plate'],
@@ -67,14 +65,11 @@ class CategoryController extends Controller
 
             $request->validate([
                 'name' => 'required',
-                'acronym' => 'required',
-                'target_time' => 'required|after:yesterday',
             ]);
 
             $array = [
                 'name' => $request['name'],
-                'acronym' => $request['acronym'],
-                'target_time' => $request['target_time'],
+                'acronym' => strtoupper(implode('', array_map(fn($word) => $word[0], preg_split('/\s+/', $request['name'])))),
                 'input_file' => $request->has('input_file') ? 1 : null,
                 'input_location' => $request->has('input_location') ? 1 : null,
                 'input_number_plate' => $request->has('input_number_plate') ? 1 : null,

@@ -10,7 +10,7 @@ use Illuminate\Validation\ValidationException;
 class ProcessOwnerController extends Controller
 {
     public function index(){
-        $processOwners = User::where('role_id', 5)->where('status', 1)->latest()->paginate(10);
+        $processOwners = User::where('role_id', 4)->where('status', 1)->latest()->paginate(10);
         return view('admin.pages.process-owners.index', compact(
             'processOwners',
         ));
@@ -37,7 +37,7 @@ class ProcessOwnerController extends Controller
                 'name' => $request['name'],
                 'email' => $request['email'],
                 'password' => bcrypt($request['password']),
-                'role_id' => 5,
+                'role_id' => 4,
             ];
     
             User::create($array);

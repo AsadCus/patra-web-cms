@@ -13,7 +13,7 @@
     <li class="menu-item {{ str_contains(Route::currentRouteName(), 'admin.admin') || str_contains(Route::currentRouteName(), 'admin.operator') || str_contains(Route::currentRouteName(), 'admin.role-and-permission') ? 'active open' : '' }}">
       <a href="javascript:void(0);" class="menu-link menu-toggle">
         <i class="menu-icon fa-solid fa-user"></i>
-        <div data-i18n="Layouts">Admin</div>
+        <div data-i18n="Layouts">Master User</div>
       </a>
       <ul class="menu-sub">
         <li class="menu-item {{ str_contains(Route::currentRouteName(), 'admin.role-and-permission') ? 'active' : '' }}">
@@ -31,12 +31,17 @@
             <div data-i18n="Without navbar">Operator</div>
           </a>
         </li>
+        <li class="menu-item {{ str_contains(Route::currentRouteName(), 'admin.process-owner') ? 'active' : '' }}">
+          <a href="{{ route('admin.process-owner.index') }}" class="menu-link">
+            <div data-i18n="Without navbar">Process Owner</div>
+          </a>
+        </li>
       </ul>
     </li>
-    <li class="menu-item {{ str_contains(Route::currentRouteName(), 'admin.vehicle') || str_contains(Route::currentRouteName(), 'admin.driver') ? 'active open' : '' }}">
+    <li class="menu-item {{ str_contains(Route::currentRouteName(), 'admin.vehicle') || str_contains(Route::currentRouteName(), 'admin.driver') || str_contains(Route::currentRouteName(), 'admin.category') ? 'active open' : '' }}">
       <a href="javascript:void(0);" class="menu-link menu-toggle">
-        <i class="menu-icon fa-solid fa-car"></i>
-        <div data-i18n="Layouts">Vehicle</div>
+        <i class="menu-icon fa-solid fa-star"></i>
+        <div data-i18n="Layouts">Master Data</div>
       </a>
       <ul class="menu-sub">
         <li class="menu-item {{ str_contains(Route::currentRouteName(), 'admin.vehicle') ? 'active' : '' }}">
@@ -49,49 +54,31 @@
             <div data-i18n="Without navbar">Driver</div>
           </a>
         </li>
+        <li class="menu-item {{ str_contains(Route::currentRouteName(), 'admin.category') ? 'active' : '' }}">
+          <a href="{{ route('admin.category.index') }}" class="menu-link">
+            <div data-i18n="Without navbar">Kategori Tiket</div>
+          </a>
+        </li>
+        <li class="menu-item {{ str_contains(Route::currentRouteName(), 'admin.division') ? 'active' : '' }}">
+          <a href="{{ route('admin.division.index') }}" class="menu-link">
+            <div data-i18n="Without navbar">Division</div>
+          </a>
+        </li>
       </ul>
     </li>
-    <li class="menu-item {{ str_contains(Route::currentRouteName(), 'admin.category') || str_contains(Route::currentRouteName(), 'admin.ticket') ? 'active open' : '' }}">
+    <li class="menu-item {{ str_contains(Route::currentRouteName(), 'admin.ticket') ? 'active open' : '' }}">
       <a href="javascript:void(0);" class="menu-link menu-toggle">
         <i class="menu-icon fa-solid fa-tag"></i>
         <div data-i18n="Layouts">Ticket</div>
       </a>
       <ul class="menu-sub">
-        <li class="menu-item {{ str_contains(Route::currentRouteName(), 'admin.category') ? 'active' : '' }}">
-          <a href="{{ route('admin.category.index') }}" class="menu-link">
-            <div data-i18n="Without navbar">Category</div>
-          </a>
-        </li>
+        
         <li class="menu-item {{ str_contains(Route::currentRouteName(), 'admin.ticket') ? 'active' : '' }}">
           <a href="{{ route('admin.ticket.index') }}" class="menu-link">
             <div data-i18n="Without navbar">Ticket</div>
           </a>
         </li>
       </ul>
-    </li>
-    <li class="menu-item {{ str_contains(Route::currentRouteName(), 'admin.division') || str_contains(Route::currentRouteName(), 'admin.process-owner') ? 'active open' : '' }}">
-      <a href="javascript:void(0);" class="menu-link menu-toggle">
-        <i class="menu-icon fa-solid fa-layer-group"></i>
-        <div data-i18n="Layouts">Division</div>
-      </a>
-      <ul class="menu-sub">
-        <li class="menu-item {{ str_contains(Route::currentRouteName(), 'admin.division') ? 'active' : '' }}">
-          <a href="{{ route('admin.division.index') }}" class="menu-link">
-            <div data-i18n="Without navbar">Division</div>
-          </a>
-        </li>
-        <li class="menu-item {{ str_contains(Route::currentRouteName(), 'admin.process-owner') ? 'active' : '' }}">
-          <a href="{{ route('admin.process-owner.index') }}" class="menu-link">
-            <div data-i18n="Without navbar">Process Owner</div>
-          </a>
-        </li>
-      </ul>
-    </li>
-    <li class="menu-item {{ str_contains(Route::currentRouteName(), 'admin.technician') ? 'active' : '' }}">
-      <a href="{{ route('admin.technician.index') }}" class="menu-link">
-        <i class="menu-icon fa-solid fa-screwdriver-wrench"></i>
-        <div data-i18n="Analytics">Technician</div>
-      </a>
     </li>
   </ul>
 </aside>

@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->string('name');
             $table->string('acronym');
-            $table->dateTime('target_time');
+            $table->text('icon_url');
             $table->tinyInteger('input_location')->nullable();
             $table->tinyInteger('input_file')->nullable();
             $table->tinyInteger('input_number_plate')->nullable();

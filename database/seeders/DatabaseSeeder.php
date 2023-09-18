@@ -3,9 +3,10 @@
 namespace Database\Seeders;
 
 // use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Models\Role;
 use App\Models\User;
 use App\Models\Activity;
-use App\Models\Role;
+use App\Models\Permission;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
@@ -19,9 +20,8 @@ class DatabaseSeeder extends Seeder
             ['Superadmin', 'Lorem ipsum dolor sit amet consectetur'],
             ['Admin', 'Sollicitudin posuere mollis'],
             ['Operator', 'Nec dignissim nibh suspendisse nulla'],
-            ['Driver', 'Nec dignissim nibh'],
             ['Process Owner', 'Nec dignissim nibh'],
-            ['Technician', 'Nec dignissim nibh'],
+            ['Driver', 'Nec dignissim nibh'],
         ];
         
         foreach ($roles as $role) {
@@ -29,6 +29,29 @@ class DatabaseSeeder extends Seeder
                 'name' => $role[0],
                 'desc' => $role[1],
             ]);
+        }
+
+        $permissions = [
+            'vehicle-index',
+            'vehicle-create',
+            'vehicle-show',
+            'vehicle-edit',
+            'vehicle-delete',
+        ];
+        
+        foreach ($permissions as $permission) {
+            Permission::create([
+                'name' => $permission,
+            ]);
+        }
+
+        foreach ($roles as $roleName) {
+            $role = Role::where('name', $roleName)->first();
+
+            foreach ($permissions as $permissionName) {
+                $permission = Permission::where('name', $permissionName)->first();
+                $role->permissions()->attach($permission);
+            }
         }
 
         User::create([
@@ -39,11 +62,12 @@ class DatabaseSeeder extends Seeder
         ]);
 
         $activities = [
-            ['Lorem ipsum consectetur adipiscing', 'ACT00001', 'Lorem ipsum'],
-            ['Laoreet curabitur vehicula', 'ACT00002', 'Laoreet curabitur'],
-            ['Libero cubilia porttitor', 'ACT00003', 'Libero'],
-            ['Nec dignissim consequat ullamcorper habitasse', 'ACT00004', 'Nec dignissim'],
-            ['Sollicitudin posuere', 'ACT00005', 'Sollicitudin'],
+            ['open', 'ACT1', 'Open'],
+            ['forwading', 'ACT2', 'Forwading'],
+            ['process', 'ACT3', 'Process'],
+            ['done', 'ACT4', 'Done'],
+            ['closed', 'ACT5', 'Closed'],
+            ['reopen', 'ACT6', 'Reopen'],
         ];
         
         foreach ($activities as $activity) {

@@ -9,9 +9,9 @@ use App\Http\Controllers\VehicleController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DivisionController;
 use App\Http\Controllers\OperatorController;
-use App\Http\Controllers\TechnicianController;
 use App\Http\Controllers\ProcessOwnerController;
 use App\Http\Controllers\AuthenticationController;
+use App\Http\Controllers\RoleAndPermissionController;
 
 /*
 |--------------------------------------------------------------------------
@@ -45,6 +45,5 @@ Route::prefix('admin')->name('admin.')->group(function(){
         Route::resource('/operator', OperatorController::class);
         Route::resource('/division', DivisionController::class);
         Route::resource('/process-owner', ProcessOwnerController::class);
-        Route::resource('/technician', TechnicianController::class);
     });
 });

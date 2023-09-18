@@ -23,14 +23,9 @@
           @error('name')<div class="form-text text-danger">{{ $message }}</div>@enderror
         </div>
         <div class="mb-3">
-          <label class="form-label" for="">Acronym <span class="text-danger">*</span></label>
-          <input type="text" class="form-control form-control-uppercase" name="acronym">
-          @error('acronym')<div class="form-text text-danger">{{ $message }}</div>@enderror
-        </div>
-        <div class="mb-3">
-          <label class="form-label" for="">Target Time <span class="text-danger">*</span></label>
-          <input type="datetime-local" class="form-control" name="target_time">
-          @error('target_time')<div class="form-text text-danger">{{ $message }}</div>@enderror
+          <label class="form-label" for="">Icon URL <span class="text-danger">*</span></label>
+          <input type="text" class="form-control" name="icon_url">
+          @error('icon_url')<div class="form-text text-danger">{{ $message }}</div>@enderror
         </div>
         <div class="mb-3">
           <div>
