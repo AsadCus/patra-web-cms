@@ -16,9 +16,7 @@
           </tr>
           <tr>
             <td>Icon URL</td>
-            <td class="p-3">
-              <img src="{{ $attachment->icon_url }}" width="100" height="100">
-            </td>
+            <td>{!! $category->icon_url !!}</td>
           </tr>
           <tr>
             <td></td>

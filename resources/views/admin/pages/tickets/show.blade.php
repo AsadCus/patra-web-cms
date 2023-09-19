@@ -20,7 +20,7 @@
           </tr>
           <tr>
             <td>Priority</td>
-            <td>{{ $ticket->priority }}</td>
+            <td>{{ $ticket->priority->name }}</td>
           </tr>
           <tr>
             <td>Range Time</td>
@@ -45,7 +45,7 @@
               <td>Attachment</td>
               <td class="p-3">
                 @foreach($ticket->detailTicket->fileUpload->attachments as $attachment)
-                  <img src="{{ $attachment->file_path }}" width="100" height="100">
+                  <img src="{{ $attachment->file_path . '/' . $attachment->file_hash }}" width="100" height="100">
                 @endforeach
               </td>
             </tr>

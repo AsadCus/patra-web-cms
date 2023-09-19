@@ -9,6 +9,7 @@ use App\Models\Category;
 use App\Models\Attachment;
 use App\Models\FileUpload;
 use App\Models\DetailTicket;
+use App\Models\Priority;
 use Illuminate\Http\Request;
 use App\Models\TicketHistory;
 use Illuminate\Support\Facades\Auth;
@@ -16,6 +17,21 @@ use Illuminate\Validation\ValidationException;
 
 class TicketController extends Controller
 {
+    public function __construct(){
+        $this->middleware('auth')->only(['index', 'create', 'show', 'edit', 'delete', 'open', 'forwading', 'process', 'done', 'closed', 'reopen']);
+        $this->middleware('permission:ticket-index')->only('index');
+        $this->middleware('permission:ticket-create')->only('create');
+        $this->middleware('permission:ticket-show')->only('show');
+        $this->middleware('permission:ticket-edit')->only('edit');
+        $this->middleware('permission:ticket-delete')->only('delete');
+        $this->middleware('permission:ticket-open')->only('open');
+        $this->middleware('permission:ticket-forwading')->only('forwading');
+        $this->middleware('permission:ticket-process')->only('process');
+        $this->middleware('permission:ticket-done')->only('done');
+        $this->middleware('permission:ticket-closed')->only('closed');
+        $this->middleware('permission:ticket-reopen')->only('reopen');
+    }
+
     public function index(){
         $tickets = Ticket::where('status', 1)->latest()->paginate(10);
         return view('admin.pages.tickets.index', compact(
@@ -23,12 +39,78 @@ class TicketController extends Controller
         ));
     }
 
+    public function open(){
+        $tickets = Ticket::whereHas('ticketHistories', function ($query) {
+            $query->where('status', 1)
+                  ->where('activity_id', 1);
+        })->latest()->paginate(10);
+    
+        return view('admin.pages.tickets.open', compact('tickets'));
+    }
+
+    public function forwading(){
+        $tickets = Ticket::whereHas('ticketHistories', function ($query) {
+            $query->where('status', 1)
+                  ->where('activity_id', 2);
+        })->latest()->paginate(10);
+
+        return view('admin.pages.tickets.forwading', compact(
+            'tickets',
+        ));
+    }
+
+    public function process(){
+        $tickets = Ticket::whereHas('ticketHistories', function ($query) {
+            $query->where('status', 1)
+                  ->where('activity_id', 3);
+        })->latest()->paginate(10);
+        
+        return view('admin.pages.tickets.process', compact(
+            'tickets',
+        ));
+    }
+
+    public function done(){
+        $tickets = Ticket::whereHas('ticketHistories', function ($query) {
+            $query->where('status', 1)
+                  ->where('activity_id', 4);
+        })->latest()->paginate(10);
+        
+        return view('admin.pages.tickets.done', compact(
+            'tickets',
+        ));
+    }
+
+    public function closed(){
+        $tickets = Ticket::whereHas('ticketHistories', function ($query) {
+            $query->where('status', 1)
+                  ->where('activity_id', 5);
+        })->latest()->paginate(10);
+        
+        return view('admin.pages.tickets.closed', compact(
+            'tickets',
+        ));
+    }
+
+    public function reopen(){
+        $tickets = Ticket::whereHas('ticketHistories', function ($query) {
+            $query->where('status', 1)
+                  ->where('activity_id', 6);
+        })->latest()->paginate(10);
+        
+        return view('admin.pages.tickets.reopen', compact(
+            'tickets',
+        ));
+    }
+
     public function create(){
         $categories = Category::where('status', 1)->get();
+        $priorities = Priority::where('status', 1)->get();
         $vehicles = Vehicle::where('status', 1)->get();
         $drivers = Driver::where('status', 1)->get();
         return view('admin.pages.tickets.create', compact(
             'categories',
+            'priorities',
             'vehicles',
             'drivers',
         ));
@@ -38,7 +120,7 @@ class TicketController extends Controller
         try {
             $request->validate([
                 'category_id' => 'required',
-                'priority' => 'required',
+                'priority_id' => 'required',
                 'range_time' => 'required|after:yesterday',
                 'subject' => 'required',
                 'content' => 'required',
@@ -49,7 +131,7 @@ class TicketController extends Controller
             $array = [
                 'ticket_code' => $category->acronym . date('ymd') . (Ticket::count() + 1),
                 'category_id' => $request['category_id'],
-                'priority' => $request['priority'],
+                'priority_id' => $request['priority_id'],
                 'range_time' => $request['range_time'],
                 'start_time' => now(),
             ];
@@ -128,11 +210,13 @@ class TicketController extends Controller
 
     public function edit($id){
         $categories = Category::where('status', 1)->get();
+        $priorities = Priority::where('status', 1)->get();
         $vehicles = Vehicle::where('status', 1)->get();
         $drivers = Driver::where('status', 1)->get();
         $ticket = Ticket::find($id);
         return view('admin.pages.tickets.edit', compact(
             'categories',
+            'priorities',
             'vehicles',
             'drivers',
             'ticket',
@@ -145,7 +229,7 @@ class TicketController extends Controller
 
             $request->validate([
                 'category_id' => 'required',
-                'priority' => 'required',
+                'priority_id' => 'required',
                 'range_time' => 'required|after:yesterday',
                 'subject' => 'required',
                 'content' => 'required',
@@ -153,7 +237,7 @@ class TicketController extends Controller
     
             $array = [
                 'category_id' => $request['category_id'],
-                'priority' => $request['priority'],
+                'priority_id' => $request['priority_id'],
                 'range_time' => $request['range_time'],
             ];
 

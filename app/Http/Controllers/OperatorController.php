@@ -8,6 +8,15 @@ use Illuminate\Validation\ValidationException;
 
 class OperatorController extends Controller
 {
+    public function __construct(){
+        $this->middleware('auth')->only(['index', 'create', 'show', 'edit', 'delete']);
+        $this->middleware('permission:operator-index')->only('index');
+        $this->middleware('permission:operator-create')->only('create');
+        $this->middleware('permission:operator-show')->only('show');
+        $this->middleware('permission:operator-edit')->only('edit');
+        $this->middleware('permission:operator-delete')->only('delete');
+    }
+
     public function index(){
         $operators = User::where('role_id', 3)->where('status', 1)->latest()->paginate(10);
         return view('admin.pages.operators.index', compact(

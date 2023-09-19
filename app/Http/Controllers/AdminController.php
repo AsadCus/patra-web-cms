@@ -8,6 +8,15 @@ use Illuminate\Validation\ValidationException;
 
 class AdminController extends Controller
 {
+    public function __construct(){
+        $this->middleware('auth')->only(['index', 'create', 'show', 'edit', 'delete']);
+        $this->middleware('permission:admin-index')->only('index');
+        $this->middleware('permission:admin-create')->only('create');
+        $this->middleware('permission:admin-show')->only('show');
+        $this->middleware('permission:admin-edit')->only('edit');
+        $this->middleware('permission:admin-delete')->only('delete');
+    }
+
     public function index(){
         $admins = User::where('role_id', 2)->where('status', 1)->latest()->paginate(10);
         return view('admin.pages.admins.index', compact(

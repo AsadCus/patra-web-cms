@@ -7,6 +7,7 @@ use App\Models\Role;
 use App\Models\User;
 use App\Models\Activity;
 use App\Models\Permission;
+use App\Models\Priority;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
@@ -32,11 +33,63 @@ class DatabaseSeeder extends Seeder
         }
 
         $permissions = [
+            'dashboard',
+            'role-index',
+            'role-create',
+            'role-show',
+            'role-edit',
+            'role-delete',
             'vehicle-index',
             'vehicle-create',
             'vehicle-show',
             'vehicle-edit',
             'vehicle-delete',
+            'driver-index',
+            'driver-create',
+            'driver-show',
+            'driver-edit',
+            'driver-delete',
+            'category-index',
+            'category-create',
+            'category-show',
+            'category-edit',
+            'category-delete',
+            'ticket-index',
+            'ticket-create',
+            'ticket-show',
+            'ticket-edit',
+            'ticket-delete',
+            'ticket-open',
+            'ticket-forwading',
+            'ticket-process',
+            'ticket-done',
+            'ticket-closed',
+            'ticket-reopen',
+            'activity-index',
+            'activity-create',
+            'activity-show',
+            'activity-edit',
+            'activity-delete',
+            'division-index',
+            'division-create',
+            'division-show',
+            'division-edit',
+            'division-delete',
+            'admin-index',
+            'admin-create',
+            'admin-show',
+            'admin-edit',
+            'admin-delete',
+            'operator-index',
+            'operator-create',
+            'operator-show',
+            'operator-edit',
+            'operator-delete',
+            'process-owner-index',
+            'process-owner-create',
+            'process-owner-show',
+            'process-owner-edit',
+            'process-owner-delete',
         ];
         
         foreach ($permissions as $permission) {
@@ -45,13 +98,23 @@ class DatabaseSeeder extends Seeder
             ]);
         }
 
-        foreach ($roles as $roleName) {
-            $role = Role::where('name', $roleName)->first();
+        $priorities = [
+            'low',
+            'medium',
+            'high',
+        ];
+        
+        foreach ($priorities as $priority) {
+            Priority::create([
+                'name' => $priority,
+            ]);
+        }
 
-            foreach ($permissions as $permissionName) {
-                $permission = Permission::where('name', $permissionName)->first();
-                $role->permissions()->attach($permission);
-            }
+        $superadminRole = Role::find(1);
+
+        foreach ($permissions as $permissionName) {
+            $permission = Permission::where('name', $permissionName)->first();
+            $superadminRole->permissions()->attach($permission);
         }
 
         User::create([

@@ -32,7 +32,7 @@
             <th>No.</th>
             <th>Actions</th>
             <th>Name</th>
-            <th>Acronym</th>
+            <th>Icon</th>
             <th>Created At</th>
           </tr>
         </thead>
@@ -50,7 +50,7 @@
                 </form>
               </td>
               <td>{{ $category->name }}</td>
-              <td>{{ $category->acronym }}</td>
+              <td>{!! $category->icon_url !!}</td>
               <td>{{ $category->created_at }}</td>
             </tr>
           @empty

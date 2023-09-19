@@ -1,17 +1,17 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\RoleController;
 use App\Http\Controllers\AdminController;
-use App\Http\Controllers\DivisiController;
 use App\Http\Controllers\DriverController;
 use App\Http\Controllers\TicketController;
 use App\Http\Controllers\VehicleController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DivisionController;
 use App\Http\Controllers\OperatorController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProcessOwnerController;
 use App\Http\Controllers\AuthenticationController;
-use App\Http\Controllers\RoleAndPermissionController;
 
 /*
 |--------------------------------------------------------------------------
@@ -35,11 +35,17 @@ Route::prefix('admin')->name('admin.')->group(function(){
     });
 
     Route::middleware(['auth:web', 'disableBackButton'])->group(function(){
-        Route::get('/dashboard', function(){ return view('admin.pages.dashboard'); })->name('dashboard');
-        Route::resource('/role-and-permission', RoleAndPermissionController::class);
+        Route::get('/dashboard', [DashboardController::class, 'dashboard'])->name('dashboard');
+        Route::resource('/role', RoleController::class);
         Route::resource('/vehicle', VehicleController::class);
         Route::resource('/driver', DriverController::class);
         Route::resource('/category', CategoryController::class);
+        Route::get('/ticket/open', [TicketController::class, 'open'])->name('ticket.open');
+        Route::get('/ticket/forwading', [TicketController::class, 'forwading'])->name('ticket.forwading');
+        Route::get('/ticket/process', [TicketController::class, 'process'])->name('ticket.process');
+        Route::get('/ticket/done', [TicketController::class, 'done'])->name('ticket.done');
+        Route::get('/ticket/closed', [TicketController::class, 'closed'])->name('ticket.closed');
+        Route::get('/ticket/reopen', [TicketController::class, 'reopen'])->name('ticket.reopen');
         Route::resource('/ticket', TicketController::class);
         Route::resource('/admin', AdminController::class);
         Route::resource('/operator', OperatorController::class);

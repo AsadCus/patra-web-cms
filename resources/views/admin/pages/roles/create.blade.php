@@ -2,10 +2,10 @@
 @section('title')
 @section('content')
 <div class="container-xxl flex-grow-1 container-p-y">
-  <h4 class="fw-bold py-3 mb-4"><span class="text-muted fw-light">Role And Permission /</span> Create</h4>
+  <h4 class="fw-bold py-3 mb-4"><span class="text-muted fw-light">Role /</span> Create</h4>
 
   @if(Session::get('error'))
-    <div class="alert alert-danger" role="alert">
+    <div class="alert alert-danger" role">
       {{ Session::get('error') }}
     </div>
   @endif
@@ -15,7 +15,7 @@
       <h5 class="mb-0">Create</h5>
     </div>
     <div class="card-body">
-      <form action="{{ route('admin.role-and-permission.store') }}" method="POST" enctype="multipart/form-data">
+      <form action="{{ route('admin.role.store') }}" method="POST" enctype="multipart/form-data">
         @csrf
         <div class="mb-3">
           <label class="form-label" for="">Name <span class="text-danger">*</span></label>
@@ -28,6 +28,7 @@
           @error('desc')<div class="form-text text-danger">{{ $message }}</div>@enderror
         </div>
         <div class="mb-3">
+          <label class="form-label" for="">Permission <span class="text-danger">*</span></label>
           <div>
             @foreach($permissions as $permission)
               <div class="form-check">
@@ -37,7 +38,7 @@
             @endforeach
           </div>
         </div>
-        <a href="{{ route('admin.role-and-permission.index') }}" class="btn btn-secondary">Cancel</a>
+        <a href="{{ route('admin.role.index') }}" class="btn btn-secondary">Cancel</a>
         <button type="submit" class="btn btn-primary">Submit</button>
       </form>
     </div>

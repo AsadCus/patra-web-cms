@@ -38,7 +38,7 @@
             <td>Attachment</td>
             <td class="p-3">
               @foreach($vehicle->fileUpload->attachments as $attachment)
-                <img src="{{ $attachment->file_path }}" width="100" height="100">
+                <img src="{{ $attachment->file_path . '/' . $attachment->file_hash }}" width="100" height="100">
               @endforeach
             </td>
           </tr>

@@ -9,6 +9,15 @@ use Illuminate\Validation\ValidationException;
 
 class ProcessOwnerController extends Controller
 {
+    public function __construct(){
+        $this->middleware('auth')->only(['index', 'create', 'show', 'edit', 'delete']);
+        $this->middleware('permission:process-owner-index')->only('index');
+        $this->middleware('permission:process-owner-create')->only('create');
+        $this->middleware('permission:process-owner-show')->only('show');
+        $this->middleware('permission:process-owner-edit')->only('edit');
+        $this->middleware('permission:process-owner-delete')->only('delete');
+    }
+
     public function index(){
         $processOwners = User::where('role_id', 4)->where('status', 1)->latest()->paginate(10);
         return view('admin.pages.process-owners.index', compact(

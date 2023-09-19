@@ -23,6 +23,7 @@ return new class extends Migration
             $table->foreign('activity_id')->references('id')->on('activities')->onDelete('cascade');
             $table->dateTime('time_in')->nullable();
             $table->dateTime('time_out')->nullable();
+            $table->dateTime('read_at')->nullable();
             $table->text('notes')->nullable();
             $table->timestamps();
         });

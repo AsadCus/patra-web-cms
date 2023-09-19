@@ -2,7 +2,7 @@
 @section('title')
 @section('content')
 <div class="container-xxl flex-grow-1 container-p-y">
-  <h4 class="fw-bold py-3 mb-4">Role And Permission</h4>
+  <h4 class="fw-bold py-3 mb-4">Role</h4>
 
   @if(Session::get('success'))
     <div class="alert alert-primary" role="alert">
@@ -19,7 +19,7 @@
   <div class="card">
     <div class="card-header d-flex justify-content-between p-3">
       <div class="col-md-10">
-        <a href="{{ route('admin.role-and-permission.create') }}" class="btn btn-icon btn-primary"><i class="fa-solid fa-plus"></i></a>
+        <a href="{{ route('admin.role.create') }}" class="btn btn-icon btn-primary"><i class="fa-solid fa-plus"></i></a>
       </div>
       <div class="col-md-2">
         <input type="text" class="form-control" name="name">
@@ -37,21 +37,21 @@
           </tr>
         </thead>
         <tbody>
-          @forelse($roleAndPermissions as $roleAndPermission)
+          @forelse($roles as $role)
             <tr>
-              <td>{{ $roleAndPermissions->firstItem() + $loop->index }}</td>
+              <td>{{ $roles->firstItem() + $loop->index }}</td>
               <td>
-                <form action="{{ route('admin.role-and-permission.destroy', $roleAndPermission->id) }}" method="POST">
+                <form action="{{ route('admin.role.destroy', $role->id) }}" method="POST">
                   @csrf
                   @method('DELETE')
-                  <a href="{{ route('admin.role-and-permission.show', $roleAndPermission->id) }}" class="btn btn-icon btn-primary"><i class="fa-solid fa-eye"></i></a>
-                  <a href="{{ route('admin.role-and-permission.edit', $roleAndPermission->id) }}" class="btn btn-icon btn-primary"><i class="fa-solid fa-pen"></i></a>
+                  <a href="{{ route('admin.role.show', $role->id) }}" class="btn btn-icon btn-primary"><i class="fa-solid fa-eye"></i></a>
+                  <a href="{{ route('admin.role.edit', $role->id) }}" class="btn btn-icon btn-primary"><i class="fa-solid fa-pen"></i></a>
                   <button type="button" class="btn btn-icon btn-danger delete"><i class="fa-solid fa-trash"></i></button>
                 </form>
               </td>
-              <td>{{ $roleAndPermission->name }}</td>
-              <td>{{ $roleAndPermission->desc }}</td>
-              <td>{{ $roleAndPermission->created_at }}</td>
+              <td>{{ $role->name }}</td>
+              <td>{{ $role->desc }}</td>
+              <td>{{ $role->created_at }}</td>
             </tr>
           @empty
             <tr>
@@ -62,8 +62,8 @@
       </table>
     </div>
     <div class="card-footer p-3">
-      @if($roleAndPermissions->hasPages())
-        {{ $roleAndPermissions->links('pagination::bootstrap-4') }}
+      @if($roles->hasPages())
+        {{ $roles->links('pagination::bootstrap-4') }}
       @else
         <div class="text-end">No more records</div>
       @endif

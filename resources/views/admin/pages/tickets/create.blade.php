@@ -35,13 +35,13 @@
         </div>
         <div class="mb-3">
           <label class="form-label" for="">Priority <span class="text-danger">*</span></label>
-          <select class="form-select" name="priority">
+          <select class="form-select" name="priority_id">
             <option disabled selected>Open this select menu</option>
-            <option value="low">Low</option>
-            <option value="medium">Medium</option>
-            <option value="high">High</option>
+            @foreach($priorities as $priority)
+              <option value="{{ $priority->id }}">{{ $priority->name }}</option>
+            @endforeach
           </select>
-          @error('priority')<div class="form-text text-danger">{{ $message }}</div>@enderror
+          @error('priority_id')<div class="form-text text-danger">{{ $message }}</div>@enderror
         </div>
         <div class="mb-3">
           <label class="form-label" for="">Range Time <span class="text-danger">*</span></label>

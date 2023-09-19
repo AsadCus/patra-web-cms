@@ -37,13 +37,13 @@
         </div>
         <div class="mb-3">
           <label class="form-label" for="">Priority <span class="text-danger">*</span></label>
-          <select class="form-select" name="priority">
+          <select class="form-select" name="priority_id">
             <option disabled selected>Open this select menu</option>
-            <option value="low" @if($ticket->priority == 'low')@selected(true)@endif>Low</option>
-            <option value="medium" @if($ticket->priority == 'medium')@selected(true)@endif>Medium</option>
-            <option value="high" @if($ticket->priority == 'high')@selected(true)@endif>High</option>
+            @foreach($priorities as $priority)
+              <option value="{{ $priority->id }}" @if($ticket->priority_id == $priority->id)@selected(true)@endif>{{ $priority->name }}</option>
+            @endforeach
           </select>
-          @error('priority')<div class="form-text text-danger">{{ $message }}</div>@enderror
+          @error('priority_id')<div class="form-text text-danger">{{ $message }}</div>@enderror
         </div>
         <div class="mb-3">
           <label class="form-label" for="">Range Time <span class="text-danger">*</span></label>

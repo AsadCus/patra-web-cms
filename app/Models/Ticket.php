@@ -30,6 +30,10 @@ class Ticket extends Model
         });
     }
 
+    public function priority(){
+        return $this->belongsTo(Priority::class, 'priority_id');
+    }
+
     public function category(){
         return $this->belongsTo(Category::class, 'category_id');
     }

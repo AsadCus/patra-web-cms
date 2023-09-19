@@ -11,6 +11,15 @@ use Illuminate\Validation\ValidationException;
 
 class DriverController extends Controller
 {
+    public function __construct(){
+        $this->middleware('auth')->only(['index', 'create', 'show', 'edit', 'delete']);
+        $this->middleware('permission:driver-index')->only('index');
+        $this->middleware('permission:driver-create')->only('create');
+        $this->middleware('permission:driver-show')->only('show');
+        $this->middleware('permission:driver-edit')->only('edit');
+        $this->middleware('permission:driver-delete')->only('delete');
+    }
+
     public function index(){
         $drivers = Driver::where('status', 1)->latest()->paginate(10);
         return view('admin.pages.drivers.index', compact(

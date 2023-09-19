@@ -8,6 +8,15 @@ use Illuminate\Validation\ValidationException;
 
 class DivisionController extends Controller
 {
+    public function __construct(){
+        $this->middleware('auth')->only(['index', 'create', 'show', 'edit', 'delete']);
+        $this->middleware('permission:division-index')->only('index');
+        $this->middleware('permission:division-create')->only('create');
+        $this->middleware('permission:division-show')->only('show');
+        $this->middleware('permission:division-edit')->only('edit');
+        $this->middleware('permission:division-delete')->only('delete');
+    }
+
     public function index(){
         $divisions = Division::where('status', 1)->latest()->paginate(10);
         return view('admin.pages.divisions.index', compact(
