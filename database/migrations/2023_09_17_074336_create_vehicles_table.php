@@ -19,7 +19,7 @@ return new class extends Migration
             $table->string('model');
             $table->string('brand');
             $table->string('number_plate');
-            $table->unsignedBigInteger('file_upload_id');
+            $table->unsignedBigInteger('file_upload_id')->nullable();
             $table->foreign('file_upload_id')->references('id')->on('file_uploads')->onDelete('cascade');
             $table->tinyInteger('status')->default(1);
             $table->integer('created_by')->nullable();

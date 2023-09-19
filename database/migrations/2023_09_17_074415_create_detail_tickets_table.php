@@ -18,7 +18,7 @@ return new class extends Migration
             $table->string('subject');
             $table->text('content');
             $table->string('location')->nullable();
-            $table->unsignedBigInteger('file_upload_id');
+            $table->unsignedBigInteger('file_upload_id')->nullable();
             $table->foreign('file_upload_id')->references('id')->on('file_uploads')->onDelete('cascade');
             $table->string('number_plate')->nullable();
             $table->string('driver_code')->nullable();

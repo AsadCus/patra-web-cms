@@ -13,11 +13,10 @@ return new class extends Migration
     {
         Schema::create('pemohons', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('user_id');
+            $table->unsignedBigInteger('user_id')->nullable();
             $table->foreign('user_id')->references('id')->on('users')->onDelete('cascade');
             $table->string('name');
             $table->string('email');
-            $table->string('password');
             $table->string('phone_number');
             $table->string('gender');
             $table->tinyInteger('status')->default(1);
