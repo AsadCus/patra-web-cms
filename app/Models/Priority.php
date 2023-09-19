@@ -17,17 +17,6 @@ class Priority extends Model
 
     protected $guarded = [];
 
-    protected static function booted(){
-        static::creating(function($model){
-            $model->created_by = Auth::id();
-            $model->updated_by = Auth::id();
-        });
-
-        static::saving(function($model){
-            $model->updated_by = Auth::id();
-        });
-    }
-
     public function tickets(){
         return $this->hasMany(Ticket::class);
     }

@@ -105,7 +105,7 @@ class TicketController extends Controller
 
     public function create(){
         $categories = Category::where('status', 1)->get();
-        $priorities = Priority::where('status', 1)->get();
+        $priorities = Priority::all();
         $vehicles = Vehicle::where('status', 1)->get();
         $drivers = Driver::where('status', 1)->get();
         return view('admin.pages.tickets.create', compact(
@@ -210,7 +210,7 @@ class TicketController extends Controller
 
     public function edit($id){
         $categories = Category::where('status', 1)->get();
-        $priorities = Priority::where('status', 1)->get();
+        $priorities = Priority::all();
         $vehicles = Vehicle::where('status', 1)->get();
         $drivers = Driver::where('status', 1)->get();
         $ticket = Ticket::find($id);

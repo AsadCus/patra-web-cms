@@ -5,9 +5,13 @@ namespace Database\Seeders;
 // use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use App\Models\Role;
 use App\Models\User;
+use App\Models\Driver;
 use App\Models\Activity;
-use App\Models\Permission;
+use App\Models\Attachment;
+use App\Models\Category;
+use App\Models\FileUpload;
 use App\Models\Priority;
+use App\Models\Permission;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
@@ -124,6 +128,32 @@ class DatabaseSeeder extends Seeder
             'role_id' => 1,
         ]);
 
+        User::create([
+            'name' => 'Driver Halo',
+            'email' => 'driverhalo@gmail.com',
+            'password' => bcrypt(12345678),
+            'role_id' => 5,
+        ]);
+
+        FileUpload::create([
+            'name' => 'driver',
+            'table_ref' => 'drivers',
+            'pk_ref' => 'id',
+        ]);
+
+        Attachment::create([
+            'file_upload_id' => 1,
+            'file_name' => '20230918153406-toodrunk.jpg',
+            'file_path' => 'http://patrajasa.spero-lab.id/attachments/drivers',
+            'file_hash' => 'aa79df3fc4fbe4c0cbfb07e9312b3e7676d07d4791207fef2d48c00b722bdb56.jpg',
+        ]);
+
+        Driver::create([
+            'user_id' => 2,
+            'driver_code' => 'DRIVER1',
+            'file_upload_id' => 1,
+        ]);
+
         $activities = [
             ['open', 'ACT1', 'Open'],
             ['forwading', 'ACT2', 'Forwading'],
@@ -140,5 +170,15 @@ class DatabaseSeeder extends Seeder
                 'public_name' => $activity[2],
             ]);
         }
+
+        Category::create([
+            'name' => 'Kendaraan',
+            'acronym' => 'K',
+            'icon_url' => '<svg xmlns="http://www.w3.org/2000/svg" height="1em" viewBox="0 0 512 512"><!--! Font Awesome Free 6.4.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license (Commercial License) Copyright 2023 Fonticons, Inc. --><path d="M135.2 117.4L109.1 192H402.9l-26.1-74.6C372.3 104.6 360.2 96 346.6 96H165.4c-13.6 0-25.7 8.6-30.2 21.4zM39.6 196.8L74.8 96.3C88.3 57.8 124.6 32 165.4 32H346.6c40.8 0 77.1 25.8 90.6 64.3l35.2 100.5c23.2 9.6 39.6 32.5 39.6 59.2V400v48c0 17.7-14.3 32-32 32H448c-17.7 0-32-14.3-32-32V400H96v48c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32V400 256c0-26.7 16.4-49.6 39.6-59.2zM128 288a32 32 0 1 0 -64 0 32 32 0 1 0 64 0zm288 32a32 32 0 1 0 0-64 32 32 0 1 0 0 64z"/></svg>',
+            'input_location' => '1',
+            'input_file' => '1',
+            'input_number_plate' => '1',
+            'input_driver_code' => '1',
+        ]);
     }
 }
