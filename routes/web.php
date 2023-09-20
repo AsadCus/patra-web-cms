@@ -41,11 +41,13 @@ Route::prefix('admin')->name('admin.')->group(function(){
         Route::resource('/driver', DriverController::class);
         Route::resource('/category', CategoryController::class);
         Route::get('/ticket/open', [TicketController::class, 'open'])->name('ticket.open');
-        Route::get('/ticket/forwading', [TicketController::class, 'forwading'])->name('ticket.forwading');
+        Route::get('/ticket/forwarding', [TicketController::class, 'forwarding'])->name('ticket.forwarding');
         Route::get('/ticket/process', [TicketController::class, 'process'])->name('ticket.process');
         Route::get('/ticket/done', [TicketController::class, 'done'])->name('ticket.done');
         Route::get('/ticket/closed', [TicketController::class, 'closed'])->name('ticket.closed');
         Route::get('/ticket/reopen', [TicketController::class, 'reopen'])->name('ticket.reopen');
+        Route::get('/get-user-by-email', [TicketController::class, 'getUserByEmail']);
+        Route::get('/get-user-emails', [TicketController::class, 'getUserEmails']);
         Route::resource('/ticket', TicketController::class);
         Route::resource('/admin', AdminController::class);
         Route::resource('/operator', OperatorController::class);

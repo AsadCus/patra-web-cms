@@ -3,35 +3,69 @@
 @section('content')
 <div class="container-xxl flex-grow-1 container-p-y">
   <h4 class="fw-bold py-3 mb-4"><span class="text-muted fw-light">Ticket /</span> Show</h4>
-  <div class="card">
+  <div class="card mb-3">
     <div class="card-header d-flex justify-content-between align-items-center">
-      <h5 class="mb-0">Show</h5>
+      <h5 class="mb-0">Pemohon</h5>
     </div>
     <div class="card-body">
       <table class="table table-bordered mb-3">
         <tbody>
           <tr>
-            <td>Ticket Code</td>
+            <td style="width: 25%;">Name</td>
+            <td>{{ $ticket->pemohon->name }}</td>
+          </tr>
+          <tr>
+            <td style="width: 25%;">Email</td>
+            <td>{{ $ticket->pemohon->email }}</td>
+          </tr>
+          <tr>
+            <td style="width: 25%;">Phone Number</td>
+            <td>{{ $ticket->pemohon->phone_number }}</td>
+          </tr>
+          <tr>
+            <td style="width: 25%;">Gender</td>
+            <td>
+              @if($ticket->pemohon->gender == 'men')
+                Men
+              @else
+                Women
+              @endif
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <h5 class="mb-0">Ticket</h5>
+    </div>
+    <div class="card-body">
+      <table class="table table-bordered mb-3">
+        <tbody>
+          <tr>
+            <td style="width: 25%;">Ticket Code</td>
             <td>{{ $ticket->ticket_code }}</td>
           </tr>
           <tr>
-            <td>Category</td>
+            <td style="width: 25%;">Category</td>
             <td>{{ $ticket->category->name }}</td>
           </tr>
           <tr>
-            <td>Priority</td>
+            <td style="width: 25%;">Priority</td>
             <td>{{ $ticket->priority->name }}</td>
           </tr>
           <tr>
-            <td>Range Time</td>
+            <td style="width: 25%;">Range Time</td>
             <td>{{ $ticket->range_time }}</td>
           </tr>
           <tr>
-            <td>Subject</td>
+            <td style="width: 25%;">Subject</td>
             <td>{{ $ticket->detailTicket->subject }}</td>
           </tr>
           <tr>
-            <td>Content</td>
+            <td style="width: 25%;">Content</td>
             <td>{{ $ticket->detailTicket->content }}</td>
           </tr>
           @if($ticket->detailTicket->location)
@@ -42,7 +76,7 @@
           @endif
           @if($ticket->detailTicket->fileUpload)
             <tr>
-              <td>Attachment</td>
+              <td style="width: 25%;">Attachment</td>
               <td class="p-3">
                 @foreach($ticket->detailTicket->fileUpload->attachments as $attachment)
                   <img src="{{ $attachment->file_path . '/' . $attachment->file_hash }}" width="100" height="100">
@@ -52,18 +86,18 @@
           @endif
           @if($ticket->detailTicket->number_plate)
             <tr>
-              <td>Number Plate</td>
+              <td style="width: 25%;">Number Plate</td>
               <td>{{ $ticket->detailTicket->number_plate }}</td>
             </tr>
           @endif
           @if($ticket->detailTicket->driver_code)
             <tr>
-              <td>Driver Code</td>
+              <td style="width: 25%;">Driver Code</td>
               <td>{{ $ticket->detailTicket->driver_code }}</td>
             </tr>
           @endif
           <tr>
-            <td>Activity</td>
+            <td style="width: 25%;">Activity</td>
             <td class="p-3">
               <table class="table table-bordered">
                 <tbody>
@@ -81,7 +115,7 @@
             </td>
           </tr>
           <tr>
-            <td>Created At</td>
+            <td style="width: 25%;">Created At</td>
             <td>{{ $ticket->created_at }}</td>
           </tr>
         </tbody>

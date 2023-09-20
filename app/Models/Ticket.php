@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Pemohon;
 use App\Models\Category;
 use App\Models\DetailTicket;
 use App\Models\TicketHistory;
@@ -32,6 +33,10 @@ class Ticket extends Model
 
     public function priority(){
         return $this->belongsTo(Priority::class, 'priority_id');
+    }
+    
+    public function pemohon(){
+        return $this->belongsTo(Pemohon::class, 'pemohon_id');
     }
 
     public function category(){

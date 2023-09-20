@@ -98,10 +98,10 @@
           </a>
         </li>
         @endif
-        @if(auth()->user()->hasPermission('ticket-forwading'))
-        <li class="menu-item {{ in_array(Route::currentRouteName(), ['admin.ticket.forwading']) ? 'active' : '' }}">
-          <a href="{{ route('admin.ticket.forwading') }}" class="menu-link">
-            <div data-i18n="Without navbar">Ticket Forwading</div>
+        @if(auth()->user()->hasPermission('ticket-forwarding'))
+        <li class="menu-item {{ in_array(Route::currentRouteName(), ['admin.ticket.forwarding']) ? 'active' : '' }}">
+          <a href="{{ route('admin.ticket.forwarding') }}" class="menu-link">
+            <div data-i18n="Without navbar">Ticket Forwarding</div>
           </a>
         </li>
         @endif

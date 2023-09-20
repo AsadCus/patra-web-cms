@@ -64,7 +64,7 @@ class DatabaseSeeder extends Seeder
             'ticket-edit',
             'ticket-delete',
             'ticket-open',
-            'ticket-forwading',
+            'ticket-forwarding',
             'ticket-process',
             'ticket-done',
             'ticket-closed',
@@ -129,8 +129,8 @@ class DatabaseSeeder extends Seeder
         ]);
 
         User::create([
-            'name' => 'Driver Halo',
-            'email' => 'driverhalo@gmail.com',
+            'name' => 'Driver',
+            'email' => 'driver@gmail.com',
             'password' => bcrypt(12345678),
             'role_id' => 5,
         ]);
@@ -156,7 +156,7 @@ class DatabaseSeeder extends Seeder
 
         $activities = [
             ['open', 'ACT1', 'Open', '#71DD37'],
-            ['forwading', 'ACT2', 'Forwading', '#03C3EC'],
+            ['forwarding', 'ACT2', 'Forwarding', '#03C3EC'],
             ['process', 'ACT3', 'Process', '#FFAB00'],
             ['done', 'ACT4', 'Done', '#696CFF'],
             ['closed', 'ACT5', 'Closed', '#8592A3'],

@@ -16,6 +16,7 @@ return new class extends Migration
             $table->string('ticket_code');
             $table->unsignedBigInteger('category_id');
             $table->foreign('category_id')->references('id')->on('categories')->onDelete('cascade');
+            $table->unsignedBigInteger('pemohon_id');
             $table->unsignedBigInteger('priority_id');
             $table->dateTime('range_time');
             $table->dateTime('start_time');
