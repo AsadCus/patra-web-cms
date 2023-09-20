@@ -50,34 +50,45 @@
         </ul>
       </li>
     @endif
+    @if(auth()->user()->hasPermission('role-index') || auth()->user()->hasPermission('admin-index') || auth()->user()->hasPermission('operator-index') || auth()->user()->hasPermission('process-owner-index'))
     <li class="menu-item {{ str_contains(Route::currentRouteName(), 'admin.admin') || str_contains(Route::currentRouteName(), 'admin.operator') || str_contains(Route::currentRouteName(), 'admin.role') ? 'active open' : '' }}">
       <a href="javascript:void(0);" class="menu-link menu-toggle">
         <i class="menu-icon fa-solid fa-user"></i>
         <div data-i18n="Layouts">Master User</div>
       </a>
       <ul class="menu-sub">
+        @if(auth()->user()->hasPermission('role-index'))
         <li class="menu-item {{ str_contains(Route::currentRouteName(), 'admin.role') ? 'active' : '' }}">
           <a href="{{ route('admin.role.index') }}" class="menu-link">
             <div data-i18n="Without navbar">Role And Permission</div>
           </a>
         </li>
+        @endif
+        @if(auth()->user()->hasPermission('admin-index'))
         <li class="menu-item {{ str_contains(Route::currentRouteName(), 'admin.admin') ? 'active' : '' }}">
           <a href="{{ route('admin.admin.index') }}" class="menu-link">
             <div data-i18n="Without navbar">Admin</div>
           </a>
         </li>
+        @endif
+        @if(auth()->user()->hasPermission('operator-index'))
         <li class="menu-item {{ str_contains(Route::currentRouteName(), 'admin.operator') ? 'active' : '' }}">
           <a href="{{ route('admin.operator.index') }}" class="menu-link">
             <div data-i18n="Without navbar">Operator</div>
           </a>
         </li>
+        @endif
+        @if(auth()->user()->hasPermission('process-owner-index'))
         <li class="menu-item {{ str_contains(Route::currentRouteName(), 'admin.process-owner') ? 'active' : '' }}">
           <a href="{{ route('admin.process-owner.index') }}" class="menu-link">
             <div data-i18n="Without navbar">Process Owner</div>
           </a>
         </li>
+        @endif
       </ul>
     </li>
+    @endif
+    @if(auth()->user()->hasPermission('ticket-index') || auth()->user()->hasPermission('ticket-open') || auth()->user()->hasPermission('ticket-forwarding') || auth()->user()->hasPermission('ticket-process') || auth()->user()->hasPermission('ticket-done') || auth()->user()->hasPermission('ticket-closed') || auth()->user()->hasPermission('ticket-reopen'))
     <li class="menu-item {{ str_contains(Route::currentRouteName(), 'admin.ticket') ? 'active open' : '' }}">
       <a href="javascript:void(0);" class="menu-link menu-toggle">
         <i class="menu-icon fa-solid fa-tag"></i>
@@ -135,5 +146,6 @@
         @endif
       </ul>
     </li>
+    @endif
   </ul>
 </aside>

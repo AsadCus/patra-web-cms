@@ -102,11 +102,27 @@ class DatabaseSeeder extends Seeder
             ]);
         }
 
-        $superadminRole = Role::find(1);
+        $superadminRole = Role::where('name', 'Superadmin')->first();
 
         foreach ($permissions as $permissionName) {
             $permission = Permission::where('name', $permissionName)->first();
             $superadminRole->permissions()->attach($permission);
+        }
+
+        $operatorRole = Role::where('name', 'Operator')->first();
+
+        $operatorPermissions = [
+            'dashboard',
+            'ticket-index',
+            'ticket-create',
+            'ticket-show',
+            'ticket-edit',
+            'ticket-delete',
+        ];
+
+        foreach ($operatorPermissions as $permissionName) {
+            $permission = Permission::where('name', $permissionName)->first();
+            $operatorRole->permissions()->attach($permission);
         }
 
         User::create([
