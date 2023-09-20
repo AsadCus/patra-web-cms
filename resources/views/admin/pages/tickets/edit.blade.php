@@ -10,13 +10,45 @@
     </div>
   @endif
 
-  <div class="card">
-    <div class="card-header d-flex justify-content-between align-items-center">
-      <h5 class="mb-0">Edit</h5>
+  <form action="{{ route('admin.ticket.update', $ticket->id) }}" method="POST" enctype="multipart/form-data">
+    @csrf
+    <div class="card mb-3">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">Pemohon</h5>
+      </div>
+      <div class="card-body">
+        <div class="mb-3">
+          <label class="form-label" for="">Email <span class="text-danger">*</span></label>
+          <input type="email" class="form-control" name="email" id="email" value="{{ $ticket->pemohon->email }}">
+          @error('email')<div class="form-text text-danger">{{ $message }}</div>@enderror
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="">Name <span class="text-danger">*</span></label>
+          <input type="text" class="form-control" name="name" id="name" value="{{ $ticket->pemohon->name }}">
+          @error('name')<div class="form-text text-danger">{{ $message }}</div>@enderror
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="">Phone Number <span class="text-danger">*</span></label>
+          <input type="number" class="form-control" name="phone_number" id="phoneNumber" value="{{ $ticket->pemohon->phone_number }}">
+          @error('phone_number')<div class="form-text text-danger">{{ $message }}</div>@enderror
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="">Gender <span class="text-danger">*</span></label>
+          <select class="form-select" name="gender" id="gender">
+            <option disabled selected>Open this select menu</option>
+            <option value="men" @if($ticket->pemohon->gender == 'men')@selected(true)@endif>Men</option>
+            <option value="women" @if($ticket->pemohon->gender == 'women')@selected(true)@endif>Women</option>
+          </select>
+          @error('gender')<div class="form-text text-danger">{{ $message }}</div>@enderror
+        </div>
+      </div>
     </div>
-    <div class="card-body">
-      <form action="{{ route('admin.ticket.update', $ticket->id) }}" method="POST" enctype="multipart/form-data">
-        @csrf
+
+    <div class="card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">Edit</h5>
+      </div>
+      <div class="card-body">
         @method('PUT')
         <div class="mb-3">
           <label class="form-label" for="">Category <span class="text-danger">*</span></label>
@@ -92,9 +124,9 @@
         </div>
         <a href="{{ route('admin.ticket.index') }}" class="btn btn-secondary">Cancel</a>
         <button type="submit" class="btn btn-primary">Submit</button>
-      </form>
+      </div>
     </div>
-  </div>
+  </form>
 </div>
 @endsection
 @push('scripts')
@@ -142,5 +174,27 @@
   });
 
   $('.category').trigger('change');
+</script>
+<script>
+  $(document).ready(function () {
+    $("#email").autocomplete({
+        source: function (request, response) {
+            $.get('/admin/get-user-emails', { term: request.term }, function (data) {
+                response(data);
+            });
+        },
+        minLength: 2,
+        select: function (event, ui) {
+            var selectedEmail = ui.item.value;
+            $.get('/admin/get-user-by-email', { email: selectedEmail }, function (data) {
+                if (data) {
+                    $('#name').val(data.name);
+                    $('#phoneNumber').val(data.phone_number);
+                    $('#gender').val(data.gender);
+                }
+            });
+        }
+    });
+  });
 </script>
 @endpush

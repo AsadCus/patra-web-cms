@@ -34,6 +34,7 @@
             <th>Ticket Code</th>
             <th>Range time</th>
             <th>Subject</th>
+            <th>Activity</th>
             <th>Created At</th>
           </tr>
         </thead>
@@ -53,6 +54,15 @@
               <td>{{ $ticket->ticket_code }}</td>
               <td>{{ $ticket->range_time }}</td>
               <td>{{ $ticket->detailTicket->subject }}</td>
+              <td>
+                @if($ticket->ticketHistories->where('activity_id', 1)->where('status', 1)->last())
+                  <span class="badge bg-success">Open</span>
+                @elseif($ticket->ticketHistories->where('activity_id', 2)->where('status', 1)->last())
+                  <span class="badge bg-info">Forwarding</span>
+                @elseif($ticket->ticketHistories->where('activity_id', 3)->where('status', 1)->last())
+                  <span class="badge bg-warning">Process</span>
+                @endif
+              </td>
               <td>{{ $ticket->created_at }}</td>
             </tr>
           @empty

@@ -20,14 +20,14 @@ use Illuminate\Validation\ValidationException;
 class TicketController extends Controller
 {
     public function __construct(){
-        $this->middleware('auth')->only(['index', 'create', 'show', 'edit', 'delete', 'open', 'forwarding', 'process', 'done', 'closed', 'reopen']);
+        $this->middleware('auth')->only(['index', 'create', 'show', 'edit', 'delete', 'open', 'forwading', 'process', 'done', 'closed', 'reopen']);
         $this->middleware('permission:ticket-index')->only('index');
         $this->middleware('permission:ticket-create')->only('create');
         $this->middleware('permission:ticket-show')->only('show');
         $this->middleware('permission:ticket-edit')->only('edit');
         $this->middleware('permission:ticket-delete')->only('delete');
         $this->middleware('permission:ticket-open')->only('open');
-        $this->middleware('permission:ticket-forwarding')->only('forwarding');
+        $this->middleware('permission:ticket-forwading')->only('forwading');
         $this->middleware('permission:ticket-process')->only('process');
         $this->middleware('permission:ticket-done')->only('done');
         $this->middleware('permission:ticket-closed')->only('closed');
@@ -36,42 +36,13 @@ class TicketController extends Controller
 
     public function getUserEmails(Request $request){
         $term = $request['term'];
+        $userEmail = User::where('email', 'like', "%$term%")->groupBy('email')->orderBy('id', 'DESC')->pluck('email')->first();
 
-        $users = User::where('email', 'like', "%$term%")
-            ->select('email', 'name', 'phone_number', 'gender')
-            ->get();
-
-        if (!$users->isEmpty()) {
-            $results = $users->map(function ($user) {
-                return [
-                    'label' => $user->email . ' - ' . $user->name,
-                    'value' => $user->email,
-                    'name' => $user->name,
-                    'phoneNumber' => $user->phone_number,
-                    'gender' => $user->gender,
-                ];
-            });
-        } else {
-            $pemohons = Pemohon::where('email', 'like', "%$term%")
-                ->select('email', 'name', 'phone_number', 'gender')
-                ->get();
-
-            if (!$pemohons->isEmpty()) {
-                $results = $pemohons->map(function ($pemohon) {
-                    return [
-                        'label' => $pemohon->email . ' - ' . $pemohon->name,
-                        'value' => $pemohon->email,
-                        'name' => $pemohon->name,
-                        'phoneNumber' => $pemohon->phone_number,
-                        'gender' => $pemohon->gender,
-                    ];
-                });
-            } else {
-                $results = [];
-            }
+        if (!$userEmail) {
+            $userEmail = Pemohon::where('email', 'like', "%$term%")->groupBy('email')->orderBy('id', 'DESC')->pluck('email')->first();
         }
 
-        return response()->json($results);
+        return response()->json(['email' => $userEmail]);
     }
 
     public function getUserByEmail(Request $request){
@@ -109,6 +80,34 @@ class TicketController extends Controller
         return view('admin.pages.tickets.forwarding', compact(
             'tickets',
         ));
+    }
+
+    public function postForwarding(Request $request, $id){
+        $request->validate([
+            'user_id' => 'required',
+        ]);
+
+        $ticketHistory = TicketHistory::latest()->find($id);
+
+        $ticketHistory->update([
+            'status' => 0,
+            'time_out' => now(),
+        ]);
+
+        $array = [
+            'ticket_id' => $id,
+            'user_id' => $request['user_id'],
+            'added_by' => Auth::id(),
+            'status' => 1,
+            'activity_id' => 2,
+            'time_in' => now(),
+            'time_out' => null,
+            'notes' => $request['notes'],
+        ];
+
+        $ticketHistory2 = TicketHistory::create($array);
+
+        return back()->with('success', 'Data has been successfully forwarded to ' . $ticketHistory2->user->name . ' at ' . now());
     }
 
     public function process(){
@@ -186,8 +185,6 @@ class TicketController extends Controller
 
             if ($existingUser) {
                 $request['user_id'] = $existingUser->id;
-            } else {
-                $request['user_id'] = null;
             }
 
             $pemohon = Pemohon::create([
@@ -276,8 +273,10 @@ class TicketController extends Controller
 
     public function show($id){
         $ticket = Ticket::find($id);
+        $processOwners = User::where('role_id', 4)->where('status', 1)->get();
         return view('admin.pages.tickets.show', compact(
             'ticket',
+            'processOwners',
         ));
     }
 

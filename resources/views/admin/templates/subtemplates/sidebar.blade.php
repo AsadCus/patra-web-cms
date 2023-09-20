@@ -12,34 +12,6 @@
       </a>
     </li>
     @endif
-    <li class="menu-item {{ str_contains(Route::currentRouteName(), 'admin.admin') || str_contains(Route::currentRouteName(), 'admin.operator') || str_contains(Route::currentRouteName(), 'admin.role') ? 'active open' : '' }}">
-      <a href="javascript:void(0);" class="menu-link menu-toggle">
-        <i class="menu-icon fa-solid fa-user"></i>
-        <div data-i18n="Layouts">Master User</div>
-      </a>
-      <ul class="menu-sub">
-        <li class="menu-item {{ str_contains(Route::currentRouteName(), 'admin.role') ? 'active' : '' }}">
-          <a href="{{ route('admin.role.index') }}" class="menu-link">
-            <div data-i18n="Without navbar">Role And Permission</div>
-          </a>
-        </li>
-        <li class="menu-item {{ str_contains(Route::currentRouteName(), 'admin.admin') ? 'active' : '' }}">
-          <a href="{{ route('admin.admin.index') }}" class="menu-link">
-            <div data-i18n="Without navbar">Admin</div>
-          </a>
-        </li>
-        <li class="menu-item {{ str_contains(Route::currentRouteName(), 'admin.operator') ? 'active' : '' }}">
-          <a href="{{ route('admin.operator.index') }}" class="menu-link">
-            <div data-i18n="Without navbar">Operator</div>
-          </a>
-        </li>
-        <li class="menu-item {{ str_contains(Route::currentRouteName(), 'admin.process-owner') ? 'active' : '' }}">
-          <a href="{{ route('admin.process-owner.index') }}" class="menu-link">
-            <div data-i18n="Without navbar">Process Owner</div>
-          </a>
-        </li>
-      </ul>
-    </li>
     @if(auth()->user()->hasPermission('vehicle-index') || auth()->user()->hasPermission('driver-index') || auth()->user()->hasPermission('category-index') || auth()->user()->hasPermission('division-index'))
       <li class="menu-item {{ str_contains(Route::currentRouteName(), 'admin.vehicle') || str_contains(Route::currentRouteName(), 'admin.driver') || str_contains(Route::currentRouteName(), 'admin.category') ? 'active open' : '' }}">
         <a href="javascript:void(0);" class="menu-link menu-toggle">
@@ -78,6 +50,34 @@
         </ul>
       </li>
     @endif
+    <li class="menu-item {{ str_contains(Route::currentRouteName(), 'admin.admin') || str_contains(Route::currentRouteName(), 'admin.operator') || str_contains(Route::currentRouteName(), 'admin.role') ? 'active open' : '' }}">
+      <a href="javascript:void(0);" class="menu-link menu-toggle">
+        <i class="menu-icon fa-solid fa-user"></i>
+        <div data-i18n="Layouts">Master User</div>
+      </a>
+      <ul class="menu-sub">
+        <li class="menu-item {{ str_contains(Route::currentRouteName(), 'admin.role') ? 'active' : '' }}">
+          <a href="{{ route('admin.role.index') }}" class="menu-link">
+            <div data-i18n="Without navbar">Role And Permission</div>
+          </a>
+        </li>
+        <li class="menu-item {{ str_contains(Route::currentRouteName(), 'admin.admin') ? 'active' : '' }}">
+          <a href="{{ route('admin.admin.index') }}" class="menu-link">
+            <div data-i18n="Without navbar">Admin</div>
+          </a>
+        </li>
+        <li class="menu-item {{ str_contains(Route::currentRouteName(), 'admin.operator') ? 'active' : '' }}">
+          <a href="{{ route('admin.operator.index') }}" class="menu-link">
+            <div data-i18n="Without navbar">Operator</div>
+          </a>
+        </li>
+        <li class="menu-item {{ str_contains(Route::currentRouteName(), 'admin.process-owner') ? 'active' : '' }}">
+          <a href="{{ route('admin.process-owner.index') }}" class="menu-link">
+            <div data-i18n="Without navbar">Process Owner</div>
+          </a>
+        </li>
+      </ul>
+    </li>
     <li class="menu-item {{ str_contains(Route::currentRouteName(), 'admin.ticket') ? 'active open' : '' }}">
       <a href="javascript:void(0);" class="menu-link menu-toggle">
         <i class="menu-icon fa-solid fa-tag"></i>

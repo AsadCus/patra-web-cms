@@ -175,15 +175,11 @@
         minLength: 2,
         select: function (event, ui) {
             var selectedEmail = ui.item.value;
-            var selectedName = ui.item.name;
-            var selectedPhoneNumber = ui.item.phoneNumber;
-            var selectedGender = ui.item.gender;
-
-            $.get('/admin/get-user-by-email', { email: selectedEmail, name: selectedName }, function (data) {
+            $.get('/admin/get-user-by-email', { email: selectedEmail }, function (data) {
                 if (data) {
-                    $('#name').val(selectedName);
-                    $('#phoneNumber').val(selectedPhoneNumber);
-                    $('#gender').val(selectedGender);
+                    $('#name').val(data.name);
+                    $('#phoneNumber').val(data.phone_number);
+                    $('#gender').val(data.gender);
                 }
             });
         }

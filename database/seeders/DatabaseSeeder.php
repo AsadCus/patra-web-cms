@@ -102,18 +102,6 @@ class DatabaseSeeder extends Seeder
             ]);
         }
 
-        $priorities = [
-            'low',
-            'medium',
-            'high',
-        ];
-        
-        foreach ($priorities as $priority) {
-            Priority::create([
-                'name' => $priority,
-            ]);
-        }
-
         $superadminRole = Role::find(1);
 
         foreach ($permissions as $permissionName) {
@@ -134,6 +122,18 @@ class DatabaseSeeder extends Seeder
             'password' => bcrypt(12345678),
             'role_id' => 5,
         ]);
+
+        $priorities = [
+            'low',
+            'medium',
+            'high',
+        ];
+        
+        foreach ($priorities as $priority) {
+            Priority::create([
+                'name' => $priority,
+            ]);
+        }
 
         FileUpload::create([
             'name' => 'driver',
