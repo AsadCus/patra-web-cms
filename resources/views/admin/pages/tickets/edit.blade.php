@@ -78,7 +78,7 @@
           @error('priority_id')<div class="form-text text-danger">{{ $message }}</div>@enderror
         </div>
         <div class="mb-3">
-          <label class="form-label" for="">Range Time <span class="text-danger">*</span></label>
+          <label class="form-label" for="">Target Time <span class="text-danger">*</span></label>
           <input type="datetime-local" class="form-control" name="range_time" value="{{ $ticket->range_time }}">
           @error('range_time')<div class="form-text text-danger">{{ $message }}</div>@enderror
         </div>
@@ -136,13 +136,6 @@
       { id: {{ $attachment->id }}, src: '{{ asset($attachment->file_path) }}', },
     @endforeach
   ];
-
-  $(document).ready(function(){
-    $('.drag-drop-image-uploader').imageUploader({
-      preloaded: preloaded,
-      imagesInputName: 'attachment',
-    });
-  });
 </script>
 <script>
   $('.category').on('change', function() {
@@ -152,24 +145,31 @@
       $('.input-location').show();
     } else {
       $('.input-location').hide();
+      $('.input-location input').val('');
     }
 
     if (selectedOption.data('input-file') === 1) {
       $('.input-file').show();
+      $('.drag-drop-image-uploader').imageUploader({
+        imagesInputName: 'attachment',
+      });
     } else {
       $('.input-file').hide();
+      $('.input-file .drag-drop-image-uploader').html('');
     }
 
     if (selectedOption.data('input-number-plate') === 1) {
       $('.input-number-plate').show();
     } else {
       $('.input-number-plate').hide();
+      $('.input-number-plate select').val('');
     }
 
     if (selectedOption.data('input-driver-code') === 1) {
       $('.input-driver-code').show();
     } else {
       $('.input-driver-code').hide();
+      $('.input-driver-code select').val('');
     }
   });
 

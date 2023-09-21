@@ -22,7 +22,7 @@
           <select class="form-select" name="division_id">
             <option disabled selected>Open this select menu</option>
             @foreach($divisions as $division)
-              <option value="{{ $division->id }}">{{ $division->name }}</option>
+              <option value="{{ $division->id }}">{{ $division->name }} - {{ $division->users->count() }}</option>
             @endforeach
           </select>
           @error('division_id')<div class="form-text text-danger">{{ $message }}</div>@enderror

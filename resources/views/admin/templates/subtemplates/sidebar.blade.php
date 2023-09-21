@@ -140,7 +140,7 @@
         @if(auth()->user()->hasPermission('ticket-reopen'))
         <li class="menu-item {{ in_array(Route::currentRouteName(), ['admin.ticket.reopen']) ? 'active' : '' }}">
           <a href="{{ route('admin.ticket.reopen') }}" class="menu-link">
-            <div data-i18n="Without navbar">Ticket Reopen</div>
+            <div data-i18n="Without navbar">Ticket Re-Open</div>
           </a>
         </li>
         @endif

@@ -317,7 +317,7 @@ class DatabaseSeeder extends Seeder
             ['process', 'ACT3', 'Process', '#FFAB00'],
             ['done', 'ACT4', 'Done', '#696CFF'],
             ['closed', 'ACT5', 'Closed', '#8592A3'],
-            ['reopen', 'ACT6', 'Reopen', '#FF3E1D'],
+            ['reopen', 'ACT6', 'Re-Open', '#FF3E1D'],
         ];
         
         foreach ($activities as $activity) {

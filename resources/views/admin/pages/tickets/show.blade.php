@@ -70,7 +70,7 @@
             <td>{{ $ticket->priority->name }}</td>
           </tr>
           <tr>
-            <td style="width: 25%;">Range Time</td>
+            <td style="width: 25%;">Target Time</td>
             <td>{{ $ticket->range_time }}</td>
           </tr>
           <tr>

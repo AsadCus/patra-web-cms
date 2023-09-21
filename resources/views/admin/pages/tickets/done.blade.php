@@ -17,15 +17,8 @@
   @endif
 
   <div class="card">
-    <div class="card-header d-flex justify-content-between p-3">
-      <div class="col-md-10">
-      </div>
-      <div class="col-md-2">
-        <input type="text" class="form-control" name="name">
-      </div>
-    </div>
-    <div class="table-responsive text-nowrap">
-      <table class="table table-hover">
+    <div class="table-responsive text-nowrap p-4">
+      <table class="table table-borderless row-border hover" id="table">
         <thead>
           <tr>
             <th>No.</th>
@@ -33,11 +26,11 @@
             <th>Ticket Code</th>
             <th>Range time</th>
             <th>Subject</th>
-            <th>Created At</th>
+            <th>Tanggal Dibuat</th>
           </tr>
         </thead>
         <tbody>
-          @forelse($tickets as $ticket)
+          @foreach($tickets as $ticket)
             <tr>
               <td>{{ $tickets->firstItem() + $loop->index }}</td>
               <td>
@@ -46,22 +39,11 @@
               <td>{{ $ticket->ticket_code }}</td>
               <td>{{ $ticket->range_time }}</td>
               <td>{{ $ticket->detailTicket->subject }}</td>
-              <td>{{ $ticket->created_at }}</td>
+              <td>{{ $ticket->created_at->setTimezone('Asia/Jakarta') }}</td>
             </tr>
-          @empty
-            <tr>
-              <td class="text-center" colspan="6">No records found</td>
-            </tr>
-          @endforelse
+          @endforeach
         </tbody>
       </table>
-    </div>
-    <div class="card-footer p-3">
-      @if($tickets->hasPages())
-        {{ $tickets->links('pagination::bootstrap-4') }}
-      @else
-        <div class="text-end">No more records</div>
-      @endif
     </div>
   </div>
 </div>

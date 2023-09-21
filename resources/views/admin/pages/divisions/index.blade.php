@@ -2,7 +2,7 @@
 @section('title')
 @section('content')
 <div class="container-xxl flex-grow-1 container-p-y">
-  <h4 class="fw-bold py-3 mb-4">Division</h4>
+  <h4 class="fw-bold py-3 mb-4">Division <a href="{{ route('admin.division.create') }}" class="btn btn-primary float-end">Add <i class="fa-solid fa-plus"></i></a></h4>
 
   @if(Session::get('success'))
     <div class="alert alert-primary" role="alert">

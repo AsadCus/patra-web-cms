@@ -76,7 +76,7 @@
             @error('priority_id')<div class="form-text text-danger">{{ $message }}</div>@enderror
           </div>
           <div class="mb-3">
-            <label class="form-label" for="">Range Time <span class="text-danger">*</span></label>
+            <label class="form-label" for="">Target Time <span class="text-danger">*</span></label>
             <input type="datetime-local" class="form-control" name="range_time">
             @error('range_time')<div class="form-text text-danger">{{ $message }}</div>@enderror
           </div>
@@ -94,6 +94,20 @@
             <label class="form-label" for="">Location <span class="text-danger">*</span></label>
             <input type="text" class="form-control" name="location">
             @error('location')<div class="form-text text-danger">{{ $message }}</div>@enderror
+          </div>
+          <div class="row g-2 mb-3 input-number-plate" style="display: none;">
+            <div class="col-md-4">
+              <label class="form-label" for="">Provinsi <span class="text-danger">*</span></label>
+              <select class="form-select" id="provinsi" name="provinsi"><option disabled selected>Open this select menu</option></select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label" for="">Kabupaten/Kota <span class="text-danger">*</span></label>
+              <select class="form-select" id="kabupaten" name="kabupaten"><option disabled selected>Open this select menu</option></select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label" for="">Kecamatan <span class="text-danger">*</span></label>
+              <select class="form-select" id="kecamatan" name="kecamatan"><option disabled selected>Open this select menu</option></select>
+            </div>
           </div>
           <div class="mb-3 input-file" style="display: none;">
             <label class="form-label" for="">Attachment <span class="text-danger">*</span></label>
@@ -128,13 +142,6 @@
 </div>
 @endsection
 @push('scripts')
-<script type="text/javascript">
-  $(document).ready(function(){
-    $('.drag-drop-image-uploader').imageUploader({
-      imagesInputName: 'attachment',
-    });
-  });
-</script>
 <script>
   $('.category').on('change', function() {
     var selectedOption = $(this).find('option:selected');
@@ -143,24 +150,31 @@
       $('.input-location').show();
     } else {
       $('.input-location').hide();
+      $('.input-location input').val('');
     }
 
     if (selectedOption.data('input-file') === 1) {
       $('.input-file').show();
+      $('.drag-drop-image-uploader').imageUploader({
+        imagesInputName: 'attachment',
+      });
     } else {
       $('.input-file').hide();
+      $('.input-file .drag-drop-image-uploader').html('');
     }
 
     if (selectedOption.data('input-number-plate') === 1) {
       $('.input-number-plate').show();
     } else {
       $('.input-number-plate').hide();
+      $('.input-number-plate select').val('');
     }
 
     if (selectedOption.data('input-driver-code') === 1) {
       $('.input-driver-code').show();
     } else {
       $('.input-driver-code').hide();
+      $('.input-driver-code select').val('');
     }
   });
 </script>
