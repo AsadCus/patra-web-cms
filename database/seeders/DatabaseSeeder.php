@@ -258,6 +258,7 @@ class DatabaseSeeder extends Seeder
             'email' => 'processowner@gmail.com',
             'password' => bcrypt('par'),
             'role_id' => 4,
+            'division_id' => 1,
         ]);
         
         User::create([
