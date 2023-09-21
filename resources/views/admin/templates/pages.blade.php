@@ -23,6 +23,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@10">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" integrity="sha512-z3gLpd7yknf1YoNbCzqRKc4qyor8gaKU1qmn+CShxbuBusANI9QpRohGBreCFkKxLhei6S9CQXFEbbKuqLg0DA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
     <link rel="stylesheet" href="https://code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.css" />
     @stack('stylesheets')
     <!-- Page CSS -->
     <!-- Helpers -->
@@ -86,6 +87,8 @@
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@10"></script>
     <script src="{{ asset('admin/drag-drop-image-uploader/dist/image-uploader.min.js') }}"></script>
     <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gasparesganga-jquery-loading-overlay@2.1.7/dist/loadingoverlay.min.js"></script>
     @stack('scripts')
 
     <script type="text/javascript">
@@ -113,6 +116,26 @@
           }else if(result.dismiss === Swal.DismissReason.cancel){
             Swal.fire('Cancelled', 'Your action has been cancelled.', 'error');
           }
+        });
+      });
+    </script>
+
+    <script type="text/javascript">
+      $(document).ready( function () {
+        $('#table').DataTable({
+          scrollX: true,
+        });
+      });
+    </script>
+
+    <script type="text/javascript">
+      $(document).ready( function () {
+        $('form').on('submit', function() {
+          $.LoadingOverlay("show");
+
+          setTimeout(function(){
+              $.LoadingOverlay("hide");
+          }, 3000);
         });
       });
     </script>

@@ -56,7 +56,14 @@ class TicketController extends Controller
     }
 
     public function index(){
-        $tickets = Ticket::where('status', 1)->latest()->paginate(10);
+        $user = auth()->user();
+        if ($user->role_id == 4) {
+            $tickets = Ticket::whereHas('ticketHistories', function ($query) use ($user) {
+                $query->where('user_id', $user->id)->where('status', 1);
+            })->latest()->paginate(10);
+        } else {
+            $tickets = Ticket::latest()->paginate(10);
+        }
         return view('admin.pages.tickets.index', compact(
             'tickets',
         ));
@@ -208,14 +215,15 @@ class TicketController extends Controller
 
             $ticket = Ticket::create($array);
     
-            if ($request->has('attachment')) {
-                $array2 = [
-                    'name' => 'ticket',
-                    'table_ref' => 'detail_tickets',
-                    'pk_ref' => 'id',
-                ];
+            $array2 = [
+                'name' => 'ticket',
+                'table_ref' => 'detail_tickets',
+                'pk_ref' => 'id',
+            ];
+        
+            $fileUpload = FileUpload::create($array2);
             
-                $fileUpload = FileUpload::create($array2);
+            if ($request->has('attachment')) {
             
                 foreach ($request->file('attachment') as $attachment) {
                     $originalFileName = $attachment->getClientOriginalName();

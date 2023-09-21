@@ -7,7 +7,7 @@
     @if(auth()->user()->hasPermission('dashboard'))
     <li class="menu-item {{ str_contains(Route::currentRouteName(), 'admin.dashboard') ? 'active' : '' }}">
       <a href="{{ route('admin.dashboard') }}" class="menu-link">
-        <i class="menu-icon fa-solid fa-database"></i>
+        <i class="menu-icon fa-solid fa-dashboard"></i>
         <div data-i18n="Analytics">Dashboard</div>
       </a>
     </li>
@@ -15,7 +15,7 @@
     @if(auth()->user()->hasPermission('vehicle-index') || auth()->user()->hasPermission('driver-index') || auth()->user()->hasPermission('category-index') || auth()->user()->hasPermission('division-index'))
       <li class="menu-item {{ str_contains(Route::currentRouteName(), 'admin.vehicle') || str_contains(Route::currentRouteName(), 'admin.driver') || str_contains(Route::currentRouteName(), 'admin.category') ? 'active open' : '' }}">
         <a href="javascript:void(0);" class="menu-link menu-toggle">
-          <i class="menu-icon fa-solid fa-star"></i>
+          <i class="menu-icon fa-solid fa-database"></i>
           <div data-i18n="Layouts">Master Data</div>
         </a>
         <ul class="menu-sub">
@@ -53,7 +53,7 @@
     @if(auth()->user()->hasPermission('role-index') || auth()->user()->hasPermission('admin-index') || auth()->user()->hasPermission('operator-index') || auth()->user()->hasPermission('process-owner-index'))
     <li class="menu-item {{ str_contains(Route::currentRouteName(), 'admin.admin') || str_contains(Route::currentRouteName(), 'admin.operator') || str_contains(Route::currentRouteName(), 'admin.role') ? 'active open' : '' }}">
       <a href="javascript:void(0);" class="menu-link menu-toggle">
-        <i class="menu-icon fa-solid fa-user"></i>
+        <i class="menu-icon fa-solid fa-users"></i>
         <div data-i18n="Layouts">Master User</div>
       </a>
       <ul class="menu-sub">
@@ -91,7 +91,7 @@
     @if(auth()->user()->hasPermission('ticket-index') || auth()->user()->hasPermission('ticket-open') || auth()->user()->hasPermission('ticket-forwarding') || auth()->user()->hasPermission('ticket-process') || auth()->user()->hasPermission('ticket-done') || auth()->user()->hasPermission('ticket-closed') || auth()->user()->hasPermission('ticket-reopen'))
     <li class="menu-item {{ str_contains(Route::currentRouteName(), 'admin.ticket') ? 'active open' : '' }}">
       <a href="javascript:void(0);" class="menu-link menu-toggle">
-        <i class="menu-icon fa-solid fa-tag"></i>
+        <i class="menu-icon fa-solid fa-tags"></i>
         <div data-i18n="Layouts">Ticket</div>
       </a>
       <ul class="menu-sub">

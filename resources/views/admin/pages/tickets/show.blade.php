@@ -138,7 +138,7 @@
 
   <div class="card">
     <div class="card-header d-flex justify-content-between align-items-center">
-      <h5 class="mb-0">Forwarding</h5>
+      <h5 class="mb-0">Action : Forwarding</h5>
     </div>
     <div class="card-body">
       <form action="{{ route('admin.ticket.post-forwarding', $ticket->id) }}" method="POST" enctype="multipart/form-data">

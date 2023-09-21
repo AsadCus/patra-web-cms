@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('activities', function (Blueprint $table) {
             $table->id();
             $table->string('name');
-            $table->string('activity_code');
+            $table->string('activity_code')->unique();
             $table->string('public_name');
             $table->string('color');
             $table->timestamps();
