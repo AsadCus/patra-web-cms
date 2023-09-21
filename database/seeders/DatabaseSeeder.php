@@ -11,6 +11,7 @@ use App\Models\Activity;
 use App\Models\Category;
 use App\Models\Priority;
 use App\Models\Attachment;
+use App\Models\Division;
 use App\Models\FileUpload;
 use App\Models\Permission;
 use Illuminate\Database\Seeder;
@@ -23,17 +24,17 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $roles = [
-            ['Superadmin', 'Lorem ipsum dolor sit amet consectetur'],
-            ['Admin', 'Lorem ipsum dolor sit amet consectetur'],
-            ['Operator', 'Lorem ipsum dolor sit amet consectetur'],
-            ['Process Owner', 'Lorem ipsum dolor sit amet consectetur'],
-            ['Driver', 'Lorem ipsum dolor sit amet consectetur'],
+            'Superadmin',
+            'Admin',
+            'Operator',
+            'Process Owner',
+            'Driver',
         ];
         
         foreach ($roles as $role) {
             Role::create([
-                'name' => $role[0],
-                'desc' => $role[1],
+                'name' => $role,
+                'desc' => 'Lorem ipsum dolor sit amet consectetur',
             ]);
         }
 
@@ -336,5 +337,19 @@ class DatabaseSeeder extends Seeder
             'input_number_plate' => '1',
             'input_driver_code' => '1',
         ]);
+
+        $divisions = [
+            'GA',
+            'HRD',
+            'Accounting',
+            'Operasional Bisnis',
+        ];
+        
+        foreach ($divisions as $division) {
+            Division::create([
+                'name' => $division,
+                'desc' => 'Lorem ipsum dolor sit amet consectetur',
+            ]);
+        }
     }
 }

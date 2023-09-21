@@ -17,14 +17,6 @@
   @endif
 
   <div class="card">
-    {{-- <div class="card-header d-flex justify-content-between p-3">
-      <div class="col-md-10">
-        <a href="{{ route('admin.driver.create') }}" class="btn btn-icon btn-primary"><i class="fa-solid fa-plus"></i></a>
-      </div>
-      <div class="col-md-2">
-        <input type="text" class="form-control" name="name">
-      </div>
-    </div> --}}
     <div class="table-responsive text-nowrap p-4">
       <table class="table table-borderless row-border hover" id="table">
         <thead>

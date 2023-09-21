@@ -17,27 +17,19 @@
   @endif
 
   <div class="card">
-    <div class="card-header d-flex justify-content-between p-3">
-      <div class="col-md-10">
-        <a href="{{ route('admin.division.create') }}" class="btn btn-icon btn-primary"><i class="fa-solid fa-plus"></i></a>
-      </div>
-      <div class="col-md-2">
-        <input type="text" class="form-control" name="name">
-      </div>
-    </div>
-    <div class="table-responsive text-nowrap">
-      <table class="table table-hover">
+    <div class="table-responsive text-nowrap p-4">
+      <table class="table table-borderless row-border hover" id="table">
         <thead>
           <tr>
             <th>No.</th>
             <th>Actions</th>
             <th>Name</th>
             <th>Desc</th>
-            <th>Created At</th>
+            <th>Tanggal Dibuat</th>
           </tr>
         </thead>
         <tbody>
-          @forelse($divisions as $division)
+          @foreach($divisions as $division)
             <tr>
               <td>{{ $divisions->firstItem() + $loop->index }}</td>
               <td>
@@ -51,22 +43,11 @@
               </td>
               <td>{{ $division->name }}</td>
               <td>{{ $division->desc }}</td>
-              <td>{{ $division->created_at }}</td>
+              <td>{{ $driver->created_at->setTimezone('Asia/Jakarta') }}</td>
             </tr>
-          @empty
-            <tr>
-              <td class="text-center" colspan="5">No records found</td>
-            </tr>
-          @endforelse
+          @endforeach
         </tbody>
       </table>
-    </div>
-    <div class="card-footer p-3">
-      @if($divisions->hasPages())
-        {{ $divisions->links('pagination::bootstrap-4') }}
-      @else
-        <div class="text-end">No more records</div>
-      @endif
     </div>
   </div>
 </div>
