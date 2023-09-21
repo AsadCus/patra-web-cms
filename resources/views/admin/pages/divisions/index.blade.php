@@ -43,7 +43,7 @@
               </td>
               <td>{{ $division->name }}</td>
               <td>{{ $division->desc }}</td>
-              <td>{{ $driver->created_at->setTimezone('Asia/Jakarta') }}</td>
+              <td>{{ $division->created_at->setTimezone('Asia/Jakarta') }}</td>
             </tr>
           @endforeach
         </tbody>
