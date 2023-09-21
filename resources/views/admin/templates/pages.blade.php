@@ -35,6 +35,14 @@
     ::-webkit-resizer{
       display: none;
     }
+    #map {
+      height: 100%;
+    }
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+    }
   </style>
   </head>
   <body>
@@ -89,6 +97,8 @@
     <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.js"></script>
     <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/gasparesganga-jquery-loading-overlay@2.1.7/dist/loadingoverlay.min.js"></script>
+    <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyBoIAb25f1-LUjLVkl6hRl8S_iBeaAEmxU&callback=initMap&libraries=places&v=weekly" defer></script>
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=default"></script>
     @stack('scripts')
 
     <script type="text/javascript">
@@ -136,6 +146,136 @@
           }, 3000);
         });
       });
+    </script>
+    
+    <script type="text/javascript">
+    let provinceName, cityName, districtName, subdistrictName
+      $(document).ready(function () {
+        $('#province').on('change', function () {
+            var provinceId = $(this).val();
+            provinceName = $(this).children("option:selected").text();
+            console.log(provinceName)
+            if (provinceId) {
+                $.ajax({
+                    url: '/admin/get-cities',
+                    type: 'GET',
+                    data: { province_id: provinceId },
+                    success: function (data) {
+                        $('#city').empty();
+                        $('#city').append('<option value="">Open this select menu</option>');
+                        $.each(data, function (key, value) {
+                            $('#city').append('<option value="' + value.city_id + '">' + value.city_name + '</option>');
+                        });
+                    }
+                });
+                initMap();
+            } else {
+                $('#city').empty();
+                $('#district').empty();
+            }
+        });
+
+        $('#city').on('change', function () {
+            var cityId = $(this).val();
+            cityName = $(this).children("option:selected").text();
+            console.log(cityName)
+            if (cityId) {
+                $.ajax({
+                    url: '/admin/get-districts',
+                    type: 'GET',
+                    data: { city_id: cityId },
+                    success: function (data) {
+                        $('#district').empty();
+                        $('#district').append('<option value="">Open this select menu</option>');
+                        $.each(data, function (key, value) {
+                            $('#district').append('<option value="' + value.dis_id + '">' + value.dis_name + '</option>');
+                        });
+                    }
+                });
+                initMap();
+            } else {
+                $('#district').empty();
+            }
+        });
+
+        $('#district').on('change', function () {
+            var districtId = $(this).val();
+            districtName = $(this).children("option:selected").text();
+            console.log(districtName)
+            if (districtId) {
+                $.ajax({
+                    url: '/admin/get-subdistricts',
+                    type: 'GET',
+                    data: { district_id: districtId },
+                    success: function (data) {
+                        $('#subdistrict').empty();
+                        $('#subdistrict').append('<option value="">Open this select menu</option>');
+                        $.each(data, function (key, value) {
+                            $('#subdistrict').append('<option value="' + value.subdis_id + '">' + value.subdis_name + '</option>');
+                        });
+                    }
+                });
+                initMap();
+            } else {
+                $('#subdistrict').empty();
+                $('#district').empty();
+            }
+        });
+
+        $('#subdistrict').on('change', function () {
+            var subdistrictId = $(this).val();
+            subdistrictName = $(this).children("option:selected").text();
+            console.log(subdistrictName);
+            initMap();
+        });
+      });
+      
+      function initMap() {
+        let myLatlng ;
+        const map = new google.maps.Map(document.getElementById("map"), {
+          zoom: 15,
+          center: myLatlng,
+        });
+        
+        let requestQuery = subdistrictName + ', ' + districtName + ', ' + cityName + ', ' + provinceName
+        let request = {
+          query: requestQuery,
+          fields: ["name", "geometry"],
+        };
+      
+        service = new google.maps.places.PlacesService(map);
+        service.findPlaceFromQuery(request, (results, status) => {
+          console.log(results);
+        if (status === google.maps.places.PlacesServiceStatus.OK && results) {
+            map.setCenter(results[0].geometry.location);
+          }
+        });
+        let infoWindow = new google.maps.InfoWindow({
+          content: "Click the map to get Lat/Lng!",
+          position: myLatlng,
+        });
+      
+        infoWindow.open(map);
+        map.addListener("click", (mapsMouseEvent) => {
+          infoWindow.close();
+          infoWindow = new google.maps.InfoWindow({
+            position: mapsMouseEvent.latLng,
+            disableAutoPan: true,
+          });
+          infoWindow.setContent(
+            JSON.stringify(mapsMouseEvent.latLng.toJSON(), null, 2),
+          );
+          infoWindow.open(map);
+
+          const locationInput = document.querySelector('input[name="location"]');
+          locationInput.value = mapsMouseEvent.latLng.lat() + ', ' + mapsMouseEvent.latLng.lng();
+        });
+      }
+      
+      window.initMap = initMap;
+    </script>
+
+    <script type="text/javascript">
     </script>
   </body>
 </html>

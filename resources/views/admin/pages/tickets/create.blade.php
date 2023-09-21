@@ -90,24 +90,36 @@
             <textarea class="form-control" name="content" rows="3"></textarea>
             @error('content')<div class="form-text text-danger">{{ $message }}</div>@enderror
           </div>
-          <div class="mb-3 input-location" style="display: none;">
-            <label class="form-label" for="">Location <span class="text-danger">*</span></label>
-            <input type="text" class="form-control" name="location">
-            @error('location')<div class="form-text text-danger">{{ $message }}</div>@enderror
-          </div>
-          <div class="row g-2 mb-3 input-number-plate" style="display: none;">
-            <div class="col-md-4">
+          <input type="hidden" class="form-control" name="location">
+          <div class="row g-2 mb-3 input-location" style="display: none;">
+            <div class="col-md-3">
               <label class="form-label" for="">Provinsi <span class="text-danger">*</span></label>
-              <select class="form-select" id="provinsi" name="provinsi"><option disabled selected>Open this select menu</option></select>
+              <select class="form-select" id="province" name="province">
+                <option disabled selected>Open this select menu</option>
+                @foreach ($provinces as $province)
+                  <option value="{{ $province->prov_id }}">{{ $province->prov_name }}</option>
+                @endforeach
+              </select>
             </div>
-            <div class="col-md-4">
+            <div class="col-md-3">
               <label class="form-label" for="">Kabupaten/Kota <span class="text-danger">*</span></label>
-              <select class="form-select" id="kabupaten" name="kabupaten"><option disabled selected>Open this select menu</option></select>
+              <select class="form-select" id="city" name="city">
+                <option disabled selected value="">Open this select menu</option>
+              </select>
             </div>
-            <div class="col-md-4">
+            <div class="col-md-3">
               <label class="form-label" for="">Kecamatan <span class="text-danger">*</span></label>
-              <select class="form-select" id="kecamatan" name="kecamatan"><option disabled selected>Open this select menu</option></select>
+              <select class="form-select" id="district" name="district">
+                <option disabled selected value="">Open this select menu</option>
+              </select>
             </div>
+            <div class="col-md-3">
+              <label class="form-label" for="">Kelurahan <span class="text-danger">*</span></label>
+              <select class="form-select" id="subdistrict" name="subdistrict">
+                <option disabled selected value="">Open this select menu</option>
+              </select>
+            </div>
+            <div id="map" style="height: 400px; width: 100%;"></div>
           </div>
           <div class="mb-3 input-file" style="display: none;">
             <label class="form-label" for="">Attachment <span class="text-danger">*</span></label>
@@ -160,7 +172,7 @@
       });
     } else {
       $('.input-file').hide();
-      $('.input-file .drag-drop-image-uploader').html('');
+      $('.input-file .drag-drop-image-uploader').empty();
     }
 
     if (selectedOption.data('input-number-plate') === 1) {

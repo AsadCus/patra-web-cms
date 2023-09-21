@@ -22,11 +22,11 @@
         <thead>
           <tr>
             <th>No.</th>
+            <th>Activity</th>
             <th>Actions</th>
             <th>Ticket Code</th>
-            <th>Range time</th>
+            <th>Target time</th>
             <th>Subject</th>
-            <th>Activity</th>
             <th>Tanggal Dibuat</th>
           </tr>
         </thead>
@@ -34,6 +34,21 @@
           @foreach($tickets as $ticket)
             <tr>
               <td>{{ $tickets->firstItem() + $loop->index }}</td>
+              <td>
+                @if($ticket->ticketHistories->where('activity_id', 1)->where('status', 1)->last())
+                  <span class="badge bg-success">Open</span>
+                @elseif($ticket->ticketHistories->where('activity_id', 2)->where('status', 1)->last())
+                  <span class="badge bg-info">Forwarding</span>
+                @elseif($ticket->ticketHistories->where('activity_id', 3)->where('status', 1)->last())
+                  <span class="badge bg-warning">Process</span>
+                @elseif($ticket->ticketHistories->where('activity_id', 4)->where('status', 1)->last())
+                  <span class="badge bg-warning">Done</span>
+                @elseif($ticket->ticketHistories->where('activity_id', 5)->where('status', 1)->last())
+                  <span class="badge bg-warning">Closed</span>
+                @elseif($ticket->ticketHistories->where('activity_id', 6)->where('status', 1)->last())
+                  <span class="badge bg-warning">Re-Open</span>
+                @endif
+              </td>
               <td>
                 @if($ticket->ticketHistories->where('activity_id', 1)->where('status', 1)->last())
                   <form action="{{ route('admin.ticket.destroy', $ticket->id) }}" method="POST">
@@ -51,21 +66,6 @@
               <td>{{ $ticket->ticket_code }}</td>
               <td>{{ $ticket->range_time }}</td>
               <td>{{ $ticket->detailTicket->subject }}</td>
-              <td>
-                @if($ticket->ticketHistories->where('activity_id', 1)->where('status', 1)->last())
-                  <span class="badge bg-success">Open</span>
-                @elseif($ticket->ticketHistories->where('activity_id', 2)->where('status', 1)->last())
-                  <span class="badge bg-info">Forwarding</span>
-                @elseif($ticket->ticketHistories->where('activity_id', 3)->where('status', 1)->last())
-                  <span class="badge bg-warning">Process</span>
-                @elseif($ticket->ticketHistories->where('activity_id', 4)->where('status', 1)->last())
-                  <span class="badge bg-warning">Done</span>
-                @elseif($ticket->ticketHistories->where('activity_id', 5)->where('status', 1)->last())
-                  <span class="badge bg-warning">Closed</span>
-                @elseif($ticket->ticketHistories->where('activity_id', 6)->where('status', 1)->last())
-                  <span class="badge bg-warning">Re-Open</span>
-                @endif
-              </td>
               <td>{{ $ticket->created_at->setTimezone('Asia/Jakarta') }}</td>
             </tr>
           @endforeach

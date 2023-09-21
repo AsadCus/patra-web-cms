@@ -12,6 +12,7 @@ use App\Models\Priority;
 use App\Models\Attachment;
 use App\Models\FileUpload;
 use App\Models\DetailTicket;
+use App\Models\Province;
 use Illuminate\Http\Request;
 use App\Models\TicketHistory;
 use Illuminate\Support\Facades\Auth;
@@ -166,11 +167,13 @@ class TicketController extends Controller
         $priorities = Priority::all();
         $vehicles = Vehicle::where('status', 1)->get();
         $drivers = Driver::where('status', 1)->get();
+        $provinces = Province::all();
         return view('admin.pages.tickets.create', compact(
             'categories',
             'priorities',
             'vehicles',
             'drivers',
+            'provinces',
         ));
     }
 

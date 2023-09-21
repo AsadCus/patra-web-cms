@@ -33,17 +33,17 @@
             </a>
           </li>
           @endif
-          @if(auth()->user()->hasPermission('category-index'))
-          <li class="menu-item {{ str_contains(Route::currentRouteName(), 'admin.category') ? 'active' : '' }}">
-            <a href="{{ route('admin.category.index') }}" class="menu-link">
-              <div data-i18n="Without navbar">Kategori Tiket</div>
-            </a>
-          </li>
-          @endif
           @if(auth()->user()->hasPermission('division-index'))
           <li class="menu-item {{ str_contains(Route::currentRouteName(), 'admin.division') ? 'active' : '' }}">
             <a href="{{ route('admin.division.index') }}" class="menu-link">
               <div data-i18n="Without navbar">Division</div>
+            </a>
+          </li>
+          @endif
+          @if(auth()->user()->hasPermission('category-index'))
+          <li class="menu-item {{ str_contains(Route::currentRouteName(), 'admin.category') ? 'active' : '' }}">
+            <a href="{{ route('admin.category.index') }}" class="menu-link">
+              <div data-i18n="Without navbar">Kategori Tiket</div>
             </a>
           </li>
           @endif

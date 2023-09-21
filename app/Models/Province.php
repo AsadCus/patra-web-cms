@@ -2,8 +2,9 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
+use App\Models\City;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class Province extends Model
 {
@@ -14,4 +15,9 @@ class Province extends Model
     protected $primaryKey = 'id';
 
     protected $guarded = [];
+
+    public function cities()
+    {
+        return $this->hasMany(City::class, 'prov_id');
+    }
 }
