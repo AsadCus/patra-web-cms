@@ -90,8 +90,8 @@
             <textarea class="form-control" name="content" rows="3"></textarea>
             @error('content')<div class="form-text text-danger">{{ $message }}</div>@enderror
           </div>
-          <input type="hidden" class="form-control" name="location">
           <div class="row g-2 mb-3 input-location" style="display: none;">
+            <input type="hidden" class="form-control" name="location">
             <div class="col-md-3">
               <label class="form-label" for="">Provinsi <span class="text-danger">*</span></label>
               <select class="form-select" id="province" name="province">
