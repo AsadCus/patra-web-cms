@@ -84,7 +84,9 @@
           @if($ticket->detailTicket->location)
             <tr>
               <td>Location</td>
-              <td>{{ $ticket->detailTicket->location }}</td>
+              <td>
+                <div id="map2" style="height: 400px; width: 100%;"></div>
+              </td>
             </tr>
           @endif
           @if($ticket->detailTicket->fileUpload)
@@ -116,10 +118,12 @@
                 <tbody>
                   @foreach($ticket->ticketHistories as $ticketHistory)
                     <tr>
-                      <td class="@if($ticketHistory->status == 1) bg-primary text-white @endif">
-                        <div>{{ $ticketHistory->user->name }}</div>
+                      <td class="{{ $ticketHistory->status == 1 ? 'bg-primary text-white' : '' }}">
+                        @if($ticketHistory->user)
+                          <div>{{ $ticketHistory->user->name }}</div>
+                        @endif
                         <div>{{ $ticketHistory->activity->name }}</div>
-                        <div>{{ $ticketHistory->time_in }}@if($ticketHistory->time_out) - {{ $ticketHistory->time_in }}@endif</div>
+                        <div>{{ $ticketHistory->time_in }}@if($ticketHistory->time_out) - {{ $ticketHistory->time_out }}@endif</div>
                       </td>
                     </tr>
                   @endforeach
@@ -136,32 +140,103 @@
     </div>
   </div>
 
-  <div class="card">
-    <div class="card-header d-flex justify-content-between align-items-center">
-      <h5 class="mb-0">Action : Forwarding</h5>
-    </div>
-    <div class="card-body">
-      <form action="{{ route('admin.ticket.post-forwarding', $ticket->id) }}" method="POST" enctype="multipart/form-data">
-        @csrf
-        <div class="mb-3">
-          <label class="form-label" for="">Process Owner <span class="text-danger">*</span></label>
-          <select class="form-select" name="user_id">
-            <option disabled selected>Open this select menu</option>
-            @foreach($processOwners as $processOwner)
-              <option value="{{ $processOwner->id }}">{{ $processOwner->name }}</option>
-            @endforeach
-          </select>
-          @error('user_id')<div class="form-text text-danger">{{ $message }}</div>@enderror
+  @if($ticket->ticketHistories->last()->activity_id == 1 || $ticket->ticketHistories->last()->activity_id == 2)
+    <div class="card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <div class="form-check form-switch mb-2">
+          <input class="form-check-input action" type="checkbox" id="flexSwitchCheckChecked">
+          <label class="form-check-label" for="flexSwitchCheckChecked">Forwarding</label>
         </div>
-        <div class="mb-3">
-          <label class="form-label" for="">Desc</label>
-          <textarea class="form-control" name="desc" rows="3"></textarea>
-          @error('desc')<div class="form-text text-danger">{{ $message }}</div>@enderror
-        </div>
-        <a href="{{ route('admin.ticket.index') }}" class="btn btn-secondary">Cancel</a>
-        <button type="submit" class="btn btn-primary">Submit</button>
-      </form>
+      </div>
+      <div class="card-body">
+        <form action="{{ route('admin.ticket.post-forwarding', $ticket->id) }}" method="POST" enctype="multipart/form-data">
+          @csrf
+          <div class="tidak-forwarding">
+            <div class="mb-3">
+              <label class="form-label" for="">Notes</label>
+              <textarea class="form-control" name="notes" rows="3"></textarea>
+              @error('notes')<div class="form-text text-danger">{{ $message }}</div>@enderror
+            </div>
+          </div>
+          <div class="forwarding">
+            <div class="mb-3">
+              <label class="form-label" for="">Process Owner <span class="text-danger">*</span></label>
+              <select class="form-select" name="user_id">
+                <option disabled selected>Open this select menu</option>
+                @php
+                  $mergedOptions = array_merge($divisions->toArray(), $processOwners->toArray());
+                  shuffle($mergedOptions);
+                @endphp
+
+                @foreach($mergedOptions as $option)
+                  <option value="{{ $option['id'] }}">{{ $option['name'] }}</option>
+                @endforeach
+              </select>
+              @error('user_id')<div class="form-text text-danger">{{ $message }}</div>@enderror
+            </div>
+            <div class="mb-3">
+              <label class="form-label" for="">Desc</label>
+              <textarea class="form-control" name="desc" rows="3"></textarea>
+              @error('desc')<div class="form-text text-danger">{{ $message }}</div>@enderror
+            </div>
+          </div>
+          <a href="{{ route('admin.ticket.index') }}" class="btn btn-secondary">Cancel</a>
+          <button type="submit" class="btn btn-primary">Submit</button>
+        </form>
+      </div>
     </div>
-  </div>
+  @endif
 </div>
 @endsection
+@push('scripts')
+<script>
+  $(document).ready(function () {
+  var forwardingTextarea = $('.forwarding textarea');
+  var forwardingSelect = $('.forwarding select');
+  var tidakForwardingTextarea = $('.tidak-forwarding textarea');
+
+  $('.tidak-forwarding').show();
+  $('.forwarding').hide();
+  tidakForwardingTextarea.val('');
+
+  $('.action').change(function () {
+    if ($('.action').is(':checked')) {
+      $('.forwarding').show();
+      $('.tidak-forwarding').hide();
+      tidakForwardingTextarea.val('');
+      forwardingSelect.val('');
+      forwardingTextarea.val('');
+    } else {
+      $('.tidak-forwarding').show();
+      $('.forwarding').hide();
+      forwardingTextarea.val('');
+      forwardingSelect.val('');
+    }
+  });
+});
+</script>
+<script type="text/javascript">
+  var map;
+  
+  function initMap() {
+    var locationString = "{{ $ticket->detailTicket->location }}";
+    var locationArray = locationString.split(',');
+
+    var latitude = parseFloat(locationArray[0]);
+    var longitude = parseFloat(locationArray[1]);
+    
+    var myLatLng = {lat: latitude, lng: longitude};
+    
+    map = new google.maps.Map(document.getElementById('map2'), {
+      center: myLatLng,
+      zoom: 14
+    });
+        
+    var marker = new google.maps.Marker({
+      position: myLatLng,
+      map: map,
+      title: latitude + ', ' + longitude 
+    });			
+  }
+  </script>
+@endpush

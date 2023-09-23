@@ -64,7 +64,7 @@
 <script type="text/javascript">
   let preloaded = [
     @foreach($vehicle->fileUpload->attachments as $attachment)
-      { id: {{ $attachment->id }}, src: '{{ asset($attachment->file_path) }}', },
+      { id: {{ $attachment->id }}, src: '{{ asset($attachment->file_path . '/' . $attachment->file_hash) }}', },
     @endforeach
   ];
 

@@ -36,17 +36,17 @@
               <td>{{ $tickets->firstItem() + $loop->index }}</td>
               <td>
                 @if($ticket->ticketHistories->where('activity_id', 1)->where('status', 1)->last())
-                  <span class="badge bg-success">Open</span>
+                  <span class="badge bg-primary">Open</span>
                 @elseif($ticket->ticketHistories->where('activity_id', 2)->where('status', 1)->last())
                   <span class="badge bg-info">Forwarding</span>
                 @elseif($ticket->ticketHistories->where('activity_id', 3)->where('status', 1)->last())
                   <span class="badge bg-warning">Process</span>
                 @elseif($ticket->ticketHistories->where('activity_id', 4)->where('status', 1)->last())
-                  <span class="badge bg-warning">Done</span>
+                  <span class="badge bg-success">Done</span>
                 @elseif($ticket->ticketHistories->where('activity_id', 5)->where('status', 1)->last())
-                  <span class="badge bg-warning">Closed</span>
+                  <span class="badge bg-secondary">Closed</span>
                 @elseif($ticket->ticketHistories->where('activity_id', 6)->where('status', 1)->last())
-                  <span class="badge bg-warning">Re-Open</span>
+                  <span class="badge bg-danger">Re-Open</span>
                 @endif
               </td>
               <td>

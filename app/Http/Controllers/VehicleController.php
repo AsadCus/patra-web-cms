@@ -111,7 +111,8 @@ class VehicleController extends Controller
 
     public function update(Request $request, $id){
         try {
-            $vehicle = Vehicle::find($id);
+            $vehicle = Vehicle::with('fileUpload', 'fileUpload.attachments')->find($id);
+            // dd($vehicle->fileUpload);
 
             $request->validate([
                 'name' => 'required',
@@ -130,6 +131,44 @@ class VehicleController extends Controller
                 'brand' => $request['brand'],
                 'number_plate' => $request['number_plate'],
             ];
+
+            // check if has attachment file
+            if ($request->has('preloaded')) {
+                // Get the 'preloaded' array from the request
+                $preloadedArray = $request->input('preloaded');
+            
+                // Assuming 'preloaded' is an array related to $vehicle
+                $vehiclePreloadedArray = $vehicle->fileUpload->attachments->pluck('id')->toArray();
+            
+                $divArrays = array_diff($vehiclePreloadedArray, $preloadedArray);
+                foreach($divArrays as $divArray){
+                    Attachment::find($divArray)->update([
+                        'status' => 0,
+                    ]);
+                }
+            }
+
+            if($request->has('attachment')){
+                foreach ($request->file('attachment') as $attachment) {
+                    $originalFileName = $attachment->getClientOriginalName();
+                    
+                    $fileNameWithoutExtension = pathinfo($originalFileName, PATHINFO_FILENAME);
+                    
+                    $fileName = date('YmdHis') . '-' . $originalFileName;
+                    $publicPath = public_path('attachments/vehicles/');
+                    $filePath = url('/attachments/vehicles/');
+                    
+                    $fileHash = hash('sha256', $fileNameWithoutExtension);
+                    $fileExtension = $attachment->getClientOriginalExtension();
+                    $attachment->move($publicPath, $fileHash . '.' . $fileExtension);
+                    Attachment::create([
+                        'file_upload_id' => $vehicle->fileUpload->id,
+                        'file_name' => $fileName,
+                        'file_path' => $filePath,
+                        'file_hash' => $fileHash . '.' . $fileExtension,
+                    ]);
+                }
+            }
 
             $vehicle->update($array);
 
