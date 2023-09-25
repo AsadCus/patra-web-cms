@@ -28,12 +28,26 @@
           @error('email')<div class="form-text text-danger">{{ $message }}</div>@enderror
         </div>
         <div class="mb-3">
+          <label class="form-label" for="">Phone Number <span class="text-danger">*</span></label>
+          <input type="number" class="form-control" name="phone_number">
+          @error('phone_number')<div class="form-text text-danger">{{ $message }}</div>@enderror
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="">Gender <span class="text-danger">*</span></label>
+          <select class="form-select" name="gender">
+            <option disabled selected>Open this select menu</option>
+            <option value="men">Men</option>
+            <option value="women">Women</option>
+          </select>
+          @error('gender')<div class="form-text text-danger">{{ $message }}</div>@enderror
+        </div>
+        <div class="mb-3">
           <label class="form-label" for="">Password <span class="text-danger">*</span></label>
           <input type="text" class="form-control" name="password">
           @error('password')<div class="form-text text-danger">{{ $message }}</div>@enderror
         </div>
         <div class="mb-3">
-          <label class="form-label" for="">Attachment <span class="text-danger">*</span></label>
+          <label class="form-label" for="">Attachment</label>
           <div class="drag-drop-image-uploader"></div>
           @error('attachment')<div class="form-text text-danger">{{ $message }}</div>@enderror
         </div>

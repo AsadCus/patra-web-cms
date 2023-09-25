@@ -29,12 +29,26 @@
           @error('email')<div class="form-text text-danger">{{ $message }}</div>@enderror
         </div>
         <div class="mb-3">
+          <label class="form-label" for="">Phone Number <span class="text-danger">*</span></label>
+          <input type="number" class="form-control" name="phone_number" value="{{ $driver->user->phone_number }}">
+          @error('phone_number')<div class="form-text text-danger">{{ $message }}</div>@enderror
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="">Gender <span class="text-danger">*</span></label>
+          <select class="form-select" name="gender">
+            <option disabled selected>Open this select menu</option>
+            <option value="men" @if($driver->user->gender == 'men')@selected(true)@endif>Men</option>
+            <option value="women" @if($driver->user->gender == 'women')@selected(true)@endif>Women</option>
+          </select>
+          @error('gender')<div class="form-text text-danger">{{ $message }}</div>@enderror
+        </div>
+        <div class="mb-3">
           <label class="form-label" for="">Password</label>
           <input type="text" class="form-control" name="password">
           @error('password')<div class="form-text text-danger">{{ $message }}</div>@enderror
         </div>
         <div class="mb-3">
-          <label class="form-label" for="">Attachment <span class="text-danger">*</span></label>
+          <label class="form-label" for="">Attachment</label>
           <div class="drag-drop-image-uploader mb-3"></div>
           @error('attachment')<div class="form-text text-danger">{{ $message }}</div>@enderror
         </div>
@@ -49,7 +63,7 @@
 <script type="text/javascript">
   let preloaded = [
     @foreach($driver->fileUpload->attachments as $attachment)
-      { id: {{ $attachment->id }}, src: '{{ asset($attachment->file_path) }}', },
+      { id: {{ $attachment->id }}, src: '{{ asset($attachment->file_path . '/' . $attachment->file_hash) }}', },
     @endforeach
   ];
 

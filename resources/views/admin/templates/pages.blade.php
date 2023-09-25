@@ -132,7 +132,9 @@
 
     <script type="text/javascript">
       $(document).ready( function () {
-        $('#table').DataTable();
+        $('#table').DataTable( {
+          scrollX: true,
+        } );
       });
     </script>
 

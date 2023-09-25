@@ -112,7 +112,6 @@ class VehicleController extends Controller
     public function update(Request $request, $id){
         try {
             $vehicle = Vehicle::with('fileUpload', 'fileUpload.attachments')->find($id);
-            // dd($vehicle->fileUpload);
 
             $request->validate([
                 'name' => 'required',
@@ -132,12 +131,9 @@ class VehicleController extends Controller
                 'number_plate' => $request['number_plate'],
             ];
 
-            // check if has attachment file
             if ($request->has('preloaded')) {
-                // Get the 'preloaded' array from the request
                 $preloadedArray = $request->input('preloaded');
             
-                // Assuming 'preloaded' is an array related to $vehicle
                 $vehiclePreloadedArray = $vehicle->fileUpload->attachments->pluck('id')->toArray();
             
                 $divArrays = array_diff($vehiclePreloadedArray, $preloadedArray);

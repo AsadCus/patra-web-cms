@@ -8,22 +8,19 @@
       <h5 class="mb-0">Show</h5>
     </div>
     <div class="card-body">
-      <table class="table table-bordered mb-3">
-        <tbody>
-          <tr>
-            <td>Name</td>
-            <td>{{ $division->name }}</td>
-          </tr>
-          <tr>
-            <td>Desc</td>
-            <td>{{ $division->desc }}</td>
-          </tr>
-          <tr>
-            <td>Created At</td>
-            <td>{{ $division->created_at }}</td>
-          </tr>
-        </tbody>
-      </table>
+      <dl class="row">
+        <dt class="col-sm-3">Name</dt>
+        <dd class="col-sm-9">{{ $division->name }}</dd>
+      
+        <dt class="col-sm-3">Desc</dt>
+        <dd class="col-sm-9">{{ $division->desc }}</dd>
+
+        <dt class="col-sm-3">Created At</dt>
+        <dd class="col-sm-9">{{ $division->created_at }}</dd>
+
+        <dt class="col-sm-3">Updated At</dt>
+        <dd class="col-sm-9">{{ $division->updated_at }}</dd>
+      </dl>
       <a href="{{ route('admin.division.index') }}" class="btn btn-secondary">Cancel</a>
     </div>
   </div>

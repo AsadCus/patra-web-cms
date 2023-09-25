@@ -36,6 +36,8 @@ class DriverController extends Controller
             $request->validate([
                 'name' => 'required',
                 'email' => 'required|email|unique:users,email',
+                'phone_number' => 'required',
+                'gender' => 'required',
                 'password' => 'required',
             ]);
 
@@ -73,6 +75,8 @@ class DriverController extends Controller
                 'name' => $request['name'],
                 'email' => $request['email'],
                 'password' => bcrypt($request['password']),
+                'phone_number' => $request['phone_number'],
+                'gender' => $request['gender'],
                 'role_id' => 5,
             ];
     
@@ -114,17 +118,56 @@ class DriverController extends Controller
 
     public function update(Request $request, $id){
         try {
-            $driver = Driver::find($id);
+            $driver = Driver::with('user', 'fileUpload', 'fileUpload.attachments')->find($id);
 
             $request->validate([
                 'name' => 'required',
                 'email' => 'required|email|unique:users,email,'.$driver->user->id,
+                'phone_number' => 'required',
+                'gender' => 'required',
             ]);
 
             $array = [
                 'name' => $request['name'],
                 'email' => $request['email'],
+                'phone_number' => $request['phone_number'],
+                'gender' => $request['gender'],
             ];
+
+            if ($request->has('preloaded')) {
+                $preloadedArray = $request->input('preloaded');
+            
+                $driverPreloadedArray = $driver->fileUpload->attachments->pluck('id')->toArray();
+            
+                $divArrays = array_diff($driverPreloadedArray, $preloadedArray);
+                foreach($divArrays as $divArray){
+                    Attachment::find($divArray)->update([
+                        'status' => 0,
+                    ]);
+                }
+            }
+
+            if($request->has('attachment')){
+                foreach ($request->file('attachment') as $attachment) {
+                    $originalFileName = $attachment->getClientOriginalName();
+                    
+                    $fileNameWithoutExtension = pathinfo($originalFileName, PATHINFO_FILENAME);
+                    
+                    $fileName = date('YmdHis') . '-' . $originalFileName;
+                    $publicPath = public_path('attachments/drivers/');
+                    $filePath = url('/attachments/drivers/');
+                    
+                    $fileHash = hash('sha256', $fileNameWithoutExtension);
+                    $fileExtension = $attachment->getClientOriginalExtension();
+                    $attachment->move($publicPath, $fileHash . '.' . $fileExtension);
+                    Attachment::create([
+                        'file_upload_id' => $driver->fileUpload->id,
+                        'file_name' => $fileName,
+                        'file_path' => $filePath,
+                        'file_hash' => $fileHash . '.' . $fileExtension,
+                    ]);
+                }
+            }
 
             if($request['password']){
                 $array['password'] = bcrypt($request['password']);

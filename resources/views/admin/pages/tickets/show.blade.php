@@ -140,52 +140,103 @@
     </div>
   </div>
 
-  @if($ticket->ticketHistories->last()->activity_id == 1 || $ticket->ticketHistories->last()->activity_id == 2)
-    <div class="card">
-      <div class="card-header d-flex justify-content-between align-items-center">
-        <div class="form-check form-switch mb-2">
-          <input class="form-check-input action" type="checkbox" id="flexSwitchCheckChecked">
-          <label class="form-check-label" for="flexSwitchCheckChecked">Forwarding</label>
+  <div class="row">
+    <div class="col-md-6">
+      @if (
+        $latestTicketHistory->activity_id == 1 ||
+        $latestTicketHistory->user_id == auth()->id() ||
+        $latestTicketHistory->division_id == auth()->user()->division_id ||
+        in_array(auth()->user()->role_id, [1, 2, 3])
+      )
+        <form action="{{ route('admin.ticket.post-forwarding', $ticket->id) }}" method="POST" enctype="multipart/form-data">
+        @csrf
+          <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+              <h5 class="mb-0">Forwarding</h5>
+              <div class="form-check form-switch mb-2">
+                <input class="form-check-input action" type="checkbox" name="flexSwitchCheckChecked" id="flexSwitchCheckChecked">
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="tidak-forwarding">
+                <div class="mb-3">
+                  <label class="form-label" for="">Notes</label>
+                  <textarea class="form-control" name="notes" rows="3"></textarea>
+                  @error('notes')<div class="form-text text-danger">{{ $message }}</div>@enderror
+                </div>
+              </div>
+              <div class="forwarding">
+                <div class="mb-3">
+                  <label class="form-label" for="">Process Owner <span class="text-danger">*</span></label>
+                  <select class="form-select" name="division_or_user">
+                    <option disabled selected>Open this select menu</option>
+                    @foreach($divisions as $division)
+                        <option value="division_{{ $division->id }}">{{ $division->name }}</option>
+                    @endforeach
+                    @foreach($processOwners as $user)
+                        <option value="user_{{ $user->id }}">{{ $user->name }}</option>
+                    @endforeach
+                  </select>
+                  @error('user_id')<div class="form-text text-danger">{{ $message }}</div>@enderror
+                </div>
+                <div class="mb-3">
+                  <label class="form-label" for="">Notes</label>
+                  <textarea class="form-control" name="notes" rows="3"></textarea>
+                  @error('notes')<div class="form-text text-danger">{{ $message }}</div>@enderror
+                </div>
+              </div>
+              <a href="{{ route('admin.ticket.index') }}" class="btn btn-secondary">Cancel</a>
+              <button type="submit" class="btn btn-primary">Submit</button>
+            </div>
+          </div>
+        </form>
+      @endif
+    </div>
+    <div class="col-md-6">
+      <div class="card">
+        <div class="card-body">
+          <ul class="list-timeline-vertical">
+            <li class="list-timeline-vertical__item">
+                <p class="">
+                <strong>lorem ipsum </strong><br>
+                18 februari 2020 17:08 uur
+            </p>
+            </li>
+            <li class="list-timeline-vertical__item">
+                <p class="">
+                    <strong>lorem ipsum</strong><br>
+                    19 februari 2020 10:08
+                    uur. Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt
+                </p>
+            </li>
+<li class="list-timeline-vertical__item">
+                <p class="">
+                    <strong>Lorem ipsum dolar</strong><br>
+                    3 maart 2020 18:08
+                    uur. Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
+                </p>
+            </li>
+</li>
+<li class="list-timeline-vertical__item">
+                <p class="">
+                    <strong>Lorem ipsum dolar</strong><br>
+                    4 maart 2020 18:08
+                    uur. Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
+                </p>
+            </li>
+</li>
+<li class="list-timeline-vertical__item">
+                <p class="">
+                    <strong>Lorem ipsum dolar</strong><br>
+                    5 maart 2020 18:08
+                    uur. Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
+                </p>
+            </li>
+        </ul>
         </div>
       </div>
-      <div class="card-body">
-        <form action="{{ route('admin.ticket.post-forwarding', $ticket->id) }}" method="POST" enctype="multipart/form-data">
-          @csrf
-          <div class="tidak-forwarding">
-            <div class="mb-3">
-              <label class="form-label" for="">Notes</label>
-              <textarea class="form-control" name="notes" rows="3"></textarea>
-              @error('notes')<div class="form-text text-danger">{{ $message }}</div>@enderror
-            </div>
-          </div>
-          <div class="forwarding">
-            <div class="mb-3">
-              <label class="form-label" for="">Process Owner <span class="text-danger">*</span></label>
-              <select class="form-select" name="user_id">
-                <option disabled selected>Open this select menu</option>
-                @php
-                  $mergedOptions = array_merge($divisions->toArray(), $processOwners->toArray());
-                  shuffle($mergedOptions);
-                @endphp
-
-                @foreach($mergedOptions as $option)
-                  <option value="{{ $option['id'] }}">{{ $option['name'] }}</option>
-                @endforeach
-              </select>
-              @error('user_id')<div class="form-text text-danger">{{ $message }}</div>@enderror
-            </div>
-            <div class="mb-3">
-              <label class="form-label" for="">Desc</label>
-              <textarea class="form-control" name="desc" rows="3"></textarea>
-              @error('desc')<div class="form-text text-danger">{{ $message }}</div>@enderror
-            </div>
-          </div>
-          <a href="{{ route('admin.ticket.index') }}" class="btn btn-secondary">Cancel</a>
-          <button type="submit" class="btn btn-primary">Submit</button>
-        </form>
-      </div>
     </div>
-  @endif
+  </div>
 </div>
 @endsection
 @push('scripts')

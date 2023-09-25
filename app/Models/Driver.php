@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\User;
+use App\Models\DriverLog;
 use App\Models\FileUpload;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Database\Eloquent\Model;
@@ -35,5 +36,9 @@ class Driver extends Model
 
     public function fileUpload(){
         return $this->belongsTo(FileUpload::class, 'file_upload_id');
+    }
+
+    public function driverLogs(){
+        return $this->hasMany(DriverLog::class);
     }
 }

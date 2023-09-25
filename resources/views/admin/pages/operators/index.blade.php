@@ -2,7 +2,11 @@
 @section('title')
 @section('content')
 <div class="container-xxl flex-grow-1 container-p-y">
-  <h4 class="fw-bold py-3 mb-4">Operator <a href="{{ route('admin.operator.create') }}" class="btn btn-primary float-end">Add <i class="fa-solid fa-plus"></i></a></h4>
+  <h4 class="fw-bold py-3 mb-4">Operator 
+    @if(auth()->user()->hasPermission('operator-create'))
+    <a href="{{ route('admin.operator.create') }}" class="btn btn-primary float-end"><i class="fa-solid fa-plus"></i> Add</a>
+    @endif
+  </h4>
 
   @if(Session::get('success'))
     <div class="alert alert-primary" role="alert">
@@ -17,33 +21,39 @@
   @endif
 
   <div class="card">
-    <div class="table-responsive text-nowrap p-4">
-      <table class="table table-borderless row-border hover" id="table">
+    <div class="text-nowrap p-4">
+      <table class="table table-borderless row-border hover compact" id="table" style="width: 100%;">
         <thead>
           <tr>
             <th>No.</th>
-            <th>Actions</th>
             <th>Name</th>
             <th>Email</th>
-            <th>Tanggal Dibuat</th>
+            <th>Created At</th>
+            <th>Actions</th>
           </tr>
         </thead>
         <tbody>
           @foreach($operators as $operator)
             <tr>
-              <td>{{ $operators->firstItem() + $loop->index }}</td>
+              <td class="text-truncate" style="max-width: 300px;">{{ $operators->firstItem() + $loop->index }}</td>
+              <td class="text-truncate" style="max-width: 300px;">{{ $operator->name }}</td>
+              <td class="text-truncate" style="max-width: 300px;">{{ $operator->email }}</td>
+              <td class="text-truncate" style="max-width: 300px;">{{ \Carbon\Carbon::parse($operator->created_at)->isoFormat('DD-MM-YYYY HH:mm:ss') }}</td>
               <td>
                 <form action="{{ route('admin.operator.destroy', $operator->id) }}" method="POST">
                   @csrf
                   @method('DELETE')
-                  <a href="{{ route('admin.operator.show', $operator->id) }}" class="btn btn-icon btn-primary"><i class="fa-solid fa-eye"></i></a>
-                  <a href="{{ route('admin.operator.edit', $operator->id) }}" class="btn btn-icon btn-primary"><i class="fa-solid fa-pen"></i></a>
-                  <button type="button" class="btn btn-icon btn-danger delete"><i class="fa-solid fa-trash"></i></button>
+                  @if(auth()->user()->hasPermission('operator-show'))
+                  <a href="{{ route('admin.operator.show', $operator->id) }}" class="btn btn-sm btn-icon btn-primary"><i class="fa-solid fa-eye"></i></a>
+                  @endif
+                  @if(auth()->user()->hasPermission('operator-edit'))
+                  <a href="{{ route('admin.operator.edit', $operator->id) }}" class="btn btn-sm btn-icon btn-primary"><i class="fa-solid fa-pen"></i></a>
+                  @endif
+                  @if(auth()->user()->hasPermission('operator-delete'))
+                  <button type="button" class="btn btn-sm btn-icon btn-danger delete"><i class="fa-solid fa-trash"></i></button>
+                  @endif
                 </form>
               </td>
-              <td>{{ $operator->name }}</td>
-              <td>{{ $operator->email }}</td>
-              <td>{{ $operator->created_at->setTimezone('Asia/Jakarta') }}</td>
             </tr>
           @endforeach
         </tbody>

@@ -29,6 +29,7 @@
           @error('icon_url')<div class="form-text text-danger">{{ $message }}</div>@enderror
         </div>
         <div class="mb-3">
+          <label class="form-label" for="">Option</label>
           <div>
             <div class="form-check">
               <input class="form-check-input" type="checkbox" name="input_location" value="1" @if($category->input_location == 1)@checked(true)@endif>

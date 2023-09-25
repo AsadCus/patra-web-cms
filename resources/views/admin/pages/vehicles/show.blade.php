@@ -8,46 +8,40 @@
       <h5 class="mb-0">Show</h5>
     </div>
     <div class="card-body">
-      <table class="table table-bordered mb-3">
-        <tbody>
-          <tr>
-            <td>Name</td>
-            <td>{{ $vehicle->name }}</td>
-          </tr>
-          <tr>
-            <td>Vehicle Type</td>
-            <td>{{ $vehicle->vehicle_type }}</td>
-          </tr>
-          <tr>
-            <td>Production Year</td>
-            <td>{{ $vehicle->production_year }}</td>
-          </tr>
-          <tr>
-            <td>Model</td>
-            <td>{{ $vehicle->model }}</td>
-          </tr>
-          <tr>
-            <td>Brand</td>
-            <td>{{ $vehicle->brand }}</td>
-          </tr>
-          <tr>
-            <td>Number Plate</td>
-            <td>{{ $vehicle->number_plate }}</td>
-          </tr>
-          <tr>
-            <td>Attachment</td>
-            <td class="p-3">
-              @foreach($vehicle->fileUpload->attachments as $attachment)
-                <img src="{{ $attachment->file_path . '/' . $attachment->file_hash }}" width="100" height="100">
-              @endforeach
-            </td>
-          </tr>
-          <tr>
-            <td>Created At</td>
-            <td>{{ $vehicle->created_at }}</td>
-          </tr>
-        </tbody>
-      </table>
+      <dl class="row">
+        <dt class="col-sm-3">Name</dt>
+        <dd class="col-sm-9">{{ $vehicle->name }}</dd>
+      
+        <dt class="col-sm-3">Vehicle Type</dt>
+        <dd class="col-sm-9">{{ $vehicle->vehicle_type }}</dd>
+
+        <dt class="col-sm-3">Production Year</dt>
+        <dd class="col-sm-9">{{ $vehicle->production_year }}</dd>
+
+        <dt class="col-sm-3">Model</dt>
+        <dd class="col-sm-9">{{ $vehicle->model }}</dd>
+
+        <dt class="col-sm-3">Brand</dt>
+        <dd class="col-sm-9">{{ $vehicle->brand }}</dd>
+
+        <dt class="col-sm-3">Number Plate</dt>
+        <dd class="col-sm-9">{{ $vehicle->number_plate }}</dd>
+
+        <dt class="col-sm-3">Attachment</dt>
+        <dd class="col-sm-9">
+          <div class="d-flex flex-wrap gap-2">
+            @foreach($vehicle->fileUpload->attachments as $attachment)
+              <img src="{{ $attachment->file_path . '/' . $attachment->file_hash }}" width="100" height="100">
+            @endforeach
+          </div>
+        </dd>
+
+        <dt class="col-sm-3">Created At</dt>
+        <dd class="col-sm-9">{{ $vehicle->created_at }}</dd>
+  
+        <dt class="col-sm-3">Updated At</dt>
+        <dd class="col-sm-9">{{ $vehicle->updated_at }}</dd>
+      </dl>
       <a href="{{ route('admin.vehicle.index') }}" class="btn btn-secondary">Cancel</a>
     </div>
   </div>

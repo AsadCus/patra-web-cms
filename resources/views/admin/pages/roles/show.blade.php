@@ -8,35 +8,31 @@
       <h5 class="mb-0">Show</h5>
     </div>
     <div class="card-body">
-      <table class="table table-bordered mb-3">
-        <tbody>
-          <tr>
-            <td>Name</td>
-            <td>{{ $role->name }}</td>
-          </tr>
-          <tr>
-            <td>Desc</td>
-            <td>{{ $role->desc }}</td>
-          </tr>
-          <tr>
-            <td>Permission</td>
-            <td>
-              <div>
-                @foreach($permissions as $permission)
-                  <div class="form-check">
-                    <input disabled class="form-check-input" type="checkbox" name="input_location" value="1" {{ in_array($permission->id, $role->permissions->pluck('id')->toArray()) ? 'checked' : '' }}>
-                    <label class="form-check-label">{{ $permission->name }}</label>
-                  </div>
-                @endforeach
+      <dl class="row">
+        <dt class="col-sm-3">Name</dt>
+        <dd class="col-sm-9">{{ $role->name }}</dd>
+      
+        <dt class="col-sm-3">Desc</dt>
+        <dd class="col-sm-9">{{ $role->desc }}</dd>
+
+        <dt class="col-sm-3">Permission</dt>
+        <dd class="col-sm-9">
+          <div>
+            @foreach($permissions as $permission)
+              <div class="form-check">
+                <input disabled class="form-check-input" type="checkbox" name="" value="1" {{ in_array($permission->id, $role->permissions->pluck('id')->toArray()) ? 'checked' : '' }}>
+                <label class="form-check-label">{{ $permission->name }}</label>
               </div>
-            </td>
-          </tr>
-          <tr>
-            <td>Created At</td>
-            <td>{{ $role->created_at }}</td>
-          </tr>
-        </tbody>
-      </table>
+            @endforeach
+          </div>
+        </dd>
+
+        <dt class="col-sm-3">Created At</dt>
+        <dd class="col-sm-9">{{ $role->created_at }}</dd>
+
+        <dt class="col-sm-3">Updated At</dt>
+        <dd class="col-sm-9">{{ $role->updated_at }}</dd>
+      </dl>
       <a href="{{ route('admin.role.index') }}" class="btn btn-secondary">Cancel</a>
     </div>
   </div>
