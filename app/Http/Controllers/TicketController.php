@@ -157,7 +157,7 @@ class TicketController extends Controller
                     'notes' => $request['notes'],
                 ];
 
-                $ticketHistory2 = TicketHistory::create($array);
+                TicketHistory::create($array);
 
                 return back()->with('success', 'Data has been edited successfully at ' . now());
             }
@@ -211,7 +211,7 @@ class TicketController extends Controller
                 'notes' => $request['notes'],
             ];
 
-            $ticketHistory2 = TicketHistory::create($array);
+            TicketHistory::create($array);
 
             return back()->with('success', 'Data has been edited successfully at ' . now());
         } catch (ValidationException $e) {
@@ -335,6 +335,8 @@ class TicketController extends Controller
                 'subject' => $request['subject'],
                 'content' => $request['content'],
                 'location' => $request['location'],
+                'lat' => $request['lat'],
+                'long' => $request['long'],
                 'file_upload_id' => $fileUpload->id,
                 'number_plate' => $request['number_plate'],
                 'driver_code' => $request['driver_code'],
@@ -404,6 +406,15 @@ class TicketController extends Controller
                 break;
             }
         }
+
+        $hasActivityId4 = false;
+
+        foreach ($ticket->ticketHistories as $history) {
+            if ($history->activity_id == 4) {
+                $hasActivityId4 = true;
+                break;
+            }
+        }
         
         return view('admin.pages.tickets.show', compact(
             'ticket',
@@ -413,6 +424,7 @@ class TicketController extends Controller
             'comments',
             'filteredHistories',
             'hasActivityId3',
+            'hasActivityId4',
         ));
     }
 
@@ -421,7 +433,7 @@ class TicketController extends Controller
         $priorities = Priority::all();
         $vehicles = Vehicle::where('status', 1)->get();
         $drivers = Driver::where('status', 1)->get();
-        $ticket = Ticket::find($id);
+        $ticket = Ticket::with('detailTicket', 'detailTicket.fileUpload', 'detailTicket.fileUpload.attachments')->find($id);
         return view('admin.pages.tickets.edit', compact(
             'categories',
             'priorities',
@@ -433,7 +445,7 @@ class TicketController extends Controller
 
     public function update(Request $request, $id){
         try {
-            $ticket = Ticket::find($id);
+            $ticket = Ticket::with('detailTicket', 'detailTicket.fileUpload', 'detailTicket.fileUpload.attachments')->find($id);
 
             $request->validate([
                 'category_id' => 'required',
@@ -453,26 +465,40 @@ class TicketController extends Controller
 
             $detailTicket = DetailTicket::find($ticket->id);
 
-            $fileUpload = FileUpload::find($detailTicket->file_upload_id);
+            $fileUpload = FileUpload::find($detailTicket->id);
 
-            if ($request->has('attachment')) {
-                $attachments = $request->file('attachment');
+            if ($request->has('preloaded')) {
+                $preloadedArray = $request->input('preloaded');
             
-                foreach ($attachments as $attachment) {
-                    $attachmentName = date('YmdHis') . '-' . $attachment->getClientOriginalName();
-                    $attachmentPath = 'attachments/detail-tickets/';
+                $ticketPreloadedArray = $ticket->detailTicket->fileUpload->attachments->pluck('id')->toArray();
             
-                    $attachment->move(public_path($attachmentPath), $attachmentName);
-                    $filePath = env('APP_URL') . '/' . $attachmentPath . $attachmentName;
-            
-                    if (file_exists(public_path($attachmentPath . $attachmentName))) {
-                        Attachment::create([
-                            'file_upload_id' => $fileUpload->id,
-                            'file_name' => $attachmentName,
-                            'file_path' => $filePath,
-                            'file_hash' => hash_file('sha256', public_path($attachmentPath . $attachmentName)),
-                        ]);
-                    }
+                $divArrays = array_diff($ticketPreloadedArray, $preloadedArray);
+                foreach($divArrays as $divArray){
+                    Attachment::find($divArray)->update([
+                        'status' => 0,
+                    ]);
+                }
+            }
+
+            if($request->has('attachment')){
+                foreach ($request->file('attachment') as $attachment) {
+                    $originalFileName = $attachment->getClientOriginalName();
+                    
+                    $fileNameWithoutExtension = pathinfo($originalFileName, PATHINFO_FILENAME);
+                    
+                    $fileName = date('YmdHis') . '-' . $originalFileName;
+                    $publicPath = public_path('attachments/tickets/');
+                    $filePath = url('/attachments/tickets/');
+                    
+                    $fileHash = hash('sha256', $fileNameWithoutExtension);
+                    $fileExtension = $attachment->getClientOriginalExtension();
+                    $attachment->move($publicPath, $fileHash . '.' . $fileExtension);
+                    Attachment::create([
+                        'file_upload_id' => $ticket->fileUpload->id,
+                        'file_name' => $fileName,
+                        'file_path' => $filePath,
+                        'file_hash' => $fileHash . '.' . $fileExtension,
+                    ]);
                 }
             }
 

@@ -258,11 +258,16 @@
                     @endforeach
                   </div>
                 @endif
-                <div class="mb-3">
-                  <label class="form-label" for="">Notes</label>
-                  <textarea class="form-control" name="notes" rows="3"></textarea>
-                  @error('notes')<div class="form-text text-danger">{{ $message }}</div>@enderror
-                </div>
+                @if (!$hasActivityId4)
+                  <div class="mb-3">
+                    <textarea class="form-control" name="notes" rows="3"></textarea>
+                    @error('notes')<div class="form-text text-danger">{{ $message }}</div>@enderror
+                  </div>
+                  <button type="submit" class="btn btn-primary">Submit</button>
+                  @if ($hasActivityId3)
+                    <a href="{{ route('admin.ticket.post-done', $ticket->id) }}" class="btn btn-danger">Done</a>
+                  @endif
+                @endif
               </div>
               <div class="forwarding">
                 <div class="mb-3">
@@ -284,10 +289,6 @@
                   @error('notes2')<div class="form-text text-danger">{{ $message }}</div>@enderror
                 </div>
               </div>
-              <button type="submit" class="btn btn-primary">Submit</button>
-              @if ($hasActivityId3)
-                <a href="{{ route('admin.ticket.post-done', $ticket->id) }}" class="btn btn-danger">Done</a>
-              @endif
             </div>
           </div>
         </form>
@@ -301,8 +302,8 @@
               @foreach($filteredHistories as $ticketHistory)
                 <li class="list-timeline-vertical-item">
                   <div>
-                    <b>{{ $ticketHistory->activity->name }}</b><br>
-                    <small>{{ $ticketHistory->time_in }}@if($ticketHistory->time_out) - {{ $ticketHistory->time_out }}@endif</small>
+                    <b>{{ $ticketHistory->activity->name }}</b> - <span class="text-danger">{{ $ticketHistory->addedBy->name }}</span><br>
+                    <small>{{ \Carbon\Carbon::parse($ticketHistory->time_in)->isoFormat('DD-MM-YYYY HH:mm:ss') }}@if($ticketHistory->time_out) - {{ \Carbon\Carbon::parse($ticketHistory->time_out)->isoFormat('DD-MM-YYYY HH:mm:ss') }}@endif</small>
                     <div>{{ $ticketHistory->notes }}</div>
                   </div>
                 </li>
@@ -346,11 +347,8 @@
   var map;
   
   function initMap() {
-    var locationString = "{{ $ticket->detailTicket->location }}";
-    var locationArray = locationString.split(',');
-
-    var latitude = parseFloat(locationArray[0]);
-    var longitude = parseFloat(locationArray[1]);
+    var latitude = {{ $ticket->detailTicket->lat }};
+    var longitude = {{ $ticket->detailTicket->long }};
     
     var myLatLng = {lat: latitude, lng: longitude};
     
