@@ -198,3 +198,19 @@
   });
 </script>
 @endpush
+@push('scripts')
+<script type="text/javascript">
+  let preloaded = [
+    @foreach($ticket->detailTicket->fileUpload->attachments as $attachment)
+      { id: {{ $attachment->id }}, src: '{{ asset($attachment->file_path . '/' . $attachment->file_hash) }}', },
+    @endforeach
+  ];
+
+  $(document).ready(function(){
+    $('.drag-drop-image-uploader').imageUploader({
+      preloaded: preloaded,
+      imagesInputName: 'attachment',
+    });
+  });
+</script>
+@endpush

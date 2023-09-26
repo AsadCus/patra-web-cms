@@ -92,6 +92,8 @@
           </div>
           <div class="row g-2 mb-3 input-location" style="display: none;">
             <input type="hidden" class="form-control" name="location">
+            <input type="hidden" class="form-control" name="lat">
+            <input type="hidden" class="form-control" name="long">
             <div class="col-md-3">
               <label class="form-label" for="">Provinsi <span class="text-danger">*</span></label>
               <select class="form-select" id="province" name="province">
@@ -315,7 +317,7 @@
         }
       });
       let infoWindow = new google.maps.InfoWindow({
-        content: "Click the map to get Lat/Lng!",
+        content: "",
         position: myLatlng,
       });
     
@@ -332,7 +334,11 @@
         infoWindow.open(map);
 
         const locationInput = document.querySelector('input[name="location"]');
-        locationInput.value = mapsMouseEvent.latLng.lat() + ', ' + mapsMouseEvent.latLng.lng();
+        locationInput.value = subdistrictName + ', ' + districtName + ', ' + cityName + ', ' + provinceName;
+        const latInput = document.querySelector('input[name="lat"]');
+        latInput.value = mapsMouseEvent.latLng.lat();
+        const longInput = document.querySelector('input[name="long"]');
+        longInput.value = mapsMouseEvent.latLng.lng();
       });
     }
     
