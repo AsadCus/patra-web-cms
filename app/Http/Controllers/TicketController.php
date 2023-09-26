@@ -59,13 +59,12 @@ class TicketController extends Controller
 
     public function index(){
         $user = auth()->user();
-        if ($user->role_id == 4) {
-            $tickets = Ticket::whereHas('ticketHistories', function ($query) use ($user) {
-                $query->where('user_id', $user->id)->where('status', 1);
-            })->latest()->paginate(10);
-        } else {
-            $tickets = Ticket::latest()->paginate(10);
-        }
+        $tickets = Ticket::whereHas('ticketHistories', function ($query) use ($user) {
+            if ($user->division_id !== null) {
+                $query->where('division_id', $user->division_id);
+            }
+            $query->where('status', 1);
+        })->latest()->paginate(10);
         return view('admin.pages.tickets.index', compact(
             'tickets',
         ));
@@ -91,6 +90,84 @@ class TicketController extends Controller
         ));
     }
 
+    public function postForwarding(Request $request, $id){
+        $isForwarding = $request->has('flexSwitchCheckChecked');
+
+        try {
+            if ($isForwarding) {
+                $request->validate([
+                    'division_or_user' => 'required',
+                    'notes2' => 'required',
+                ]);
+
+                $ticketHistory = TicketHistory::where('ticket_id', $id)
+                    ->orderBy('created_at', 'desc')
+                    ->first();
+
+                if ($ticketHistory) {
+                    $ticketHistory->update([
+                        'status' => 0,
+                        'time_out' => now(),
+                    ]);
+                }
+
+                $array = [
+                    'ticket_id' => $id,
+                    'added_by' => Auth::id(),
+                    'status' => 1,
+                    'activity_id' => 2,
+                    'time_in' => now(),
+                    'time_out' => null,
+                    'notes' => $request['notes2'],
+                ];
+
+                $selectedValue = $request['division_or_user'];
+
+                $prefix = strpos($selectedValue, 'division_') === 0 ? 'division_' : (strpos($selectedValue, 'user_') === 0 ? 'user_' : null);
+
+                if ($prefix) {
+                    $id = substr($selectedValue, strlen($prefix));
+                    $array[$prefix === 'division_' ? 'division_id' : 'user_id'] = $id;
+                }
+
+                $ticketHistory2 = TicketHistory::create($array);
+
+                return back()->with('success', 'Data has been successfully forwarded to ' . $ticketHistory2->user->name . ' at ' . now());
+            } else {
+                $request->validate([
+                    'notes' => 'required',
+                ]);
+
+                $ticketHistory = TicketHistory::where('ticket_id', $id)
+                    ->orderBy('created_at', 'desc')
+                    ->first();
+
+                $ticketHistory->update([
+                    'status' => 0,
+                    'time_out' => now(),
+                ]);
+
+                $array = [
+                    'ticket_id' => $id,
+                    'added_by' => Auth::id(),
+                    'status' => 1,
+                    'activity_id' => 3,
+                    'time_in' => now(),
+                    'time_out' => null,
+                    'notes' => $request['notes'],
+                ];
+
+                $ticketHistory2 = TicketHistory::create($array);
+
+                return back()->with('success', 'Data has been edited successfully at ' . now());
+            }
+        } catch (ValidationException $e) {
+            return back()->withErrors($e->validator)->withInput();
+        } catch (\Exception $e) {
+            return back()->with($e->getMessage());
+        }
+    }
+
     public function process(){
         $tickets = Ticket::whereHas('ticketHistories', function ($query) {
             $query->where('status', 1)
@@ -111,6 +188,37 @@ class TicketController extends Controller
         return view('admin.pages.tickets.done', compact(
             'tickets',
         ));
+    }
+
+    public function postDone(Request $request, $id){
+        try {
+            $ticketHistory = TicketHistory::where('ticket_id', $id)
+                ->orderBy('created_at', 'desc')
+                ->first();
+
+            $ticketHistory->update([
+                'status' => 0,
+                'time_out' => now(),
+            ]);
+
+            $array = [
+                'ticket_id' => $id,
+                'added_by' => Auth::id(),
+                'status' => 1,
+                'activity_id' => 4,
+                'time_in' => now(),
+                'time_out' => null,
+                'notes' => $request['notes'],
+            ];
+
+            $ticketHistory2 = TicketHistory::create($array);
+
+            return back()->with('success', 'Data has been edited successfully at ' . now());
+        } catch (ValidationException $e) {
+            return back()->withErrors($e->validator)->withInput();
+        } catch (\Exception $e) {
+            return back()->with($e->getMessage());
+        }
     }
 
     public function closed(){
@@ -268,89 +376,44 @@ class TicketController extends Controller
         }
         
         $divisions = Division::where('status', 1)->get();
-        $processOwners = User::where('role_id', 4)->where('status', 1)->get();
+        $operators = User::where('role_id', 3)->where('status', 1)->get();
         $latestTicketHistory = $ticket->ticketHistories()
         ->where('status', 1)
         ->latest()
         ->first();
+
+        $comments = $ticket->ticketHistories()
+        ->where('activity_id', 3)
+        ->get();
+
+        $uniqueActivities = [];
+
+        $filteredHistories = [];
+        foreach ($ticket->ticketHistories as $ticketHistory) {
+            if (!in_array($ticketHistory->activity_id, $uniqueActivities)) {
+                $filteredHistories[] = $ticketHistory;
+                $uniqueActivities[] = $ticketHistory->activity_id;
+            }
+        }
+
+        $hasActivityId3 = false;
+
+        foreach ($ticket->ticketHistories as $history) {
+            if ($history->activity_id == 3) {
+                $hasActivityId3 = true;
+                break;
+            }
+        }
+        
         return view('admin.pages.tickets.show', compact(
             'ticket',
             'divisions',
-            'processOwners',
+            'operators',
             'latestTicketHistory',
+            'comments',
+            'filteredHistories',
+            'hasActivityId3',
         ));
-    }
-
-    public function postForwarding(Request $request, $id){
-        $isForwarding = $request->has('flexSwitchCheckChecked');
-
-        try {
-            if ($isForwarding) {
-                $request->validate([
-                    'division_or_user' => 'required',
-                    'notes' => 'required',
-                ]);
-
-                $ticketHistory = TicketHistory::where('ticket_id', $id)
-                    ->orderBy('created_at', 'desc')
-                    ->first();
-
-                if ($ticketHistory) {
-                    $ticketHistory->update([
-                        'status' => 0,
-                        'time_out' => now(),
-                    ]);
-                }
-
-                $array = [
-                    'ticket_id' => $id,
-                    'added_by' => Auth::id(),
-                    'status' => 1,
-                    'activity_id' => 2,
-                    'time_in' => now(),
-                    'time_out' => null,
-                    'notes' => $request['notes'],
-                ];
-
-                $selectedValue = $request['division_or_user'];
-
-                $prefix = strpos($selectedValue, 'division_') === 0 ? 'division_' : (strpos($selectedValue, 'user_') === 0 ? 'user_' : null);
-
-                if ($prefix) {
-                    $id = substr($selectedValue, strlen($prefix));
-                    $array[$prefix === 'division_' ? 'division_id' : 'user_id'] = $id;
-                }
-
-                $ticketHistory2 = TicketHistory::create($array);
-
-                return back()->with('success', 'Data has been successfully forwarded to ' . $ticketHistory2->user->name . ' at ' . now());
-            } else {
-                $ticketHistory = TicketHistory::latest()->find($id);
-
-                $ticketHistory->update([
-                    'status' => 0,
-                    'time_out' => now(),
-                ]);
-
-                $array = [
-                    'ticket_id' => $id,
-                    'added_by' => Auth::id(),
-                    'status' => 1,
-                    'activity_id' => 4,
-                    'time_in' => now(),
-                    'time_out' => null,
-                    'notes' => $request['notes'],
-                ];
-
-                $ticketHistory2 = TicketHistory::create($array);
-
-                return back()->with('success', 'Data has been edited successfully at ' . now());
-            }
-        } catch (ValidationException $e) {
-            return back()->withErrors($e->validator)->withInput();
-        } catch (\Exception $e) {
-            return back()->with($e->getMessage());
-        }
     }
 
     public function edit($id){

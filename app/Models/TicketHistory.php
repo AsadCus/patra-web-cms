@@ -30,6 +30,10 @@ class TicketHistory extends Model
         return $this->belongsTo(User::class, 'user_id');
     }
 
+    public function addedBy(){
+        return $this->belongsTo(User::class, 'added_by');
+    }
+
     public function division(){
         return $this->belongsTo(Division::class, 'division_id');
     }

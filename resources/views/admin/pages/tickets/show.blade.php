@@ -1,8 +1,94 @@
 @extends('admin.templates.pages')
 @section('title')
+@push('stylesheets')
+  <style>
+    @import url('https://fonts.googleapis.com/css?family=Roboto&display=swap');
+
+    body{
+      font-family: 'Roboto';
+    }
+
+    *, :after, :before {
+    position: relative;
+    box-sizing: border-box;
+    }
+
+    ul, li {
+      margin:0;
+      padding: 0;
+    
+    }
+
+    .list-timeline-vertical {
+      list-style: none;
+      position: relative; 
+      
+    }
+    .list-timeline-vertical::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 9px;
+        border: 1px solid #696cff;
+      }
+
+    .list-timeline-vertical-item {
+        position: relative;
+        padding-left: 40px;
+        margin-bottom: 10px;
+    }
+    .list-timeline-vertical:last-of-type {
+          margin-bottom: 0;
+        }
+
+      
+    .list-timeline-vertical-item::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 0;
+        border: 3px solid darkgray;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        z-index: 3;
+
+      }
+    .list-timeline-vertical-item:first-of-type::before {
+        top: 0;
+      }
+    .list-timeline-vertical-item::after {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 20px;
+        height: 20px;
+        background-color: white; 
+      }
+    .list-timeline-vertical-item:first-of-type::after {
+        top: 0;
+      }
+    .list-timeline-vertical-item:last-of-type::before {
+        bottom: 0;
+        top: auto;
+      }
+    .list-timeline-vertical-item:last-of-type::after {
+        bottom: 0;
+        top: auto;
+      }
+
+    p {
+      width: 30%;
+    }
+  </style>
+@endpush
 @section('content')
 <div class="container-xxl flex-grow-1 container-p-y">
-  <h4 class="fw-bold py-3 mb-4"><span class="text-muted fw-light">Ticket /</span> Show</h4>
+  <h4 class="fw-bold py-3 mb-4"><span class="text-muted fw-light">Ticket /</span> Show 
+    <a href="{{ route('admin.ticket.index') }}" class="btn btn-secondary float-end">Back</a>
+  </h4>
   
   @if(Session::get('success'))
     <div class="alert alert-primary" role="alert">
@@ -50,7 +136,7 @@
     </div>
   </div>
 
-  <div class="card mb-3">
+  <div class="card mb-4">
     <div class="card-header d-flex justify-content-between align-items-center">
       <h5 class="mb-0">Ticket</h5>
     </div>
@@ -112,26 +198,6 @@
             </tr>
           @endif
           <tr>
-            <td style="width: 25%;">Activity</td>
-            <td class="p-3">
-              <table class="table table-bordered">
-                <tbody>
-                  @foreach($ticket->ticketHistories as $ticketHistory)
-                    <tr>
-                      <td class="{{ $ticketHistory->status == 1 ? 'bg-primary text-white' : '' }}">
-                        @if($ticketHistory->user)
-                          <div>{{ $ticketHistory->user->name }}</div>
-                        @endif
-                        <div>{{ $ticketHistory->activity->name }}</div>
-                        <div>{{ $ticketHistory->time_in }}@if($ticketHistory->time_out) - {{ $ticketHistory->time_out }}@endif</div>
-                      </td>
-                    </tr>
-                  @endforeach
-                </tbody>
-              </table>
-            </td>
-          </tr>
-          <tr>
             <td style="width: 25%;">Created At</td>
             <td>{{ $ticket->created_at }}</td>
           </tr>
@@ -159,6 +225,39 @@
             </div>
             <div class="card-body">
               <div class="tidak-forwarding">
+                @if($comments)
+                  <div class="mb-3" id="scrollable-container" style="min-height: max-content; max-height: 300px; overflow-y: auto; overflow-x: hidden;">
+                    @foreach($comments as $comment)
+                      @if($comment->added_by == auth()->id())
+                        <div class="@if(!$loop->last) mb-3 @endif d-flex gap-2">
+                          <div class="border rounded-start rounded-top p-2 ms-5">
+                            <div class="d-flex justify-content-between mb-2">
+                              <small>{{ \Carbon\Carbon::parse($comment->created_at)->isoFormat('DD-MM-YYYY HH:mm:ss') }}</small>
+                              <b>{{ $comment->addedBy->name }}</b>
+                            </div>
+                            <div>{{ $comment->notes }}</div>
+                          </div>
+                          <div class="avatar mt-auto">
+                            <img src="{{ asset('admin/assets/img/avatars/1.png') }}" alt class="w-px-40 h-auto rounded-circle" />
+                          </div>
+                        </div>
+                      @else
+                        <div class="@if(!$loop->last) mb-3 @endif d-flex gap-2">
+                          <div class="avatar mt-auto">
+                            <img src="{{ asset('admin/assets/img/avatars/1.png') }}" alt class="w-px-40 h-auto rounded-circle" />
+                          </div>
+                          <div class="border rounded-end rounded-top p-2 me-5">
+                            <div class="d-flex justify-content-between mb-2">
+                              <b>{{ $comment->addedBy->name }}</b>
+                              <small>{{ \Carbon\Carbon::parse($comment->created_at)->isoFormat('DD-MM-YYYY HH:mm:ss') }}</small>
+                            </div>
+                            <div>{{ $comment->notes }}</div>
+                          </div>
+                        </div>
+                      @endif
+                    @endforeach
+                  </div>
+                @endif
                 <div class="mb-3">
                   <label class="form-label" for="">Notes</label>
                   <textarea class="form-control" name="notes" rows="3"></textarea>
@@ -173,7 +272,7 @@
                     @foreach($divisions as $division)
                         <option value="division_{{ $division->id }}">{{ $division->name }}</option>
                     @endforeach
-                    @foreach($processOwners as $user)
+                    @foreach($operators as $user)
                         <option value="user_{{ $user->id }}">{{ $user->name }}</option>
                     @endforeach
                   </select>
@@ -181,12 +280,14 @@
                 </div>
                 <div class="mb-3">
                   <label class="form-label" for="">Notes</label>
-                  <textarea class="form-control" name="notes" rows="3"></textarea>
-                  @error('notes')<div class="form-text text-danger">{{ $message }}</div>@enderror
+                  <textarea class="form-control" name="notes2" rows="3"></textarea>
+                  @error('notes2')<div class="form-text text-danger">{{ $message }}</div>@enderror
                 </div>
               </div>
-              <a href="{{ route('admin.ticket.index') }}" class="btn btn-secondary">Cancel</a>
               <button type="submit" class="btn btn-primary">Submit</button>
+              @if ($hasActivityId3)
+                <a href="{{ route('admin.ticket.post-done', $ticket->id) }}" class="btn btn-danger">Done</a>
+              @endif
             </div>
           </div>
         </form>
@@ -195,44 +296,19 @@
     <div class="col-md-6">
       <div class="card">
         <div class="card-body">
-          <ul class="list-timeline-vertical">
-            <li class="list-timeline-vertical__item">
-                <p class="">
-                <strong>lorem ipsum </strong><br>
-                18 februari 2020 17:08 uur
-            </p>
-            </li>
-            <li class="list-timeline-vertical__item">
-                <p class="">
-                    <strong>lorem ipsum</strong><br>
-                    19 februari 2020 10:08
-                    uur. Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt
-                </p>
-            </li>
-<li class="list-timeline-vertical__item">
-                <p class="">
-                    <strong>Lorem ipsum dolar</strong><br>
-                    3 maart 2020 18:08
-                    uur. Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
-                </p>
-            </li>
-</li>
-<li class="list-timeline-vertical__item">
-                <p class="">
-                    <strong>Lorem ipsum dolar</strong><br>
-                    4 maart 2020 18:08
-                    uur. Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
-                </p>
-            </li>
-</li>
-<li class="list-timeline-vertical__item">
-                <p class="">
-                    <strong>Lorem ipsum dolar</strong><br>
-                    5 maart 2020 18:08
-                    uur. Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
-                </p>
-            </li>
-        </ul>
+          <div class="mb-3" id="scrollable-container2" style="min-height: max-content; max-height: 300px; overflow-y: auto; overflow-x: hidden;">
+            <ul class="list-timeline-vertical">
+              @foreach($filteredHistories as $ticketHistory)
+                <li class="list-timeline-vertical-item">
+                  <div>
+                    <b>{{ $ticketHistory->activity->name }}</b><br>
+                    <small>{{ $ticketHistory->time_in }}@if($ticketHistory->time_out) - {{ $ticketHistory->time_out }}@endif</small>
+                    <div>{{ $ticketHistory->notes }}</div>
+                  </div>
+                </li>
+              @endforeach
+            </ul>
+          </div>
         </div>
       </div>
     </div>
@@ -242,29 +318,29 @@
 @push('scripts')
 <script>
   $(document).ready(function () {
-  var forwardingTextarea = $('.forwarding textarea');
-  var forwardingSelect = $('.forwarding select');
-  var tidakForwardingTextarea = $('.tidak-forwarding textarea');
+    var forwardingTextarea = $('.forwarding textarea');
+    var forwardingSelect = $('.forwarding select');
+    var tidakForwardingTextarea = $('.tidak-forwarding textarea');
 
-  $('.tidak-forwarding').show();
-  $('.forwarding').hide();
-  tidakForwardingTextarea.val('');
+    $('.tidak-forwarding').show();
+    $('.forwarding').hide();
+    tidakForwardingTextarea.val('');
 
-  $('.action').change(function () {
-    if ($('.action').is(':checked')) {
-      $('.forwarding').show();
-      $('.tidak-forwarding').hide();
-      tidakForwardingTextarea.val('');
-      forwardingSelect.val('');
-      forwardingTextarea.val('');
-    } else {
-      $('.tidak-forwarding').show();
-      $('.forwarding').hide();
-      forwardingTextarea.val('');
-      forwardingSelect.val('');
-    }
+    $('.action').change(function () {
+      if ($('.action').is(':checked')) {
+        $('.forwarding').show();
+        $('.tidak-forwarding').hide();
+        tidakForwardingTextarea.val('');
+        forwardingSelect.val('');
+        forwardingTextarea.val('');
+      } else {
+        $('.tidak-forwarding').show();
+        $('.forwarding').hide();
+        forwardingTextarea.val('');
+        forwardingSelect.val('');
+      }
+    });
   });
-});
 </script>
 <script type="text/javascript">
   var map;
@@ -286,8 +362,20 @@
     var marker = new google.maps.Marker({
       position: myLatLng,
       map: map,
-      title: latitude + ', ' + longitude 
+      title: latitude + ', ' + longitude
     });			
   }
-  </script>
+</script>
+<script type="text/javascript">
+  $(document).ready(function () {
+    function scrollToBottom() {
+        var container = document.getElementById('scrollable-container');
+        var container2 = document.getElementById('scrollable-container2');
+        container.scrollTop = container.scrollHeight;
+        container2.scrollTop = container2.scrollHeight;
+    }
+
+    window.addEventListener('load', scrollToBottom);
+  });
+</script>
 @endpush

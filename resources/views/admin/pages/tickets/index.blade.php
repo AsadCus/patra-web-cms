@@ -38,14 +38,13 @@
         </thead>
         <tbody>
           @foreach($tickets as $ticket)
-            <tr>
+            @php
+              $latestHistory = $ticket->ticketHistories->where('status', 1)->last();
+              $activityId = $latestHistory ? $latestHistory->activity_id : null;
+            @endphp
+            <tr class="@if(is_null($latestHistory->read_at)) table-active @endif">
               <td class="text-truncate" style="max-width: 300px;">{{ $tickets->firstItem() + $loop->index }}</td>
               <td>
-                @php
-                  $latestHistory = $ticket->ticketHistories->where('status', 1)->last();
-                  $activityId = $latestHistory ? $latestHistory->activity_id : null;
-                @endphp
-
                 @if($activityId === 1)
                   <span class="badge bg-primary">Open</span>
                 @elseif($activityId === 2)
