@@ -37,4 +37,8 @@ class TicketHistory extends Model
     public function division(){
         return $this->belongsTo(Division::class, 'division_id');
     }
+
+    public function readBy(){
+        return $this->belongsTo(User::class, 'read_by');
+    }
 }

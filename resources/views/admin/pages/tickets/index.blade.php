@@ -42,7 +42,19 @@
               $latestHistory = $ticket->ticketHistories->where('status', 1)->last();
               $activityId = $latestHistory ? $latestHistory->activity_id : null;
             @endphp
-            <tr class="@if(is_null($latestHistory->read_at)) table-active @endif">
+            <tr class="
+              @if (in_array(auth()->user()->role_id, [1, 2, 3]))
+                @if ($ticket->ticketHistories->last() && 
+                  $ticket->ticketHistories->last()->status == 1 && 
+                  $ticket->ticketHistories->last()->activity_id == 1 && 
+                  is_null($ticket->ticketHistories->last()->read_by)) table-active
+                @endif
+              @elseif (auth()->user()->division_id == $ticket->ticketHistories->last()->division_id &&
+                is_null($ticket->ticketHistories->last()->read_by) &&
+                $ticket->ticketHistories->last()->status == 1 && 
+                $ticket->ticketHistories->last()->activity_id == 2) table-active
+              @endif
+            ">
               <td class="text-truncate" style="max-width: 300px;">{{ $tickets->firstItem() + $loop->index }}</td>
               <td>
                 @if($activityId === 1)

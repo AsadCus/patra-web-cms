@@ -180,7 +180,7 @@
               <td style="width: 25%;">Attachment</td>
               <td class="p-3">
                 @foreach($ticket->detailTicket->fileUpload->attachments as $attachment)
-                  <img src="{{ $attachment->file_path . '/' . $attachment->file_hash }}" width="100" height="100">
+                  <a href="{{ $attachment->file_path . '/' . $attachment->file_hash }}" data-lightbox="attachment" data-title="{{ $attachment->file_name }}"><img src="{{ $attachment->file_path . '/' . $attachment->file_hash }}" width="100" height="100"></a>
                 @endforeach
               </td>
             </tr>
@@ -206,59 +206,156 @@
     </div>
   </div>
 
-  <div class="row">
+  <div class="row mb-4">
     <div class="col-md-6">
-      @if (
-        $latestTicketHistory->activity_id == 1 ||
-        $latestTicketHistory->user_id == auth()->id() ||
-        $latestTicketHistory->division_id == auth()->user()->division_id ||
-        in_array(auth()->user()->role_id, [1, 2, 3])
-      )
-        <form action="{{ route('admin.ticket.post-forwarding', $ticket->id) }}" method="POST" enctype="multipart/form-data">
-        @csrf
-          <div class="card">
-            <div class="card-header d-flex justify-content-between align-items-center">
-              <h5 class="mb-0">Forwarding</h5>
-              <div class="form-check form-switch mb-2">
-                <input class="form-check-input action" type="checkbox" name="flexSwitchCheckChecked" id="flexSwitchCheckChecked">
+      <div class="card">
+        <h5 class="card-header">Action</h5>
+        <div class="card-body">
+          <div class="row">
+            <div class="demo-inline-spacing">
+              <div class="list-group list-group-horizontal-md text-md-center">
+                <a class="list-group-item list-group-item-action active" id="process-list-item" data-bs-toggle="list" href="#horizontal-process">Process</a>
+                <a class="list-group-item list-group-item-action" id="forwarding-list-item" data-bs-toggle="list" href="#horizontal-forwarding">Forwarding</a>
+                <a class="list-group-item list-group-item-action" id="assign-to-list-item" data-bs-toggle="list" href="#horizontal-assign-to">Assign To</a>
+              </div>
+              <div class="tab-content p-0 mt-0">
+                <div class="tab-pane fade active show" id="horizontal-process">
+                  <form action="{{ route('admin.ticket.post-forwarding', $ticket->id) }}" method="POST" enctype="multipart/form-data">
+                    @csrf
+                    @if(!$cloasedTicket)
+                      @if ($hasActivityId4)
+                        <a href="{{ route('admin.ticket.post-closed', $ticket->id) }}" class="btn btn-danger">Closed</a>
+                      @else
+                        <div class="mb-3">
+                          <textarea class="form-control" name="notes" rows="3"></textarea>
+                          @error('notes')<div class="form-text text-danger">{{ $message }}</div>@enderror
+                        </div>
+                        <button type="submit" class="btn btn-primary">Submit</button>
+                        @if ($hasActivityId3)
+                          <a href="{{ route('admin.ticket.post-done', $ticket->id) }}" class="btn btn-danger">Done</a>
+                        @endif
+                      @endif
+                    @endif
+                  </form>
+                </div>
+                <div class="tab-pane fade" id="horizontal-forwarding">
+                  <form action="{{ route('admin.ticket.post-forwarding', $ticket->id) }}" method="POST" enctype="multipart/form-data">
+                    @csrf
+                    <div class="mb-3">
+                      <label class="form-label" for="">Process Owner <span class="text-danger">*</span></label>
+                      <select class="form-select" name="division_id">
+                        <option disabled selected>Open this select menu</option>
+                        @foreach($divisions as $division)
+                            <option value="{{ $division->id }}">{{ $division->name }}</option>
+                        @endforeach
+                      </select>
+                      @error('division_id')<div class="form-text text-danger">{{ $message }}</div>@enderror
+                    </div>
+                    <div class="mb-3">
+                      <label class="form-label" for="">Notes</label>
+                      <textarea class="form-control" name="notes" rows="3"></textarea>
+                      @error('notes')<div class="form-text text-danger">{{ $message }}</div>@enderror
+                    </div>
+                    @if (!$hasActivityId4)
+                      <button type="submit" class="btn btn-primary">Submit</button>
+                      @if ($hasActivityId3)
+                        <a href="{{ route('admin.ticket.post-done', $ticket->id) }}" class="btn btn-danger">Done</a>
+                      @endif
+                    @endif
+                  </form>
+                </div>
+                <div class="tab-pane fade" id="horizontal-assign-to">
+                  <form action="{{ route('admin.ticket.post-forwarding', $ticket->id) }}" method="POST" enctype="multipart/form-data">
+                    @csrf
+                    <div class="mb-3">
+                      <label class="form-label" for="">Driver <span class="text-danger">*</span></label>
+                      <select class="form-select" name="user_id">
+                        <option disabled selected>Open this select menu</option>
+                        @foreach($drivers as $driver)
+                            <option value="{{ $driver->id }}">{{ $driver->driver_code }} - {{ $driver->user->name }}</option>
+                        @endforeach
+                      </select>
+                      @error('user_id')<div class="form-text text-danger">{{ $message }}</div>@enderror
+                    </div>
+                    <div class="mb-3">
+                      <label class="form-label" for="">Notes</label>
+                      <textarea class="form-control" name="notes" rows="3"></textarea>
+                      @error('notes')<div class="form-text text-danger">{{ $message }}</div>@enderror
+                    </div>
+                    @if (!$hasActivityId4)
+                      <button type="submit" class="btn btn-primary">Submit</button>
+                      @if ($hasActivityId3)
+                        <a href="{{ route('admin.ticket.post-done', $ticket->id) }}" class="btn btn-danger">Done</a>
+                      @endif
+                    @endif
+                  </form>
+                </div>
               </div>
             </div>
-            <div class="card-body">
-              <div class="tidak-forwarding">
-                @if($comments)
-                  <div class="mb-3" id="scrollable-container" style="min-height: max-content; max-height: 300px; overflow-y: auto; overflow-x: hidden;">
-                    @foreach($comments as $comment)
-                      @if($comment->added_by == auth()->id())
-                        <div class="@if(!$loop->last) mb-3 @endif d-flex gap-2">
-                          <div class="border rounded-start rounded-top p-2 ms-5">
-                            <div class="d-flex justify-content-between mb-2">
-                              <small>{{ \Carbon\Carbon::parse($comment->created_at)->isoFormat('DD-MM-YYYY HH:mm:ss') }}</small>
-                              <b>{{ $comment->addedBy->name }}</b>
-                            </div>
-                            <div>{{ $comment->notes }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="card">
+        <h5 class="card-header">Timeline</h5>
+        <div class="card-body">
+          
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {{-- <div class="row">
+    <div class="col-md-6">
+      <form action="{{ route('admin.ticket.post-forwarding', $ticket->id) }}" method="POST" enctype="multipart/form-data">
+      @csrf
+        <div class="card">
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">Forwarding</h5>
+            <div class="form-check form-switch mb-2">
+              <input class="form-check-input action" type="checkbox" name="flexSwitchCheckChecked" id="flexSwitchCheckChecked">
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="tidak-forwarding">
+              @if($comments)
+                <div class="mb-3" id="scrollable-container" style="min-height: max-content; max-height: 300px; overflow-y: auto; overflow-x: hidden;">
+                  @foreach($comments as $comment)
+                    @if($comment->added_by == auth()->id())
+                      <div class="@if(!$loop->last) mb-3 @endif d-flex gap-2">
+                        <div class="border rounded-start rounded-top p-2 ms-5">
+                          <div class="d-flex justify-content-between mb-2">
+                            <small>{{ \Carbon\Carbon::parse($comment->created_at)->isoFormat('DD-MM-YYYY HH:mm:ss') }}</small>
+                            <b>{{ $comment->addedBy->name }}</b>
                           </div>
-                          <div class="avatar mt-auto">
-                            <img src="{{ asset('admin/assets/img/avatars/1.png') }}" alt class="w-px-40 h-auto rounded-circle" />
-                          </div>
+                          <div>{{ $comment->notes }}</div>
                         </div>
-                      @else
-                        <div class="@if(!$loop->last) mb-3 @endif d-flex gap-2">
-                          <div class="avatar mt-auto">
-                            <img src="{{ asset('admin/assets/img/avatars/1.png') }}" alt class="w-px-40 h-auto rounded-circle" />
-                          </div>
-                          <div class="border rounded-end rounded-top p-2 me-5">
-                            <div class="d-flex justify-content-between mb-2">
-                              <b>{{ $comment->addedBy->name }}</b>
-                              <small>{{ \Carbon\Carbon::parse($comment->created_at)->isoFormat('DD-MM-YYYY HH:mm:ss') }}</small>
-                            </div>
-                            <div>{{ $comment->notes }}</div>
-                          </div>
+                        <div class="avatar mt-auto">
+                          <img src="{{ asset('admin/assets/img/avatars/1.png') }}" alt class="w-px-40 h-auto rounded-circle" />
                         </div>
-                      @endif
-                    @endforeach
-                  </div>
-                @endif
-                @if (!$hasActivityId4)
+                      </div>
+                    @else
+                      <div class="@if(!$loop->last) mb-3 @endif d-flex gap-2">
+                        <div class="avatar mt-auto">
+                          <img src="{{ asset('admin/assets/img/avatars/1.png') }}" alt class="w-px-40 h-auto rounded-circle" />
+                        </div>
+                        <div class="border rounded-end rounded-top p-2 me-5">
+                          <div class="d-flex justify-content-between mb-2">
+                            <b>{{ $comment->addedBy->name }}</b>
+                            <small>{{ \Carbon\Carbon::parse($comment->created_at)->isoFormat('DD-MM-YYYY HH:mm:ss') }}</small>
+                          </div>
+                          <div>{{ $comment->notes }}</div>
+                        </div>
+                      </div>
+                    @endif
+                  @endforeach
+                </div>
+              @endif
+              @if(!$cloasedTicket)
+                @if ($hasActivityId4)
+                  <a href="{{ route('admin.ticket.post-closed', $ticket->id) }}" class="btn btn-danger">Closed</a>
+                @else
                   <div class="mb-3">
                     <textarea class="form-control" name="notes" rows="3"></textarea>
                     @error('notes')<div class="form-text text-danger">{{ $message }}</div>@enderror
@@ -268,31 +365,34 @@
                     <a href="{{ route('admin.ticket.post-done', $ticket->id) }}" class="btn btn-danger">Done</a>
                   @endif
                 @endif
+              @endif
+            </div>
+            <div class="forwarding">
+              <div class="mb-3">
+                <label class="form-label" for="">Process Owner <span class="text-danger">*</span></label>
+                <select class="form-select" name="division_or_user">
+                  <option disabled selected>Open this select menu</option>
+                  @foreach($divisions as $division)
+                      <option value="division_{{ $division->id }}">{{ $division->name }}</option>
+                  @endforeach
+                </select>
+                @error('user_id')<div class="form-text text-danger">{{ $message }}</div>@enderror
               </div>
-              <div class="forwarding">
-                <div class="mb-3">
-                  <label class="form-label" for="">Process Owner <span class="text-danger">*</span></label>
-                  <select class="form-select" name="division_or_user">
-                    <option disabled selected>Open this select menu</option>
-                    @foreach($divisions as $division)
-                        <option value="division_{{ $division->id }}">{{ $division->name }}</option>
-                    @endforeach
-                    @foreach($operators as $user)
-                        <option value="user_{{ $user->id }}">{{ $user->name }}</option>
-                    @endforeach
-                  </select>
-                  @error('user_id')<div class="form-text text-danger">{{ $message }}</div>@enderror
-                </div>
-                <div class="mb-3">
-                  <label class="form-label" for="">Notes</label>
-                  <textarea class="form-control" name="notes2" rows="3"></textarea>
-                  @error('notes2')<div class="form-text text-danger">{{ $message }}</div>@enderror
-                </div>
+              <div class="mb-3">
+                <label class="form-label" for="">Notes</label>
+                <textarea class="form-control" name="notes" rows="3"></textarea>
+                @error('notes')<div class="form-text text-danger">{{ $message }}</div>@enderror
               </div>
+              @if (!$hasActivityId4)
+                <button type="submit" class="btn btn-primary">Submit</button>
+                @if ($hasActivityId3)
+                  <a href="{{ route('admin.ticket.post-done', $ticket->id) }}" class="btn btn-danger">Done</a>
+                @endif
+              @endif
             </div>
           </div>
-        </form>
-      @endif
+        </div>
+      </form>
     </div>
     <div class="col-md-6">
       <div class="card">
@@ -302,9 +402,11 @@
               @foreach($filteredHistories as $ticketHistory)
                 <li class="list-timeline-vertical-item">
                   <div>
-                    <b>{{ $ticketHistory->activity->name }}</b> - <span class="text-danger">{{ $ticketHistory->addedBy->name }}</span><br>
-                    <small>{{ \Carbon\Carbon::parse($ticketHistory->time_in)->isoFormat('DD-MM-YYYY HH:mm:ss') }}@if($ticketHistory->time_out) - {{ \Carbon\Carbon::parse($ticketHistory->time_out)->isoFormat('DD-MM-YYYY HH:mm:ss') }}@endif</small>
-                    <div>{{ $ticketHistory->notes }}</div>
+                    <b>{{ $ticketHistory->activity->public_name }}</b> <span class="text-danger small">{{ $ticketHistory->addedBy->name }} <i class="fa-solid fa-star text-danger"></i></span><br>
+                    <div><small>{{ \Carbon\Carbon::parse($ticketHistory->time_in)->isoFormat('DD-MM-YYYY HH:mm:ss') }}@if($ticketHistory->time_out) - {{ \Carbon\Carbon::parse($ticketHistory->time_out)->isoFormat('DD-MM-YYYY HH:mm:ss') }}@endif</small></div>
+                    @if($ticketHistory->activity_id == 2)
+                      <div class="text-primary"><small>Read at : {{ \Carbon\Carbon::parse($ticketHistory->read_at)->isoFormat('DD-MM-YYYY HH:mm:ss') }}</small></div>
+                    @endif
                   </div>
                 </li>
               @endforeach
@@ -313,7 +415,7 @@
         </div>
       </div>
     </div>
-  </div>
+  </div> --}}
 </div>
 @endsection
 @push('scripts')
@@ -374,6 +476,51 @@
     }
 
     window.addEventListener('load', scrollToBottom);
+  });
+</script>
+
+<script type="text/javascript">
+  $(document).ready(function() {
+    $("#horizontal-process form, #horizontal-forwarding form, #horizontal-assign-to form").submit(function(event) {
+      var activeTabId = $(".list-group-item.active").attr("id");
+      $(this).append('<input type="hidden" name="active_tab" value="' + activeTabId + '">');
+    });
+  });
+
+  document.addEventListener("DOMContentLoaded", function () {
+    var processTab = document.getElementById("process-list-item");
+    var forwardingTab = document.getElementById("forwarding-list-item");
+    var assignToTab = document.getElementById("assign-to-list-item");
+
+    var processForm = document.querySelector("#horizontal-process form");
+    var forwardingForm = document.querySelector("#horizontal-forwarding form");
+    var assignToForm = document.querySelector("#horizontal-assign-to form");
+
+    processTab.addEventListener("click", function () {
+      processForm.querySelectorAll("[required]").forEach(function (element) {
+        element.removeAttribute("required");
+      });
+    });
+
+    forwardingTab.addEventListener("click", function () {
+      processForm.querySelectorAll("[required]").forEach(function (element) {
+        element.removeAttribute("required");
+      });
+
+      forwardingForm.querySelectorAll("[required]").forEach(function (element) {
+        element.setAttribute("required", "required");
+      });
+    });
+
+    assignToTab.addEventListener("click", function () {
+      processForm.querySelectorAll("[required]").forEach(function (element) {
+        element.removeAttribute("required");
+      });
+
+      assignToForm.querySelectorAll("[required]").forEach(function (element) {
+        element.setAttribute("required", "required");
+      });
+    });
   });
 </script>
 @endpush
