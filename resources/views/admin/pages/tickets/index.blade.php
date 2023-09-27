@@ -37,7 +37,7 @@
           </tr>
         </thead>
         <tbody>
-          @foreach($tickets as $ticket)
+          @forelse($tickets as $ticket)
             @php
               $latestHistory = $ticket->ticketHistories->where('status', 1)->last();
               $activityId = $latestHistory ? $latestHistory->activity_id : null;
@@ -116,7 +116,19 @@
                 </form>
               </td>
             </tr>
-          @endforeach
+          @empty
+            <tr>
+              <td></td>
+              <td></td>
+              <td></td>
+              <td></td>
+              <td></td>
+              <td></td>
+              <td></td>
+              <td></td>
+              <td></td>
+            </tr>
+          @endforelse
         </tbody>
       </table>
     </div>
