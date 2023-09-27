@@ -425,7 +425,7 @@ class TicketController extends Controller
 
     public function show($id){
         $ticket = Ticket::find($id);
-        $drivers = Driver::where('status', 1)->get();
+        $drivers = User::where('status', 1)->where('role_id', 5)->get();
         $divisions = Division::where('status', 1)->get();
 
         $ticketHistory = TicketHistory::where('ticket_id', $id)

@@ -310,7 +310,7 @@
                       <select class="form-select" name="user_id">
                         <option disabled selected>Open this select menu</option>
                         @foreach($drivers as $driver)
-                            <option value="{{ $driver->id }}">{{ $driver->driver_code }} - {{ $driver->user->name }}</option>
+                            <option value="{{ $driver->id }}">{{ $driver->driver->driver_code }} - {{ $driver->name }}</option>
                         @endforeach
                       </select>
                       @error('user_id')<div class="form-text text-danger">{{ $message }}</div>@enderror
