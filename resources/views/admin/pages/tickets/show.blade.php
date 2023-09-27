@@ -314,9 +314,9 @@
                   <div class="tl-content w-100">
                       <div class="d-flex justify-content-between">
                         <div class="fw-bold @if($ticketHistory->status == 1) text-primary @endif">{{ $ticketHistory->activity->public_name }}</div>
-                        @if($ticketHistory->read_by)<div class="small">{{ $ticketHistory->readBy->name }}</div>@endif
+                        @if($ticketHistory->read_by)<div class="small">Read by <badge class="badge badge-xs badge-dark bg-dark"><i class="fa fa-user"></i> {{ $ticketHistory->readBy->name }}</badge></div>@endif
                       </div>
-                      <div class="text-muted small"><span class="text-muted">{{ $ticketHistory->addedBy->name }}</span> @if($ticketHistory->division_id)- <span class="text-muted">{{ $ticketHistory->division->name }}</span>@endif</div>
+                      <div class="text-muted small"><span class="text-muted">{{ $ticketHistory->addedBy->role->name }}</span> @if($ticketHistory->division_id)- <span class="text-muted">{{ $ticketHistory->division->name }}</span>@endif</div>
                       <div class="text-muted mt-1 small">{{ \Carbon\Carbon::parse($ticketHistory->time_in)->isoFormat('DD-MM-YYYY HH:mm:ss') }} @if($ticketHistory->time_out)- {{ \Carbon\Carbon::parse($ticketHistory->time_out)->isoFormat('DD-MM-YYYY HH:mm:ss') }}@endif</div>
                   </div>
               </div>
