@@ -18,6 +18,7 @@ return new class extends Migration
             $table->string('subject');
             $table->text('content');
             $table->string('location')->nullable();
+            $table->string('location_details')->nullable();
             $table->string('lat')->nullable();
             $table->string('long')->nullable();
             $table->unsignedBigInteger('file_upload_id')->nullable();

@@ -122,6 +122,11 @@
               </select>
             </div>
             <div id="map" style="height: 400px; width: 100%;"></div>
+            <div class="mb-3">
+              <label class="form-label" for="">Location Details (Optional)</label>
+              <textarea class="form-control" name="location_details" rows="3"></textarea>
+              @error('location_details')<div class="form-text text-danger">{{ $message }}</div>@enderror
+            </div>
           </div>
           <div class="mb-3 input-file" style="display: none;">
             <label class="form-label" for="">Attachment <span class="text-danger">*</span></label>
@@ -165,6 +170,7 @@
     } else {
       $('.input-location').hide();
       $('.input-location input').val('');
+      $('.input-location textarea').val('');
     }
 
     if (selectedOption.data('input-file') === 1) {

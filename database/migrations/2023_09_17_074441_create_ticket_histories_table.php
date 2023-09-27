@@ -25,6 +25,7 @@ return new class extends Migration
             $table->dateTime('time_in')->nullable();
             $table->dateTime('time_out')->nullable();
             $table->dateTime('read_at')->nullable();
+            $table->integer('read_by')->nullable();
             $table->text('notes')->nullable();
             $table->timestamps();
         });
