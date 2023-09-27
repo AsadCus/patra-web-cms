@@ -60,8 +60,10 @@
                 @if($activityId === 1)
                   <span class="badge bg-primary">Open</span>
                 @elseif($activityId === 2)
-                <span class="badge bg-info">
-                  Forwarding <br>
+                <div class="text-center">
+                  <span class="badge bg-info">
+                    Forwarding
+                  </span><br>
                   <small>
                       @if ($ticket->ticketHistories->last()->user_id !== null)
                           to {{ $ticket->ticketHistories->last()->user->name }}
@@ -69,7 +71,7 @@
                           to {{ $ticket->ticketHistories->last()->division->name }}
                       @endif
                   </small>
-                </span>
+                </div>
                 @elseif($activityId === 3)
                   <span class="badge bg-warning">Process</span>
                 @elseif($activityId === 4)

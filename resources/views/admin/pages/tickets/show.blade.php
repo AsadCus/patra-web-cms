@@ -82,6 +82,7 @@
     p {
       width: 30%;
     }
+    .tl-date,.w-32{font-size:.85em}body{background-color:#f9f9fa}@media (min-width:992px){.page-container{max-width:1140px;margin:0 auto}.page-sidenav{display:block!important}}.padding{padding:2rem}.w-32{width:32px!important;height:32px!important}.circle{border-radius:500px}.gd-warning{color:#fff;border:none;background:linear-gradient(45deg,#f4c414,#f45414) #f4c414}.timeline,.tl-dot{border-color:rgba(160,175,185,.15);position:relative}.timeline{padding:0;margin:0}.p-4{padding:1.5rem!important}.block,.card{background:#fff;border-width:0;border-radius:.25rem;box-shadow:0 1px 3px rgba(0,0,0,.05);margin-bottom:1.5rem}.mb-4,.my-4{margin-bottom:1.5rem!important}.tl-item{border-radius:3px;position:relative;display:-ms-flexbox;display:flex}.tl-item>*{padding:10px}.tl-item .avatar{z-index:2}.tl-item:last-child .tl-dot:after{display:none}.tl-item.active .tl-dot:before,tl-item.active .tl-dot:before{border-color:#448bff;box-shadow:0 0 0 4px rgba(68,139,255,.2)}.tl-dot:after,.tl-dot:before{content:'';position:absolute;border:2px solid;border-radius:50%;width:10px;height:10px;top:15px;left:50%;transform:translateX(-50%);border-color:inherit}.tl-dot:after{width:0;height:auto;top:25px;bottom:-15px;border-right-width:0;border-top-width:0;border-bottom-width:0;border-radius:0}.tl-content p:last-child{margin-bottom:0}.tl-date{margin-top:2px;min-width:100px;max-width:100px}.avatar{position:relative;line-height:1;border-radius:500px;white-space:nowrap;font-weight:700;display:-ms-flexbox;display:flex;-ms-flex-pack:center;justify-content:center;-ms-flex-align:center;align-items:center;-ms-flex-negative:0;flex-shrink:0;box-shadow:0 5px 10px 0 rgba(50,50,50,.15)}.b-warning{border-color:#f4c414!important}.b-primary{border-color:#448bff!important}.b-danger{border-color:#f54394!important}
   </style>
 @endpush
 @section('content')
@@ -230,10 +231,12 @@
                           <textarea class="form-control" name="notes" rows="3"></textarea>
                           @error('notes')<div class="form-text text-danger">{{ $message }}</div>@enderror
                         </div>
-                        <button type="submit" class="btn btn-primary">Submit</button>
-                        @if ($hasActivityId3)
-                          <a href="{{ route('admin.ticket.post-done', $ticket->id) }}" class="btn btn-danger">Done</a>
-                        @endif
+                        <div class="d-flex justify-content-between">
+                          <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i> Submit</button>
+                          @if ($hasActivityId3)
+                            <a href="{{ route('admin.ticket.post-done', $ticket->id) }}" class="btn btn-danger"><i class="fa-solid fa-paper-plane"></i> Done</a>
+                          @endif
+                        </div>
                       @endif
                     @endif
                   </form>
@@ -257,10 +260,12 @@
                       @error('notes')<div class="form-text text-danger">{{ $message }}</div>@enderror
                     </div>
                     @if (!$hasActivityId4)
-                      <button type="submit" class="btn btn-primary">Submit</button>
-                      @if ($hasActivityId3)
-                        <a href="{{ route('admin.ticket.post-done', $ticket->id) }}" class="btn btn-danger">Done</a>
-                      @endif
+                      <div class="d-flex justify-content-between">
+                        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i> Submit</button>
+                        @if ($hasActivityId3)
+                          <a href="{{ route('admin.ticket.post-done', $ticket->id) }}" class="btn btn-danger"><i class="fa-solid fa-paper-plane"></i> Done</a>
+                        @endif
+                      </div>
                     @endif
                   </form>
                 </div>
@@ -283,10 +288,12 @@
                       @error('notes')<div class="form-text text-danger">{{ $message }}</div>@enderror
                     </div>
                     @if (!$hasActivityId4)
-                      <button type="submit" class="btn btn-primary">Submit</button>
-                      @if ($hasActivityId3)
-                        <a href="{{ route('admin.ticket.post-done', $ticket->id) }}" class="btn btn-danger">Done</a>
-                      @endif
+                      <div class="d-flex justify-content-between">
+                        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i> Submit</button>
+                        @if ($hasActivityId3)
+                          <a href="{{ route('admin.ticket.post-done', $ticket->id) }}" class="btn btn-danger"><i class="fa-solid fa-paper-plane"></i> Done</a>
+                        @endif
+                      </div>
                     @endif
                   </form>
                 </div>
@@ -300,7 +307,21 @@
       <div class="card">
         <h5 class="card-header">Timeline</h5>
         <div class="card-body">
-          
+          <div class="timeline">
+            @foreach($ticket->ticketHistories as $ticketHistory)
+              <div class="tl-item @if($ticketHistory->status == 1) active @endif">
+                  <div class="tl-dot b-danger"></div>
+                  <div class="tl-content w-100">
+                      <div class="d-flex justify-content-between">
+                        <div class="fw-bold @if($ticketHistory->status == 1) text-primary @endif">{{ $ticketHistory->activity->public_name }}</div>
+                        @if($ticketHistory->read_by)<div class="small">{{ $ticketHistory->readBy->name }}</div>@endif
+                      </div>
+                      <div class="text-muted small"><span class="text-muted">{{ $ticketHistory->addedBy->name }}</span> @if($ticketHistory->division_id)- <span class="text-muted">{{ $ticketHistory->division->name }}</span>@endif</div>
+                      <div class="text-muted mt-1 small">{{ \Carbon\Carbon::parse($ticketHistory->time_in)->isoFormat('DD-MM-YYYY HH:mm:ss') }} @if($ticketHistory->time_out)- {{ \Carbon\Carbon::parse($ticketHistory->time_out)->isoFormat('DD-MM-YYYY HH:mm:ss') }}@endif</div>
+                  </div>
+              </div>
+            @endforeach
+          </div>
         </div>
       </div>
     </div>
