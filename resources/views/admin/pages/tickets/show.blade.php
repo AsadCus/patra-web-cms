@@ -227,6 +227,39 @@
                       @if ($hasActivityId4)
                         <a href="{{ route('admin.ticket.post-closed', $ticket->id) }}" class="btn btn-danger">Closed</a>
                       @else
+                        @if($comments)
+                          <div class="mb-3" id="scrollable-container" style="min-height: max-content; max-height: 300px; overflow-y: auto; overflow-x: hidden;">
+                            @foreach($comments as $comment)
+                              @if($comment->added_by == auth()->id())
+                                <div class="@if(!$loop->last) mb-3 @endif d-flex gap-2 justify-content-end">
+                                  <div class="border rounded-start rounded-top p-2 ms-5">
+                                    <div class="d-flex justify-content-between mb-2">
+                                      <small>{{ \Carbon\Carbon::parse($comment->created_at)->isoFormat('DD-MM-YYYY HH:mm:ss') }}</small>
+                                      <b>{{ $comment->addedBy->name }}</b>
+                                    </div>
+                                    <div>{{ $comment->notes }}</div>
+                                  </div>
+                                  <div class="avatar mt-auto">
+                                    <img src="{{ asset('admin/assets/img/avatars/1.png') }}" alt class="w-px-40 h-auto rounded-circle" />
+                                  </div>
+                                </div>
+                              @else
+                                <div class="@if(!$loop->last) mb-3 @endif d-flex gap-2">
+                                  <div class="avatar mt-auto">
+                                    <img src="{{ asset('admin/assets/img/avatars/1.png') }}" alt class="w-px-40 h-auto rounded-circle" />
+                                  </div>
+                                  <div class="border rounded-end rounded-top p-2 me-5">
+                                    <div class="d-flex justify-content-between mb-2">
+                                      <b>{{ $comment->addedBy->name }}</b>
+                                      <small>{{ \Carbon\Carbon::parse($comment->created_at)->isoFormat('DD-MM-YYYY HH:mm:ss') }}</small>
+                                    </div>
+                                    <div>{{ $comment->notes }}</div>
+                                  </div>
+                                </div>
+                              @endif
+                            @endforeach
+                          </div>
+                        @endif
                         <div class="mb-3">
                           <textarea class="form-control" name="notes" rows="3"></textarea>
                           @error('notes')<div class="form-text text-danger">{{ $message }}</div>@enderror
