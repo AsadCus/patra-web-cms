@@ -94,7 +94,7 @@
               <td class="text-truncate" style="max-width: 300px;">{{ $ticket->Category->name }}</td>
               <td class="text-truncate" style="max-width: 300px;">{{ $ticket->ticket_code }}</td>
               <td class="text-truncate" style="max-width: 300px;"><span class="badge bg-danger">{{ $ticket->range_time }}</span></td>
-              <td class="text-truncate" style="max-width: 300px;">{{ $ticket->detailTicket->subject }}</td>
+              <td class="text-truncate" style="max-width: 300px;">@if($ticket->detailTicket) {{ $ticket->detailTicket->subject }} @endif</td>
               <td class="text-truncate" style="max-width: 300px;">{{ \Carbon\Carbon::parse($ticket->created_at)->isoFormat('DD-MM-YYYY HH:mm:ss') }}</td>
               <td>
                 <form action="{{ route('admin.ticket.destroy', $ticket->id) }}" method="POST">
