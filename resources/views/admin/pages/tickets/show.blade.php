@@ -217,7 +217,7 @@
               <div class="list-group list-group-horizontal-md text-md-center">
                 <a class="list-group-item list-group-item-action active" id="process-list-item" data-bs-toggle="list" href="#horizontal-process">Process</a>
                 <a class="list-group-item list-group-item-action" id="forwarding-list-item" data-bs-toggle="list" href="#horizontal-forwarding">Forwarding</a>
-                <a class="list-group-item list-group-item-action" id="assign-to-list-item" data-bs-toggle="list" href="#horizontal-assign-to">Assign To</a>
+                <a class="list-group-item list-group-item-action" @if(auth()->user()->role_id == 1 || auth()->user()->role_id == 2 || auth()->user()->role_id == 3)@disabled(true)@endif id="assign-to-list-item" data-bs-toggle="list" href="#horizontal-assign-to">Assign To</a>
               </div>
               <div class="tab-content p-0 mt-0">
                 <div class="tab-pane fade active show" id="horizontal-process">
@@ -349,7 +349,7 @@
                         <div class="fw-bold @if($ticketHistory->status == 1) text-primary @endif">{{ $ticketHistory->activity->public_name }}</div>
                         @if($ticketHistory->read_by)<div class="small">{{ $ticketHistory->readBy->name }}</div>@endif
                       </div>
-                      <div class="text-muted small"><span class="text-muted">{{ $ticketHistory->addedBy->name }}</span> @if($ticketHistory->division_id)- <span class="text-muted">{{ $ticketHistory->division->name }}</span>@endif</div>
+                      <div class="text-muted small"><span class="text-muted">{{ $ticketHistory->addedBy->name }}</span> @if($ticketHistory->division_id)- <span class="text-muted">{{ $ticketHistory->division->name }}</span>@endif @if($ticketHistory->user_id)- <span class="text-muted">{{ $ticketHistory->user->name }}</span>@endif</div>
                       <div class="text-muted mt-1 small">{{ \Carbon\Carbon::parse($ticketHistory->time_in)->isoFormat('DD-MM-YYYY HH:mm:ss') }} @if($ticketHistory->time_out)- {{ \Carbon\Carbon::parse($ticketHistory->time_out)->isoFormat('DD-MM-YYYY HH:mm:ss') }}@endif</div>
                   </div>
               </div>
