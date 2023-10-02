@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Chat;
 use App\Models\Pemohon;
 use App\Models\Category;
 use App\Models\DetailTicket;
@@ -49,5 +50,9 @@ class Ticket extends Model
 
     public function ticketHistories(){
         return $this->hasMany(TicketHistory::class);
+    }
+
+    public function chats(){
+        return $this->hasMany(Chat::class);
     }
 }

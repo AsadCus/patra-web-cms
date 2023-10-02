@@ -22,20 +22,20 @@ class AuthenticationController extends Controller
             'password' => $request['password'],
         );
 
-        if(Auth::guard('web')->attempt($credentials)){
-            if(auth()->user()->status == 1){
+        if (Auth::guard('web')->attempt($credentials)) {
+            if (auth()->user()->status == 1) {
                 return redirect()->route('admin.dashboard');
-            }else{
+            } else {
                 Auth::guard('web')->logout();
-                return redirect()->route('admin.login')->with('error', 'Your account has been deactivated');
+                return redirect()->route('admin.login')->with('error', 'Your account has been deactivated. Please contact support for assistance.');
             }
-        }else{
-            return redirect()->route('admin.login')->with('error', 'The email or password you entered is incorrect. Please try again');
+        } else {
+            return redirect()->route('admin.login')->with('error', 'The email or password you entered is incorrect. Please try again.');
         }
     }
 
-    public function logout(){
+    public function logout() {
         Auth::guard('web')->logout();
-        return redirect()->route('admin.login')->with('error', 'You have been logged out');
+        return redirect()->route('admin.login')->with('success', 'You have been successfully logged out.');
     }
 }

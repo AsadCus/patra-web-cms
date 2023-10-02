@@ -1,5 +1,12 @@
 @extends('admin.templates.pages')
 @section('title')
+@push('plugins')
+  @include('admin.templates.plugins.image-uploader')
+  @include('admin.templates.plugins.jquery-ui')
+  @include('admin.templates.plugins.loading-overlay')
+  @include('admin.templates.plugins.map')
+  @include('admin.templates.plugins.quill')
+@endpush
 @section('content')
 <div class="container-xxl flex-grow-1 container-p-y">
   <h4 class="fw-bold py-3 mb-4"><span class="text-muted fw-light">Ticket /</span> Create</h4>
@@ -19,17 +26,17 @@
       <div class="card-body">
         <div class="mb-3">
           <label class="form-label" for="">Email <span class="text-danger">*</span></label>
-          <input type="email" class="form-control" name="email" id="email">
+          <input type="email" class="form-control" name="email" id="email" placeholder="Email">
           @error('email')<div class="form-text text-danger">{{ $message }}</div>@enderror
         </div>
         <div class="mb-3">
           <label class="form-label" for="">Name <span class="text-danger">*</span></label>
-          <input type="text" class="form-control" name="name" id="name">
+          <input type="text" class="form-control" name="name" id="name" placeholder="Name">
           @error('name')<div class="form-text text-danger">{{ $message }}</div>@enderror
         </div>
         <div class="mb-3">
           <label class="form-label" for="">Phone Number <span class="text-danger">*</span></label>
-          <input type="number" class="form-control" name="phone_number" id="phoneNumber">
+          <input type="number" class="form-control" name="phone_number" id="phoneNumber" placeholder="Phone Number">
           @error('phone_number')<div class="form-text text-danger">{{ $message }}</div>@enderror
         </div>
         <div class="mb-3">
@@ -82,12 +89,12 @@
           </div>
           <div class="mb-3">
             <label class="form-label" for="">Subject <span class="text-danger">*</span></label>
-            <input type="text" class="form-control" name="subject">
+            <input type="text" class="form-control" name="subject" placeholder="Subject">
             @error('subject')<div class="form-text text-danger">{{ $message }}</div>@enderror
           </div>
           <div class="mb-3">
             <label class="form-label" for="">Content <span class="text-danger">*</span></label>
-            <textarea class="form-control" name="content" rows="3"></textarea>
+            <textarea class="form-control rounded-0 rounded-bottom quill" name="content" rows="3" placeholder="Content"></textarea>
             @error('content')<div class="form-text text-danger">{{ $message }}</div>@enderror
           </div>
           <div class="row g-2 mb-3 input-location" style="display: none;">

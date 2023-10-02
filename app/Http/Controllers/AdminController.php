@@ -3,8 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Models\Attachment;
+use App\Models\FileUpload;
 use Illuminate\Http\Request;
-use Illuminate\Validation\ValidationException;
+use Illuminate\Support\Facades\DB;
 
 class AdminController extends Controller
 {
@@ -18,7 +20,7 @@ class AdminController extends Controller
     }
 
     public function index(){
-        $admins = User::where('role_id', 2)->where('status', 1)->latest()->paginate(10);
+        $admins = User::where('role_id', 2)->where('status', 1)->latest()->get();
         return view('admin.pages.admins.index', compact(
             'admins',
         ));
@@ -30,38 +32,73 @@ class AdminController extends Controller
 
     public function store(Request $request){
         try {
+            DB::beginTransaction();
+            
             $request->validate([
                 'name' => 'required',
                 'email' => 'required|email|unique:users,email',
                 'password' => 'required',
             ]);
 
-            $array = [
+            $fileUpload = null;
+
+            if ($request->hasFile('attachment')) {
+                $fileUpload = FileUpload::create([
+                    'name' => 'admin',
+                    'table_ref' => 'users',
+                    'pk_ref' => 'id',
+                ]);
+        
+                foreach ($request->file('attachment') as $attachment) {
+                    $fileNameWithoutExtension = pathinfo($attachment->getClientOriginalName(), PATHINFO_FILENAME);
+                    $fileExtension = $attachment->getClientOriginalExtension();
+                    $fileHash = hash('sha256', $fileNameWithoutExtension);
+                    $fileName = date('YmdHis') . '-' . $fileHash . '.' . $fileExtension;
+                    $publicPath = public_path('attachments/admins/');
+                    $filePath = url('/attachments/admins/');
+                    $attachment->move($publicPath, $fileName);
+        
+                    Attachment::create([
+                        'file_upload_id' => $fileUpload->id,
+                        'file_name' => $fileName,
+                        'file_path' => $filePath,
+                        'file_hash' => $fileName,
+                    ]);
+                }
+            }
+    
+            User::create([
                 'name' => $request['name'],
                 'email' => $request['email'],
                 'password' => bcrypt($request['password']),
+                'phone_number' => $request['phone_number'],
+                'gender' => $request['gender'],
+                'file_upload_id' => optional($fileUpload)->id,
                 'role_id' => 2,
-            ];
-    
-            User::create($array);
+            ]);
 
-            return redirect()->route('admin.admin.index')->with('success', 'Data has been created successfully at ' . now());
-        } catch (ValidationException $e) {
-            return back()->withErrors($e->validator)->withInput();
+            DB::commit();
+
+            return redirect()->route('admin.vehicle.index')->with('success', 'The data has been successfully created. This action was completed at ' . now());
         } catch (\Exception $e) {
+            DB::rollBack();
             return back()->with($e->getMessage());
         }
     }
 
     public function show($id){
-        $admin = User::find($id);
+        $admin = User::with(['fileUpload', 'fileUpload.attachments' => function ($query) {
+            $query->where('status', 1);
+        }])->find($id);
         return view('admin.pages.admins.show', compact(
             'admin',
         ));
     }
 
     public function edit($id){
-        $admin = User::find($id);
+        $admin = User::with(['fileUpload', 'fileUpload.attachments' => function ($query) {
+            $query->where('status', 1);
+        }])->find($id);
         return view('admin.pages.admins.edit', compact(
             'admin',
         ));
@@ -69,44 +106,76 @@ class AdminController extends Controller
 
     public function update(Request $request, $id){
         try {
-            $admin = User::find($id);
+            DB::beginTransaction();
+
+            $admin = User::with('fileUpload', 'fileUpload.attachments')->findOrFail($id);
 
             $request->validate([
                 'name' => 'required',
                 'email' => 'required|email|unique:users,email,'.$admin->id,
             ]);
 
+            if ($request->has('preloaded')) {
+                $preloadedArray = $request->input('preloaded');
+                $admin->fileUpload->attachments->whereNotIn('id', $preloadedArray)->each(function ($attachment) {
+                    $attachment->update([
+                        'status' => 0,
+                    ]);
+                });
+            }
+
+            if ($request->hasFile('attachment')) {
+                foreach ($request->file('attachment') as $attachment) {
+                    $fileHash = hash('sha256', $attachment->getClientOriginalName());
+                    $fileExtension = $attachment->getClientOriginalExtension();
+                    $fileName = date('YmdHis') . '-' . $fileHash . '.' . $fileExtension;
+                    $publicPath = public_path('attachments/admins/');
+                    $filePath = url('/attachments/admins/');
+                    $attachment->move($publicPath, $fileName);
+    
+                    Attachment::create([
+                        'file_upload_id' => $admin->fileUpload->id,
+                        'file_name' => $fileName,
+                        'file_path' => $filePath,
+                        'file_hash' => $fileHash . '.' . $fileExtension,
+                    ]);
+                }
+            }
+
             $array = [
                 'name' => $request['name'],
                 'email' => $request['email'],
+                'password' => $request['password'] ? bcrypt($request['password']) : null,
+                'phone_number' => $request['phone_number'],
+                'gender' => $request['gender'],
             ];
-
-            if($request['password']){
-                $array['password'] = bcrypt($request['password']);
-            }
-
+            
             $admin->update($array);
 
-            return redirect()->route('admin.admin.index')->with('success', 'Data has been edited successfully at ' . now());
-        } catch (ValidationException $e) {
-            return back()->withErrors($e->validator)->withInput();
+            DB::commit();
+
+            return redirect()->route('admin.vehicle.index')->with('success', 'The data has been successfully updated. This action was completed at ' . now());
         } catch (\Exception $e) {
+            DB::rollBack();
             return back()->with($e->getMessage());
         }
     }
 
     public function destroy($id){
         try {
+            DB::beginTransaction();
+
             $admin = User::find($id);
     
             $admin->update([
                 'status' => 0,
             ]);
+
+            DB::commit();
     
-            return redirect()->route('admin.admin.index')->with('error', 'Data has been deleted successfully at ' . now());
-        } catch (ValidationException $e) {
-            return back()->withErrors($e->validator)->withInput();
+            return redirect()->route('admin.vehicle.index')->with('success', 'The data has been successfully deleted. This action was completed at ' . now());
         } catch (\Exception $e) {
+            DB::rollBack();
             return back()->with($e->getMessage());
         }
     }

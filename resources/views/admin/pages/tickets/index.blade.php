@@ -1,5 +1,9 @@
 @extends('admin.templates.pages')
 @section('title')
+@push('plugins')
+  @include('admin.templates.plugins.datatable')
+  @include('admin.templates.plugins.sweetalert')
+@endpush
 @section('content')
 <div class="container-xxl flex-grow-1 container-p-y">
   <h4 class="fw-bold py-3 mb-4">Ticket 
@@ -22,7 +26,7 @@
 
   <div class="card">
     <div class="text-nowrap p-4">
-      <table class="table table-borderless row-border hover compact" id="table" style="width: 100%;">
+      <table class="table table-borderless row-border hover compact datatable" style="width: 100%;">
         <thead>
           <tr>
             <th>No.</th>
@@ -30,14 +34,13 @@
             <th>Priority</th>
             <th>Category</th>
             <th>Ticket Code</th>
-            <th>Target time</th>
             <th>Subject</th>
-            <th>Created At</th>
+            <th>Target time</th>
             <th>Actions</th>
           </tr>
         </thead>
         <tbody>
-          @forelse($tickets as $ticket)
+          @foreach($tickets as $ticket)
             @php
               $latestHistory = $ticket->ticketHistories->where('status', 1)->last();
               $activityId = $latestHistory ? $latestHistory->activity_id : null;
@@ -55,7 +58,7 @@
                 $ticket->ticketHistories->last()->activity_id == 2) table-active
               @endif
             ">
-              <td class="text-truncate" style="max-width: 300px;">{{ $tickets->firstItem() + $loop->index }}</td>
+              <td class="text-truncate" style="max-width: 200px;">{{ $loop->iteration }}</td>
               <td>
                 @if($activityId === 1)
                   <span class="badge bg-primary">Open</span>
@@ -91,17 +94,16 @@
                   <span class="badge bg-danger">High</span>
                 @endif
               </td>
-              <td class="text-truncate" style="max-width: 300px;">{{ $ticket->Category->name }}</td>
-              <td class="text-truncate" style="max-width: 300px;">{{ $ticket->ticket_code }}</td>
-              <td class="text-truncate" style="max-width: 300px;"><span class="badge bg-danger">{{ $ticket->range_time }}</span></td>
-              <td class="text-truncate" style="max-width: 300px;">@if($ticket->detailTicket) {{ $ticket->detailTicket->subject }} @endif</td>
-              <td class="text-truncate" style="max-width: 300px;">{{ \Carbon\Carbon::parse($ticket->created_at)->isoFormat('DD-MM-YYYY HH:mm:ss') }}</td>
+              <td class="text-truncate" style="max-width: 200px;">{{ $ticket->Category->name }}</td>
+              <td class="text-truncate" style="max-width: 200px;">{{ $ticket->ticket_code }}</td>
+              <td class="text-truncate" style="max-width: 200px;">{{ $ticket->detailTicket->subject }}</td>
+              <td class="text-truncate" style="max-width: 200px;"><span class="badge bg-danger">{{ $ticket->range_time }}</span></td>
               <td>
                 <form action="{{ route('admin.ticket.destroy', $ticket->id) }}" method="POST">
                   @csrf
                   @method('DELETE')
                   @if(auth()->user()->hasPermission('ticket-show'))
-                  <a href="{{ route('admin.ticket.show', $ticket->id) }}" class="btn btn-sm btn-icon btn-primary"><i class="fa-solid fa-eye"></i></a>
+                    <a href="{{ route('admin.ticket.show', $ticket->id) }}" class="btn btn-sm btn-icon btn-primary"><i class="fa-solid fa-eye"></i></a>
                   @endif
                   @if ($activityId === 1)
                     @if(auth()->user()->hasPermission('ticket-edit'))
@@ -110,25 +112,13 @@
                   @endif
                   @if ($activityId === 1)
                     @if(auth()->user()->hasPermission('ticket-delete'))
-                    <button type="button" class="btn btn-sm btn-icon btn-danger delete"><i class="fa-solid fa-trash"></i></button>
+                      <button type="button" class="btn btn-sm btn-icon btn-danger delete"><i class="fa-solid fa-trash"></i></button>
                     @endif
                   @endif
                 </form>
               </td>
             </tr>
-          @empty
-            <tr>
-              <td></td>
-              <td></td>
-              <td></td>
-              <td></td>
-              <td></td>
-              <td></td>
-              <td></td>
-              <td></td>
-              <td></td>
-            </tr>
-          @endforelse
+          @endforeach
         </tbody>
       </table>
     </div>

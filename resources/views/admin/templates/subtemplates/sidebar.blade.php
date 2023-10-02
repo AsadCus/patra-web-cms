@@ -5,10 +5,10 @@
   <div class="menu-inner-shadow"></div>
   <ul class="menu-inner py-1">
     @if(auth()->user()->hasPermission('dashboard'))
-    <li class="menu-item {{ str_contains(Route::currentRouteName(), 'admin.dashboard') ? 'active' : '' }}">
+    <li class="menu-item  {{ in_array(Route::currentRouteName(), ['admin.dashboard']) ? 'active' : '' }}">
       <a href="{{ route('admin.dashboard') }}" class="menu-link">
         <i class="menu-icon fa-solid fa-dashboard"></i>
-        <div data-i18n="Analytics">Dashboard</div>
+        <div>Dashboard</div>
       </a>
     </li>
     @endif
@@ -16,34 +16,34 @@
       <li class="menu-item {{ str_contains(Route::currentRouteName(), 'admin.vehicle') || str_contains(Route::currentRouteName(), 'admin.driver') || str_contains(Route::currentRouteName(), 'admin.category') ? 'active open' : '' }}">
         <a href="javascript:void(0);" class="menu-link menu-toggle">
           <i class="menu-icon fa-solid fa-database"></i>
-          <div data-i18n="Layouts">Master Data</div>
+          <div>Master Data</div>
         </a>
         <ul class="menu-sub">
           @if(auth()->user()->hasPermission('vehicle-index'))
-          <li class="menu-item {{ str_contains(Route::currentRouteName(), 'admin.vehicle') ? 'active' : '' }}">
+          <li class="menu-item {{ in_array(Route::currentRouteName(), ['admin.vehicle.index', 'admin.vehicle.create', 'admin.vehicle.show', 'admin.vehicle.edit', 'admin.vehicle.delete']) ? 'active' : '' }}">
             <a href="{{ route('admin.vehicle.index') }}" class="menu-link">
-              <div data-i18n="Without navbar">Vehicle</div>
+              <div>Vehicle</div>
             </a>
           </li>
           @endif
           @if(auth()->user()->hasPermission('driver-index'))
-          <li class="menu-item {{ str_contains(Route::currentRouteName(), 'admin.driver') ? 'active' : '' }}">
+          <li class="menu-item {{ in_array(Route::currentRouteName(), ['admin.driver.index', 'admin.driver.create', 'admin.driver.show', 'admin.driver.edit', 'admin.driver.delete']) ? 'active' : '' }}">
             <a href="{{ route('admin.driver.index') }}" class="menu-link">
-              <div data-i18n="Without navbar">Driver</div>
+              <div>Driver</div>
             </a>
           </li>
           @endif
           @if(auth()->user()->hasPermission('division-index'))
-          <li class="menu-item {{ str_contains(Route::currentRouteName(), 'admin.division') ? 'active' : '' }}">
+          <li class="menu-item {{ in_array(Route::currentRouteName(), ['admin.division.index', 'admin.division.create', 'admin.division.show', 'admin.division.edit', 'admin.division.delete']) ? 'active' : '' }}">
             <a href="{{ route('admin.division.index') }}" class="menu-link">
-              <div data-i18n="Without navbar">Division</div>
+              <div>Division</div>
             </a>
           </li>
           @endif
           @if(auth()->user()->hasPermission('category-index'))
-          <li class="menu-item {{ str_contains(Route::currentRouteName(), 'admin.category') ? 'active' : '' }}">
+          <li class="menu-item {{ in_array(Route::currentRouteName(), ['admin.category.index', 'admin.category.create', 'admin.category.show', 'admin.category.edit', 'admin.category.delete']) ? 'active' : '' }}">
             <a href="{{ route('admin.category.index') }}" class="menu-link">
-              <div data-i18n="Without navbar">Kategori Tiket</div>
+              <div>Kategori Tiket</div>
             </a>
           </li>
           @endif
