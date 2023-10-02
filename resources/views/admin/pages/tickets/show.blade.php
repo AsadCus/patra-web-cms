@@ -284,6 +284,8 @@
                         <div class="text-muted mb-2" style="font-size: 11px;">{{ $timeline->notes }}</div>
                         @if($timeline->read_by)<div style="font-size: 11px;">Read By {{ $timeline->readBy->name }}</div>@endif
                       </div>
+                      <div class="text-muted small"><span class="text-muted">{{ $ticketHistory->addedBy->name }}</span> @if($ticketHistory->division_id)- <span class="text-muted">{{ $ticketHistory->division->name }}</span>@endif @if($ticketHistory->user_id)- <span class="text-muted">{{ $ticketHistory->user->name }}</span>@endif</div>
+                      <div class="text-muted mt-1 small">{{ \Carbon\Carbon::parse($ticketHistory->time_in)->isoFormat('DD-MM-YYYY HH:mm:ss') }} @if($ticketHistory->time_out)- {{ \Carbon\Carbon::parse($ticketHistory->time_out)->isoFormat('DD-MM-YYYY HH:mm:ss') }}@endif</div>
                   </div>
                 @endforeach
               </div>
