@@ -1,5 +1,9 @@
 @extends('admin.templates.pages')
 @section('title')
+@push('plugins')
+  @include('admin.templates.plugins.datatable')
+  @include('admin.templates.plugins.sweetalert')
+@endpush
 @section('content')
 <div class="container-xxl flex-grow-1 container-p-y">
   <h4 class="fw-bold py-3 mb-4">Admin 
@@ -22,12 +26,14 @@
 
   <div class="card">
     <div class="text-nowrap p-4">
-      <table class="table table-borderless row-border hover compact" id="table" style="width: 100%;">
+      <table class="table table-borderless row-border hover compact datatable" style="width: 100%;">
         <thead>
           <tr>
             <th>No.</th>
             <th>Name</th>
             <th>Email</th>
+            <th>Phone Number</th>
+            <th>Gender</th>
             <th>Created At</th>
             <th>Actions</th>
           </tr>
@@ -35,9 +41,11 @@
         <tbody>
           @foreach($admins as $admin)
             <tr>
-              <td class="text-truncate" style="max-width: 300px;">{{ $admins->firstItem() + $loop->index }}</td>
+              <td class="text-truncate" style="max-width: 300px;">{{ $loop->iteration }}</td>
               <td class="text-truncate" style="max-width: 300px;">{{ $admin->name }}</td>
               <td class="text-truncate" style="max-width: 300px;">{{ $admin->email }}</td>
+              <td class="text-truncate" style="max-width: 300px;">{{ $admin->phone_number }}</td>
+              <td class="text-truncate" style="max-width: 300px;">{{ $admin->gender }}</td>
               <td class="text-truncate" style="max-width: 300px;">{{ \Carbon\Carbon::parse($admin->created_at)->isoFormat('DD-MM-YYYY HH:mm:ss') }}</td>
               <td>
                 <form action="{{ route('admin.admin.destroy', $admin->id) }}" method="POST">

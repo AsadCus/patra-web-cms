@@ -20,7 +20,7 @@ class VehicleController extends Controller
     }
 
     public function index(){
-        $vehicles = Vehicle::where('status', 1)->latest()->paginate(10);
+        $vehicles = Vehicle::where('status', 1)->latest()->get();
         return view('admin.pages.vehicles.index', compact(
             'vehicles',
         ));

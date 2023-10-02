@@ -12,8 +12,8 @@ class Authenticate extends Middleware
      */
     protected function redirectTo(Request $request): ?string
     {
-        if(!$request->expectsJson()){
-            session()->flash('fail', 'You must log in first');
+        if (!$request->expectsJson()) {
+            session()->flash('error', 'You must log in first');
             return route('admin.login');
         }
     }

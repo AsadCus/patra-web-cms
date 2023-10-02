@@ -43,13 +43,15 @@ Route::prefix('admin')->name('admin.')->group(function(){
         Route::resource('/category', CategoryController::class);
         Route::get('/ticket/open', [TicketController::class, 'open'])->name('ticket.open');
         Route::get('/ticket/forwarding', [TicketController::class, 'forwarding'])->name('ticket.forwarding');
-        Route::post('/ticket/forwarding/{id}', [TicketController::class, 'postForwarding'])->name('ticket.post-forwarding');
-        Route::get('/ticket/done/{id}', [TicketController::class, 'postDone'])->name('ticket.post-done');
-        Route::get('/ticket/closed/{id}', [TicketController::class, 'postClosed'])->name('ticket.post-closed');
+        Route::post('/ticket/post-forwarding/{id}', [TicketController::class, 'postForwarding'])->name('ticket.post-forwarding');
+        Route::post('/ticket/post-done/{id}', [TicketController::class, 'postDone'])->name('ticket.post-done');
+        Route::post('/ticket/post-closed/{id}', [TicketController::class, 'postClosed'])->name('ticket.post-closed');
+        Route::post('/ticket/post-reopen/{id}', [TicketController::class, 'postReopen'])->name('ticket.post-reopen');
         Route::get('/ticket/process', [TicketController::class, 'process'])->name('ticket.process');
         Route::get('/ticket/done', [TicketController::class, 'done'])->name('ticket.done');
         Route::get('/ticket/closed', [TicketController::class, 'closed'])->name('ticket.closed');
         Route::get('/ticket/reopen', [TicketController::class, 'reopen'])->name('ticket.reopen');
+        Route::post('/ticket/post-message/{id}', [TicketController::class, 'postMessage'])->name('ticket.post-message');
         Route::get('/get-user-by-email', [TicketController::class, 'getUserByEmail']);
         Route::get('/get-user-emails', [TicketController::class, 'getUserEmails']);
         Route::resource('/ticket', TicketController::class);

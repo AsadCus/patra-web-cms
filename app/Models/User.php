@@ -2,12 +2,11 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Models\Chat;
 use App\Models\Role;
 use App\Models\Driver;
 use App\Models\Division;
 use Laravel\Sanctum\HasApiTokens;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -32,23 +31,8 @@ class User extends Authenticatable
         'password' => 'hashed',
     ];
 
-    protected static function booted(){
-        static::creating(function($model){
-            $model->created_by = Auth::id();
-            $model->updated_by = Auth::id();
-        });
-
-        static::saving(function($model){
-            $model->updated_by = Auth::id();
-        });
-    }
-
     public function division(){
         return $this->belongsTo(Division::class, 'division_id');
-    }
-
-    public function driver(){
-        return $this->hasOne(Driver::class, 'user_id');
     }
 
     public function role(){
@@ -57,5 +41,13 @@ class User extends Authenticatable
 
     public function hasPermission($permission){
         return $this->role->permissions->contains('name', $permission);
+    }
+
+    public function driver(){
+        return $this->hasOne(Driver::class, 'user_id');
+    }
+
+    public function chats(){
+        return $this->hasMany(Chat::class);
     }
 }
