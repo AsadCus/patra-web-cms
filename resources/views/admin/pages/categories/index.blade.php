@@ -2,9 +2,9 @@
 @section('title')
 @section('content')
 <div class="container-xxl flex-grow-1 container-p-y">
-  <h4 class="fw-bold py-3 mb-4">Category 
+  <h4 class="fw-bold py-3 mb-4">Kategori Tiket 
     @if(auth()->user()->hasPermission('category-create'))
-    <a href="{{ route('admin.category.create') }}" class="btn btn-primary float-end"><i class="fa-solid fa-plus"></i> Add</a>
+    <a href="{{ route('admin.category.create') }}" class="btn btn-primary float-end"><i class="fa-solid fa-plus"></i> Add Kategori</a>
     @endif
   </h4>
 

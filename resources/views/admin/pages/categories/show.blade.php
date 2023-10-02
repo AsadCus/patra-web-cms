@@ -2,11 +2,13 @@
 @section('title')
 @section('content')
 <div class="container-xxl flex-grow-1 container-p-y">
-  <h4 class="fw-bold py-3 mb-4"><span class="text-muted fw-light">Category /</span> Show</h4>
+  <h4 class="fw-bold py-3 mb-4"><span class="text-muted fw-light">Kategori Tiket /</span> Show
+    <a href="{{ route('admin.category.index') }}" class="btn btn-secondary float-end"><i class="fa fa-arrow-left"></i>&nbsp; Back</a>
+  </h4>
   <div class="card">
-    <div class="card-header d-flex justify-content-between align-items-center">
-      <h5 class="mb-0">Show</h5>
-    </div>
+    {{-- <div class="card-header d-flex justify-content-between align-items-center"> --}}
+      {{-- <h5 class="mb-0">Show</h5> --}}
+    {{-- </div> --}}
     <div class="card-body">
       <dl class="row">
         <dt class="col-sm-3">Name</dt>
@@ -41,12 +43,11 @@
         </dd>
 
         <dt class="col-sm-3">Created At</dt>
-        <dd class="col-sm-9">{{ $category->created_at }}</dd>
+        <dd class="col-sm-9">{{ \Carbon\Carbon::parse($category->created_at)->format('j M Y') }}</dd>
 
-        <dt class="col-sm-3">Updated At</dt>
-        <dd class="col-sm-9">{{ $category->updated_at }}</dd>
+        {{-- <dt class="col-sm-3">Updated At</dt>
+        <dd class="col-sm-9">{{ \Carbon\Carbon::parse($category->updated_at)->format('j M Y') }}</dd> --}}
       </dl>
-      <a href="{{ route('admin.category.index') }}" class="btn btn-secondary">Cancel</a>
     </div>
   </div>
 </div>
