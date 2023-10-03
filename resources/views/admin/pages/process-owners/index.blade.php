@@ -1,5 +1,9 @@
 @extends('admin.templates.pages')
 @section('title')
+@push('plugins')
+  @include('admin.templates.plugins.datatable')
+  @include('admin.templates.plugins.sweetalert')
+@endpush
 @section('content')
 <div class="container-xxl flex-grow-1 container-p-y">
   <h4 class="fw-bold py-3 mb-4">Process Owner 
@@ -22,7 +26,7 @@
 
   <div class="card">
     <div class="text-nowrap p-4">
-      <table class="table table-borderless row-border hover compact" id="table" style="width: 100%;">
+      <table class="table  row-border hover compact" id="table" style="width: 100%;">
         <thead>
           <tr>
             <th>No.</th>
@@ -49,7 +53,7 @@
                   <a href="{{ route('admin.process-owner.show', $processOwner->id) }}" class="btn btn-sm btn-icon btn-primary"><i class="fa-solid fa-eye"></i></a>
                   @endif
                   @if(auth()->user()->hasPermission('process-owner-edit'))
-                  <a href="{{ route('admin.process-owner.edit', $processOwner->id) }}" class="btn btn-sm btn-icon btn-primary"><i class="fa-solid fa-pen"></i></a>
+                  <a href="{{ route('admin.process-owner.edit', $processOwner->id) }}" class="btn btn-sm btn-icon btn-warning"><i class="fa-solid fa-pen"></i></a>
                   @endif
                   @if(auth()->user()->hasPermission('process-owner-delete'))
                   <button type="button" class="btn btn-sm btn-icon btn-danger delete"><i class="fa-solid fa-trash"></i></button>
