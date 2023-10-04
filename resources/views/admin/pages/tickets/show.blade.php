@@ -10,7 +10,7 @@
 @section('content')
 <div class="container-xxl flex-grow-1 container-p-y">
   <h4 class="fw-bold py-3 mb-4"><span class="text-muted fw-light">Ticket /</span> Show 
-    <a href="{{ route('admin.ticket.index') }}" class="btn btn-secondary float-end">Back</a>
+    <a href="{{ route('admin.ticket.index') }}" class="btn btn-secondary float-end"><i class="fa fa-arrow-left"></i>&nbsp; Back</a>
   </h4>
   
   @if(Session::get('success'))
@@ -28,8 +28,8 @@
   <div class="row">
     <div class="col-md-8">
       <div class="card mb-4">
-        <div class="card-header d-flex justify-content-between align-items-center">
-          <h5 class="mb-0">Pemohon</h5>
+        <div class="card-header d-flex justify-content-between align-items-center bg-secondary ">
+          <h5 class="mb-0 text-white">Pemohon</h5>
         </div>
         <div class="card-body">
           <table style="width: 100%;">

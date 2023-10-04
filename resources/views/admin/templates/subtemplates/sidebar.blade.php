@@ -1,5 +1,5 @@
 <aside id="layout-menu" class="layout-menu menu-vertical menu bg-menu-theme">
-  <div class="app-brand demo">
+  <div class="app-brand demo text-center justify-content-center">
     <img src="{{ asset('PRIMA.png') }}" width="150" alt="">
   </div>
   <div class="menu-inner-shadow"></div>
