@@ -28,8 +28,8 @@
   <div class="row">
     <div class="col-md-8">
       <div class="card mb-4">
-        <div class="card-header d-flex justify-content-between align-items-center bg-secondary ">
-          <h5 class="mb-0 text-white">Pemohon</h5>
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h5 class="mb-0">Pemohon</h5>
         </div>
         <div class="card-body">
           <table style="width: 100%;">
@@ -151,15 +151,28 @@
             <div class="demo-inline-spacing">
               <div class="list-group list-group-horizontal-md text-md-center">
                 <a class="list-group-item list-group-item-action active" id="process-list-item" data-bs-toggle="list" href="#horizontal-process">Process</a>
-                <a class="list-group-item list-group-item-action @if($checkIfHasProcess || $checkIfHasDone || $checkIfHasClosed) list-group-item-secondary @endif" id="forwarding-list-item" @if($checkIfHasProcess || $checkIfHasDone || $checkIfHasClosed)@disabled(true)@endif data-bs-toggle="list" href="#horizontal-forwarding">Forwarding</a>
+                <a class="list-group-item list-group-item-action @if($checkIfHasDone || $checkIfHasClosed) list-group-item-secondary @endif" id="forwarding-list-item" @if($checkIfHasDone || $checkIfHasClosed)@disabled(true)@endif data-bs-toggle="list" href="#horizontal-forwarding">Forwarding</a>
                 <a class="list-group-item list-group-item-action @if(auth()->user()->role_id == 1 || auth()->user()->role_id == 2 || auth()->user()->role_id == 3) list-group-item-secondary @endif" @if(auth()->user()->role_id == 1 || auth()->user()->role_id == 2 || auth()->user()->role_id == 3)@disabled(true)@endif id="assign-to-list-item" data-bs-toggle="list" href="#horizontal-assign-to">Assign To</a>
               </div>
               <div class="tab-content p-0 mt-0">
-                {{-- /* --------------------------------- process -------------------------------- */ --}}
-                <div class="tab-pane fade active show" id="horizontal-process">
+                
+                
+                {{-- /* ------------------------------- forwarding ------------------------------- */ --}}
+                <div class="tab-pane fade" id="horizontal-forwarding">
                   <form id="forwarding" method="POST" enctype="multipart/form-data">
                     @csrf
                     <div class="mb-3">
+                      <label class="form-label" for="">Division <span class="text-danger">*</span></label>
+                      <select class="form-select" name="division_id">
+                        <option disabled selected>Open this select menu</option>
+                        @foreach($divisions as $division)
+                            <option value="{{ $division->id }}">{{ $division->name }}</option>
+                        @endforeach
+                      </select>
+                      @error('division_id')<div class="form-text text-danger">{{ $message }}</div>@enderror
+                    </div>
+                    <div class="mb-3">
+                      <label class="form-label" for="">Notes</label>
                       <textarea class="form-control" name="notes" rows="3"></textarea>
                       @error('notes')<div class="form-text text-danger">{{ $message }}</div>@enderror
                     </div>
@@ -301,9 +314,9 @@
                   @if($chat->user_id == auth()->user()->id)
                     <div class="@if(!$loop->last) mb-2 @endif d-flex gap-2 justify-content-end">
                       <div class="bg-primary text-white rounded-start rounded-top p-2 ms-4">
-                        <div class="d-flex justify-content-between mb-2">
+                        <div class="d-flex justify-content-between mb-2 gap-2">
                           <div style="font-size: 11px;">{{ \Carbon\Carbon::parse($chat->created_at)->diffForHumans() }}</div>
-                          <div class="fw-bold small">{{ $chat->user->name }}</div>
+                          <div class="fw-bold small">Me</div>
                         </div>
                         <div class="small lh-sm" style="font-size: 11px;">{{ $chat->content }}</div>
                       </div>
@@ -317,7 +330,7 @@
                         <img src="{{ asset('admin/assets/img/avatars/1.png') }}" class="rounded-circle" />
                       </div>
                       <div class="bg-light border rounded-end rounded-top p-2 me-4">
-                        <div class="d-flex justify-content-between mb-2">
+                        <div class="d-flex justify-content-between mb-2 gap-2">
                           <div class="fw-bold small">{{ $chat->user->name }}</div>
                           <div style="font-size: 11px;">{{ \Carbon\Carbon::parse($chat->created_at)->diffForHumans() }}</div>
                         </div>
@@ -339,7 +352,7 @@
                     @error('content')<div class="form-text text-danger">{{ $message }}</div>@enderror
                   </div>
                   <div class="d-flex justify-content-between">
-                    <button type="submit" class="btn btn-primary w-100"><i class="fa-solid fa-paper-plane"></i> Send</button>
+                    <button type="submit" class="btn btn-primary w-100 mb-2"><i class="fa-solid fa-paper-plane"></i> Send</button>
                   </div>
                 </form>
               @endif

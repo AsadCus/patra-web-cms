@@ -29,6 +29,7 @@ class DatabaseSeeder extends Seeder
             'Operator',
             'Process Owner',
             'Driver',
+            'Manager',
         ];
         
         foreach ($roles as $role) {
@@ -96,6 +97,11 @@ class DatabaseSeeder extends Seeder
             'process-owner-show',
             'process-owner-edit',
             'process-owner-delete',
+            'manager-index',
+            'manager-create',
+            'manager-show',
+            'manager-edit',
+            'manager-delete',
         ];
         
         foreach ($permissions as $permission) {
@@ -268,6 +274,13 @@ class DatabaseSeeder extends Seeder
             'phone_number' => '123456789',
             'gender' => 'men',
             'role_id' => 5,
+        ]);
+
+        User::create([
+            'name' => 'Manager',
+            'email' => 'manager@gmail.com',
+            'password' => bcrypt('par'),
+            'role_id' => 6,
         ]);
 
         $priorities = [

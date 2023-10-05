@@ -13,6 +13,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProcessOwnerController;
 use App\Http\Controllers\AuthenticationController;
 use App\Http\Controllers\LocationController;
+use App\Http\Controllers\ManagerController;
 
 /*
 |--------------------------------------------------------------------------
@@ -59,6 +60,7 @@ Route::prefix('admin')->name('admin.')->group(function(){
         Route::resource('/operator', OperatorController::class);
         Route::resource('/division', DivisionController::class);
         Route::resource('/process-owner', ProcessOwnerController::class);
+        Route::resource('/manager', ManagerController::class);
         Route::get('/get-cities', [LocationController::class, 'getCities']);
         Route::get('/get-districts', [LocationController::class, 'getDistricts']);
         Route::get('/get-subdistricts', [LocationController::class, 'getSubdistricts']);

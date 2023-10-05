@@ -18,15 +18,17 @@
       <form action="{{ route('admin.category.update', $category->id) }}" method="POST" enctype="multipart/form-data">
         @csrf
         @method('PUT')
-        <div class="mb-3">
-          <label class="form-label" for="">Name <span class="text-danger">*</span></label>
-          <input type="text" class="form-control" name="name" value="{{ $category->name }}">
-          @error('name')<div class="form-text text-danger">{{ $message }}</div>@enderror
-        </div>
-        <div class="mb-3">
-          <label class="form-label" for="">Icon Url <span class="text-danger">*</span></label>
-          <input type="text" class="form-control" name="icon_url" value="{{ $category->icon_url }}">
-          @error('icon_url')<div class="form-text text-danger">{{ $message }}</div>@enderror
+        <div class="row">
+          <div class="mb-3 col-md-6">
+            <label class="form-label" for="">Name <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" name="name" value="{{ $category->name }}">
+            @error('name')<div class="form-text text-danger">{{ $message }}</div>@enderror
+          </div>
+          <div class="mb-3 col-md-6">
+            <label class="form-label" for="">Icon Url <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" name="icon_url" value="{{ $category->icon_url }}">
+            @error('icon_url')<div class="form-text text-danger">{{ $message }}</div>@enderror
+          </div>
         </div>
         <div class="mb-3">
           <label class="form-label" for="">Option</label>

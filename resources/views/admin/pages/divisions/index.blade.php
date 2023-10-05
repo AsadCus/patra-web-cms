@@ -26,20 +26,20 @@
 
   <div class="card">
     <div class="text-nowrap p-4">
-      <table class="table row-border hover compact" id="table" style="width: 100%;">
+      <table class="table row-border hover compact datatable" style="width: 100%;">
         <thead>
           <tr>
             <th>No.</th>
             <th>Name</th>
             <th>Desc</th>
             <th>Created At</th>
-            <th class="no-sort">Actions</th>
+            <th>Actions</th>
           </tr>
         </thead>
         <tbody>
           @foreach($divisions as $division)
             <tr>
-              <td class="text-truncate" style="max-width: 300px;">{{ $divisions->firstItem() + $loop->index }}</td>
+              <td class="text-truncate" style="max-width: 300px;">{{ $loop->iteration }}</td>
               <td class="text-truncate" style="max-width: 300px;">{{ $division->name }}</td>
               <td class="text-truncate" style="max-width: 300px;">{{ $division->desc }}</td>
               <td class="text-truncate" style="max-width: 300px;">{{ \Carbon\Carbon::parse($division->created_at)->format('j F Y') }}</td>

@@ -26,7 +26,7 @@
 
   <div class="card">
     <div class="text-nowrap p-4">
-      <table class="table  row-border hover compact datatable" style="width: 100%;">
+      <table class="table row-border hover compact datatable" style="width: 100%;">
         <thead>
           <tr>
             <th>No.</th>
@@ -49,7 +49,6 @@
               @if (in_array(auth()->user()->role_id, [1, 2, 3]))
                 @if ($ticket->ticketHistories->last() && 
                   $ticket->ticketHistories->last()->status == 1 && 
-                  $ticket->ticketHistories->last()->activity_id == 1 && 
                   is_null($ticket->ticketHistories->last()->read_by)) table-active
                 @endif
               @elseif (auth()->user()->division_id == $ticket->ticketHistories->last()->division_id &&

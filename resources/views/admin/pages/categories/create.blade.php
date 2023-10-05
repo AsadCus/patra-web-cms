@@ -17,15 +17,17 @@
     <div class="card-body">
       <form action="{{ route('admin.category.store') }}" method="POST" enctype="multipart/form-data">
         @csrf
-        <div class="mb-3">
-          <label class="form-label" for="">Name <span class="text-danger">*</span></label>
-          <input type="text" class="form-control" name="name">
-          @error('name')<div class="form-text text-danger">{{ $message }}</div>@enderror
-        </div>
-        <div class="mb-3">
-          <label class="form-label" for="">Icon URL <span class="text-danger">*</span></label>
-          <input type="text" class="form-control" name="icon_url">
-          @error('icon_url')<div class="form-text text-danger">{{ $message }}</div>@enderror
+        <div class="row">
+          <div class="mb-3 col-md-6">
+            <label class="form-label" for="">Name <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" name="name">
+            @error('name')<div class="form-text text-danger">{{ $message }}</div>@enderror
+          </div>
+          <div class="mb-3 col-md-6">
+            <label class="form-label" for="">Icon URL <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" name="icon_url">
+            @error('icon_url')<div class="form-text text-danger">{{ $message }}</div>@enderror
+          </div>
         </div>
         <div class="mb-3">
           <label class="form-label" for="">Option</label>

@@ -1,27 +1,55 @@
 @extends('admin.templates.pages')
 @section('title')
+@push('plugins')
+  @include('admin.templates.plugins.lightbox')
+@endpush
 @section('content')
 <div class="container-xxl flex-grow-1 container-p-y">
-  <h4 class="fw-bold py-3 mb-4"><span class="text-muted fw-light">Admin /</span> Show</h4>
+  <h4 class="fw-bold py-3 mb-4"><span class="text-muted fw-light">Admin /</span> Show
+    <a href="{{ route('admin.admin.index') }}" class="btn btn-secondary float-end"><i class="fa fa-arrow-left"></i>&nbsp; Back</a></h4>
   <div class="card">
     <div class="card-header d-flex justify-content-between align-items-center">
       <h5 class="mb-0">Show</h5>
     </div>
     <div class="card-body">
-      <dl class="row">
-        <dt class="col-sm-3">Name</dt>
-        <dd class="col-sm-9">{{ $admin->name }}</dd>
-      
-        <dt class="col-sm-3">Email</dt>
-        <dd class="col-sm-9">{{ $admin->email }}</dd>
-
-        <dt class="col-sm-3">Created At</dt>
-        <dd class="col-sm-9">{{ $admin->created_at }}</dd>
-
-        <dt class="col-sm-3">Updated At</dt>
-        <dd class="col-sm-9">{{ $admin->updated_at }}</dd>
-      </dl>
-      <a href="{{ route('admin.admin.index') }}" class="btn btn-secondary">Cancel</a>
+      <table style="width: 100%;">
+        <tbody>
+          <tr>
+            <td class="align-top" style="width: 25%;">Name:</td>
+            <td>{{ $admin->name }}</td>
+          </tr>
+          <tr>
+            <td class="align-top" style="width: 25%;">Email:</td>
+            <td>{{ $admin->email }}</td>
+          </tr>
+          <tr>
+            <td class="align-top" style="width: 25%;">Phone Number:</td>
+            <td>{{ $admin->phone_number }}</td>
+          </tr>
+          <tr>
+            <td class="align-top" style="width: 25%;">Gender:</td>
+            <td>{{ $admin->gender }}</td>
+          </tr>
+          @if($admin->fileUpload)
+            <tr>
+              <td class="align-top" style="width: 25%;">Attachment:</td>
+              <td>
+                @foreach($admin->fileUpload->attachments as $attachment)
+                  <a href="{{ $attachment->file_path . '/' . $attachment->file_hash }}" data-lightbox="attachment" data-title="{{ $attachment->file_name }}"><img src="{{ $attachment->file_path . '/' . $attachment->file_hash }}" width="100" height="100"></a>
+                @endforeach
+              </td>
+            </tr>
+          @endif
+          <tr>
+            <td class="align-top" style="width: 25%;">Created At:</td>
+            <td>{{ $admin->created_at }}</td>
+          </tr>
+          <tr>
+            <td class="align-top" style="width: 25%;">Updated At:</td>
+            <td>{{ $admin->updated_at }}</td>
+          </tr>
+        </tbody>
+      </table>
     </div>
   </div>
 </div>
