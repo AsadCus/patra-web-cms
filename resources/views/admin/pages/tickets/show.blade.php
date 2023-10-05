@@ -472,7 +472,7 @@ $(document).on( "click", ".list-group-item.list-group-item-action", function() {
   let href = $(this).attr('href');
   $(document).find('.demo-inline-spacing .tab-pane').each(function (idx, item) {
     $(item).find('form').attr('id', '')
-    $(item).find('form').find('input, textarea').each(function (idxinp, iteminp){
+    $(item).find('form').find('textarea').each(function (idxinp, iteminp){
       $(iteminp).val('')
     })
     $(item).find('form').find('select').each(function (idxsel, itemsel){
