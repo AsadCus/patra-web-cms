@@ -6,6 +6,7 @@ use App\Models\Chat;
 use App\Models\Role;
 use App\Models\Driver;
 use App\Models\Division;
+use App\Models\FileUpload;
 use Laravel\Sanctum\HasApiTokens;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -41,6 +42,10 @@ class User extends Authenticatable
 
     public function hasPermission($permission){
         return $this->role->permissions->contains('name', $permission);
+    }
+
+    public function fileUpload(){
+        return $this->belongsTo(FileUpload::class, 'file_upload_id');
     }
 
     public function driver(){

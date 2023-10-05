@@ -26,7 +26,7 @@
 
   <div class="card">
     <div class="text-nowrap p-4">
-      <table class="table  row-border hover compact" id="table" style="width: 100%;">
+      <table class="table row-border hover compact datatable" style="width: 100%;">
         <thead>
           <tr>
             <th>No.</th>
@@ -42,12 +42,12 @@
         <tbody>
           @foreach($drivers as $driver)
             <tr>
-              <td class="text-truncate" style="max-width: 300px;">{{ $drivers->firstItem() + $loop->index }}</td>
+              <td class="text-truncate" style="max-width: 300px;">{{ $loop->iteration }}</td>
               <td class="text-truncate" style="max-width: 300px;">{{ $driver->user->name }}</td>
               <td class="text-truncate" style="max-width: 300px;">{{ $driver->user->email }}</td>
-              <td class="text-truncate" style="max-width: 300px;">{{ $driver->user->phone_number }}</td>
-              <td class="text-truncate" style="max-width: 300px;">{{ $driver->user->gender }}</td>
-              <td class="text-truncate" style="max-width: 300px;">{{ $driver->driver_code }}</td>
+              <td class="text-truncate" style="max-width: 300px;">{{ $driver->user->phone_number ?? '-' }}</td>
+              <td class="text-truncate" style="max-width: 300px;">{{ $driver->user->gender ?? '-' }}</td>
+              <td class="text-truncate" style="max-width: 300px;"><span class="badge bg-primary">{{ $driver->driver_code }}</span></td>
               <td class="text-truncate" style="max-width: 300px;">{{ \Carbon\Carbon::parse($driver->created_at)->format('j F Y') }}</td>
               <td>
                 <form action="{{ route('admin.driver.destroy', $driver->id) }}" method="POST">

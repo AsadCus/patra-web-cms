@@ -26,12 +26,14 @@
 
   <div class="card">
     <div class="text-nowrap p-4">
-      <table class="table  row-border hover compact" id="table" style="width: 100%;">
+      <table class="table row-border hover compact datatable" style="width: 100%;">
         <thead>
           <tr>
             <th>No.</th>
             <th>Name</th>
             <th>Email</th>
+            <th>Phone Number</th>
+            <th>Gender</th>
             <th>Created At</th>
             <th>Actions</th>
           </tr>
@@ -39,9 +41,11 @@
         <tbody>
           @foreach($operators as $operator)
             <tr>
-              <td class="text-truncate" style="max-width: 300px;">{{ $operators->firstItem() + $loop->index }}</td>
+              <td class="text-truncate" style="max-width: 300px;">{{ $loop->iteration }}</td>
               <td class="text-truncate" style="max-width: 300px;">{{ $operator->name }}</td>
               <td class="text-truncate" style="max-width: 300px;">{{ $operator->email }}</td>
+              <td class="text-truncate" style="max-width: 300px;">{{ $operator->phone_number ?? '-' }}</td>
+              <td class="text-truncate" style="max-width: 300px;">{{ $operator->gender ?? '-' }}</td>
               <td class="text-truncate" style="max-width: 300px;">{{ \Carbon\Carbon::parse($operator->created_at)->isoFormat('DD-MM-YYYY HH:mm:ss') }}</td>
               <td>
                 <form action="{{ route('admin.operator.destroy', $operator->id) }}" method="POST">
