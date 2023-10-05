@@ -16,37 +16,39 @@
         <tbody>
           <tr>
             <td class="align-top" style="width: 25%;">Name:</td>
-            <td>{{ $admin->name }}</td>
+            <td>{{ $admin->name ?? '-' }}</td>
           </tr>
           <tr>
             <td class="align-top" style="width: 25%;">Email:</td>
-            <td>{{ $admin->email }}</td>
+            <td>{{ $admin->email ?? '-' }}</td>
           </tr>
           <tr>
             <td class="align-top" style="width: 25%;">Phone Number:</td>
-            <td>{{ $admin->phone_number }}</td>
+            <td>{{ $admin->phone_number ?? '-' }}</td>
           </tr>
           <tr>
             <td class="align-top" style="width: 25%;">Gender:</td>
-            <td>{{ $admin->gender }}</td>
+            <td>{{ $admin->gender ?? '-' }}</td>
           </tr>
-          @if($admin->fileUpload)
-            <tr>
-              <td class="align-top" style="width: 25%;">Attachment:</td>
-              <td>
+          <tr>
+            <td class="align-top" style="width: 25%;">Attachment:</td>
+            <td>
+              @if($admin->fileUpload)
                 @foreach($admin->fileUpload->attachments as $attachment)
                   <a href="{{ $attachment->file_path . '/' . $attachment->file_hash }}" data-lightbox="attachment" data-title="{{ $attachment->file_name }}"><img src="{{ $attachment->file_path . '/' . $attachment->file_hash }}" width="100" height="100"></a>
                 @endforeach
-              </td>
-            </tr>
-          @endif
+              @else
+                -
+              @endif
+            </td>
+          </tr>
           <tr>
             <td class="align-top" style="width: 25%;">Created At:</td>
-            <td>{{ $admin->created_at }}</td>
+            <td>{{ $admin->created_at ?? '-' }}</td>
           </tr>
           <tr>
             <td class="align-top" style="width: 25%;">Updated At:</td>
-            <td>{{ $admin->updated_at }}</td>
+            <td>{{ $admin->updated_at ?? '-' }}</td>
           </tr>
         </tbody>
       </table>

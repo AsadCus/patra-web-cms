@@ -42,11 +42,11 @@
           @foreach($admins as $admin)
             <tr>
               <td class="text-truncate" style="max-width: 300px;">{{ $loop->iteration }}</td>
-              <td class="text-truncate" style="max-width: 300px;">{{ $admin->name }}</td>
-              <td class="text-truncate" style="max-width: 300px;">{{ $admin->email }}</td>
+              <td class="text-truncate" style="max-width: 300px;">{{ $admin->name ?? '-' }}</td>
+              <td class="text-truncate" style="max-width: 300px;">{{ $admin->email ?? '-' }}</td>
               <td class="text-truncate" style="max-width: 300px;">{{ $admin->phone_number ?? '-' }}</td>
               <td class="text-truncate" style="max-width: 300px;">{{ $admin->gender ?? '-' }}</td>
-              <td class="text-truncate" style="max-width: 300px;">{{ \Carbon\Carbon::parse($admin->created_at)->format('j F Y') }}</td>
+              <td class="text-truncate" style="max-width: 300px;">{{ \Carbon\Carbon::parse($admin->created_at)->format('j F Y') ?? '-' }}</td>
               <td>
                 <form action="{{ route('admin.admin.destroy', $admin->id) }}" method="POST">
                   @csrf
