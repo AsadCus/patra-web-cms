@@ -96,7 +96,7 @@
               </td>
               <td class="text-truncate" style="max-width: 200px;">{{ $ticket->Category->name }}</td>
               <td class="text-truncate" style="max-width: 200px;">{{ $ticket->ticket_code }}</td>
-              <td class="text-truncate" style="max-width: 200px;">{{ $ticket->detailTicket->subject }}</td>
+              <td class="text-truncate" style="max-width: 200px;">{{ $ticket->detailTicket->subject ?? '-' }}</td>
               <td class="text-truncate" style="max-width: 200px;">
                 <span class="badge bg-danger">{{ \Carbon\Carbon::parse($ticket->range_time)->diffForHumans() }}</span>
               </td>

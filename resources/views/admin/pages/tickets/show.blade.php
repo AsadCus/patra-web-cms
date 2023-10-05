@@ -182,12 +182,12 @@
                 
                 {{-- /* ------------------------------- forwarding ------------------------------- */ --}}
                 <div class="tab-pane fade" id="horizontal-forwarding">
-                  <form id="forwarding" method="POST" enctype="multipart/form-data">
+                  <form  method="POST" enctype="multipart/form-data">
                     @csrf
                     <div class="mb-3">
                       <label class="form-label" for="">Process Owner <span class="text-danger">*</span></label>
                       <select class="form-select" name="division_id">
-                        <option disabled selected>Open this select menu</option>
+                        <option value="" selected>Open this select menu</option>
                         @foreach($divisions as $division)
                             <option value="{{ $division->id }}">{{ $division->name }}</option>
                         @endforeach
@@ -218,7 +218,7 @@
 
                 {{-- /* -------------------------------- assign to ------------------------------- */ --}}
                 <div class="tab-pane fade" id="horizontal-assign-to">
-                  <form id="forwarding" method="POST" enctype="multipart/form-data">
+                  <form  method="POST" enctype="multipart/form-data">
                     @csrf
                     <div class="mb-3">
                       <label class="form-label" for="">Driver <span class="text-danger">*</span></label>
@@ -466,6 +466,21 @@
 </script>
 
 <script type="text/javascript">
+
+$(document).on( "click", ".list-group-item.list-group-item-action", function() {
+  let href = $(this).attr('href');
+  $(document).find('.demo-inline-spacing .tab-pane').each(function (idx, item) {
+    $(item).find('form').attr('id', '')
+    $(item).find('form').find('input, textarea').each(function (idxinp, iteminp){
+      $(iteminp).val('')
+    })
+    $(item).find('form').find('select').each(function (idxsel, itemsel){
+      $(itemsel).val('').attr('selected', true)
+    })
+  })
+  $(document).find(href).find('form').attr('id', 'forwarding')
+})
+
   $('button[data-action]').click(function(event) {
     const button = $(this);
     const action = button.data('action');
