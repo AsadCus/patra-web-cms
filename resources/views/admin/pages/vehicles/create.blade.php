@@ -24,34 +24,34 @@
         <div class="row">
           <div class="mb-3 col-md-4">
             <label class="form-label" for="">Name <span class="text-danger">*</span></label>
-            <input type="text" class="form-control" name="name" placeholder="Name">
+            <input type="text" class="form-control" name="name">
             @error('name')<div class="form-text text-danger">{{ $message }}</div>@enderror
           </div>
           <div class="mb-3 col-md-4">
             <label class="form-label" for="">Number Plate <span class="text-danger">*</span></label>
-            <input type="text" class="form-control" name="number_plate" placeholder="Number Plate">
+            <input type="text" class="form-control" name="number_plate">
             @error('number_plate')<div class="form-text text-danger">{{ $message }}</div>@enderror
           </div>
           <div class="mb-3 col-md-4">
             <label class="form-label" for="">Production Year <span class="text-danger">*</span></label>
-            <input type="number" class="form-control" name="production_year" placeholder="Production Year">
+            <input type="number" class="form-control" name="production_year">
             @error('production_year')<div class="form-text text-danger">{{ $message }}</div>@enderror
           </div>
         </div>
         <div class="row">
           <div class="mb-3 col-md-4">
             <label class="form-label" for="">Vehicle Type <span class="text-danger">*</span></label>
-            <input type="text" class="form-control" name="vehicle_type" placeholder="Vehicle Type">
+            <input type="text" class="form-control" name="vehicle_type">
             @error('vehicle_type')<div class="form-text text-danger">{{ $message }}</div>@enderror
           </div>
           <div class="mb-3 col-md-4">
             <label class="form-label" for="">Model <span class="text-danger">*</span></label>
-            <input type="text" class="form-control" name="model" placeholder="Model">
+            <input type="text" class="form-control" name="model">
             @error('model')<div class="form-text text-danger">{{ $message }}</div>@enderror
           </div>
           <div class="mb-3 col-md-4">
             <label class="form-label" for="">Brand <span class="text-danger">*</span></label>
-            <input type="text" class="form-control" name="brand" placeholder="Brand">
+            <input type="text" class="form-control" name="brand">
             @error('brand')<div class="form-text text-danger">{{ $message }}</div>@enderror
           </div>
         </div>
