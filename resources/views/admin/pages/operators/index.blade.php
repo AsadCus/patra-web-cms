@@ -46,7 +46,7 @@
               <td class="text-truncate" style="max-width: 300px;">{{ $operator->email ?? '-' }}</td>
               <td class="text-truncate" style="max-width: 300px;">{{ $operator->phone_number ?? '-' }}</td>
               <td class="text-truncate" style="max-width: 300px;">{{ $operator->gender ?? '-' }}</td>
-              <td class="text-truncate" style="max-width: 300px;">{{ \Carbon\Carbon::parse($operator->created_at)->isoFormat('DD-MM-YYYY HH:mm:ss') ?? '-' }}</td>
+              <td class="text-truncate" style="max-width: 300px;">{{ \Carbon\Carbon::parse($operator->created_at)->format('j F Y') ?? '-' }}</td>
               <td>
                 <form action="{{ route('admin.operator.destroy', $operator->id) }}" method="POST">
                   @csrf
