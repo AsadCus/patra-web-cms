@@ -31,6 +31,9 @@
     ::-webkit-resizer{
       display: none;
     }
+    .dataTables_scroll{
+      margin: 10px 0px;
+    }
   </style>
   </head>
   <body>

@@ -10,7 +10,7 @@
 @section('content')
 <div class="container-xxl flex-grow-1 container-p-y">
   <h4 class="fw-bold py-3 mb-4"><span class="text-muted fw-light">Ticket /</span> Show 
-    <a href="{{ route('admin.ticket.index') }}" class="btn btn-secondary float-end">Back</a>
+    <a href="{{ route('admin.ticket.index') }}" class="btn btn-secondary float-end"><i class="fa fa-arrow-left"></i>&nbsp; Back</a>
   </h4>
   
   @if(Session::get('success'))
@@ -28,8 +28,8 @@
   <div class="row">
     <div class="col-md-8">
       <div class="card mb-4">
-        <div class="card-header d-flex justify-content-between align-items-center">
-          <h5 class="mb-0">Pemohon</h5>
+        <div class="card-header d-flex justify-content-between align-items-center bg-secondary ">
+          <h5 class="mb-0 text-white">Pemohon</h5>
         </div>
         <div class="card-body">
           <table style="width: 100%;">
@@ -155,41 +155,6 @@
                 <a class="list-group-item list-group-item-action @if(auth()->user()->role_id == 1 || auth()->user()->role_id == 2 || auth()->user()->role_id == 3) list-group-item-secondary @endif" @if(auth()->user()->role_id == 1 || auth()->user()->role_id == 2 || auth()->user()->role_id == 3)@disabled(true)@endif id="assign-to-list-item" data-bs-toggle="list" href="#horizontal-assign-to">Assign To</a>
               </div>
               <div class="tab-content p-0 mt-0">
-                <div class="tab-pane fade" id="horizontal-assign-to">
-                  <form id="forwarding" method="POST" enctype="multipart/form-data">
-                    @csrf
-                    <div class="mb-3">
-                      <label class="form-label" for="">Driver <span class="text-danger">*</span></label>
-                      <select class="form-select" name="user_id">
-                        <option disabled selected>Open this select menu</option>
-                        @foreach($drivers as $driver)
-                            <option value="{{ $driver->id }}">{{ $driver->driver->driver_code }} - {{ $driver->name }}</option>
-                        @endforeach
-                      </select>
-                      @error('user_id')<div class="form-text text-danger">{{ $message }}</div>@enderror
-                    </div>
-                    <div class="mb-3">
-                      <label class="form-label" for="">Notes</label>
-                      <textarea class="form-control" name="notes" rows="3"></textarea>
-                      @error('notes')<div class="form-text text-danger">{{ $message }}</div>@enderror
-                    </div>
-                    @if(!$checkIfHasClosed)
-                      @if (!$checkIfHasDone)
-                        <div class="d-flex justify-content-between">
-                          <button type="button" class="btn btn-primary" data-action="forwarding" data-route="{{ route('admin.ticket.post-forwarding', $ticket->id) }}"><i class="fa-solid fa-check"></i> Submit</button>
-                          @if ($checkIfHasProcess)
-                            <button type="button" class="btn btn-danger" data-action="done" data-route="{{ route('admin.ticket.post-done', $ticket->id) }}"><i class="fa-solid fa-paper-plane"></i> Done</button>
-                          @endif
-                        </div>
-                      @else
-                        <button type="button" class="btn btn-danger float-end" data-action="closed" data-route="{{ route('admin.ticket.post-closed', $ticket->id) }}">Closed</button>
-                      @endif
-                    @else
-                      <button type="button" class="btn btn-danger float-end" data-action="reopen" data-route="{{ route('admin.ticket.post-reopen', $ticket->id) }}">Reopen</button>
-                    @endif
-                  </form>
-                </div>
-                
                 {{-- /* --------------------------------- process -------------------------------- */ --}}
                 <div class="tab-pane fade active show" id="horizontal-process">
                   <form id="forwarding" method="POST" enctype="multipart/form-data">
@@ -252,7 +217,40 @@
                 </div>
 
                 {{-- /* -------------------------------- assign to ------------------------------- */ --}}
-                
+                <div class="tab-pane fade" id="horizontal-assign-to">
+                  <form id="forwarding" method="POST" enctype="multipart/form-data">
+                    @csrf
+                    <div class="mb-3">
+                      <label class="form-label" for="">Driver <span class="text-danger">*</span></label>
+                      <select class="form-select" name="user_id">
+                        <option disabled selected>Open this select menu</option>
+                        @foreach($drivers as $driver)
+                            <option value="{{ $driver->id }}">{{ $driver->driver->driver_code }} - {{ $driver->name }}</option>
+                        @endforeach
+                      </select>
+                      @error('user_id')<div class="form-text text-danger">{{ $message }}</div>@enderror
+                    </div>
+                    <div class="mb-3">
+                      <label class="form-label" for="">Notes</label>
+                      <textarea class="form-control" name="notes" rows="3"></textarea>
+                      @error('notes')<div class="form-text text-danger">{{ $message }}</div>@enderror
+                    </div>
+                    @if(!$checkIfHasClosed)
+                      @if (!$checkIfHasDone)
+                        <div class="d-flex justify-content-between">
+                          <button type="button" class="btn btn-primary" data-action="forwarding" data-route="{{ route('admin.ticket.post-forwarding', $ticket->id) }}"><i class="fa-solid fa-check"></i> Submit</button>
+                          @if ($checkIfHasProcess)
+                            <button type="button" class="btn btn-danger" data-action="done" data-route="{{ route('admin.ticket.post-done', $ticket->id) }}"><i class="fa-solid fa-paper-plane"></i> Done</button>
+                          @endif
+                        </div>
+                      @else
+                        <button type="button" class="btn btn-danger float-end" data-action="closed" data-route="{{ route('admin.ticket.post-closed', $ticket->id) }}">Closed</button>
+                      @endif
+                    @else
+                      <button type="button" class="btn btn-danger float-end" data-action="reopen" data-route="{{ route('admin.ticket.post-reopen', $ticket->id) }}">Reopen</button>
+                    @endif
+                  </form>
+                </div>
               </div>
             </div>
           </div>
@@ -270,22 +268,22 @@
               <div class="timeline">
                 @foreach($timelines as $timeline)
                   <div class="tl-item @if($timeline->status == 1) active @endif">
-                      <div class="tl-dot b-danger"></div>
-                      <div class="tl-content w-100">
-                        <div class="d-flex justify-content-between">
-                          <div class="fw-bold @if($timeline->status == 1) text-primary @endif">{{ $timeline->activity->public_name }}</div>
-                          <div class="text-muted" style="font-size: 11px;">{{ \Carbon\Carbon::parse($timeline->time_in)->format('d M Y H:i:s') }}</div>
+                    <div class="tl-dot b-danger"></div>
+                    <div class="tl-content w-100">
+                      <div class="d-flex justify-content-between">
+                        <div class="d-flex gap-2">
+                          <button type="button" class="btn btn-xs btn-icon btn-primary" data-bs-toggle="modal" data-bs-target="#basicModal{{ $timeline->id }}"><i class="fa-solid fa-eye" style="font-size: 9px"></i></button>
+                          <div class="fw-bold" style="color: {{ $timeline->activity->color }}">{{ $timeline->activity->public_name }}</div>
                         </div>
-                        <span class="badge @if($timeline->status == 1) bg-primary @else bg-secondary @endif small" style="font-size: 11px!important;">
-                          @if($timeline->addedBy->role_id == 4) @else <span>{{ $timeline->addedBy->role->name }}</span>@endif
-                          @if($timeline->division_id)<span>{{ $timeline->division->name }}</span>@endif
-                          @if($timeline->user_id)- <span>{{ $timeline->user->name }}</span>@endif
-                        </span>
-                        <div class="text-muted mb-2" style="font-size: 11px;">{{ $timeline->notes }}</div>
-                        @if($timeline->read_by)<div style="font-size: 11px;">Read By {{ $timeline->readBy->name }}</div>@endif
+                        <div class="text-muted" style="font-size: 11px;">{{ \Carbon\Carbon::parse($timeline->time_in)->format('d M Y H:i:s') }}</div>
                       </div>
-                      <div class="text-muted small"><span class="text-muted">{{ $ticketHistory->addedBy->name }}</span> @if($ticketHistory->division_id)- <span class="text-muted">{{ $ticketHistory->division->name }}</span>@endif @if($ticketHistory->user_id)- <span class="text-muted">{{ $ticketHistory->user->name }}</span>@endif</div>
-                      <div class="text-muted mt-1 small">{{ \Carbon\Carbon::parse($ticketHistory->time_in)->isoFormat('DD-MM-YYYY HH:mm:ss') }} @if($ticketHistory->time_out)- {{ \Carbon\Carbon::parse($ticketHistory->time_out)->isoFormat('DD-MM-YYYY HH:mm:ss') }}@endif</div>
+                      <span class="badge @if($timeline->status == 1) bg-primary @else bg-secondary @endif small" style="font-size: 11px!important;">
+                        @if($timeline->addedBy->role_id == 4) @else <span>{{ $timeline->addedBy->role->name }}</span>@endif
+                        @if($timeline->division_id)<span>{{ $timeline->division->name }}</span>@endif
+                        @if($timeline->user_id)- <span>{{ $timeline->user->name }}</span>@endif
+                      </span>
+                      @if($timeline->read_by)<div style="font-size: 11px;">Read By {{ $timeline->readBy->name }}</div>@endif
+                    </div>
                   </div>
                 @endforeach
               </div>
@@ -352,6 +350,32 @@
     </div>
   </div>
 </div>
+
+{{-- /* ---------------------------- modal detail log ---------------------------- */ --}}
+@foreach($timelines as $timeline)
+<div class="modal fade" id="basicModal{{ $timeline->id }}" tabindex="-1" style="padding-left: 0px;" aria-modal="true" role="dialog">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="exampleModalLabel1">{{ $timeline->activity->public_name }}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <table style="width: 100%;">
+          <tbody>
+            @if($timeline->notes)
+              <tr>
+                <td class="align-top" style="width: 25%;">Notes:</td>
+                <td>{{ $timeline->notes }}</td>
+              </tr>
+            @endif
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+@endforeach
 @endsection
 @push('scripts')
 <script>

@@ -6,9 +6,10 @@
   </div>
   <div class="navbar-nav-right d-flex align-items-center" id="navbar-collapse">
     <div class="navbar-nav align-items-center">
-      <span class="badge bg-primary">{{ \Carbon\Carbon::now()->format('Y-m-d H:i:s') }}</span>
+      Today : &nbsp;<span class="badge bg-dark" style="text-transform: capitalize"><i class="fa fa-calendar-day"></i>&nbsp; {{ \Carbon\Carbon::now()->format('j F Y') }}</span>
     </div>
     <ul class="navbar-nav flex-row align-items-center ms-auto">
+      <i>Hi, {{ auth()->user()->name }}</i> &nbsp;
       <li class="nav-item navbar-dropdown dropdown-user dropdown">
         <a class="nav-link dropdown-toggle hide-arrow" href="javascript:void(0);" data-bs-toggle="dropdown">
           <div class="avatar avatar-online">
