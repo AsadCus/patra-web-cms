@@ -42,11 +42,11 @@
           @foreach($operators as $operator)
             <tr>
               <td class="text-truncate" style="max-width: 300px;">{{ $loop->iteration }}</td>
-              <td class="text-truncate" style="max-width: 300px;">{{ $operator->name }}</td>
-              <td class="text-truncate" style="max-width: 300px;">{{ $operator->email }}</td>
+              <td class="text-truncate" style="max-width: 300px;">{{ $operator->name ?? '-' }}</td>
+              <td class="text-truncate" style="max-width: 300px;">{{ $operator->email ?? '-' }}</td>
               <td class="text-truncate" style="max-width: 300px;">{{ $operator->phone_number ?? '-' }}</td>
               <td class="text-truncate" style="max-width: 300px;">{{ $operator->gender ?? '-' }}</td>
-              <td class="text-truncate" style="max-width: 300px;">{{ \Carbon\Carbon::parse($operator->created_at)->isoFormat('DD-MM-YYYY HH:mm:ss') }}</td>
+              <td class="text-truncate" style="max-width: 300px;">{{ \Carbon\Carbon::parse($operator->created_at)->isoFormat('DD-MM-YYYY HH:mm:ss') ?? '-' }}</td>
               <td>
                 <form action="{{ route('admin.operator.destroy', $operator->id) }}" method="POST">
                   @csrf
