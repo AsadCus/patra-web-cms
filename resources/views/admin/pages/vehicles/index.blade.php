@@ -41,10 +41,10 @@
           @foreach($vehicles as $vehicle)
             <tr>
               <td class="text-truncate" style="max-width: 300px;">{{ $loop->iteration }}</td>
-              <td class="text-truncate" style="max-width: 300px;">{{ $vehicle->name }}</td>
-              <td class="text-truncate" style="max-width: 300px;">{{ $vehicle->brand }}</td>
-              <td class="text-truncate" style="max-width: 300px;"><span class="badge bg-primary">{{ $vehicle->number_plate }}</span></td>
-              <td class="text-truncate" style="max-width: 300px;">{{ \Carbon\Carbon::parse($vehicle->created_at)->format('j F Y') }}</td>
+              <td class="text-truncate" style="max-width: 300px;">{{ $vehicle->name ?? '-' }}</td>
+              <td class="text-truncate" style="max-width: 300px;">{{ $vehicle->brand ?? '-' }}</td>
+              <td class="text-truncate" style="max-width: 300px;"><span class="badge bg-primary">{{ $vehicle->number_plate ?? '-' }}</span></td>
+              <td class="text-truncate" style="max-width: 300px;">{{ \Carbon\Carbon::parse($vehicle->created_at)->format('j F Y') ?? '-' }}</td>
               <td>
                 <form action="{{ route('admin.vehicle.destroy', $vehicle->id) }}" method="POST">
                   @csrf

@@ -18,27 +18,27 @@
         <tbody>
           <tr>
             <td class="align-top" style="width: 25%;">Name:</td>
-            <td>{{ $vehicle->name }}</td>
+            <td>{{ $vehicle->name ?? '-' }}</td>
           </tr>
           <tr>
             <td class="align-top" style="width: 25%;">Vehicle Type:</td>
-            <td>{{ $vehicle->vehicle_type }}</td>
+            <td>{{ $vehicle->vehicle_type ?? '-' }}</td>
           </tr>
           <tr>
             <td class="align-top" style="width: 25%;">Production Year:</td>
-            <td>{{ $vehicle->production_year }}</td>
+            <td>{{ $vehicle->production_year ?? '-' }}</td>
           </tr>
           <tr>
             <td class="align-top" style="width: 25%;">Model:</td>
-            <td>{{ $vehicle->model }}</td>
+            <td>{{ $vehicle->model ?? '-' }}</td>
           </tr>
           <tr>
             <td class="align-top" style="width: 25%;">Brand:</td>
-            <td>{{ $vehicle->brand }}</td>
+            <td>{{ $vehicle->brand ?? '-' }}</td>
           </tr>
           <tr>
             <td class="align-top" style="width: 25%;">Number Plate:</td>
-            <td>{{ $vehicle->number_plate }}</td>
+            <td>{{ $vehicle->number_plate ?? '-' }}</td>
           </tr>
           <tr>
             <td class="align-top" style="width: 25%;">Attachment:</td>
@@ -50,11 +50,11 @@
           </tr>
           <tr>
             <td class="align-top" style="width: 25%;">Created At:</td>
-            <td>{{ $vehicle->created_at }}</td>
+            <td>{{ $vehicle->created_at ?? '-' }}</td>
           </tr>
           <tr>
             <td class="align-top" style="width: 25%;">Updated At:</td>
-            <td>{{ $vehicle->updated_at }}</td>
+            <td>{{ $vehicle->updated_at ?? '-' }}</td>
           </tr>
         </tbody>
       </table>
