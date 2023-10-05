@@ -182,12 +182,13 @@
 
     if (selectedOption.data('input-file') === 1) {
       $('.input-file').show();
+      $(document).find('.drag-drop-image-uploader').html('')
       $('.drag-drop-image-uploader').imageUploader({
         imagesInputName: 'attachment',
       });
     } else {
       $('.input-file').hide();
-      $('.input-file .drag-drop-image-uploader').empty();
+      $(document).find('.drag-drop-image-uploader').html('')
     }
 
     if (selectedOption.data('input-number-plate') === 1) {
