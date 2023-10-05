@@ -39,10 +39,10 @@
         <tbody>
           @foreach($categories as $category)
             <tr>
-              <td class="text-truncate" style="max-width: 300px;">{{ $categories->firstItem() + $loop->index }}</td>
-              <td class="text-truncate" style="max-width: 300px;">{{ $category->name }}</td>
-              <td class="text-truncate" style="max-width: 300px;">{{ $category->acronym }}</td>
-              <td class="text-truncate" style="max-width: 300px;">{{ \Carbon\Carbon::parse($category->created_at)->isoFormat('DD-MM-YYYY HH:mm:ss') }}</td>
+              <td class="text-truncate" style="max-width: 300px;">{{ $loop->iteration }}</td>
+              <td class="text-truncate" style="max-width: 300px;">{{ $category->name ?? '-' }}</td>
+              <td class="text-truncate" style="max-width: 300px;">{{ $category->acronym ?? '-' }}</td>
+              <td class="text-truncate" style="max-width: 300px;">{{ \Carbon\Carbon::parse($category->created_at)->isoFormat('DD-MM-YYYY HH:mm:ss') ?? '-' }}</td>
               <td>
                 <form action="{{ route('admin.category.destroy', $category->id) }}" method="POST">
                   @csrf
