@@ -156,7 +156,6 @@
               </div>
               <div class="tab-content p-0 mt-0">
                 
-                
                 {{-- /* ------------------------------- forwarding ------------------------------- */ --}}
                 <div class="tab-pane fade" id="horizontal-forwarding">
                   <form id="forwarding" method="POST" enctype="multipart/form-data">
