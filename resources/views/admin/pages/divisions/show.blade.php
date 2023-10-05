@@ -13,19 +13,19 @@
         <tbody>
           <tr>
             <td class="align-top" style="width: 25%;">Name:</td>
-            <td>{{ $division->name }}</td>
+            <td>{{ $division->name ?? '-' }}</td>
           </tr>
           <tr>
             <td class="align-top" style="width: 25%;">Desc:</td>
-            <td>{{ $division->desc }}</td>
+            <td>{{ $division->desc ?? '-' }}</td>
           </tr>
           <tr>
             <td class="align-top" style="width: 25%;">Created At:</td>
-            <td>{{ $division->created_at }}</td>
+            <td>{{ $division->created_at ?? '-' }}</td>
           </tr>
           <tr>
             <td class="align-top" style="width: 25%;">Updated At:</td>
-            <td>{{ $division->updated_at }}</td>
+            <td>{{ $division->updated_at ?? '-' }}</td>
           </tr>
         </tbody>
       </table>
