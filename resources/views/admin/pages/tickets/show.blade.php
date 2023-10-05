@@ -156,22 +156,11 @@
               </div>
               <div class="tab-content p-0 mt-0">
                 
-                {{-- /* ------------------------------- forwarding ------------------------------- */ --}}
-                <div class="tab-pane fade" id="horizontal-forwarding">
+                {{-- /* --------------------------------- process -------------------------------- */ --}}
+                <div class="tab-pane fade active show" id="horizontal-process">
                   <form id="forwarding" method="POST" enctype="multipart/form-data">
                     @csrf
                     <div class="mb-3">
-                      <label class="form-label" for="">Division <span class="text-danger">*</span></label>
-                      <select class="form-select" name="division_id">
-                        <option disabled selected>Open this select menu</option>
-                        @foreach($divisions as $division)
-                            <option value="{{ $division->id }}">{{ $division->name }}</option>
-                        @endforeach
-                      </select>
-                      @error('division_id')<div class="form-text text-danger">{{ $message }}</div>@enderror
-                    </div>
-                    <div class="mb-3">
-                      <label class="form-label" for="">Notes</label>
                       <textarea class="form-control" name="notes" rows="3"></textarea>
                       @error('notes')<div class="form-text text-danger">{{ $message }}</div>@enderror
                     </div>
