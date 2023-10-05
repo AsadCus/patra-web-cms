@@ -26,7 +26,7 @@
 
   <div class="card">
     <div class="text-nowrap p-4">
-      <table class="table row-border hover compact" id="table" style="width: 100%;">
+      <table class="table row-border hover compact datatable" style="width: 100%;">
         <thead>
           <tr>
             <th>No.</th>
@@ -39,7 +39,7 @@
         <tbody>
           @foreach($roles as $role)
             <tr>
-              <td class="text-truncate" style="max-width: 300px;">{{ $roles->firstItem() + $loop->index }}</td>
+              <td class="text-truncate" style="max-width: 300px;">{{ $loop->iteration }}</td>
               <td class="text-truncate" style="max-width: 300px;">{{ $role->name }}</td>
               <td class="text-truncate" style="max-width: 300px;">{{ $role->desc }}</td>
               <td class="text-truncate" style="max-width: 300px;">{{ \Carbon\Carbon::parse($role->created_at)->format('j F Y') }}</td>

@@ -8,7 +8,7 @@
 <div class="container-xxl flex-grow-1 container-p-y">
   <h4 class="fw-bold py-3 mb-4">Admin 
     @if(auth()->user()->hasPermission('admin-create'))
-    <a href="{{ route('admin.admin.create') }}" class="btn btn-primary float-end"><i class="fa-solid fa-plus"></i> Add Admin</a>
+      <a href="{{ route('admin.admin.create') }}" class="btn btn-primary float-end"><i class="fa-solid fa-plus"></i> Add Admin</a>
     @endif
   </h4>
 
@@ -26,7 +26,7 @@
 
   <div class="card">
     <div class="text-nowrap p-4">
-      <table class="table  row-border hover compact datatable" style="width: 100%;">
+      <table class="table row-border hover compact datatable" style="width: 100%;">
         <thead>
           <tr>
             <th>No.</th>
@@ -43,7 +43,7 @@
             <tr>
               <td class="text-truncate" style="max-width: 300px;">{{ $loop->iteration }}</td>
               <td class="text-truncate" style="max-width: 300px;">{{ $admin->name }}</td>
-              <td class="text-truncate" style="max-width: 300px;">{{ $admin->email ?? '-' }}</td>
+              <td class="text-truncate" style="max-width: 300px;">{{ $admin->email }}</td>
               <td class="text-truncate" style="max-width: 300px;">{{ $admin->phone_number ?? '-' }}</td>
               <td class="text-truncate" style="max-width: 300px;">{{ $admin->gender ?? '-' }}</td>
               <td class="text-truncate" style="max-width: 300px;">{{ \Carbon\Carbon::parse($admin->created_at)->format('j F Y') }}</td>

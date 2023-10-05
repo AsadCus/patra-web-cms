@@ -79,7 +79,7 @@ class AdminController extends Controller
 
             DB::commit();
 
-            return redirect()->route('admin.vehicle.index')->with('success', 'The data has been successfully created. This action was completed at ' . now());
+            return redirect()->route('admin.admin.index')->with('success', 'The data has been successfully created. This action was completed at ' . now());
         } catch (\Exception $e) {
             DB::rollBack();
             return back()->with($e->getMessage());
@@ -108,31 +108,46 @@ class AdminController extends Controller
         try {
             DB::beginTransaction();
 
-            $admin = User::with('fileUpload', 'fileUpload.attachments')->findOrFail($id);
+            $admin = User::with('fileUpload', 'fileUpload.attachments')->find($id);
 
             $request->validate([
                 'name' => 'required',
                 'email' => 'required|email|unique:users,email,'.$admin->id,
             ]);
 
+            $array = [
+                'name' => $request['name'],
+                'email' => $request['email'],
+                'phone_number' => $request['phone_number'],
+                'gender' => $request['gender'],
+            ];
+
             if ($request->has('preloaded')) {
                 $preloadedArray = $request->input('preloaded');
-                $admin->fileUpload->attachments->whereNotIn('id', $preloadedArray)->each(function ($attachment) {
-                    $attachment->update([
+            
+                $adminPreloadedArray = $admin->fileUpload->attachments->pluck('id')->toArray();
+            
+                $divArrays = array_diff($adminPreloadedArray, $preloadedArray);
+                foreach($divArrays as $divArray){
+                    Attachment::find($divArray)->update([
                         'status' => 0,
                     ]);
-                });
+                }
             }
 
-            if ($request->hasFile('attachment')) {
+            if($request->has('attachment')){
                 foreach ($request->file('attachment') as $attachment) {
-                    $fileHash = hash('sha256', $attachment->getClientOriginalName());
-                    $fileExtension = $attachment->getClientOriginalExtension();
-                    $fileName = date('YmdHis') . '-' . $fileHash . '.' . $fileExtension;
+                    $originalFileName = $attachment->getClientOriginalName();
+                    
+                    $fileNameWithoutExtension = pathinfo($originalFileName, PATHINFO_FILENAME);
+                    
+                    $fileName = date('YmdHis') . '-' . $originalFileName;
                     $publicPath = public_path('attachments/admins/');
                     $filePath = url('/attachments/admins/');
-                    $attachment->move($publicPath, $fileName);
-    
+                    
+                    $fileHash = hash('sha256', $fileNameWithoutExtension);
+                    $fileExtension = $attachment->getClientOriginalExtension();
+                    $attachment->move($publicPath, $fileHash . '.' . $fileExtension);
                     Attachment::create([
                         'file_upload_id' => $admin->fileUpload->id,
                         'file_name' => $fileName,
@@ -142,19 +157,15 @@ class AdminController extends Controller
                 }
             }
 
-            $array = [
-                'name' => $request['name'],
-                'email' => $request['email'],
-                'password' => $request['password'] ? bcrypt($request['password']) : null,
-                'phone_number' => $request['phone_number'],
-                'gender' => $request['gender'],
-            ];
-            
+            if($request['password']){
+                $array['password'] = bcrypt($request['password']);
+            }
+
             $admin->update($array);
 
             DB::commit();
 
-            return redirect()->route('admin.vehicle.index')->with('success', 'The data has been successfully updated. This action was completed at ' . now());
+            return redirect()->route('admin.admin.index')->with('success', 'Data has been edited successfully at ' . now());
         } catch (\Exception $e) {
             DB::rollBack();
             return back()->with($e->getMessage());
@@ -173,7 +184,7 @@ class AdminController extends Controller
 
             DB::commit();
     
-            return redirect()->route('admin.vehicle.index')->with('success', 'The data has been successfully deleted. This action was completed at ' . now());
+            return redirect()->route('admin.admin.index')->with('success', 'The data has been successfully deleted. This action was completed at ' . now());
         } catch (\Exception $e) {
             DB::rollBack();
             return back()->with($e->getMessage());
