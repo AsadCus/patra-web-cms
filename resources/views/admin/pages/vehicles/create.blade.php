@@ -22,39 +22,37 @@
       <form action="{{ route('admin.vehicle.store') }}" method="POST" enctype="multipart/form-data">
         @csrf
         <div class="row">
-          <div class="mb-3 col-md-6">
+          <div class="mb-3 col-md-4">
             <label class="form-label" for="">Name <span class="text-danger">*</span></label>
             <input type="text" class="form-control" name="name" placeholder="Name">
             @error('name')<div class="form-text text-danger">{{ $message }}</div>@enderror
           </div>
-          <div class="mb-3 col-md-6">
-            <label class="form-label" for="">Vehicle Type <span class="text-danger">*</span></label>
-            <input type="text" class="form-control" name="vehicle_type" placeholder="Vehicle Type">
-            @error('vehicle_type')<div class="form-text text-danger">{{ $message }}</div>@enderror
-          </div>
-        </div>
-        <div class="row">
-          <div class="mb-3 col-md-6">
-            <label class="form-label" for="">Model <span class="text-danger">*</span></label>
-            <input type="text" class="form-control" name="model" placeholder="Model">
-            @error('model')<div class="form-text text-danger">{{ $message }}</div>@enderror
-          </div>
-          <div class="mb-3 col-md-6">
-            <label class="form-label" for="">Brand <span class="text-danger">*</span></label>
-            <input type="text" class="form-control" name="brand" placeholder="Brand">
-            @error('brand')<div class="form-text text-danger">{{ $message }}</div>@enderror
-          </div>
-        </div>
-        <div class="row">
-          <div class="mb-3 col-md-6">
+          <div class="mb-3 col-md-4">
             <label class="form-label" for="">Number Plate <span class="text-danger">*</span></label>
             <input type="text" class="form-control" name="number_plate" placeholder="Number Plate">
             @error('number_plate')<div class="form-text text-danger">{{ $message }}</div>@enderror
           </div>
-          <div class="mb-3 col-md-6">
+          <div class="mb-3 col-md-4">
             <label class="form-label" for="">Production Year <span class="text-danger">*</span></label>
             <input type="number" class="form-control" name="production_year" placeholder="Production Year">
             @error('production_year')<div class="form-text text-danger">{{ $message }}</div>@enderror
+          </div>
+        </div>
+        <div class="row">
+          <div class="mb-3 col-md-4">
+            <label class="form-label" for="">Vehicle Type <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" name="vehicle_type" placeholder="Vehicle Type">
+            @error('vehicle_type')<div class="form-text text-danger">{{ $message }}</div>@enderror
+          </div>
+          <div class="mb-3 col-md-4">
+            <label class="form-label" for="">Model <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" name="model" placeholder="Model">
+            @error('model')<div class="form-text text-danger">{{ $message }}</div>@enderror
+          </div>
+          <div class="mb-3 col-md-4">
+            <label class="form-label" for="">Brand <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" name="brand" placeholder="Brand">
+            @error('brand')<div class="form-text text-danger">{{ $message }}</div>@enderror
           </div>
         </div>
         <div class="mb-3">

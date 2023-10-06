@@ -40,9 +40,9 @@
           @foreach($divisions as $division)
             <tr>
               <td class="text-truncate" style="max-width: 300px;">{{ $loop->iteration }}</td>
-              <td class="text-truncate" style="max-width: 300px;">{{ $division->name }}</td>
-              <td class="text-truncate" style="max-width: 300px;">{{ $division->desc }}</td>
-              <td class="text-truncate" style="max-width: 300px;">{{ \Carbon\Carbon::parse($division->created_at)->format('j F Y') }}</td>
+              <td class="text-truncate" style="max-width: 300px;">{{ $division->name ?? '-' }}</td>
+              <td class="text-truncate" style="max-width: 300px;">{{ $division->desc ?? '-' }}</td>
+              <td class="text-truncate" style="max-width: 300px;">{{ \Carbon\Carbon::parse($division->created_at)->format('j F Y') ?? '-' }}</td>
               <td>
                 <form action="{{ route('admin.division.destroy', $division->id) }}" method="POST">
                   @csrf
