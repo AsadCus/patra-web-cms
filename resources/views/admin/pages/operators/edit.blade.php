@@ -71,7 +71,7 @@
 <script type="text/javascript">
   @if ($operator && $operator->fileUpload && $operator->fileUpload->attachments)
     let preloaded = [
-      @foreach($admin->fileUpload->attachments as $attachment)
+      @foreach($operator->fileUpload->attachments as $attachment)
         { id: {{ $attachment->id }}, src: '{{ asset($attachment->file_path . '/' . $attachment->file_hash) }}' },
       @endforeach
     ];

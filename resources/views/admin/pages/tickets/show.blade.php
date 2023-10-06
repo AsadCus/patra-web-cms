@@ -261,7 +261,7 @@
     <div class="col-md-4">
       <div class="sticky-top">
 
-        {{-- /* -------------------------------- timeline -------------------------------- */ --}}
+        {{-- /* -------------------------------- log -------------------------------- */ --}}
         <div class="card">
           <h5 class="card-header">Log</h5>
           <div class="card-body">
@@ -366,8 +366,39 @@
           <tbody>
             @if($timeline->notes)
               <tr>
+                <td class="align-top" style="width: 25%;">Added By:</td>
+                <td>{{ $timeline->addedBy->role->name ?? '-' }}</td>
+              </tr>
+              <tr>
+                <td class="align-top" style="width: 25%;">Forwarding To:</td>
+                <td>
+                  @if($timeline->division_id)<span>{{ $timeline->division->name ?? '-' }}</span>@endif
+                  @if($timeline->user_id)- <span>{{ $timeline->user->name ?? '-' }}</span>@endif
+                </td>
+              </tr>
+              <tr>
+                <td class="align-top" style="width: 25%;">Time In:</td>
+                <td>{{ \Carbon\Carbon::parse($timeline->time_in)->format('d M Y H:i:s') ?? '-' }}</td>
+              </tr>
+              <tr>
+                <td class="align-top" style="width: 25%;">Time Out:</td>
+                <td>{{ \Carbon\Carbon::parse($timeline->time_out)->format('d M Y H:i:s') ?? '-' }}</td>
+              </tr>
+              <tr>
                 <td class="align-top" style="width: 25%;">Notes:</td>
-                <td>{{ $timeline->notes }}</td>
+                <td>{{ $timeline->notes ?? '-' }}</td>
+              </tr>
+              <tr>
+                <td class="align-top" style="width: 25%;">Read By:</td>
+                <td>{{ \Carbon\Carbon::parse($timeline->read_by)->format('d M Y H:i:s') ?? '-' }}</td>
+              </tr>
+              <tr>
+                <td class="align-top" style="width: 25%;">Created At:</td>
+                <td>{{ $timeline->created_at ?? '-' }}</td>
+              </tr>
+              <tr>
+                <td class="align-top" style="width: 25%;">Updated At:</td>
+                <td>{{ $timeline->updated_at ?? '-' }}</td>
               </tr>
             @endif
           </tbody>

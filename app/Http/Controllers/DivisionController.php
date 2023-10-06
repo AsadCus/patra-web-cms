@@ -42,7 +42,7 @@ class DivisionController extends Controller
     
             Division::create($array);
 
-            return redirect()->route('admin.division.index')->with('success', 'Data has been created successfully at ' . now());
+            return redirect()->route('admin.division.index')->with('success', 'The data has been successfully created. This action was completed at ' . now());
         } catch (ValidationException $e) {
             return back()->withErrors($e->validator)->withInput();
         } catch (\Exception $e) {
