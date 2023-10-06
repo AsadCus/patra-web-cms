@@ -22,24 +22,17 @@
       <form action="{{ route('admin.admin.store') }}" method="POST" enctype="multipart/form-data">
         @csrf
         <div class="row">
-          <div class="mb-3 col-md-6">
+          <div class="mb-3 col-md-4">
             <label class="form-label" for="">Name <span class="text-danger">*</span></label>
             <input type="text" class="form-control" name="name" placeholder="Name">
             @error('name')<div class="form-text text-danger">{{ $message }}</div>@enderror
           </div>
-          <div class="mb-3 col-md-6">
-            <label class="form-label" for="">Email <span class="text-danger">*</span></label>
-            <input type="email" class="form-control" name="email" placeholder="Email">
-            @error('email')<div class="form-text text-danger">{{ $message }}</div>@enderror
-          </div>
-        </div>
-        <div class="row">
-          <div class="mb-3 col-md-6">
+          <div class="mb-3 col-md-4">
             <label class="form-label" for="">Phone Number (Optional)</label>
             <input type="number" class="form-control" name="phone_number" placeholder="Phone Number">
             @error('phone_number')<div class="form-text text-danger">{{ $message }}</div>@enderror
           </div>
-          <div class="mb-3 col-md-6">
+          <div class="mb-3 col-md-4">
             <label class="form-label" for="">Gender (Optional)</label>
             <select class="form-select" name="gender">
               <option disabled selected>Open this select menu</option>
@@ -49,10 +42,17 @@
             @error('gender')<div class="form-text text-danger">{{ $message }}</div>@enderror
           </div>
         </div>
-        <div class="mb-3">
-          <label class="form-label" for="">Password <span class="text-danger">*</span></label>
-          <input type="text" class="form-control" name="password" placeholder="Password">
-          @error('password')<div class="form-text text-danger">{{ $message }}</div>@enderror
+        <div class="row">
+          <div class="mb-3 col-md-6">
+            <label class="form-label" for="">Email <span class="text-danger">*</span></label>
+            <input type="email" class="form-control" name="email" placeholder="Email">
+            @error('email')<div class="form-text text-danger">{{ $message }}</div>@enderror
+          </div>
+          <div class="mb-3 col-md-6">
+            <label class="form-label" for="">Password <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" name="password" placeholder="Password">
+            @error('password')<div class="form-text text-danger">{{ $message }}</div>@enderror
+          </div>
         </div>
         <div class="mb-3">
           <label class="form-label" for="">Attachment (Optional)</label>

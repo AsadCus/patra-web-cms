@@ -6,23 +6,23 @@
     <a href="{{ route('admin.category.index') }}" class="btn btn-secondary float-end"><i class="fa fa-arrow-left"></i>&nbsp; Back</a>
   </h4>
   <div class="card">
-    {{-- <div class="card-header d-flex justify-content-between align-items-center"> --}}
-      {{-- <h5 class="mb-0">Show</h5> --}}
-    {{-- </div> --}}
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <h5 class="mb-0">Show</h5>
+    </div>
     <div class="card-body">
       <table style="width: 100%;">
         <tbody>
           <tr>
             <td class="align-top" style="width: 25%;">Name:</td>
-            <td>{{ $category->name }}</td>
+            <td>{{ $category->name ?? '-' }}</td>
           </tr>
           <tr>
             <td class="align-top" style="width: 25%;">Acronym:</td>
-            <td>{{ $category->acronym }}</td>
+            <td>{{ $category->acronym ?? '-' }}</td>
           </tr>
           <tr>
             <td class="align-top" style="width: 25%;">Icon URL:</td>
-            <td>{!! $category->icon_url !!}</td>
+            <td>{!! $category->icon_url ?? '-' !!}</td>
           </tr>
           <tr>
             <td class="align-top" style="width: 25%;">Option:</td>
@@ -47,11 +47,11 @@
           </tr>
           <tr>
             <td class="align-top" style="width: 25%;">Created At:</td>
-            <td>{{ $category->created_at }}</td>
+            <td>{{ $category->created_at ?? '-' }}</td>
           </tr>
           <tr>
             <td class="align-top" style="width: 25%;">Updated At:</td>
-            <td>{{ $category->updated_at }}</td>
+            <td>{{ $category->updated_at ?? '-' }}</td>
           </tr>
         </tbody>
       </table>

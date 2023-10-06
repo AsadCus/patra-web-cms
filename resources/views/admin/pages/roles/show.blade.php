@@ -13,11 +13,11 @@
         <tbody>
           <tr>
             <td class="align-top" style="width: 25%;">Name:</td>
-            <td>{{ $role->name }}</td>
+            <td>{{ $role->name ?? '-' }}</td>
           </tr>
           <tr>
             <td class="align-top" style="width: 25%;">Desc:</td>
-            <td>{{ $role->desc }}</td>
+            <td>{{ $role->desc ?? '-' }}</td>
           </tr>
           <tr>
             <td class="align-top" style="width: 25%;">Permission:</td>
@@ -32,11 +32,11 @@
           </tr>
           <tr>
             <td class="align-top" style="width: 25%;">Created At:</td>
-            <td>{{ $role->created_at }}</td>
+            <td>{{ $role->created_at ?? '-' }}</td>
           </tr>
           <tr>
             <td class="align-top" style="width: 25%;">Updated At:</td>
-            <td>{{ $role->updated_at }}</td>
+            <td>{{ $role->updated_at ?? '-' }}</td>
           </tr>
         </tbody>
       </table>

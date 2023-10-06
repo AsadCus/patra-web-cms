@@ -16,6 +16,10 @@
       <table style="width: 100%;">
         <tbody>
           <tr>
+            <td class="align-top" style="width: 25%;">Driver Code:</td>
+            <td>{{ $driver->driver_code }}</td>
+          </tr>
+          <tr>
             <td class="align-top" style="width: 25%;">Name:</td>
             <td>{{ $driver->user->name }}</td>
           </tr>

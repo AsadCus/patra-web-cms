@@ -43,12 +43,12 @@
           @foreach($drivers as $driver)
             <tr>
               <td class="text-truncate" style="max-width: 300px;">{{ $loop->iteration }}</td>
-              <td class="text-truncate" style="max-width: 300px;">{{ $driver->user->name }}</td>
-              <td class="text-truncate" style="max-width: 300px;">{{ $driver->user->email }}</td>
+              <td class="text-truncate" style="max-width: 300px;">{{ $driver->user->name ?? '-' }}</td>
+              <td class="text-truncate" style="max-width: 300px;">{{ $driver->user->email ?? '-' }}</td>
               <td class="text-truncate" style="max-width: 300px;">{{ $driver->user->phone_number ?? '-' }}</td>
               <td class="text-truncate" style="max-width: 300px;">{{ $driver->user->gender ?? '-' }}</td>
-              <td class="text-truncate" style="max-width: 300px;"><span class="badge bg-primary">{{ $driver->driver_code }}</span></td>
-              <td class="text-truncate" style="max-width: 300px;">{{ \Carbon\Carbon::parse($driver->created_at)->format('j F Y') }}</td>
+              <td class="text-truncate" style="max-width: 300px;"><span class="badge bg-primary">{{ $driver->driver_code ?? '-' }}</span></td>
+              <td class="text-truncate" style="max-width: 300px;">{{ \Carbon\Carbon::parse($driver->created_at)->format('j F Y') ?? '-' }}</td>
               <td>
                 <form action="{{ route('admin.driver.destroy', $driver->id) }}" method="POST">
                   @csrf

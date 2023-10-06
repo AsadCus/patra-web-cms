@@ -22,25 +22,18 @@
       <form action="{{ route('admin.driver.store') }}" method="POST" enctype="multipart/form-data">
         @csrf
         <div class="row">
-          <div class="mb-3 col-md-6">
+          <div class="mb-3 col-md-4">
             <label class="form-label" for="">Name <span class="text-danger">*</span></label>
-            <input type="text" class="form-control" name="name">
+            <input type="text" class="form-control" name="name" placeholder="Name">
             @error('name')<div class="form-text text-danger">{{ $message }}</div>@enderror
           </div>
-          <div class="mb-3 col-md-6">
-            <label class="form-label" for="">Email <span class="text-danger">*</span></label>
-            <input type="email" class="form-control" name="email">
-            @error('email')<div class="form-text text-danger">{{ $message }}</div>@enderror
-          </div>
-        </div>
-        <div class="row">
-          <div class="mb-3 col-md-6">
-            <label class="form-label" for="">Phone Number <span class="text-danger">*</span></label>
-            <input type="number" class="form-control" name="phone_number">
+          <div class="mb-3 col-md-4">
+            <label class="form-label" for="">Phone Number (Optional)</label>
+            <input type="number" class="form-control" name="phone_number" placeholder="Phone Number">
             @error('phone_number')<div class="form-text text-danger">{{ $message }}</div>@enderror
           </div>
-          <div class="mb-3 col-md-6">
-            <label class="form-label" for="">Gender <span class="text-danger">*</span></label>
+          <div class="mb-3 col-md-4">
+            <label class="form-label" for="">Gender (Optional)</label>
             <select class="form-select" name="gender">
               <option disabled selected>Open this select menu</option>
               <option value="men">Men</option>
@@ -49,17 +42,24 @@
             @error('gender')<div class="form-text text-danger">{{ $message }}</div>@enderror
           </div>
         </div>
-        <div class="mb-3">
-          <label class="form-label" for="">Password <span class="text-danger">*</span></label>
-          <input type="text" class="form-control" name="password">
-          @error('password')<div class="form-text text-danger">{{ $message }}</div>@enderror
+        <div class="row">
+          <div class="mb-3 col-md-6">
+            <label class="form-label" for="">Email <span class="text-danger">*</span></label>
+            <input type="email" class="form-control" name="email" placeholder="Email">
+            @error('email')<div class="form-text text-danger">{{ $message }}</div>@enderror
+          </div>
+          <div class="mb-3 col-md-6">
+            <label class="form-label" for="">Password <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" name="password" placeholder="Password">
+            @error('password')<div class="form-text text-danger">{{ $message }}</div>@enderror
+          </div>
         </div>
         <div class="mb-3">
-          <label class="form-label" for="">Attachment</label>
+          <label class="form-label" for="">Attachment (Optional)</label>
           <div class="drag-drop-image-uploader"></div>
           @error('attachment')<div class="form-text text-danger">{{ $message }}</div>@enderror
         </div>
-        <a href="{{ route('admin.driver.index') }}" class="btn btn-secondary">Cancel</a>
+        <a href="{{ route('admin.operator.index') }}" class="btn btn-secondary">Cancel</a>
         <button type="submit" class="btn btn-primary">Submit</button>
       </form>
     </div>
@@ -71,6 +71,7 @@
   $(document).ready(function(){
     $('.drag-drop-image-uploader').imageUploader({
       imagesInputName: 'attachment',
+      maxFiles: 1,
     });
   });
 </script>

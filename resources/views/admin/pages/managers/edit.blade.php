@@ -23,24 +23,17 @@
         @csrf
         @method('PUT')
         <div class="row">
-          <div class="mb-3 col-md-6">
+          <div class="mb-3 col-md-4">
             <label class="form-label" for="">Name <span class="text-danger">*</span></label>
             <input type="text" class="form-control" name="name" value="{{ $manager->name }}">
             @error('name')<div class="form-text text-danger">{{ $message }}</div>@enderror
           </div>
-          <div class="mb-3 col-md-6">
-            <label class="form-label" for="">Email <span class="text-danger">*</span></label>
-            <input type="email" class="form-control" name="email" value="{{ $manager->email }}">
-            @error('email')<div class="form-text text-danger">{{ $message }}</div>@enderror
-          </div>
-        </div>
-        <div class="row">
-          <div class="mb-3 col-md-6">
+          <div class="mb-3 col-md-4">
             <label class="form-label" for="">Phone Number <span class="text-danger">*</span></label>
             <input type="number" class="form-control" name="phone_number" value="{{ $manager->phone_number }}">
             @error('phone_number')<div class="form-text text-danger">{{ $message }}</div>@enderror
           </div>
-          <div class="mb-3 col-md-6">
+          <div class="mb-3 col-md-4">
             <label class="form-label" for="">Gender <span class="text-danger">*</span></label>
             <select class="form-select" name="gender">
               <option disabled selected>Open this select menu</option>
@@ -50,10 +43,17 @@
             @error('gender')<div class="form-text text-danger">{{ $message }}</div>@enderror
           </div>
         </div>
-        <div class="mb-3">
-          <label class="form-label" for="">Password</label>
-          <input type="text" class="form-control" name="password">
-          @error('password')<div class="form-text text-danger">{{ $message }}</div>@enderror
+        <div class="row">
+          <div class="mb-3 col-md-6">
+            <label class="form-label" for="">Email <span class="text-danger">*</span></label>
+            <input type="email" class="form-control" name="email" value="{{ $manager->email }}">
+            @error('email')<div class="form-text text-danger">{{ $message }}</div>@enderror
+          </div>
+          <div class="mb-3 col-md-6">
+            <label class="form-label" for="">Password</label>
+            <input type="text" class="form-control" name="password">
+            @error('password')<div class="form-text text-danger">{{ $message }}</div>@enderror
+          </div>
         </div>
         <div class="mb-3">
           <label class="form-label" for="">Attachment</label>
@@ -71,7 +71,7 @@
 <script type="text/javascript">
   @if ($manager && $manager->fileUpload && $manager->fileUpload->attachments)
     let preloaded = [
-      @foreach($manager->fileUpload->attachments as $attachment)
+      @foreach($admin->fileUpload->attachments as $attachment)
         { id: {{ $attachment->id }}, src: '{{ asset($attachment->file_path . '/' . $attachment->file_hash) }}' },
       @endforeach
     ];
