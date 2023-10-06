@@ -64,15 +64,16 @@
                 @elseif($activityId === 2)
                 <div class="text-center">
                   <span class="badge bg-info">
-                    Forwarding
-                  </span><br>
-                  <small>
+                    <span>Forwarding</span>
+                    <br>
+                    <small>
                       @if ($ticket->ticketHistories->last()->user_id !== null)
-                          to {{ $ticket->ticketHistories->last()->user->name }}
+                        to {{ $ticket->ticketHistories->last()->user->name }}
                       @elseif ($ticket->ticketHistories->last()->division_id !== null)
-                          to {{ $ticket->ticketHistories->last()->division->name }}
+                        to {{ $ticket->ticketHistories->last()->division->name }}
                       @endif
-                  </small>
+                    </small>
+                  </span>
                 </div>
                 @elseif($activityId === 3)
                   <span class="badge bg-warning">Process</span>
@@ -93,11 +94,11 @@
                   <span class="badge bg-danger">High</span>
                 @endif
               </td>
-              <td class="text-truncate" style="max-width: 200px;">{{ $ticket->Category->name }}</td>
-              <td class="text-truncate" style="max-width: 200px;">{{ $ticket->ticket_code }}</td>
+              <td class="text-truncate" style="max-width: 200px;">{{ $ticket->Category->name ?? '-' }}</td>
+              <td class="text-truncate" style="max-width: 200px;">{{ $ticket->ticket_code ?? '-' }}</td>
               <td class="text-truncate" style="max-width: 200px;">{{ $ticket->detailTicket->subject ?? '-' }}</td>
               <td class="text-truncate" style="max-width: 200px;">
-                <span class="badge bg-danger">{{ \Carbon\Carbon::parse($ticket->range_time)->diffForHumans() }}</span>
+                <span class="badge bg-danger">{{ \Carbon\Carbon::parse($ticket->range_time)->diffForHumans() ?? '-' }}</span>
               </td>
               <td>
                 <form action="{{ route('admin.ticket.destroy', $ticket->id) }}" method="POST">
