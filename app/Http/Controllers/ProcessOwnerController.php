@@ -81,7 +81,7 @@ class ProcessOwnerController extends Controller
                 'phone_number' => $request['phone_number'],
                 'gender' => $request['gender'],
                 'file_upload_id' => optional($fileUpload)->id,
-                'role_id' => 3,
+                'role_id' => 4,
             ]);
 
             DB::commit();
