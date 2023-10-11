@@ -74,19 +74,25 @@ class TicketController extends Controller
     }
 
     public function open(){
-        $tickets = Ticket::whereHas('ticketHistories', function ($query) {
-            $query->where('status', 1)
-                  ->where('activity_id', 1);
-        })->latest()->paginate(10);
+        $user = auth()->user();
+        $tickets = Ticket::whereHas('ticketHistories', function ($query) use ($user) {
+            if ($user->division_id !== null) {
+                $query->where('division_id', $user->division_id);
+            }
+            $query->where('status', 1)->where('activity_id', 1);
+        })->latest()->get();
     
         return view('admin.pages.tickets.open', compact('tickets'));
     }
 
     public function forwarding(){
-        $tickets = Ticket::whereHas('ticketHistories', function ($query) {
-            $query->where('status', 1)
-                  ->where('activity_id', 2);
-        })->latest()->paginate(10);
+        $user = auth()->user();
+        $tickets = Ticket::whereHas('ticketHistories', function ($query) use ($user) {
+            if ($user->division_id !== null) {
+                $query->where('division_id', $user->division_id);
+            }
+            $query->where('status', 1)->where('activity_id', 2);
+        })->latest()->get();
 
         return view('admin.pages.tickets.forwarding', compact(
             'tickets',
@@ -200,10 +206,13 @@ class TicketController extends Controller
     }
 
     public function process(){
-        $tickets = Ticket::whereHas('ticketHistories', function ($query) {
-            $query->where('status', 1)
-                  ->where('activity_id', 3);
-        })->latest()->paginate(10);
+        $user = auth()->user();
+        $tickets = Ticket::whereHas('ticketHistories', function ($query) use ($user) {
+            if ($user->division_id !== null) {
+                $query->where('division_id', $user->division_id);
+            }
+            $query->where('status', 1)->where('activity_id', 3);
+        })->latest()->get();
         
         return view('admin.pages.tickets.process', compact(
             'tickets',
@@ -211,10 +220,13 @@ class TicketController extends Controller
     }
 
     public function done(){
-        $tickets = Ticket::whereHas('ticketHistories', function ($query) {
-            $query->where('status', 1)
-                  ->where('activity_id', 4);
-        })->latest()->paginate(10);
+        $user = auth()->user();
+        $tickets = Ticket::whereHas('ticketHistories', function ($query) use ($user) {
+            if ($user->division_id !== null) {
+                $query->where('division_id', $user->division_id);
+            }
+            $query->where('status', 1)->where('activity_id', 4);
+        })->latest()->get();
         
         return view('admin.pages.tickets.done', compact(
             'tickets',
@@ -257,10 +269,13 @@ class TicketController extends Controller
     }
 
     public function closed(){
-        $tickets = Ticket::whereHas('ticketHistories', function ($query) {
-            $query->where('status', 1)
-                  ->where('activity_id', 5);
-        })->latest()->paginate(10);
+        $user = auth()->user();
+        $tickets = Ticket::whereHas('ticketHistories', function ($query) use ($user) {
+            if ($user->division_id !== null) {
+                $query->where('division_id', $user->division_id);
+            }
+            $query->where('status', 1)->where('activity_id', 5);
+        })->latest()->get();
         
         return view('admin.pages.tickets.closed', compact(
             'tickets',
@@ -303,10 +318,13 @@ class TicketController extends Controller
     }
 
     public function reopen(){
-        $tickets = Ticket::whereHas('ticketHistories', function ($query) {
-            $query->where('status', 1)
-                  ->where('activity_id', 6);
-        })->latest()->paginate(10);
+        $user = auth()->user();
+        $tickets = Ticket::whereHas('ticketHistories', function ($query) use ($user) {
+            if ($user->division_id !== null) {
+                $query->where('division_id', $user->division_id);
+            }
+            $query->where('status', 1)->where('activity_id', 6);
+        })->latest()->get();
         
         return view('admin.pages.tickets.reopen', compact(
             'tickets',
