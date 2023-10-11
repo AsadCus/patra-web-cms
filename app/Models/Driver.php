@@ -34,6 +34,10 @@ class Driver extends Model
         return $this->belongsTo(User::class, 'user_id');
     }
 
+    public function pemohon(){
+        return $this->hasOne(Pemohon::class);
+    }
+
     public function fileUpload(){
         return $this->belongsTo(FileUpload::class, 'file_upload_id');
     }

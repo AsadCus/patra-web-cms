@@ -7,6 +7,7 @@ use App\Models\Attachment;
 use App\Models\FileUpload;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class AdminController extends Controller
 {
@@ -44,7 +45,7 @@ class AdminController extends Controller
 
             if ($request->hasFile('attachment')) {
                 $fileUpload = FileUpload::create([
-                    'name' => 'admin',
+                    'name' => 'admins',
                     'table_ref' => 'users',
                     'pk_ref' => 'id',
                 ]);
@@ -80,9 +81,9 @@ class AdminController extends Controller
             DB::commit();
 
             return redirect()->route('admin.admin.index')->with('success', 'The data has been successfully created. This action was completed at ' . now());
-        } catch (\Exception $e) {
+        } catch (ValidationException $e) {
             DB::rollBack();
-            return back()->with($e->getMessage());
+            return back()->withErrors($e->validator)->withInput();
         }
     }
 
@@ -122,38 +123,72 @@ class AdminController extends Controller
                 'gender' => $request['gender'],
             ];
 
-            if ($request->has('preloaded')) {
-                $preloadedArray = $request->input('preloaded');
-            
-                $adminPreloadedArray = $admin->fileUpload->attachments->pluck('id')->toArray();
-            
-                $divArrays = array_diff($adminPreloadedArray, $preloadedArray);
-                foreach($divArrays as $divArray){
-                    Attachment::find($divArray)->update([
-                        'status' => 0,
-                    ]);
-                }
-            }
+            if ($admin->file_upload_id == null) {
+                $fileUpload = null;
 
-            if($request->has('attachment')){
-                foreach ($request->file('attachment') as $attachment) {
-                    $originalFileName = $attachment->getClientOriginalName();
-                    
-                    $fileNameWithoutExtension = pathinfo($originalFileName, PATHINFO_FILENAME);
-                    
-                    $fileName = date('YmdHis') . '-' . $originalFileName;
-                    $publicPath = public_path('attachments/admins/');
-                    $filePath = url('/attachments/admins/');
-                    
-                    $fileHash = hash('sha256', $fileNameWithoutExtension);
-                    $fileExtension = $attachment->getClientOriginalExtension();
-                    $attachment->move($publicPath, $fileHash . '.' . $fileExtension);
-                    Attachment::create([
-                        'file_upload_id' => $admin->fileUpload->id,
-                        'file_name' => $fileName,
-                        'file_path' => $filePath,
-                        'file_hash' => $fileHash . '.' . $fileExtension,
+                if ($request->hasFile('attachment')) {
+                    $fileUpload = FileUpload::create([
+                        'name' => 'admins',
+                        'table_ref' => 'users',
+                        'pk_ref' => 'id',
                     ]);
+            
+                    foreach ($request->file('attachment') as $attachment) {
+                        $fileNameWithoutExtension = pathinfo($attachment->getClientOriginalName(), PATHINFO_FILENAME);
+                        $fileExtension = $attachment->getClientOriginalExtension();
+                        $fileHash = hash('sha256', $fileNameWithoutExtension);
+                        $fileName = date('YmdHis') . '-' . $fileHash . '.' . $fileExtension;
+                        $publicPath = public_path('attachments/admins/');
+                        $filePath = url('/attachments/admins/');
+                        $attachment->move($publicPath, $fileName);
+            
+                        Attachment::create([
+                            'file_upload_id' => $fileUpload->id,
+                            'file_name' => $fileName,
+                            'file_path' => $filePath,
+                            'file_hash' => $fileName,
+                        ]);
+                    }
+                }
+
+                $array = [
+                    'file_upload_id' => optional($fileUpload)->id,
+                ];
+
+            } else {
+                if ($request->has('preloaded')) {
+                    $preloadedArray = $request->input('preloaded');
+                
+                    $adminPreloadedArray = $admin->fileUpload->attachments->pluck('id')->toArray();
+                
+                    $divArrays = array_diff($adminPreloadedArray, $preloadedArray);
+                    foreach($divArrays as $divArray){
+                        Attachment::find($divArray)->update([
+                            'status' => 0,
+                        ]);
+                    }
+                }
+    
+                if($request->has('attachment')){
+                    foreach ($request->file('attachment') as $attachment) {
+                        $originalFileName = $attachment->getClientOriginalName();
+                        
+                        $fileNameWithoutExtension = pathinfo($originalFileName, PATHINFO_FILENAME);
+                        
+                        $fileName = date('YmdHis') . '-' . $originalFileName;
+                        $publicPath = public_path('attachments/admins/');
+                        $filePath = url('/attachments/admins/');
+                        
+                        $fileHash = hash('sha256', $fileNameWithoutExtension);
+                        $fileExtension = $attachment->getClientOriginalExtension();
+                        $attachment->move($publicPath, $fileHash . '.' . $fileExtension);
+                        Attachment::create([
+                            'file_upload_id' => $admin->fileUpload->id,
+                            'file_name' => $fileName,
+                            'file_path' => $filePath,
+                            'file_hash' => $fileHash . '.' . $fileExtension,
+                        ]);
+                    }
                 }
             }
 
@@ -165,7 +200,7 @@ class AdminController extends Controller
 
             DB::commit();
 
-            return redirect()->route('admin.admin.index')->with('success', 'Data has been edited successfully at ' . now());
+            return redirect()->route('admin.admin.index')->with('success', 'The data has been successfully edited. This action was completed at ' . now());
         } catch (\Exception $e) {
             DB::rollBack();
             return back()->with($e->getMessage());

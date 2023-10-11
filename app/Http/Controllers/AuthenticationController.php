@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\LogAuth;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -24,18 +25,32 @@ class AuthenticationController extends Controller
 
         if (Auth::guard('web')->attempt($credentials)) {
             if (auth()->user()->status == 1) {
+                LogAuth::create([
+                    'user_id' => auth()->user()->id,
+                    'status' => 1,
+                ]);
+                
                 return redirect()->route('admin.dashboard');
             } else {
                 Auth::guard('web')->logout();
                 return redirect()->route('admin.login')->with('error', 'Your account has been deactivated. Please contact support for assistance.');
             }
         } else {
-            return redirect()->route('admin.login')->with('error', 'The email or password you entered is incorrect. Please try again.');
+            return back()->with('error', 'The email or password you entered is incorrect. Please try again.');
         }
     }
 
     public function logout() {
-        Auth::guard('web')->logout();
+        $logout = LogAuth::create([
+            'user_id' => auth()->user()->id,
+            'status' => 0,
+        ]);
+
+        if($logout){
+            Auth::guard('web')->logout();
+        }
+
+
         return redirect()->route('admin.login')->with('success', 'You have been successfully logged out.');
     }
 }

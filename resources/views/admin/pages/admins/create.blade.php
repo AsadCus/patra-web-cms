@@ -3,6 +3,7 @@
 @push('plugins')
   @include('admin.templates.plugins.image-uploader')
   @include('admin.templates.plugins.loading-overlay')
+  @include('admin.templates.plugins.select2')
 @endpush
 @section('content')
 <div class="container-xxl flex-grow-1 container-p-y">
@@ -14,54 +15,51 @@
     </div>
   @endif
 
-  <div class="card">
-    <div class="card-header d-flex justify-content-between align-items-center">
-      <h5 class="mb-0">Create</h5>
-    </div>
-    <div class="card-body">
-      <form action="{{ route('admin.admin.store') }}" method="POST" enctype="multipart/form-data">
-        @csrf
-        <div class="row">
-          <div class="mb-3 col-md-4">
-            <label class="form-label" for="">Name <span class="text-danger">*</span></label>
-            <input type="text" class="form-control" name="name" placeholder="Name">
-            @error('name')<div class="form-text text-danger">{{ $message }}</div>@enderror
-          </div>
-          <div class="mb-3 col-md-4">
-            <label class="form-label" for="">Phone Number (Optional)</label>
-            <input type="number" class="form-control" name="phone_number" placeholder="Phone Number">
-            @error('phone_number')<div class="form-text text-danger">{{ $message }}</div>@enderror
-          </div>
-          <div class="mb-3 col-md-4">
-            <label class="form-label" for="">Gender (Optional)</label>
-            <select class="form-select" name="gender">
-              <option disabled selected>Open this select menu</option>
-              <option value="men">Men</option>
-              <option value="women">Women</option>
-            </select>
-            @error('gender')<div class="form-text text-danger">{{ $message }}</div>@enderror
-          </div>
+  <div class="row justify-content-center">
+    <div class="col-md-8">
+      <div class="card">
+        <div class="card-body">
+          <form action="{{ route('admin.admin.store') }}" method="POST" enctype="multipart/form-data">
+            @csrf
+            <div class="mb-3">
+              <label class="form-label" for="">Name <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" name="name" placeholder="Name">
+              @error('name')<div class="form-text text-danger">{{ $message }}</div>@enderror
+            </div>
+            <div class="mb-3">
+              <label class="form-label" for="">Phone Number (Optional)</label>
+              <input type="number" class="form-control" name="phone_number" placeholder="Phone Number">
+              @error('phone_number')<div class="form-text text-danger">{{ $message }}</div>@enderror
+            </div>
+            <div class="mb-3">
+              <label class="form-label" for="">Gender (Optional)</label>
+              <select class="form-select select2" name="gender">
+                <option disabled selected>Open this select menu</option>
+                <option value="men">Men</option>
+                <option value="women">Women</option>
+              </select>
+              @error('gender')<div class="form-text text-danger">{{ $message }}</div>@enderror
+            </div>
+            <div class="mb-3">
+              <label class="form-label" for="">Email <span class="text-danger">*</span></label>
+              <input type="email" class="form-control" name="email" placeholder="Email">
+              @error('email')<div class="form-text text-danger">{{ $message }}</div>@enderror
+            </div>
+            <div class="mb-3">
+              <label class="form-label" for="">Password <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" name="password" placeholder="Password">
+              @error('password')<div class="form-text text-danger">{{ $message }}</div>@enderror
+            </div>
+            <div class="mb-3">
+              <label class="form-label" for="">Attachment (Optional)</label>
+              <div class="drag-drop-image-uploader"></div>
+              @error('attachment')<div class="form-text text-danger">{{ $message }}</div>@enderror
+            </div>
+            <a href="{{ route('admin.admin.index') }}" class="btn btn-secondary">Back</a>
+            <button type="submit" class="btn btn-primary">Submit</button>
+          </form>
         </div>
-        <div class="row">
-          <div class="mb-3 col-md-6">
-            <label class="form-label" for="">Email <span class="text-danger">*</span></label>
-            <input type="email" class="form-control" name="email" placeholder="Email">
-            @error('email')<div class="form-text text-danger">{{ $message }}</div>@enderror
-          </div>
-          <div class="mb-3 col-md-6">
-            <label class="form-label" for="">Password <span class="text-danger">*</span></label>
-            <input type="text" class="form-control" name="password" placeholder="Password">
-            @error('password')<div class="form-text text-danger">{{ $message }}</div>@enderror
-          </div>
-        </div>
-        <div class="mb-3">
-          <label class="form-label" for="">Attachment (Optional)</label>
-          <div class="drag-drop-image-uploader"></div>
-          @error('attachment')<div class="form-text text-danger">{{ $message }}</div>@enderror
-        </div>
-        <a href="{{ route('admin.admin.index') }}" class="btn btn-secondary">Cancel</a>
-        <button type="submit" class="btn btn-primary">Submit</button>
-      </form>
+      </div>
     </div>
   </div>
 </div>

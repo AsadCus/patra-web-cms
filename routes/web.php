@@ -14,6 +14,7 @@ use App\Http\Controllers\ProcessOwnerController;
 use App\Http\Controllers\AuthenticationController;
 use App\Http\Controllers\LocationController;
 use App\Http\Controllers\ManagerController;
+use App\Http\Controllers\SourceController;
 
 /*
 |--------------------------------------------------------------------------
@@ -42,6 +43,7 @@ Route::prefix('admin')->name('admin.')->group(function(){
         Route::resource('/vehicle', VehicleController::class);
         Route::resource('/driver', DriverController::class);
         Route::resource('/category', CategoryController::class);
+        Route::resource('/source', SourceController::class);
         Route::get('/ticket/open', [TicketController::class, 'open'])->name('ticket.open');
         Route::get('/ticket/forwarding', [TicketController::class, 'forwarding'])->name('ticket.forwarding');
         Route::post('/ticket/post-forwarding/{id}', [TicketController::class, 'postForwarding'])->name('ticket.post-forwarding');
@@ -55,6 +57,7 @@ Route::prefix('admin')->name('admin.')->group(function(){
         Route::post('/ticket/post-message/{id}', [TicketController::class, 'postMessage'])->name('ticket.post-message');
         Route::get('/get-user-by-email', [TicketController::class, 'getUserByEmail']);
         Route::get('/get-user-emails', [TicketController::class, 'getUserEmails']);
+        Route::get('/get-user-by-driver-code', [TicketController::class, 'getUserByDriverCode']);
         Route::resource('/ticket', TicketController::class);
         Route::resource('/admin', AdminController::class);
         Route::resource('/operator', OperatorController::class);

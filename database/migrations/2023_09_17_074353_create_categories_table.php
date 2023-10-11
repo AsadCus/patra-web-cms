@@ -13,14 +13,17 @@ return new class extends Migration
     {
         Schema::create('categories', function (Blueprint $table) {
             $table->id();
+            $table->integer('ref_id')->nullable();
             $table->string('name');
             $table->string('acronym');
             $table->text('icon_url');
-            $table->tinyInteger('input_location')->nullable();
-            $table->tinyInteger('input_file')->nullable();
-            $table->tinyInteger('input_number_plate')->nullable();
-            $table->tinyInteger('input_driver_code')->nullable();
-            $table->tinyInteger('status')->default(1);
+            $table->unsignedBigInteger('priority_id');
+            $table->dateTime('range_time');
+            $table->integer('input_location')->nullable();
+            $table->integer('input_file')->nullable();
+            $table->integer('input_number_plate')->nullable();
+            $table->integer('input_driver_code')->nullable();
+            $table->integer('status')->default(1);
             $table->integer('created_by')->nullable();
             $table->integer('updated_by')->nullable();
             $table->timestamps();

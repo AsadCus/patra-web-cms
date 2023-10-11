@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use App\Models\Ticket;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -17,7 +16,7 @@ class Priority extends Model
 
     protected $guarded = [];
 
-    public function tickets(){
-        return $this->hasMany(Ticket::class);
+    public function categories(){
+        return $this->hasMany(Category::class);
     }
 }
