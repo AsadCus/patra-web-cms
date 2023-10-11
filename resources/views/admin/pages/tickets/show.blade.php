@@ -34,6 +34,12 @@
         <div class="card-body">
           <table style="width: 100%;">
             <tbody>
+              @if($ticket->pemohon->driver_id)
+                <tr>
+                  <td class="align-top" style="width: 25%;">Driver Code:</td>
+                  <td>{{ $ticket->pemohon->driver->driver_code }}</td>
+                </tr>
+              @endif
               <tr>
                 <td class="align-top" style="width: 25%;">Name:</td>
                 <td>{{ $ticket->pemohon->name }}</td>
@@ -75,22 +81,6 @@
               <tr>
                 <td class="align-top" style="width: 25%;">Category:</td>
                 <td>{{ $ticket->category->name }}</td>
-              </tr>
-              <tr>
-                <td class="align-top" style="width: 25%;">Priority:</td>
-                <td>
-                @if($ticket->priority->id == 1)
-                  <span class="badge bg-success">Low</span>
-                @elseif($ticket->priority_id == 2)
-                  <span class="badge bg-warning">Medium</span>
-                @elseif($ticket->priority_id == 3)
-                  <span class="badge bg-danger">High</span>
-                @endif
-              </td>
-              </tr>
-              <tr>
-                <td class="align-top" style="width: 25%;">Target Time:</td>
-                <td><span class="badge bg-danger">{{ \Carbon\Carbon::parse($ticket->range_time)->format('d M Y H:i:s') }}</span></td>
               </tr>
               <tr>
                 <td class="align-top" style="width: 25%;">Subject:</td>

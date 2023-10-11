@@ -12,20 +12,13 @@
       </a>
     </li>
     @endif
-    @if(auth()->user()->hasPermission('vehicle-index') || auth()->user()->hasPermission('category-index') || auth()->user()->hasPermission('division-index'))
-      <li class="menu-item {{ str_contains(Route::currentRouteName(), 'admin.vehicle') || str_contains(Route::currentRouteName(), 'admin.division') || str_contains(Route::currentRouteName(), 'admin.category') ? 'active open' : '' }}">
+    @if(auth()->user()->hasPermission('division-index') || auth()->user()->hasPermission('vehicle-index') || auth()->user()->hasPermission('source-index') || auth()->user()->hasPermission('category-index'))
+      <li class="menu-item {{ str_contains(Route::currentRouteName(), 'admin.division') || str_contains(Route::currentRouteName(), 'admin.vehicle') || str_contains(Route::currentRouteName(), 'admin.source') || str_contains(Route::currentRouteName(), 'admin.category') ? 'active open' : '' }}">
         <a href="javascript:void(0);" class="menu-link menu-toggle">
           <i class="menu-icon fa-solid fa-database"></i>
           <div>Master Data</div>
         </a>
         <ul class="menu-sub">
-          @if(auth()->user()->hasPermission('vehicle-index'))
-          <li class="menu-item {{ in_array(Route::currentRouteName(), ['admin.vehicle.index', 'admin.vehicle.create', 'admin.vehicle.show', 'admin.vehicle.edit', 'admin.vehicle.delete']) ? 'active' : '' }}">
-            <a href="{{ route('admin.vehicle.index') }}" class="menu-link">
-              <div>Vehicle</div>
-            </a>
-          </li>
-          @endif
           @if(auth()->user()->hasPermission('division-index'))
           <li class="menu-item {{ in_array(Route::currentRouteName(), ['admin.division.index', 'admin.division.create', 'admin.division.show', 'admin.division.edit', 'admin.division.delete']) ? 'active' : '' }}">
             <a href="{{ route('admin.division.index') }}" class="menu-link">
@@ -33,10 +26,24 @@
             </a>
           </li>
           @endif
+          @if(auth()->user()->hasPermission('vehicle-index'))
+          <li class="menu-item {{ in_array(Route::currentRouteName(), ['admin.vehicle.index', 'admin.vehicle.create', 'admin.vehicle.show', 'admin.vehicle.edit', 'admin.vehicle.delete']) ? 'active' : '' }}">
+            <a href="{{ route('admin.vehicle.index') }}" class="menu-link">
+              <div>Vehicle</div>
+            </a>
+          </li>
+          @endif
+          @if(auth()->user()->hasPermission('source-index'))
+          <li class="menu-item {{ in_array(Route::currentRouteName(), ['admin.source.index', 'admin.source.create', 'admin.source.show', 'admin.source.edit', 'admin.source.delete']) ? 'active' : '' }}">
+            <a href="{{ route('admin.source.index') }}" class="menu-link">
+              <div>Source (Channel)</div>
+            </a>
+          </li>
+          @endif
           @if(auth()->user()->hasPermission('category-index'))
           <li class="menu-item {{ in_array(Route::currentRouteName(), ['admin.category.index', 'admin.category.create', 'admin.category.show', 'admin.category.edit', 'admin.category.delete']) ? 'active' : '' }}">
             <a href="{{ route('admin.category.index') }}" class="menu-link">
-              <div>Kategori Tiket</div>
+              <div>Ticket Category</div>
             </a>
           </li>
           @endif

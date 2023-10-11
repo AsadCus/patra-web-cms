@@ -68,21 +68,6 @@
           @error('category_id')<div class="form-text text-danger">{{ $message }}</div>@enderror
         </div>
         <div class="mb-3">
-          <label class="form-label" for="">Priority <span class="text-danger">*</span></label>
-          <select class="form-select" name="priority_id">
-            <option disabled selected>Open this select menu</option>
-            @foreach($priorities as $priority)
-              <option value="{{ $priority->id }}" @if($ticket->priority_id == $priority->id)@selected(true)@endif>{{ $priority->name }}</option>
-            @endforeach
-          </select>
-          @error('priority_id')<div class="form-text text-danger">{{ $message }}</div>@enderror
-        </div>
-        <div class="mb-3">
-          <label class="form-label" for="">Target Time <span class="text-danger">*</span></label>
-          <input type="datetime-local" class="form-control" name="range_time" value="{{ $ticket->range_time }}">
-          @error('range_time')<div class="form-text text-danger">{{ $message }}</div>@enderror
-        </div>
-        <div class="mb-3">
           <label class="form-label" for="">Subject <span class="text-danger">*</span></label>
           <input type="text" class="form-control" name="subject" value="{{ $ticket->detailTicket->subject }}">
           @error('subject')<div class="form-text text-danger">{{ $message }}</div>@enderror
