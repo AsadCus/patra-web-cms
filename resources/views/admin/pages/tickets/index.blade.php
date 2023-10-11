@@ -31,9 +31,11 @@
           <tr>
             <th>No.</th>
             <th>Status</th>
+            <th>Priority</th>
             <th>Category</th>
             <th>Ticket Code</th>
             <th>Subject</th>
+            <th>Target time</th>
             <th>Actions</th>
           </tr>
         </thead>
@@ -83,9 +85,21 @@
                   <span class="badge bg-danger">Re-Open</span>
                 @endif
               </td>
+              <td>
+                @if($ticket->category->priority_id == 1)
+                  <span class="badge bg-success">Low</span>
+                @elseif($ticket->category->priority_id == 2)
+                  <span class="badge bg-warning">Medium</span>
+                @elseif($ticket->category->priority_id == 3)
+                  <span class="badge bg-danger">High</span>
+                @endif
+              </td>
               <td class="text-truncate" style="max-width: 200px;">{{ $ticket->Category->name ?? '-' }}</td>
               <td class="text-truncate" style="max-width: 200px;">{{ $ticket->ticket_code ?? '-' }}</td>
               <td class="text-truncate" style="max-width: 200px;">{{ $ticket->detailTicket->subject ?? '-' }}</td>
+              <td class="text-truncate" style="max-width: 200px;">
+                <span class="badge bg-danger">{{ \Carbon\Carbon::parse($ticket->category->range_time)->diffForHumans() }}</span>
+              </td>
               <td>
                 <form action="{{ route('admin.ticket.destroy', $ticket->id) }}" method="POST">
                   @csrf
