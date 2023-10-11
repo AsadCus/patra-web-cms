@@ -6,9 +6,9 @@
 @endpush
 @section('content')
 <div class="container-xxl flex-grow-1 container-p-y">
-  <h4 class="fw-bold py-3 mb-4">Kategori Tiket 
+  <h4 class="fw-bold py-3 mb-4">Category 
     @if(auth()->user()->hasPermission('category-create'))
-    <a href="{{ route('admin.category.create') }}" class="btn btn-primary float-end"><i class="fa-solid fa-plus"></i> Add Kategori</a>
+    <a href="{{ route('admin.category.create') }}" class="btn btn-primary float-end"><i class="fa-solid fa-plus"></i> Add Category</a>
     @endif
   </h4>
 
@@ -30,8 +30,10 @@
         <thead>
           <tr>
             <th>No.</th>
+            <th>Status Category</th>
             <th>Name</th>
-            <th>Acronym</th>
+            <th>Priority</th>
+            <th>Target Time</th>
             <th>Created At</th>
             <th>Actions</th>
           </tr>
@@ -40,8 +42,26 @@
           @foreach($categories as $category)
             <tr>
               <td class="text-truncate" style="max-width: 300px;">{{ $loop->iteration }}</td>
+              <td>
+                @if($category->ref_id == null)
+                  <span class="badge bg-danger">Category</span>
+                @else
+                  <span class="badge bg-primary">Subcategory<br> <small>for {{ $category->parentCategory->name }}</small></span>
+                @endif
+              </td>
               <td class="text-truncate" style="max-width: 300px;">{{ $category->name ?? '-' }}</td>
-              <td class="text-truncate" style="max-width: 300px;">{{ $category->acronym ?? '-' }}</td>
+              <td>
+                @if($category->priority->id == 1)
+                  <span class="badge bg-success">Low</span>
+                @elseif($category->priority_id == 2)
+                  <span class="badge bg-warning">Medium</span>
+                @elseif($category->priority_id == 3)
+                  <span class="badge bg-danger">High</span>
+                @endif
+              </td>
+              <td class="text-truncate" style="max-width: 200px;">
+                <span class="badge bg-danger">{{ \Carbon\Carbon::parse($category->range_time)->diffForHumans() ?? '-' }}</span>
+              </td>
               <td class="text-truncate" style="max-width: 300px;">{{ \Carbon\Carbon::parse($category->created_at)->isoFormat('DD-MM-YYYY HH:mm:ss') ?? '-' }}</td>
               <td>
                 <form action="{{ route('admin.category.destroy', $category->id) }}" method="POST">

@@ -1,5 +1,9 @@
 @extends('admin.templates.pages')
 @section('title')
+@push('plugins')
+  @include('admin.templates.plugins.loading-overlay')
+  @include('admin.templates.plugins.select2')
+@endpush
 @section('content')
 <div class="container-xxl flex-grow-1 container-p-y">
   <h4 class="fw-bold py-3 mb-4"><span class="text-muted fw-light">Category /</span> Create</h4>
@@ -10,49 +14,84 @@
     </div>
   @endif
 
-  <div class="card">
-    <div class="card-header d-flex justify-content-between align-items-center">
-      <h5 class="mb-0">Create</h5>
-    </div>
-    <div class="card-body">
-      <form action="{{ route('admin.category.store') }}" method="POST" enctype="multipart/form-data">
-        @csrf
-        <div class="row">
-          <div class="mb-3 col-md-6">
-            <label class="form-label" for="">Name <span class="text-danger">*</span></label>
-            <input type="text" class="form-control" name="name">
-            @error('name')<div class="form-text text-danger">{{ $message }}</div>@enderror
-          </div>
-          <div class="mb-3 col-md-6">
-            <label class="form-label" for="">Icon URL <span class="text-danger">*</span></label>
-            <input type="text" class="form-control" name="icon_url">
-            @error('icon_url')<div class="form-text text-danger">{{ $message }}</div>@enderror
-          </div>
+  <div class="row justify-content-center">
+    <div class="col-md-8">
+      <div class="card">
+        <div class="card-body">
+          <form action="{{ route('admin.category.store') }}" method="POST" enctype="multipart/form-data">
+            @csrf
+            <div class="mb-3">
+              <label class="form-label" for="">Category Or Subcategory <span class="text-danger">*</span></label>
+              <select class="form-select select2" name="category_or_subcategory" id="categorySelect">
+                <option value="category">Category</option>
+                <option value="subcategory">Subategory</option>
+              </select>
+              @error('category_or_subcategory')<div class="form-text text-danger">{{ $message }}</div>@enderror
+              @error('ref_id')<div class="form-text text-danger">{{ $message }}</div>@enderror
+            </div>
+            <div id="subcategoryDiv">
+              <div class="mb-3">
+                <label class="form-label" for="">Subategory For <span class="text-danger">*</span></label>
+                <select class="form-select select2" name="ref_id">
+                  <option disabled selected>Open this select menu</option>
+                  @foreach($categories as $category)
+                    <option value="{{ $category->id }}">{{ $category->name }}</option>
+                  @endforeach
+                </select>
+                @error('ref_id')<div class="form-text text-danger">{{ $message }}</div>@enderror
+              </div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label" for="">Name <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" name="name">
+              @error('name')<div class="form-text text-danger">{{ $message }}</div>@enderror
+            </div>
+            <div class="mb-3">
+              <label class="form-label" for="">Icon URL <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" name="icon_url">
+              @error('icon_url')<div class="form-text text-danger">{{ $message }}</div>@enderror
+            </div>
+            <div class="mb-3">
+              <label class="form-label" for="">Priority <span class="text-danger">*</span></label>
+              <select class="form-select select2" name="priority_id">
+                <option disabled selected>Open this select menu</option>
+                @foreach($priorities as $priority)
+                  <option value="{{ $priority->id }}">{{ $priority->name }}</option>
+                @endforeach
+              </select>
+              @error('priority_id')<div class="form-text text-danger">{{ $message }}</div>@enderror
+            </div>
+            <div class="mb-3">
+              <label class="form-label" for="">Target Time <span class="text-danger">*</span></label>
+              <input type="datetime-local" class="form-control" name="range_time">
+              @error('range_time')<div class="form-text text-danger">{{ $message }}</div>@enderror
+            </div>
+            <div class="mb-3">
+              <label class="form-label" for="">Option</label>
+              <div>
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" name="input_location" value="1">
+                  <label class="form-check-label">Input Location</label>
+                </div>
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" name="input_file" value="1">
+                  <label class="form-check-label">Input File</label>
+                </div>
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" name="input_number_plate" value="1">
+                  <label class="form-check-label">Input Number Plate</label>
+                </div>
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" name="input_driver_code" value="1">
+                  <label class="form-check-label">Input Driver Code</label>
+                </div>
+              </div>
+            </div>
+            <a href="{{ route('admin.category.index') }}" class="btn btn-secondary">Back</a>
+            <button type="submit" class="btn btn-primary">Submit</button>
+          </form>
         </div>
-        <div class="mb-3">
-          <label class="form-label" for="">Option</label>
-          <div>
-            <div class="form-check">
-              <input class="form-check-input" type="checkbox" name="input_location" value="1">
-              <label class="form-check-label">Input Location</label>
-            </div>
-            <div class="form-check">
-              <input class="form-check-input" type="checkbox" name="input_file" value="1">
-              <label class="form-check-label">Input File</label>
-            </div>
-            <div class="form-check">
-              <input class="form-check-input" type="checkbox" name="input_number_plate" value="1">
-              <label class="form-check-label">Input Number Plate</label>
-            </div>
-            <div class="form-check">
-              <input class="form-check-input" type="checkbox" name="input_driver_code" value="1">
-              <label class="form-check-label">Input Driver Code</label>
-            </div>
-          </div>
-        </div>
-        <a href="{{ route('admin.category.index') }}" class="btn btn-secondary">Cancel</a>
-        <button type="submit" class="btn btn-primary">Submit</button>
-      </form>
+      </div>
     </div>
   </div>
 </div>
@@ -60,11 +99,20 @@
 @push('scripts')
 <script>
   $(document).ready(function() {
-      $('.form-control-uppercase').on('input', function() {
-        var inputValue = $(this).val();
-        var uppercaseValue = inputValue.toUpperCase();
-        $(this).val(uppercaseValue);
-      });
+    $('#subcategoryDiv').hide();
+    $('#categorySelect').select2();
+
+    $('#categorySelect').on('change', function() {
+      var selectedOption = $(this).val();
+
+      if (selectedOption === 'subcategory') {
+        $('#subcategoryDiv').show();
+        $('#subcategoryDiv select[name="ref_id"]').select2();
+      } else {
+        $('#subcategoryDiv').hide();
+        $('#subcategoryDiv select[name="ref_id"]').val('').trigger('change.select2');
+      }
     });
+  });
 </script>
 @endpush
