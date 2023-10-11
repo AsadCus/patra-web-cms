@@ -458,23 +458,7 @@ class TicketController extends Controller
             
             $request->validate($rules);
 
-            if ($request['pemohonSelectEmailOrDriverCode'] == 'email') {
-    
-                $existingUser = User::where('email', $request['email'])->first();
-    
-                $pemohonData = [
-                    'name' => $request['name'],
-                    'email' => $request['email'],
-                    'phone_number' => $request['phone_number'],
-                    'gender' => $request['gender'],
-                ];
-                
-                if ($existingUser) {
-                    $pemohonData['user_id'] = $existingUser->id;
-                }
-                
-                $pemohon = Pemohon::create($pemohonData);
-            } else {
+            if ($request['pemohonSelectEmailOrDriverCode'] == 'driverCode') {
                 $existingDriver = Driver::where('id', $request['driver_id'])->first();
     
                 $pemohonData = [
@@ -486,6 +470,21 @@ class TicketController extends Controller
                 
                 if ($existingDriver) {
                     $pemohonData['user_id'] = $existingDriver->id;
+                }
+                
+                $pemohon = Pemohon::create($pemohonData);
+            } else {
+                $existingUser = User::where('email', $request['email'])->first();
+    
+                $pemohonData = [
+                    'name' => $request['name'],
+                    'email' => $request['email'],
+                    'phone_number' => $request['phone_number'],
+                    'gender' => $request['gender'],
+                ];
+                
+                if ($existingUser) {
+                    $pemohonData['user_id'] = $existingUser->id;
                 }
                 
                 $pemohon = Pemohon::create($pemohonData);
@@ -633,6 +632,7 @@ class TicketController extends Controller
         $checkIfHasProcess = TicketHistory::where('ticket_id', $id)->where('status', 1)->where('activity_id', 3)->exists();
         $checkIfHasDone = TicketHistory::where('ticket_id', $id)->where('status', 1)->where('activity_id', 4)->exists();
         $checkIfHasClosed = TicketHistory::where('ticket_id', $id)->where('status', 1)->where('activity_id', 5)->exists();
+        $checkIfHasReopen = TicketHistory::where('ticket_id', $id)->where('status', 1)->where('activity_id', 6)->exists();
         
         return view('admin.pages.tickets.show', compact(
             'ticket',
@@ -649,6 +649,7 @@ class TicketController extends Controller
             'checkIfHasProcess',
             'checkIfHasDone',
             'checkIfHasClosed',
+            'checkIfHasReopen',
         ));
     }
 

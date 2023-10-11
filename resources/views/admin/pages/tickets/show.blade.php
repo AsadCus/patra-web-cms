@@ -35,10 +35,10 @@
           <table style="width: 100%;">
             <tbody>
               @if($ticket->pemohon->driver_id)
-                <tr>
-                  <td class="align-top" style="width: 25%;">Driver Code:</td>
-                  <td>{{ $ticket->pemohon->driver->driver_code }}</td>
-                </tr>
+              <tr>
+                <td class="align-top" style="width: 25%;">Driver Code:</td>
+                <td>{{ $ticket->pemohon->driver->driver_code }}</td>
+              </tr>
               @endif
               <tr>
                 <td class="align-top" style="width: 25%;">Name:</td>
@@ -140,109 +140,112 @@
           <div class="row">
             <div class="demo-inline-spacing">
               <div class="list-group list-group-horizontal-md text-md-center">
-                <a class="list-group-item list-group-item-action active" id="process-list-item" data-bs-toggle="list" href="#horizontal-process">Process</a>
-                <a class="list-group-item list-group-item-action @if($checkIfHasDone || $checkIfHasClosed) list-group-item-secondary @endif" id="forwarding-list-item" @if($checkIfHasDone || $checkIfHasClosed)@disabled(true)@endif data-bs-toggle="list" href="#horizontal-forwarding">Forwarding</a>
-                <a class="list-group-item list-group-item-action @if(auth()->user()->role_id == 1 || auth()->user()->role_id == 2 || auth()->user()->role_id == 3) list-group-item-secondary @endif" @if(auth()->user()->role_id == 1 || auth()->user()->role_id == 2 || auth()->user()->role_id == 3)@disabled(true)@endif id="assign-to-list-item" data-bs-toggle="list" href="#horizontal-assign-to">Assign To</a>
+                <a class="list-group-item list-group-item-action @if((auth()->user()->role_id == 4 && $checkIfHasDone) || (auth()->user()->role_id == 4 && $checkIfHasClosed) || (auth()->user()->role_id == 4 && $checkIfHasReopen)) list-group-item-secondary @endif" id="forwarding-list-item" @if((auth()->user()->role_id == 4 && $checkIfHasDone) || (auth()->user()->role_id == 4 && $checkIfHasClosed) || (auth()->user()->role_id == 4 && $checkIfHasReopen))@disabled(true)@endif" id="process-list-item" data-bs-toggle="list" href="#horizontal-process">Process</a>
+                <a class="list-group-item list-group-item-action @if($checkIfHasDone || $checkIfHasClosed || (auth()->user()->role_id == 4 && $checkIfHasReopen)) list-group-item-secondary @endif" id="forwarding-list-item" @if($checkIfHasDone || $checkIfHasClosed || (auth()->user()->role_id == 4 && $checkIfHasReopen))@disabled(true)@endif data-bs-toggle="list" href="#horizontal-forwarding">Forwarding</a>
+                <a class="list-group-item list-group-item-action @if(auth()->user()->role_id == 1 || auth()->user()->role_id == 2 || auth()->user()->role_id == 3 || $checkIfHasDone || $checkIfHasClosed || (auth()->user()->role_id == 4 && $checkIfHasReopen)) list-group-item-secondary @endif" @if(auth()->user()->role_id == 1 || auth()->user()->role_id == 2 || auth()->user()->role_id == 3 || $checkIfHasDone || $checkIfHasClosed || (auth()->user()->role_id == 4 && $checkIfHasReopen))@disabled(true)@endif id="assign-to-list-item" data-bs-toggle="list" href="#horizontal-assign-to">Assign To</a>
               </div>
-              <div class="tab-content p-0 mt-0">
-                
-                {{-- /* --------------------------------- process -------------------------------- */ --}}
-                <div class="tab-pane fade active show" id="horizontal-process">
-                  <form id="forwarding" method="POST" enctype="multipart/form-data">
-                    @csrf
-                    <div class="mb-3">
-                      <textarea class="form-control" name="notes" rows="3"></textarea>
-                      @error('notes')<div class="form-text text-danger">{{ $message }}</div>@enderror
-                    </div>
-                    @if(!$checkIfHasClosed)
-                      @if (!$checkIfHasDone)
-                        <div class="d-flex justify-content-between">
-                          <button type="button" class="btn btn-primary" data-action="forwarding" data-route="{{ route('admin.ticket.post-forwarding', $ticket->id) }}"><i class="fa-solid fa-check"></i> Submit</button>
-                          @if ($checkIfHasProcess)
-                            <button type="button" class="btn btn-danger" data-action="done" data-route="{{ route('admin.ticket.post-done', $ticket->id) }}"><i class="fa-solid fa-paper-plane"></i> Done</button>
-                          @endif
-                        </div>
+              @if((auth()->user()->role_id == 4 && $checkIfHasDone) || (auth()->user()->role_id == 4 && $checkIfHasClosed) || (auth()->user()->role_id == 4 && $checkIfHasReopen))
+              @else
+                <div class="tab-content p-0 mt-0">
+                  
+                  {{-- /* --------------------------------- process -------------------------------- */ --}}
+                  <div class="tab-pane fade active show" id="horizontal-process">
+                    <form id="forwarding" method="POST" enctype="multipart/form-data">
+                      @csrf
+                      <div class="mb-3">
+                        <textarea class="form-control" name="notes" rows="3"></textarea>
+                        @error('notes')<div class="form-text text-danger">{{ $message }}</div>@enderror
+                      </div>
+                      @if(!$checkIfHasClosed)
+                        @if (!$checkIfHasDone)
+                          <div class="d-flex justify-content-between">
+                            <button type="button" class="btn btn-primary" data-action="forwarding" data-route="{{ route('admin.ticket.post-forwarding', $ticket->id) }}" data-name="Process"><i class="fa-solid fa-check"></i> Submit</button>
+                            @if ($checkIfHasProcess)
+                              <button type="button" class="btn btn-danger" data-action="done" data-route="{{ route('admin.ticket.post-done', $ticket->id) }}" data-name="Done"><i class="fa-solid fa-paper-plane"></i> Done</button>
+                            @endif
+                          </div>
+                        @else
+                          <button type="button" class="btn btn-danger float-end" data-action="closed" data-route="{{ route('admin.ticket.post-closed', $ticket->id) }}" data-name="Closed">Closed</button>
+                        @endif
                       @else
-                        <button type="button" class="btn btn-danger float-end" data-action="closed" data-route="{{ route('admin.ticket.post-closed', $ticket->id) }}">Closed</button>
+                        <button type="button" class="btn btn-danger float-end" data-action="reopen" data-route="{{ route('admin.ticket.post-reopen', $ticket->id) }}" data-name="Reopen">Reopen</button>
                       @endif
-                    @else
-                      <button type="button" class="btn btn-danger float-end" data-action="reopen" data-route="{{ route('admin.ticket.post-reopen', $ticket->id) }}">Reopen</button>
-                    @endif
-                  </form>
-                </div>
-                
-                {{-- /* ------------------------------- forwarding ------------------------------- */ --}}
-                <div class="tab-pane fade" id="horizontal-forwarding">
-                  <form  method="POST" enctype="multipart/form-data">
-                    @csrf
-                    <div class="mb-3">
-                      <label class="form-label" for="">Process Owner <span class="text-danger">*</span></label>
-                      <select class="form-select" name="division_id">
-                        <option value="" selected>Open this select menu</option>
-                        @foreach($divisions as $division)
-                            <option value="{{ $division->id }}">{{ $division->name }}</option>
-                        @endforeach
-                      </select>
-                      @error('division_id')<div class="form-text text-danger">{{ $message }}</div>@enderror
-                    </div>
-                    <div class="mb-3">
-                      <label class="form-label" for="">Notes</label>
-                      <textarea class="form-control" name="notes" rows="3"></textarea>
-                      @error('notes')<div class="form-text text-danger">{{ $message }}</div>@enderror
-                    </div>
-                    @if(!$checkIfHasClosed)
-                      @if (!$checkIfHasDone)
-                        <div class="d-flex justify-content-between">
-                          <button type="button" class="btn btn-primary" data-action="forwarding" data-route="{{ route('admin.ticket.post-forwarding', $ticket->id) }}"><i class="fa-solid fa-check"></i> Submit</button>
-                          @if ($checkIfHasProcess)
-                            <button type="button" class="btn btn-danger" data-action="done" data-route="{{ route('admin.ticket.post-done', $ticket->id) }}"><i class="fa-solid fa-paper-plane"></i> Done</button>
-                          @endif
-                        </div>
+                    </form>
+                  </div>
+                  
+                  {{-- /* ------------------------------- forwarding ------------------------------- */ --}}
+                  <div class="tab-pane fade" id="horizontal-forwarding">
+                    <form  method="POST" enctype="multipart/form-data">
+                      @csrf
+                      <div class="mb-3">
+                        <label class="form-label" for="">Process Owner <span class="text-danger">*</span></label>
+                        <select class="form-select" name="division_id">
+                          <option value="" selected>Open this select menu</option>
+                          @foreach($divisions as $division)
+                              <option value="{{ $division->id }}">{{ $division->name }}</option>
+                          @endforeach
+                        </select>
+                        @error('division_id')<div class="form-text text-danger">{{ $message }}</div>@enderror
+                      </div>
+                      <div class="mb-3">
+                        <label class="form-label" for="">Notes</label>
+                        <textarea class="form-control" name="notes" rows="3"></textarea>
+                        @error('notes')<div class="form-text text-danger">{{ $message }}</div>@enderror
+                      </div>
+                      @if(!$checkIfHasClosed)
+                        @if (!$checkIfHasDone)
+                          <div class="d-flex justify-content-between">
+                            <button type="button" class="btn btn-primary" data-action="forwarding" data-route="{{ route('admin.ticket.post-forwarding', $ticket->id) }}" data-name="Forwarding"><i class="fa-solid fa-check"></i> Submit</button>
+                            @if ($checkIfHasProcess)
+                              <button type="button" class="btn btn-danger" data-action="done" data-route="{{ route('admin.ticket.post-done', $ticket->id) }}" data-name="Done"><i class="fa-solid fa-paper-plane"></i> Done</button>
+                            @endif
+                          </div>
+                        @else
+                          <button type="button" class="btn btn-danger float-end" data-action="closed" data-route="{{ route('admin.ticket.post-closed', $ticket->id) }}" data-name="Closed">Closed</button>
+                        @endif
                       @else
-                        <button type="button" class="btn btn-danger float-end" data-action="closed" data-route="{{ route('admin.ticket.post-closed', $ticket->id) }}">Closed</button>
+                        <button type="button" class="btn btn-danger float-end" data-action="reopen" data-route="{{ route('admin.ticket.post-reopen', $ticket->id) }}" data-name="Reopen">Reopen</button>
                       @endif
-                    @else
-                      <button type="button" class="btn btn-danger float-end" data-action="reopen" data-route="{{ route('admin.ticket.post-reopen', $ticket->id) }}">Reopen</button>
-                    @endif
-                  </form>
-                </div>
+                    </form>
+                  </div>
 
-                {{-- /* -------------------------------- assign to ------------------------------- */ --}}
-                <div class="tab-pane fade" id="horizontal-assign-to">
-                  <form  method="POST" enctype="multipart/form-data">
-                    @csrf
-                    <div class="mb-3">
-                      <label class="form-label" for="">Driver <span class="text-danger">*</span></label>
-                      <select class="form-select" name="user_id">
-                        <option disabled selected>Open this select menu</option>
-                        @foreach($drivers as $driver)
-                            <option value="{{ $driver->id }}">{{ $driver->driver->driver_code }} - {{ $driver->name }}</option>
-                        @endforeach
-                      </select>
-                      @error('user_id')<div class="form-text text-danger">{{ $message }}</div>@enderror
-                    </div>
-                    <div class="mb-3">
-                      <label class="form-label" for="">Notes</label>
-                      <textarea class="form-control" name="notes" rows="3"></textarea>
-                      @error('notes')<div class="form-text text-danger">{{ $message }}</div>@enderror
-                    </div>
-                    @if(!$checkIfHasClosed)
-                      @if (!$checkIfHasDone)
-                        <div class="d-flex justify-content-between">
-                          <button type="button" class="btn btn-primary" data-action="forwarding" data-route="{{ route('admin.ticket.post-forwarding', $ticket->id) }}"><i class="fa-solid fa-check"></i> Submit</button>
-                          @if ($checkIfHasProcess)
-                            <button type="button" class="btn btn-danger" data-action="done" data-route="{{ route('admin.ticket.post-done', $ticket->id) }}"><i class="fa-solid fa-paper-plane"></i> Done</button>
-                          @endif
-                        </div>
+                  {{-- /* -------------------------------- assign to ------------------------------- */ --}}
+                  <div class="tab-pane fade" id="horizontal-assign-to">
+                    <form  method="POST" enctype="multipart/form-data">
+                      @csrf
+                      <div class="mb-3">
+                        <label class="form-label" for="">Driver <span class="text-danger">*</span></label>
+                        <select class="form-select" name="user_id">
+                          <option disabled selected>Open this select menu</option>
+                          @foreach($drivers as $driver)
+                              <option value="{{ $driver->id }}">{{ $driver->driver->driver_code }} - {{ $driver->name }}</option>
+                          @endforeach
+                        </select>
+                        @error('user_id')<div class="form-text text-danger">{{ $message }}</div>@enderror
+                      </div>
+                      <div class="mb-3">
+                        <label class="form-label" for="">Notes</label>
+                        <textarea class="form-control" name="notes" rows="3"></textarea>
+                        @error('notes')<div class="form-text text-danger">{{ $message }}</div>@enderror
+                      </div>
+                      @if(!$checkIfHasClosed)
+                        @if (!$checkIfHasDone)
+                          <div class="d-flex justify-content-between">
+                            <button type="button" class="btn btn-primary" data-action="forwarding" data-route="{{ route('admin.ticket.post-forwarding', $ticket->id) }}" data-name="Assign To"><i class="fa-solid fa-check"></i> Submit</button>
+                            @if ($checkIfHasProcess)
+                              <button type="button" class="btn btn-danger" data-action="done" data-route="{{ route('admin.ticket.post-done', $ticket->id) }}" data-name="Done"><i class="fa-solid fa-paper-plane"></i> Done</button>
+                            @endif
+                          </div>
+                        @else
+                          <button type="button" class="btn btn-danger float-end" data-action="closed" data-route="{{ route('admin.ticket.post-closed', $ticket->id) }}" data-name="Closed">Closed</button>
+                        @endif
                       @else
-                        <button type="button" class="btn btn-danger float-end" data-action="closed" data-route="{{ route('admin.ticket.post-closed', $ticket->id) }}">Closed</button>
+                        <button type="button" class="btn btn-danger float-end" data-action="reopen" data-route="{{ route('admin.ticket.post-reopen', $ticket->id) }}" data-name="Reopen">Reopen</button>
                       @endif
-                    @else
-                      <button type="button" class="btn btn-danger float-end" data-action="reopen" data-route="{{ route('admin.ticket.post-reopen', $ticket->id) }}">Reopen</button>
-                    @endif
-                  </form>
+                    </form>
+                  </div>
                 </div>
-              </div>
+              @endif
             </div>
           </div>
         </div>
@@ -354,7 +357,7 @@
       <div class="modal-body">
         <table style="width: 100%;">
           <tbody>
-            @if($timeline->notes)
+            @if($timeline)
               <tr>
                 <td class="align-top" style="width: 25%;">Added By:</td>
                 <td>{{ $timeline->addedBy->role->name ?? '-' }}</td>
@@ -488,33 +491,33 @@
 </script>
 
 <script type="text/javascript">
-
-$(document).on( "click", ".list-group-item.list-group-item-action", function() {
-  let href = $(this).attr('href');
-  $(document).find('.demo-inline-spacing .tab-pane').each(function (idx, item) {
-    $(item).find('form').attr('id', '')
-    $(item).find('form').find('textarea').each(function (idxinp, iteminp){
-      $(iteminp).val('')
+  $(document).on( "click", ".list-group-item.list-group-item-action", function() {
+    let href = $(this).attr('href');
+    $(document).find('.demo-inline-spacing .tab-pane').each(function (idx, item) {
+      $(item).find('form').attr('id', '')
+      $(item).find('form').find('textarea').each(function (idxinp, iteminp){
+        $(iteminp).val('')
+      })
+      $(item).find('form').find('select').each(function (idxsel, itemsel){
+        $(itemsel).val('').attr('selected', true)
+      })
     })
-    $(item).find('form').find('select').each(function (idxsel, itemsel){
-      $(itemsel).val('').attr('selected', true)
-    })
+    $(document).find(href).find('form').attr('id', 'forwarding')
   })
-  $(document).find(href).find('form').attr('id', 'forwarding')
-})
 
   $('button[data-action]').click(function(event) {
     const button = $(this);
     const action = button.data('action');
     const route = button.data('route');
-    
+    const name = button.data('name');
+
     Swal.fire({
       title: "Are you sure?",
-      text: "Lorem ipsum, dolor sit amet consectetur adipisicing elit. Natus amet dolore ex saepe incidunt accusamus distinctio voluptatum esse recusandae. Beatae dicta tempora culpa libero suscipit quam vero ad, corporis soluta.",
+      text: "Are you sure you want to " + name + " this ticket?",
       icon: "warning",
       showCancelButton: true,
       confirmButtonClass: "btn-danger",
-      confirmButtonText: "Yes, " + action.charAt(0).toUpperCase() + action.slice(1),
+      confirmButtonText: "Yes, " + name,
       closeOnConfirm: false
     }).then((result) => {
       if (result.isConfirmed) {
