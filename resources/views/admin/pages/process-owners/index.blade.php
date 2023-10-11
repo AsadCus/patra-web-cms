@@ -48,7 +48,7 @@
               <td class="text-truncate" style="max-width: 300px;">{{ $processOwner->email ?? '-' }}</td>
               <td class="text-truncate" style="max-width: 300px;">{{ $processOwner->phone_number ?? '-' }}</td>
               <td class="text-truncate" style="max-width: 300px;">{{ $processOwner->gender ?? '-' }}</td>
-              <td class="text-truncate" style="max-width: 300px;">{{ \Carbon\Carbon::parse($processOwner->created_at)->format('j F Y') ?? '-' }}</td>
+              <td class="text-truncate" style="max-width: 300px;">{{ \Carbon\Carbon::parse($processOwner->created_at)->isoFormat('DD-MM-YYYY HH:mm:ss') ?? '-' }}</td>
               <td>
                 <form action="{{ route('admin.process-owner.destroy', $processOwner->id) }}" method="POST">
                   @csrf

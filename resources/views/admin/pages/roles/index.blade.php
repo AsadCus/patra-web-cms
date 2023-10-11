@@ -42,7 +42,7 @@
               <td class="text-truncate" style="max-width: 300px;">{{ $loop->iteration }}</td>
               <td class="text-truncate" style="max-width: 300px;">{{ $role->name ?? '-' }}</td>
               <td class="text-truncate" style="max-width: 300px;">{{ $role->desc ?? '-' }}</td>
-              <td class="text-truncate" style="max-width: 300px;">{{ \Carbon\Carbon::parse($role->created_at)->format('j F Y') ?? '-' }}</td>
+              <td class="text-truncate" style="max-width: 300px;">{{ \Carbon\Carbon::parse($role->created_at)->isoFormat('DD-MM-YYYY HH:mm:ss') ?? '-' }}</td>
               <td>
                 <form action="{{ route('admin.role.destroy', $role->id) }}" method="POST">
                   @csrf
