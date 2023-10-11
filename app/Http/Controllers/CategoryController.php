@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\Category;
+use App\Models\Priority;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class CategoryController extends Controller
@@ -25,20 +27,34 @@ class CategoryController extends Controller
     }
 
     public function create(){
-        return view('admin.pages.categories.create');
+        $priorities = Priority::all();
+        $categories = Category::whereNull('ref_id')->get();
+        return view('admin.pages.categories.create', compact(
+            'priorities',
+            'categories',
+        ));
     }
 
     public function store(Request $request){
         try {
+            DB::beginTransaction();
+            
             $request->validate([
+                'category_or_subcategory' => 'required',
+                'ref_id' => 'required_if:category_or_subcategory,subcategory',
                 'name' => 'required',
+                'priority_id' => 'required',
+                'range_time' => 'required|after:yesterday',
                 'icon_url' => 'required',
             ]);
     
             $array = [
+                'ref_id' => $request['ref_id'],
                 'name' => $request['name'],
                 'acronym' => strtoupper(implode('', array_map(fn($word) => $word[0], preg_split('/\s+/', $request['name'])))),
                 'icon_url' => $request['icon_url'],
+                'priority_id' => $request['priority_id'],
+                'range_time' => $request['range_time'],
                 'input_file' => $request['input_file'],
                 'input_location' => $request['input_location'],
                 'input_number_plate' => $request['input_number_plate'],
@@ -47,38 +63,50 @@ class CategoryController extends Controller
     
             Category::create($array);
     
-            return redirect()->route('admin.category.index')->with('success', 'Data has been created successfully at ' . now());
+            DB::commit();
+            
+            return redirect()->route('admin.category.index')->with('success', 'The data has been successfully created. This action was completed at ' . now());
         } catch (ValidationException $e) {
+            DB::rollBack();
             return back()->withErrors($e->validator)->withInput();
-        } catch (\Exception $e) {
-            return back()->with($e->getMessage());
         }
     }
 
     public function show($id){
-        $category = Category::find($id);
+        $category = Category::with('priority')->find($id);
         return view('admin.pages.categories.show', compact(
             'category',
         ));
     }
 
     public function edit($id){
-        $category = Category::find($id);
+        $category = Category::with('priority')->find($id);
+        $priorities = Priority::all();
+        $categories = Category::whereNull('ref_id')->whereNotIn('id', [$id])->get();
         return view('admin.pages.categories.edit', compact(
             'category',
+            'priorities',
+            'categories',
         ));
     }
 
     public function update(Request $request, $id){
         try {
-            $category = Category::find($id);
+            DB::beginTransaction();
+            
+            $category = Category::with('priority')->find($id);
 
             $request->validate([
+                'category_or_subcategory' => 'required',
+                'ref_id' => 'required_if:category_or_subcategory,subcategory',
                 'name' => 'required',
+                'priority_id' => 'required',
+                'range_time' => 'required|after:yesterday',
                 'icon_url' => 'required',
             ]);
 
             $array = [
+                'ref_id' => $request['ref_id'],
                 'name' => $request['name'],
                 'acronym' => strtoupper(implode('', array_map(fn($word) => $word[0], preg_split('/\s+/', $request['name'])))),
                 'icon_url' => $request['icon_url'],
@@ -90,27 +118,29 @@ class CategoryController extends Controller
 
             $category->update($array);
 
-            return redirect()->route('admin.category.index')->with('success', 'Data has been edited successfully at ' . now());
+            DB::commit();
+            return redirect()->route('admin.category.index')->with('success', 'The data has been successfully edited. This action was completed at ' . now());
         } catch (ValidationException $e) {
+            DB::rollBack();
             return back()->withErrors($e->validator)->withInput();
-        } catch (\Exception $e) {
-            return back()->with($e->getMessage());
         }
     }
 
     public function destroy($id){
         try {
+            DB::beginTransaction();
+            
             $category = Category::find($id);
     
             $category->update([
                 'status' => 0,
             ]);
     
-            return redirect()->route('admin.category.index')->with('error', 'Data has been deleted successfully at ' . now());
+            DB::commit();
+            return redirect()->route('admin.category.index')->with('success', 'The data has been successfully deleted. This action was completed at ' . now());
         } catch (ValidationException $e) {
+            DB::rollBack();
             return back()->withErrors($e->validator)->withInput();
-        } catch (\Exception $e) {
-            return back()->with($e->getMessage());
         }
     }
 }

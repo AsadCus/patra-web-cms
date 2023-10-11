@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Division;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class DivisionController extends Controller
@@ -30,6 +31,8 @@ class DivisionController extends Controller
 
     public function store(Request $request){
         try {
+            DB::beginTransaction();
+            
             $request->validate([
                 'name' => 'required',
                 'desc' => 'required',
@@ -42,11 +45,12 @@ class DivisionController extends Controller
     
             Division::create($array);
 
+            DB::commit();
+
             return redirect()->route('admin.division.index')->with('success', 'The data has been successfully created. This action was completed at ' . now());
         } catch (ValidationException $e) {
+            DB::rollBack();
             return back()->withErrors($e->validator)->withInput();
-        } catch (\Exception $e) {
-            return back()->with($e->getMessage());
         }
     }
 
@@ -66,6 +70,8 @@ class DivisionController extends Controller
 
     public function update(Request $request, $id){
         try {
+            DB::beginTransaction();
+
             $division = Division::find($id);
 
             $request->validate([
@@ -80,27 +86,32 @@ class DivisionController extends Controller
 
             $division->update($array);
 
-            return redirect()->route('admin.division.index')->with('success', 'Data has been edited successfully at ' . now());
+
+            DB::commit();
+
+            return redirect()->route('admin.division.index')->with('success', 'The data has been successfully edited. This action was completed at ' . now());
         } catch (ValidationException $e) {
+            DB::rollBack();
             return back()->withErrors($e->validator)->withInput();
-        } catch (\Exception $e) {
-            return back()->with($e->getMessage());
         }
     }
 
     public function destroy($id){
         try {
+            DB::beginTransaction();            
+
             $division = Division::find($id);
     
             $division->update([
                 'status' => 0,
             ]);
-    
-            return redirect()->route('admin.division.index')->with('error', 'Data has been deleted successfully at ' . now());
+
+            DB::commit();
+
+            return redirect()->route('admin.division.index')->with('success', 'The data has been successfully deleted. This action was completed at ' . now());
         } catch (ValidationException $e) {
+            DB::rollBack();
             return back()->withErrors($e->validator)->withInput();
-        } catch (\Exception $e) {
-            return back()->with($e->getMessage());
         }
     }
 }

@@ -31,10 +31,6 @@ class Ticket extends Model
             $model->updated_by = Auth::id();
         });
     }
-
-    public function priority(){
-        return $this->belongsTo(Priority::class, 'priority_id');
-    }
     
     public function pemohon(){
         return $this->belongsTo(Pemohon::class, 'pemohon_id');

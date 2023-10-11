@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Priority;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -25,5 +26,14 @@ class Category extends Model
         static::saving(function($model){
             $model->updated_by = Auth::id();
         });
+    }
+
+    public function priority(){
+        return $this->belongsTo(Priority::class, 'priority_id');
+    }
+
+    public function parentCategory()
+    {
+        return $this->belongsTo(Category::class, 'ref_id');
     }
 }

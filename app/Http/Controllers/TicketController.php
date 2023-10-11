@@ -17,6 +17,7 @@ use App\Models\FileUpload;
 use App\Models\DetailTicket;
 use Illuminate\Http\Request;
 use App\Models\TicketHistory;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
 
@@ -35,6 +36,61 @@ class TicketController extends Controller
         $this->middleware('permission:ticket-done')->only('done');
         $this->middleware('permission:ticket-closed')->only('closed');
         $this->middleware('permission:ticket-reopen')->only('reopen');
+    }
+
+    /* ---------------------------- get user by email --------------------------- */
+    public function getUserEmails(Request $request){
+        $term = $request['term'];
+        $userEmail = User::where('email', 'like', "%$term%")->groupBy('email')->orderBy('id', 'DESC')->pluck('email')->first();
+
+        if (!$userEmail) {
+            $userEmail = Pemohon::where('email', 'like', "%$term%")->groupBy('email')->orderBy('id', 'DESC')->pluck('email')->first();
+        }
+
+        return response()->json(['email' => $userEmail]);
+    }
+
+    public function getUserByEmail(Request $request){
+        $user = User::where('email', $request['email'])->first();
+
+        if (!$user) {
+            $user = Pemohon::where('email', $request['email'])->first();
+        }
+
+        return response()->json($user);
+    }
+
+    /* ---------------------------- get user by driver code --------------------------- */
+    public function getUserByDriverCode(Request $request){
+        $driver = Driver::where('id', $request['id'])->first();
+
+        if ($driver) {
+            $user = User::find($driver->user_id);
+        } else {
+            $user = Pemohon::where('driver_id', $request['id'])->first();
+        }
+
+        return response()->json($user);
+    }
+
+    public function open(){
+        $tickets = Ticket::whereHas('ticketHistories', function ($query) {
+            $query->where('status', 1)
+                  ->where('activity_id', 1);
+        })->latest()->paginate(10);
+    
+        return view('admin.pages.tickets.open', compact('tickets'));
+    }
+
+    public function forwarding(){
+        $tickets = Ticket::whereHas('ticketHistories', function ($query) {
+            $query->where('status', 1)
+                  ->where('activity_id', 2);
+        })->latest()->paginate(10);
+
+        return view('admin.pages.tickets.forwarding', compact(
+            'tickets',
+        ));
     }
 
     public function postForwarding(Request $request, $id){
@@ -143,82 +199,6 @@ class TicketController extends Controller
         }
     }
 
-    public function getUserEmails(Request $request){
-        $term = $request['term'];
-        $userEmail = User::where('email', 'like', "%$term%")->groupBy('email')->orderBy('id', 'DESC')->pluck('email')->first();
-
-        if (!$userEmail) {
-            $userEmail = Pemohon::where('email', 'like', "%$term%")->groupBy('email')->orderBy('id', 'DESC')->pluck('email')->first();
-        }
-
-        return response()->json(['email' => $userEmail]);
-    }
-
-    public function getUserByEmail(Request $request){
-        $user = User::where('email', $request['email'])->first();
-
-        if (!$user) {
-            $user = Pemohon::where('email', $request['email'])->first();
-        }
-
-        return response()->json($user);
-    }
-
-    public function postMessage(Request $request, $id){
-        try {
-            $request->validate([
-                'content' => 'required',
-            ]);
-
-            $array = [
-                'ticket_id' => $id,
-                'user_id' => Auth::id(),
-                'content' => $request['content'],
-            ];
-
-            Chat::create($array);
-
-            return back()->with('success', 'Data has been edited successfully at ' . now());
-
-        } catch (\Exception $e) {
-            return back()->with($e->getMessage());
-        }
-    }
-
-    public function index(){
-        $user = auth()->user();
-        $tickets = Ticket::whereHas('ticketHistories', function ($query) use ($user) {
-            if ($user->division_id !== null) {
-                $query->where('division_id', $user->division_id);
-            }
-            $query->where('status', 1);
-        })->latest()->get();
-        
-        return view('admin.pages.tickets.index', compact(
-            'tickets',
-        ));
-    }
-
-    public function open(){
-        $tickets = Ticket::whereHas('ticketHistories', function ($query) {
-            $query->where('status', 1)
-                  ->where('activity_id', 1);
-        })->latest()->paginate(10);
-    
-        return view('admin.pages.tickets.open', compact('tickets'));
-    }
-
-    public function forwarding(){
-        $tickets = Ticket::whereHas('ticketHistories', function ($query) {
-            $query->where('status', 1)
-                  ->where('activity_id', 2);
-        })->latest()->paginate(10);
-
-        return view('admin.pages.tickets.forwarding', compact(
-            'tickets',
-        ));
-    }
-
     public function process(){
         $tickets = Ticket::whereHas('ticketHistories', function ($query) {
             $query->where('status', 1)
@@ -276,6 +256,17 @@ class TicketController extends Controller
         }
     }
 
+    public function closed(){
+        $tickets = Ticket::whereHas('ticketHistories', function ($query) {
+            $query->where('status', 1)
+                  ->where('activity_id', 5);
+        })->latest()->paginate(10);
+        
+        return view('admin.pages.tickets.closed', compact(
+            'tickets',
+        ));
+    }
+
     public function postClosed(Request $request, $id){
         try {
             $ticketHistory = TicketHistory::where('ticket_id', $id)
@@ -309,6 +300,17 @@ class TicketController extends Controller
         } catch (\Exception $e) {
             return back()->with($e->getMessage());
         }
+    }
+
+    public function reopen(){
+        $tickets = Ticket::whereHas('ticketHistories', function ($query) {
+            $query->where('status', 1)
+                  ->where('activity_id', 6);
+        })->latest()->paginate(10);
+        
+        return view('admin.pages.tickets.reopen', compact(
+            'tickets',
+        ));
     }
 
     public function postReopen(Request $request, $id){
@@ -368,37 +370,48 @@ class TicketController extends Controller
         }
     }
 
-    public function closed(){
-        $tickets = Ticket::whereHas('ticketHistories', function ($query) {
-            $query->where('status', 1)
-                  ->where('activity_id', 5);
-        })->latest()->paginate(10);
-        
-        return view('admin.pages.tickets.closed', compact(
-            'tickets',
-        ));
+    public function postMessage(Request $request, $id){
+        try {
+            $request->validate([
+                'content' => 'required',
+            ]);
+
+            $array = [
+                'ticket_id' => $id,
+                'user_id' => Auth::id(),
+                'content' => $request['content'],
+            ];
+
+            Chat::create($array);
+
+            return back()->with('success', 'Data has been edited successfully at ' . now());
+
+        } catch (\Exception $e) {
+            return back()->with($e->getMessage());
+        }
     }
 
-    public function reopen(){
-        $tickets = Ticket::whereHas('ticketHistories', function ($query) {
-            $query->where('status', 1)
-                  ->where('activity_id', 6);
-        })->latest()->paginate(10);
+    public function index(){
+        $user = auth()->user();
+        $tickets = Ticket::whereHas('ticketHistories', function ($query) use ($user) {
+            if ($user->division_id !== null) {
+                $query->where('division_id', $user->division_id);
+            }
+            $query->where('status', 1);
+        })->latest()->get();
         
-        return view('admin.pages.tickets.reopen', compact(
+        return view('admin.pages.tickets.index', compact(
             'tickets',
         ));
     }
 
     public function create(){
         $categories = Category::where('status', 1)->get();
-        $priorities = Priority::all();
         $vehicles = Vehicle::where('status', 1)->get();
         $drivers = Driver::where('status', 1)->get();
         $provinces = Province::all();
         return view('admin.pages.tickets.create', compact(
             'categories',
-            'priorities',
             'vehicles',
             'drivers',
             'provinces',
@@ -407,31 +420,58 @@ class TicketController extends Controller
 
     public function store(Request $request){
         try {
-            $request->validate([
+            DB::beginTransaction();
+
+            $commonRules = [
                 'name' => 'required',
-                'email' => 'required|email',
                 'phone_number' => 'required',
                 'gender' => 'required',
                 'category_id' => 'required',
-                'priority_id' => 'required',
-                'range_time' => 'required|after:yesterday',
                 'subject' => 'required',
                 'content' => 'required',
-            ]);
+            ];
 
-            $existingUser = User::where('email', $request['email'])->first();
+            $conditionalRules = [
+                'email' => 'required_if:pemohonSelectEmailOrDriverCode,email',
+                'driver_id' => 'required_if:pemohonSelectEmailOrDriverCode,driverCode',
+            ];
+            
+            $rules = array_merge($commonRules, $conditionalRules);
+            
+            $request->validate($rules);
 
-            if ($existingUser) {
-                $request['user_id'] = $existingUser->id;
+            if ($request['pemohonSelectEmailOrDriverCode'] == 'email') {
+    
+                $existingUser = User::where('email', $request['email'])->first();
+    
+                $pemohonData = [
+                    'name' => $request['name'],
+                    'email' => $request['email'],
+                    'phone_number' => $request['phone_number'],
+                    'gender' => $request['gender'],
+                ];
+                
+                if ($existingUser) {
+                    $pemohonData['user_id'] = $existingUser->id;
+                }
+                
+                $pemohon = Pemohon::create($pemohonData);
+            } else {
+                $existingDriver = Driver::where('id', $request['driver_id'])->first();
+    
+                $pemohonData = [
+                    'name' => $request['name'],
+                    'email' => $request['email'],
+                    'phone_number' => $request['phone_number'],
+                    'gender' => $request['gender'],
+                ];
+                
+                if ($existingDriver) {
+                    $pemohonData['user_id'] = $existingDriver->id;
+                }
+                
+                $pemohon = Pemohon::create($pemohonData);
             }
-
-            $pemohon = Pemohon::create([
-                'user_id' => $request['user_id'],
-                'name' => $request['name'],
-                'email' => $request['email'],
-                'phone_number' => $request['phone_number'],
-                'gender' => $request['gender'],
-            ]);
 
             $category = Category::find($request['category_id']);
 
@@ -439,45 +479,39 @@ class TicketController extends Controller
                 'ticket_code' => $category->acronym . date('ymd') . (Ticket::count() + 1),
                 'category_id' => $request['category_id'],
                 'pemohon_id' => $pemohon->id,
-                'priority_id' => $request['priority_id'],
-                'range_time' => $request['range_time'],
                 'start_time' => now(),
             ];
 
             $ticket = Ticket::create($array);
     
-            $array2 = [
-                'name' => 'ticket',
-                'table_ref' => 'detail_tickets',
-                'pk_ref' => 'id',
-            ];
+            $fileUpload = null;
+
+            if ($request->hasFile('attachment')) {
+                $fileUpload = FileUpload::create([
+                    'name' => 'tickets',
+                    'table_ref' => 'users',
+                    'pk_ref' => 'id',
+                ]);
         
-            $fileUpload = FileUpload::create($array2);
-            
-            if ($request->has('attachment')) {
-            
                 foreach ($request->file('attachment') as $attachment) {
-                    $originalFileName = $attachment->getClientOriginalName();
-                    
-                    $fileNameWithoutExtension = pathinfo($originalFileName, PATHINFO_FILENAME);
-                    
-                    $fileName = date('YmdHis') . '-' . $originalFileName;
+                    $fileNameWithoutExtension = pathinfo($attachment->getClientOriginalName(), PATHINFO_FILENAME);
+                    $fileExtension = $attachment->getClientOriginalExtension();
+                    $fileHash = hash('sha256', $fileNameWithoutExtension);
+                    $fileName = date('YmdHis') . '-' . $fileHash . '.' . $fileExtension;
                     $publicPath = public_path('attachments/tickets/');
                     $filePath = url('/attachments/tickets/');
-                    
-                    $fileHash = hash('sha256', $fileNameWithoutExtension);
-                    $fileExtension = $attachment->getClientOriginalExtension();
-                    $attachment->move($publicPath, $fileHash . '.' . $fileExtension);
+                    $attachment->move($publicPath, $fileName);
+        
                     Attachment::create([
                         'file_upload_id' => $fileUpload->id,
                         'file_name' => $fileName,
                         'file_path' => $filePath,
-                        'file_hash' => $fileHash . '.' . $fileExtension,
+                        'file_hash' => $fileName,
                     ]);
                 }
             }
 
-            $array3 = [
+            $array2 = [
                 'ticket_id' => $ticket->id,
                 'subject' => $request['subject'],
                 'content' => $request['content'],
@@ -485,14 +519,14 @@ class TicketController extends Controller
                 'location_details' => $request['location_details'],
                 'lat' => $request['lat'],
                 'long' => $request['long'],
-                'file_upload_id' => $fileUpload->id,
+                'file_upload_id' => optional($fileUpload)->id,
                 'number_plate' => $request['number_plate'],
                 'driver_code' => $request['driver_code'],
             ];
     
-            DetailTicket::create($array3);
+            DetailTicket::create($array2);
 
-            $array4 = [
+            $array3 = [
                 'ticket_id' => $ticket->id,
                 'added_by' => Auth::id(),
                 'status' => 1,
@@ -502,11 +536,14 @@ class TicketController extends Controller
                 'notes' => null,
             ];
     
-            TicketHistory::create($array4);
+            TicketHistory::create($array3);
+
+            DB::commit();
     
-            return redirect()->route('admin.ticket.index')->with('success', 'Data has been created successfully at ' . now());
-        } catch (\Exception $e) {
-            return back()->with($e->getMessage());
+            return redirect()->route('admin.ticket.index')->with('success', 'The data has been successfully created. This action was completed at ' . now());
+        } catch (ValidationException $e) {
+            DB::rollBack();
+            return back()->withErrors($e->validator)->withInput();
         }
     }
 
@@ -618,8 +655,6 @@ class TicketController extends Controller
 
             $request->validate([
                 'category_id' => 'required',
-                'priority_id' => 'required',
-                'range_time' => 'required|after:yesterday',
                 'subject' => 'required',
                 'content' => 'required',
             ]);

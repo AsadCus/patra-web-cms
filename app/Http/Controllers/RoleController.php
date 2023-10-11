@@ -37,7 +37,7 @@ class RoleController extends Controller
             $request->validate([
                 'name' => 'required',
                 'desc' => 'required',
-                'permissions' => 'required|array',
+                'permissions' => 'required',
             ]);
     
             $array = [
@@ -52,8 +52,6 @@ class RoleController extends Controller
             return redirect()->route('admin.role.index')->with('success', 'Data has been created successfully at ' . now());
         } catch (ValidationException $e) {
             return back()->withErrors($e->validator)->withInput();
-        } catch (\Exception $e) {
-            return back()->with($e->getMessage());
         }
     }
 
@@ -82,7 +80,7 @@ class RoleController extends Controller
             $request->validate([
                 'name' => 'required',
                 'desc' => 'required',
-                'permissions' => 'required|array',
+                'permissions' => 'required',
             ]);
 
             $array = [
