@@ -129,7 +129,7 @@
         <div class="card mb-3">
           <div class="card-header d-flex justify-content-between align-items-center">
             <h5 class="mb-0">Pemohon</h5>
-            <div>
+            {{-- <div>
               <div class="form-check form-check-inline">
                 <input class="form-check-input" type="radio" name="pemohonSelectEmailOrDriverCode" value="email" checked>
                 <label class="form-check-label">Email</label>
@@ -138,7 +138,7 @@
                 <input class="form-check-input" type="radio" name="pemohonSelectEmailOrDriverCode" value="driverCode">
                 <label class="form-check-label">Driver Code</label>
               </div>
-            </div>
+            </div> --}}
           </div>
           <div class="card-body">
             <div id="pemohonEmail">
@@ -169,7 +169,7 @@
                 </div>
               </div>
             </div>
-            <div id="pemohonDriverCode">
+            {{-- <div id="pemohonDriverCode">
               <div class="mb-3">
                 <label class="form-label" for="">Driver Code <span class="text-danger">*</span></label>
                 <select class="form-select" name="driver_id" id="driver_code2">
@@ -206,7 +206,7 @@
                   @error('gender')<div class="form-text text-danger">{{ $message }}</div>@enderror
                 </div>
               </div>
-            </div>
+            </div> --}}
           </div>
         </div>
         <div class="sticky-top">
