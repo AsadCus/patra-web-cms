@@ -32,6 +32,7 @@
             <th>No.</th>
             <th>Status</th>
             <th>Priority</th>
+            <th>Channel</th>
             <th>Category</th>
             <th>Ticket Code</th>
             <th>Subject</th>
@@ -94,6 +95,7 @@
                   <span class="badge bg-danger">High</span>
                 @endif
               </td>
+              <td class="text-truncate" style="max-width: 200px;">{{ $ticket->detailTicket->source->name ?? '-' }}</td>
               <td class="text-truncate" style="max-width: 200px;">{{ $ticket->Category->name ?? '-' }}</td>
               <td class="text-truncate" style="max-width: 200px;">{{ $ticket->ticket_code ?? '-' }}</td>
               <td class="text-truncate" style="max-width: 200px;">{{ $ticket->detailTicket->subject ?? '-' }}</td>
