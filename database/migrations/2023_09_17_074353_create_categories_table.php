@@ -18,7 +18,7 @@ return new class extends Migration
             $table->string('acronym');
             $table->text('icon_url');
             $table->unsignedBigInteger('priority_id');
-            $table->dateTime('range_time');
+            $table->integer('range_time');
             $table->integer('input_location')->nullable();
             $table->integer('input_file')->nullable();
             $table->integer('input_number_plate')->nullable();

@@ -45,7 +45,7 @@
               </td>
               <tr>
                 <td class="align-top" style="width: 25%;">Target Time:</td>
-                <td><span class="badge bg-danger">{{ \Carbon\Carbon::parse($category->range_time)->format('d M Y H:i:s') }}</span></td>
+                <td><span class="badge bg-danger">{!! $category->range_time ?? '-' !!} Day</span></td>
               </tr>
               <tr>
                 <td class="align-top" style="width: 25%;">Option:</td>

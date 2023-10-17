@@ -44,7 +44,7 @@ class CategoryController extends Controller
                 'ref_id' => 'required_if:category_or_subcategory,subcategory',
                 'name' => 'required',
                 'priority_id' => 'required',
-                'range_time' => 'required|after:yesterday',
+                'range_time' => 'required',
                 'icon_url' => 'required',
             ]);
     
@@ -101,7 +101,7 @@ class CategoryController extends Controller
                 'ref_id' => 'required_if:category_or_subcategory,subcategory',
                 'name' => 'required',
                 'priority_id' => 'required',
-                'range_time' => 'required|after:yesterday',
+                'range_time' => 'required',
                 'icon_url' => 'required',
             ]);
 

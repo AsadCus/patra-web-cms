@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use Carbon\Carbon;
 use App\Models\Chat;
 use App\Models\User;
 use App\Models\Driver;
@@ -546,9 +547,12 @@ class TicketController extends Controller
 
             $category = Category::find($request['category_id']);
 
+            $deadline = Carbon::now()->addDay($request['range_time'])->format('Y-m-d');
+
             $array = [
                 'ticket_code' => $category->acronym . date('ymd') . (Ticket::count() + 1),
                 'category_id' => $request['category_id'],
+                'range_time' => $deadline,
                 'pemohon_id' => $pemohon->id,
                 'priority_id' => $category->priority_id,
                 'start_time' => now(),

@@ -63,7 +63,7 @@
             </div>
             <div class="mb-3">
               <label class="form-label" for="">Target Time <span class="text-danger">*</span></label>
-              <input type="datetime-local" class="form-control" name="range_time">
+              <input type="number" class="form-control" name="range_time">
               @error('range_time')<div class="form-text text-danger">{{ $message }}</div>@enderror
             </div>
             <div class="mb-3">

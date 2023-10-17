@@ -75,6 +75,8 @@
     <script src="{{ asset('admin/assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.js').'?v='.rand() }}"></script>
     <script src="{{ asset('admin/assets/vendor/js/menu.js').'?v='.rand() }}"></script>
 
+    {{-- <script type="javascript" src="https://momentjs.com/downloads/moment.min.js"></script> --}}
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.18.1/moment.min.js"></script>
     <!-- endbuild -->
     <!-- Vendors JS -->
     <!-- Main JS -->
