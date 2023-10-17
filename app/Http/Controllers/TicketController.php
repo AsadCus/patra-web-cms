@@ -550,6 +550,7 @@ class TicketController extends Controller
                 'ticket_code' => $category->acronym . date('ymd') . (Ticket::count() + 1),
                 'category_id' => $request['category_id'],
                 'pemohon_id' => $pemohon->id,
+                'priority_id' => $category->priority_id,
                 'start_time' => now(),
             ];
 
