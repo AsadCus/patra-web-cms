@@ -44,6 +44,7 @@ Route::prefix('admin')->name('admin.')->group(function(){
         Route::resource('/driver', DriverController::class);
         Route::resource('/category', CategoryController::class);
         Route::resource('/source', SourceController::class);
+        Route::post('/ticket/save-draft', [TicketController::class, 'saveDraft'])->name('ticket.save-draft');
         Route::get('/ticket/open', [TicketController::class, 'open'])->name('ticket.open');
         Route::get('/ticket/forwarding', [TicketController::class, 'forwarding'])->name('ticket.forwarding');
         Route::post('/ticket/post-forwarding/{id}', [TicketController::class, 'postForwarding'])->name('ticket.post-forwarding');

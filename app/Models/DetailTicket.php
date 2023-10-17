@@ -24,4 +24,8 @@ class DetailTicket extends Model
     public function fileUpload(){
         return $this->belongsTo(FileUpload::class, 'file_upload_id');
     }
+
+    public function source(){
+        return $this->belongsTo(Source::class, 'source_id');
+    }
 }
