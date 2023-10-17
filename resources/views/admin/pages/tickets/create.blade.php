@@ -10,7 +10,10 @@
 @endpush
 @section('content')
 <div class="container-xxl flex-grow-1 container-p-y">
-  <h4 class="fw-bold py-3 mb-4"><span class="text-muted fw-light">Ticket /</span> Create</h4>
+  <div class="d-flex justify-content-between">
+    <h4 class="fw-bold py-3 mb-4"><span class="text-muted fw-light">Ticket /</span> Create</h4>
+    <h4 id="countdown-timer" class="py-3 mb-4 text-muted fw-light">7</h4>
+  </div>
 
   @if(Session::get('error'))
     <div class="alert alert-danger" role="alert">
@@ -18,7 +21,7 @@
     </div>
   @endif
 
-  <form action="{{ route('admin.ticket.store') }}" method="POST" enctype="multipart/form-data">
+  <form id="draftTicket" action="{{ route('admin.ticket.store') }}" method="POST" enctype="multipart/form-data">
     @csrf
     <div class="row">
       <div class="col-md-7">
@@ -27,101 +30,102 @@
             <h5 class="mb-0">Ticket</h5>
           </div>
           <div class="card-body">
-              <div class="mb-3">
-                <label class="form-label" for="">Category <span class="text-danger">*</span></label>
-                <select class="form-select select2 category" name="category_id">
-                  <option disabled selected>Open this select menu</option>
-                  @foreach($categories as $category)
-                    <option
-                    value="{{ $category->id }}"
-                    data-input-file="{{ $category->input_file }}" 
-                    data-input-location="{{ $category->input_location }}" 
-                    data-input-number-plate="{{ $category->input_number_plate }}"
-                    data-input-driver-code="{{ $category->input_driver_code }}"
-                    >{{ $category->name }}</option>
-                  @endforeach
-                </select>
-                @error('category_id')<div class="form-text text-danger">{{ $message }}</div>@enderror
-              </div>
-              <div class="mb-3 input-number-plate" style="display: none;">
-                <label class="form-label" for="">Number Plate <span class="text-danger">*</span></label>
-                <select class="form-select select2" name="number_plate" style="width: 100%;">
-                  <option disabled selected>Open this select menu</option>
-                  @foreach($vehicles as $vehicle)
-                    <option value="{{ $vehicle->number_plate }}">{{ $vehicle->number_plate }}</option>
-                  @endforeach
-                </select>
-                @error('number_plate')<div class="form-text text-danger">{{ $message }}</div>@enderror
-              </div>
-              <div class="mb-3 input-driver-code" style="display: none;">
-                <label class="form-label" for="">Driver Code <span class="text-danger">*</span></label>
-                <select class="form-select select2" name="driver_code" style="width: 100%;">
-                  <option disabled selected>Open this select menu</option>
-                  @foreach($drivers as $driver)
-                    <option value="{{ $driver->driver_code }}">{{ $driver->driver_code }}</option>
-                  @endforeach
-                </select>
-                @error('driver_code')<div class="form-text text-danger">{{ $message }}</div>@enderror
-              </div>
-              <div class="mb-3">
-                <label class="form-label" for="">Subject <span class="text-danger">*</span></label>
-                <input type="text" class="form-control" name="subject" placeholder="Subject">
-                @error('subject')<div class="form-text text-danger">{{ $message }}</div>@enderror
-              </div>
-              <div class="mb-3">
-                <label class="form-label" for="">Content <span class="text-danger">*</span></label>
-                <textarea class="form-control rounded-0 rounded-bottom quill" name="content" rows="3" placeholder="Content"></textarea>
-                @error('content')<div class="form-text text-danger">{{ $message }}</div>@enderror
-              </div>
-              <div class="mb-3 input-location" style="display: none;">
-                <input type="hidden" class="form-control" name="location">
-                <input type="hidden" class="form-control" name="lat">
-                <input type="hidden" class="form-control" name="long">
-                <div class="row g-3">
-                  <div class="mb-3 col-md-6">
-                    <label class="form-label" for="">Provinsi <span class="text-danger">*</span></label>
-                    <select class="form-select select2" id="province" name="province" style="width: 100%;">
-                      <option disabled selected>Open this select menu</option>
-                      @foreach ($provinces as $province)
-                        <option value="{{ $province->prov_id }}">{{ $province->prov_name }}</option>
-                      @endforeach
-                    </select>
-                  </div>
-                  <div class="mb-3 col-md-6">
-                    <label class="form-label" for="">Kabupaten/Kota <span class="text-danger">*</span></label>
-                    <select class="form-select select2" id="city" name="city" style="width: 100%;">
-                      <option disabled selected value="">Open this select menu</option>
-                    </select>
-                  </div>
+            <input type="hidden" class="form-control" name="user_id" id="user_id" value="{{ auth()->user()->id }}">
+            <div class="mb-3">
+              <label class="form-label" for="">Category <span class="text-danger">*</span></label>
+              <select class="form-select select2 category" name="category_id" id="category_id">
+                <option disabled selected>Open this select menu</option>
+                @foreach($categories as $category)
+                  <option
+                  value="{{ $category->id }}"
+                  data-input-file="{{ $category->input_file }}" 
+                  data-input-location="{{ $category->input_location }}" 
+                  data-input-number-plate="{{ $category->input_number_plate }}"
+                  data-input-driver-code="{{ $category->input_driver_code }}"
+                  >{{ $category->name }}</option>
+                @endforeach
+              </select>
+              @error('category_id')<div class="form-text text-danger">{{ $message }}</div>@enderror
+            </div>
+            <div class="mb-3 input-number-plate" style="display: none;">
+              <label class="form-label" for="">Number Plate <span class="text-danger">*</span></label>
+              <select class="form-select select2" name="number_plate" id="number_plate" style="width: 100%;">
+                <option disabled selected>Open this select menu</option>
+                @foreach($vehicles as $vehicle)
+                  <option value="{{ $vehicle->number_plate }}">{{ $vehicle->number_plate }}</option>
+                @endforeach
+              </select>
+              @error('number_plate')<div class="form-text text-danger">{{ $message }}</div>@enderror
+            </div>
+            <div class="mb-3 input-driver-code" style="display: none;">
+              <label class="form-label" for="">Driver Code <span class="text-danger">*</span></label>
+              <select class="form-select select2" name="driver_code" id="driver_code" style="width: 100%;">
+                <option disabled selected>Open this select menu</option>
+                @foreach($drivers as $driver)
+                  <option value="{{ $driver->driver_code }}">{{ $driver->driver_code }}</option>
+                @endforeach
+              </select>
+              @error('driver_code')<div class="form-text text-danger">{{ $message }}</div>@enderror
+            </div>
+            <div class="mb-3">
+              <label class="form-label" for="">Subject <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" name="subject" id="subject" placeholder="Subject">
+              @error('subject')<div class="form-text text-danger">{{ $message }}</div>@enderror
+            </div>
+            <div class="mb-3">
+              <label class="form-label" for="">Content <span class="text-danger">*</span></label>
+              <textarea class="form-control rounded-0 rounded-bottom quill" name="content" id="content" rows="3" placeholder="Content"></textarea>
+              @error('content')<div class="form-text text-danger">{{ $message }}</div>@enderror
+            </div>
+            <div class="mb-3 input-location" style="display: none;">
+              <input type="hidden" class="form-control" name="location" id="location">
+              <input type="hidden" class="form-control" name="lat" id="lat">
+              <input type="hidden" class="form-control" name="long" id="long">
+              <div class="row g-3">
+                <div class="mb-3 col-md-6">
+                  <label class="form-label" for="">Provinsi <span class="text-danger">*</span></label>
+                  <select class="form-select select2" id="province" name="province" style="width: 100%;">
+                    <option disabled selected>Open this select menu</option>
+                    @foreach ($provinces as $province)
+                      <option value="{{ $province->prov_id }}">{{ $province->prov_name }}</option>
+                    @endforeach
+                  </select>
                 </div>
-                <div class="row g-3">
-                  <div class="mb-3 col-md-6">
-                    <label class="form-label" for="">Kecamatan <span class="text-danger">*</span></label>
-                    <select class="form-select select2" id="district" name="district" style="width: 100%;">
-                      <option disabled selected value="">Open this select menu</option>
-                    </select>
-                  </div>
-                  <div class="mb-3 col-md-6">
-                    <label class="form-label" for="">Kelurahan <span class="text-danger">*</span></label>
-                    <select class="form-select select2" id="subdistrict" name="subdistrict" style="width: 100%;">
-                      <option disabled selected value="">Open this select menu</option>
-                    </select>
-                  </div>
-                </div>
-                <div id="map" class="mb-3" style="height: 400px; width: 100%;"></div>
-                <div class="mb-3">
-                  <label class="form-label" for="">Location Details (Optional)</label>
-                  <textarea class="form-control" name="location_details" rows="3"></textarea>
-                  @error('location_details')<div class="form-text text-danger">{{ $message }}</div>@enderror
+                <div class="mb-3 col-md-6">
+                  <label class="form-label" for="">Kabupaten/Kota <span class="text-danger">*</span></label>
+                  <select class="form-select select2" id="city" name="city" style="width: 100%;">
+                    <option disabled selected value="">Open this select menu</option>
+                  </select>
                 </div>
               </div>
-              <div class="mb-3 input-file" style="display: none;">
-                <label class="form-label" for="">Attachment <span class="text-danger">*</span></label>
-                <div class="drag-drop-image-uploader"></div>
-                @error('attachment')<div class="form-text text-danger">{{ $message }}</div>@enderror
+              <div class="row g-3">
+                <div class="mb-3 col-md-6">
+                  <label class="form-label" for="">Kecamatan <span class="text-danger">*</span></label>
+                  <select class="form-select select2" id="district" name="district" style="width: 100%;">
+                    <option disabled selected value="">Open this select menu</option>
+                  </select>
+                </div>
+                <div class="mb-3 col-md-6">
+                  <label class="form-label" for="">Kelurahan <span class="text-danger">*</span></label>
+                  <select class="form-select select2" id="subdistrict" name="subdistrict" style="width: 100%;">
+                    <option disabled selected value="">Open this select menu</option>
+                  </select>
+                </div>
               </div>
-              <a href="{{ route('admin.ticket.index') }}" class="btn btn-secondary">Cancel</a>
-              <button type="submit" class="btn btn-primary">Submit</button>
+              <div id="map" class="mb-3" style="height: 400px; width: 100%;"></div>
+              <div class="mb-3">
+                <label class="form-label" for="">Location Details (Optional)</label>
+                <textarea class="form-control" name="location_details" id="location_details" rows="3"></textarea>
+                @error('location_details')<div class="form-text text-danger">{{ $message }}</div>@enderror
+              </div>
+            </div>
+            <div class="mb-3 input-file" style="display: none;">
+              <label class="form-label" for="">Attachment <span class="text-danger">*</span></label>
+              <div class="drag-drop-image-uploader"></div>
+              @error('attachment')<div class="form-text text-danger">{{ $message }}</div>@enderror
+            </div>
+            <a href="{{ route('admin.ticket.index') }}" class="btn btn-secondary">Cancel</a>
+            <button type="submit" class="btn btn-primary">Submit</button>
           </div>
         </div>
       </div>
@@ -129,18 +133,28 @@
         <div class="card mb-3">
           <div class="card-header d-flex justify-content-between align-items-center">
             <h5 class="mb-0">Pemohon</h5>
-            {{-- <div>
+            <div>
               <div class="form-check form-check-inline">
-                <input class="form-check-input" type="radio" name="pemohonSelectEmailOrDriverCode" value="email" checked>
+                <input class="form-check-input" type="radio" name="pemohonSelectEmailOrDriverCode" value="email" id="pemohonSelectEmailOrDriverCode" checked>
                 <label class="form-check-label">Email</label>
               </div>
               <div class="form-check form-check-inline">
-                <input class="form-check-input" type="radio" name="pemohonSelectEmailOrDriverCode" value="driverCode">
+                <input class="form-check-input" type="radio" name="pemohonSelectEmailOrDriverCode" value="driverCode" id="pemohonSelectEmailOrDriverCode">
                 <label class="form-check-label">Driver Code</label>
               </div>
-            </div> --}}
+            </div>
           </div>
           <div class="card-body">
+            <div class="mb-3">
+              <label class="form-label" for="">Source (Channel) <span class="text-danger">*</span></label>
+              <select class="form-select select2" name="source_id" id="source_id">
+                <option disabled selected>Open this select menu</option>
+                @foreach ($sources as $source)
+                  <option value="{{ $source->id }}">{{ $source->name }}</option>
+                @endforeach
+              </select>
+              @error('source_id')<div class="form-text text-danger">{{ $message }}</div>@enderror
+            </div>
             <div id="pemohonEmail">
               <div class="mb-3">
                 <label class="form-label" for="">Email <span class="text-danger">*</span></label>
@@ -169,7 +183,7 @@
                 </div>
               </div>
             </div>
-            {{-- <div id="pemohonDriverCode">
+            <div id="pemohonDriverCode">
               <div class="mb-3">
                 <label class="form-label" for="">Driver Code <span class="text-danger">*</span></label>
                 <select class="form-select" name="driver_id" id="driver_code2">
@@ -182,23 +196,23 @@
               </div>
               <div class="mb-3">
                 <label class="form-label" for="">Email <span class="text-danger">*</span></label>
-                <input type="email" class="form-control" name="email" id="email2" placeholder="Email">
+                <input type="email" class="form-control" data-name="email" id="email2" placeholder="Email">
                 @error('email')<div class="form-text text-danger">{{ $message }}</div>@enderror
               </div>
               <div class="mb-3">
                 <label class="form-label" for="">Name <span class="text-danger">*</span></label>
-                <input type="text" class="form-control" name="name" id="name2" placeholder="Name">
+                <input type="text" class="form-control" data-name="name" id="name2" placeholder="Name">
                 @error('name')<div class="form-text text-danger">{{ $message }}</div>@enderror
               </div>
               <div class="row g-3">
                 <div class="mb-3 col-md-6">
                   <label class="form-label" for="">Phone Number <span class="text-danger">*</span></label>
-                  <input type="number" class="form-control" name="phone_number" id="phoneNumber2" placeholder="Phone Number">
+                  <input type="number" class="form-control" data-name="phone_number" id="phoneNumber2" placeholder="Phone Number">
                   @error('phone_number')<div class="form-text text-danger">{{ $message }}</div>@enderror
                 </div>
                 <div class="mb-3 col-md-6">
                   <label class="form-label" for="">Gender <span class="text-danger">*</span></label>
-                  <select class="form-select" name="gender" id="gender2">
+                  <select class="form-select" data-name="gender" id="gender2">
                     <option value="">Open this select menu</option>
                     <option value="men">Men</option>
                     <option value="women">Women</option>
@@ -206,7 +220,7 @@
                   @error('gender')<div class="form-text text-danger">{{ $message }}</div>@enderror
                 </div>
               </div>
-            </div> --}}
+            </div>
           </div>
         </div>
         <div class="sticky-top">
@@ -217,6 +231,76 @@
 </div>
 @endsection
 @push('scripts')
+{{-- /* ---------------------------------- draft --------------------------------- */ --}}
+<script>
+  $(document).ready(function () {
+    var countdown = 7;
+      
+      function updateCountdown() {
+          $('#countdown-timer').text(countdown);
+      }
+
+      function decrementCountdown() {
+          countdown--;
+          if (countdown <= 0) {
+              countdown = 7;
+              saveDraft();
+          }
+          updateCountdown();
+      }
+
+      updateCountdown();
+
+      var countdownInterval = setInterval(function () {
+          decrementCountdown();
+      }, 1000);
+
+      function saveDraft() {
+          $.ajax({
+              type: 'POST',
+              url: "{{ route('admin.ticket.save-draft') }}",
+              data: {
+                _token: $('meta[name="csrf-token"]').attr('content'),
+                user_id: $('#user_id').val(),
+                category_id: $('#category_id').val(),
+                number_plate: $('#number_plate').val(),
+                driver_code: $('#driver_code').val(),
+                subject: $('#subject').val(),
+                content: $('#content').val(),
+                location: $('#location').val(),
+                lat: $('#lat').val(),
+                long: $('#long').val(),
+                province: $('#province').val(),
+                city: $('#city').val(),
+                district: $('#district').val(),
+                subdistrict: $('#subdistrict').val(),
+                location_details: $('#location_details').val(),
+                pemohonSelectEmailOrDriverCode: $('#pemohonSelectEmailOrDriverCode').val(),
+                email: $('#email').val(),
+                email: $('#email2').val(),
+                driver_id: $('#driver_code2').val(),
+                name: $('#name').val(),
+                phone_number: $('#phoneNumber').val(),
+                gender: $('#gender').val(),
+              },
+              headers: {
+                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+              },
+              success: function (response) {
+                  console.log('Ini adalah pesan panjang yang ditampilkan di konsol JavaScript. Anda dapat menggunakan console.log untuk menampilkan informasi, meng-debug kode, atau mengidentifikasi masalah dalam aplikasi Anda.');
+              },
+              error: function (error) {
+                  console.error("error");
+              }
+          });
+      }
+
+      $('#save-draft').click(function () {
+          saveDraft();
+      });
+  });
+</script>
+
 <script>
   $('.category').on('change', function() {
     var selectedOption = $(this).find('option:selected');
@@ -434,17 +518,54 @@
         var selectedValue = $(this).val();
         
         if (selectedValue === "email") {
-          $("#pemohonEmail").show();
-          $("#pemohonDriverCode").hide();
-          $("#pemohonDriverCode input").val('');
-          $("#pemohonDriverCode select").val('');
+            $(document).find('#pemohonEmail').find('input').each(function (idxsel, itemsel){
+              $(itemsel).attr('name', $(itemsel).attr('data-name'))
+            })
+            $(document).find('#pemohonEmail').find('select').each(function (idxsel, itemsel){
+              $(itemsel).attr('name', $(itemsel).attr('data-name'))
+            })
+            $(document).find('#pemohonEmail').find('textarea').each(function (idxsel, itemsel){
+              $(itemsel).attr('name', $(itemsel).attr('data-name'))
+            })
+            $("#pemohonEmail").show();
+            $("#pemohonDriverCode").hide();
+            $("#pemohonDriverCode input").val('');
+            $("#pemohonDriverCode select").val('');
+            $(document).find('#pemohonDriverCode').find('input').each(function (idxsel, itemsel){
+              $(itemsel).attr('data-name', $(itemsel).attr('name'))
+            })
+            $(document).find('#pemohonDriverCode').find('select').each(function (idxsel, itemsel){
+              $(itemsel).attr('data-name', $(itemsel).attr('name'))
+            })
+            $(document).find('#pemohonDriverCode').find('textarea').each(function (idxsel, itemsel){
+              $(itemsel).attr('data-name', $(itemsel).attr('name'))
+            })
         } else if (selectedValue === "driverCode") {
-          $("#pemohonDriverCode").show();
-          $("#pemohonEmail").hide();
-          $("#pemohonEmail input").val('');
-          $("#pemohonEmail select").val('');
-          $("#pemohonDriverCode #driver_code2").select2();
-        }
+          $(document).find('#pemohonDriverCode').find('input').each(function (idxsel, itemsel){
+              $(itemsel).attr('name', $(itemsel).attr('data-name'))
+            })
+            $(document).find('#pemohonDriverCode').find('select').each(function (idxsel, itemsel){
+              $(itemsel).attr('name', $(itemsel).attr('data-name'))
+            })
+            $(document).find('#pemohonDriverCode').find('textarea').each(function (idxsel, itemsel){
+              $(itemsel).attr('name', $(itemsel).attr('data-name'))
+            })
+
+            $("#pemohonDriverCode").show();
+            $("#pemohonEmail").hide();
+            $("#pemohonEmail input").val('');
+            $("#pemohonEmail select").val('');
+            $("#pemohonDriverCode #driver_code2").select2();
+            $(document).find('#pemohonEmail').find('input').each(function (idxsel, itemsel){
+              $(itemsel).attr('data-name', $(itemsel).attr('name'))
+            })
+            $(document).find('#pemohonEmail').find('select').each(function (idxsel, itemsel){
+              $(itemsel).attr('data-name', $(itemsel).attr('name'))
+            })
+            $(document).find('#pemohonEmail').find('textarea').each(function (idxsel, itemsel){
+              $(itemsel).attr('data-name', $(itemsel).attr('name'))
+            })
+          }
       });
     });
   </script>

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Chat;
 use App\Models\User;
 use App\Models\Driver;
+use App\Models\Source;
 use App\Models\Ticket;
 use App\Models\Pemohon;
 use App\Models\Vehicle;
@@ -14,10 +15,12 @@ use App\Models\Priority;
 use App\Models\Province;
 use App\Models\Attachment;
 use App\Models\FileUpload;
+use App\Models\DraftTicket;
 use App\Models\DetailTicket;
 use Illuminate\Http\Request;
 use App\Models\TicketHistory;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
 
@@ -36,6 +39,54 @@ class TicketController extends Controller
         $this->middleware('permission:ticket-done')->only('done');
         $this->middleware('permission:ticket-closed')->only('closed');
         $this->middleware('permission:ticket-reopen')->only('reopen');
+    }
+
+    /* ---------------------------- draft --------------------------- */
+    public function saveDraft(Request $request){
+        dd($request);
+        $request->validate([
+            'user_id' => 'nullable',
+            'category_id' => 'nullable',
+            'number_plate' => 'nullable',
+            'driver_code' => 'nullable',
+            'subject' => 'nullable',
+            'content' => 'nullable',
+            'location' => 'nullable',
+            'lat' => 'nullable',
+            'long' => 'nullable',
+            'province' => 'nullable',
+            'city' => 'nullable',
+            'district' => 'nullable',
+            'subdistrict' => 'nullable',
+            'location_details' => 'nullable',
+            'email' => 'nullable',
+            'name' => 'nullable',
+            'phone_number' => 'nullable',
+            'gender' => 'nullable',
+        ]);
+
+        DraftTicket::create([
+            'user_id' => $request['user_id'],
+            'category_id' => $request['category_id'],
+            'number_plate' => $request['number_plate'],
+            'driver_code' => $request['driver_code'],
+            'subject' => $request['subject'],
+            'content' => $request['content'],
+            'location' => $request['location'],
+            'lat' => $request['lat'],
+            'long' => $request['long'],
+            'province' => $request['province'],
+            'city' => $request['city'],
+            'district' => $request['district'],
+            'subdistrict' => $request['subdistrict'],
+            'location_details' => $request['location_details'],
+            'email' => $request['email'],
+            'name' => $request['name'],
+            'phone_number' => $request['phone_number'],
+            'gender' => $request['gender'],
+        ]);
+
+        return response()->json(['message' => 'Draft ticket saved successfully'], 201);
     }
 
     /* ---------------------------- get user by email --------------------------- */
@@ -427,12 +478,14 @@ class TicketController extends Controller
         $categories = Category::where('status', 1)->get();
         $vehicles = Vehicle::where('status', 1)->get();
         $drivers = Driver::where('status', 1)->get();
+        $sources = Source::where('status', 1)->get();
         $provinces = Province::all();
         return view('admin.pages.tickets.create', compact(
             'categories',
             'vehicles',
             'drivers',
             'provinces',
+            'sources',
         ));
     }
 
@@ -441,6 +494,7 @@ class TicketController extends Controller
             DB::beginTransaction();
 
             $commonRules = [
+                'source_id' => 'required',
                 'name' => 'required',
                 'phone_number' => 'required',
                 'gender' => 'required',
@@ -530,6 +584,7 @@ class TicketController extends Controller
 
             $array2 = [
                 'ticket_id' => $ticket->id,
+                'source_id' => $request['source_id'],
                 'subject' => $request['subject'],
                 'content' => $request['content'],
                 'location' => $request['location'],

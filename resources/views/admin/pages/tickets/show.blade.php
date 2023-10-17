@@ -79,6 +79,10 @@
                 <td><span class="badge bg-primary">{{ $ticket->ticket_code }}</span></td>
               </tr>
               <tr>
+                <td class="align-top" style="width: 25%;">Source (Channel):</td>
+                <td>{{ $ticket->detailTicket->source->name }}</td>
+              </tr>
+              <tr>
                 <td class="align-top" style="width: 25%;">Category:</td>
                 <td>{{ $ticket->category->name }}</td>
               </tr>

@@ -14,4 +14,9 @@ class Source extends Model
     protected $primaryKey = 'id';
 
     protected $guarded = [];
+
+    public function detailTickets()
+    {
+        return $this->hasMany(DetailTicket::class);
+    }
 }
