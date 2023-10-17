@@ -160,15 +160,18 @@
                         <textarea class="form-control" name="notes" rows="3"></textarea>
                         @error('notes')<div class="form-text text-danger">{{ $message }}</div>@enderror
                       </div>
-                      @if (!$checkIfHasDone)
-                        <div class="d-flex justify-content-between">
-                          <button type="button" class="btn btn-primary" data-action="forwarding" data-route="{{ route('admin.ticket.post-forwarding', $ticket->id) }}" data-name="Process"><i class="fa-solid fa-check"></i> Submit</button>
-                          @if ($checkIfHasProcess)
-                            <button type="button" class="btn btn-danger" data-action="done" data-route="{{ route('admin.ticket.post-done', $ticket->id) }}" data-name="Done"><i class="fa-solid fa-paper-plane"></i> Done</button>
-                          @endif
-                        </div>
+                      @if(!$checkIfHasClosed)
+                        @if (!$checkIfHasDone)
+                          <div class="d-flex justify-content-between">
+                            <button type="button" class="btn btn-primary" data-action="forwarding" data-route="{{ route('admin.ticket.post-forwarding', $ticket->id) }}" data-name="Process"><i class="fa-solid fa-check"></i> Submit</button>
+                            @if ($checkIfHasProcess)
+                              <button type="button" class="btn btn-danger" data-action="done" data-route="{{ route('admin.ticket.post-done', $ticket->id) }}" data-name="Done"><i class="fa-solid fa-paper-plane"></i> Done</button>
+                            @endif
+                          </div>
+                        @else
+                          <button type="button" class="btn btn-danger float-end" data-action="closed" data-route="{{ route('admin.ticket.post-closed', $ticket->id) }}" data-name="Closed">Closed</button>
+                        @endif
                       @else
-                        <button type="button" class="btn btn-danger float-end" data-action="closed" data-route="{{ route('admin.ticket.post-closed', $ticket->id) }}" data-name="Closed">Closed</button>
                       @endif
                     </form>
                   </div>
@@ -192,15 +195,18 @@
                         <textarea class="form-control" name="notes" rows="3"></textarea>
                         @error('notes')<div class="form-text text-danger">{{ $message }}</div>@enderror
                       </div>
-                      @if (!$checkIfHasDone)
-                        <div class="d-flex justify-content-between">
-                          <button type="button" class="btn btn-primary" data-action="forwarding" data-route="{{ route('admin.ticket.post-forwarding', $ticket->id) }}" data-name="Forwarding"><i class="fa-solid fa-check"></i> Submit</button>
-                          @if ($checkIfHasProcess)
-                            <button type="button" class="btn btn-danger" data-action="done" data-route="{{ route('admin.ticket.post-done', $ticket->id) }}" data-name="Done"><i class="fa-solid fa-paper-plane"></i> Done</button>
-                          @endif
-                        </div>
+                      @if(!$checkIfHasClosed)
+                        @if (!$checkIfHasDone)
+                          <div class="d-flex justify-content-between">
+                            <button type="button" class="btn btn-primary" data-action="forwarding" data-route="{{ route('admin.ticket.post-forwarding', $ticket->id) }}" data-name="Forwarding"><i class="fa-solid fa-check"></i> Submit</button>
+                            @if ($checkIfHasProcess)
+                              <button type="button" class="btn btn-danger" data-action="done" data-route="{{ route('admin.ticket.post-done', $ticket->id) }}" data-name="Done"><i class="fa-solid fa-paper-plane"></i> Done</button>
+                            @endif
+                          </div>
+                        @else
+                          <button type="button" class="btn btn-danger float-end" data-action="closed" data-route="{{ route('admin.ticket.post-closed', $ticket->id) }}" data-name="Closed">Closed</button>
+                        @endif
                       @else
-                        <button type="button" class="btn btn-danger float-end" data-action="closed" data-route="{{ route('admin.ticket.post-closed', $ticket->id) }}" data-name="Closed">Closed</button>
                       @endif
                     </form>
                   </div>
@@ -224,15 +230,18 @@
                         <textarea class="form-control" name="notes" rows="3"></textarea>
                         @error('notes')<div class="form-text text-danger">{{ $message }}</div>@enderror
                       </div>
-                      @if (!$checkIfHasDone)
-                        <div class="d-flex justify-content-between">
-                          <button type="button" class="btn btn-primary" data-action="forwarding" data-route="{{ route('admin.ticket.post-forwarding', $ticket->id) }}" data-name="Assign To"><i class="fa-solid fa-check"></i> Submit</button>
-                          @if ($checkIfHasProcess)
-                            <button type="button" class="btn btn-danger" data-action="done" data-route="{{ route('admin.ticket.post-done', $ticket->id) }}" data-name="Done"><i class="fa-solid fa-paper-plane"></i> Done</button>
-                          @endif
-                        </div>
+                      @if(!$checkIfHasClosed)
+                        @if (!$checkIfHasDone)
+                          <div class="d-flex justify-content-between">
+                            <button type="button" class="btn btn-primary" data-action="forwarding" data-route="{{ route('admin.ticket.post-forwarding', $ticket->id) }}" data-name="Assign To"><i class="fa-solid fa-check"></i> Submit</button>
+                            @if ($checkIfHasProcess)
+                              <button type="button" class="btn btn-danger" data-action="done" data-route="{{ route('admin.ticket.post-done', $ticket->id) }}" data-name="Done"><i class="fa-solid fa-paper-plane"></i> Done</button>
+                            @endif
+                          </div>
+                        @else
+                          <button type="button" class="btn btn-danger float-end" data-action="closed" data-route="{{ route('admin.ticket.post-closed', $ticket->id) }}" data-name="Closed">Closed</button>
+                        @endif
                       @else
-                        <button type="button" class="btn btn-danger float-end" data-action="closed" data-route="{{ route('admin.ticket.post-closed', $ticket->id) }}" data-name="Closed">Closed</button>
                       @endif
                     </form>
                   </div>
