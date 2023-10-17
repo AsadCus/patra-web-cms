@@ -144,9 +144,9 @@
           <div class="row">
             <div class="demo-inline-spacing">
               <div class="list-group list-group-horizontal-md text-md-center">
-                <a class="list-group-item list-group-item-action @if((auth()->user()->role_id == 4 && $checkIfHasDone) || (auth()->user()->role_id == 4 && $checkIfHasClosed) || (auth()->user()->role_id == 4 && $checkIfHasReopen)) list-group-item-secondary @endif" @if((auth()->user()->role_id == 4 && $checkIfHasDone) || (auth()->user()->role_id == 4 && $checkIfHasClosed) || (auth()->user()->role_id == 4 && $checkIfHasReopen))@disabled(true)@endif id="process-list-item" data-bs-toggle="list" href="#horizontal-process">Process</a>
+                <a class="list-group-item list-group-item-action @if($checkIfHasClosed || (auth()->user()->role_id == 4 && $checkIfHasDone) || (auth()->user()->role_id == 4 && $checkIfHasClosed) || (auth()->user()->role_id == 4 && $checkIfHasReopen)) list-group-item-secondary @endif" @if($checkIfHasClosed || (auth()->user()->role_id == 4 && $checkIfHasDone) || (auth()->user()->role_id == 4 && $checkIfHasClosed) || (auth()->user()->role_id == 4 && $checkIfHasReopen))@disabled(true)@endif id="process-list-item" data-bs-toggle="list" href="#horizontal-process">Process</a>
                 <a class="list-group-item list-group-item-action @if($checkIfHasDone || $checkIfHasClosed || (auth()->user()->role_id == 4 && $checkIfHasReopen)) list-group-item-secondary @endif" id="forwarding-list-item" @if($checkIfHasDone || $checkIfHasClosed || (auth()->user()->role_id == 4 && $checkIfHasReopen))@disabled(true)@endif data-bs-toggle="list" href="#horizontal-forwarding">Forwarding</a>
-                <a class="list-group-item list-group-item-action @if(auth()->user()->role_id == 1 || auth()->user()->role_id == 2 || auth()->user()->role_id == 3 || $checkIfHasDone || $checkIfHasClosed || (auth()->user()->role_id == 4 && $checkIfHasReopen)) list-group-item-secondary @endif" @if(auth()->user()->role_id == 1 || auth()->user()->role_id == 2 || auth()->user()->role_id == 3 || $checkIfHasDone || $checkIfHasClosed || (auth()->user()->role_id == 4 && $checkIfHasReopen))@disabled(true)@endif id="assign-to-list-item" data-bs-toggle="list" href="#horizontal-assign-to">Assign To</a>
+                <a class="list-group-item list-group-item-action @if($checkIfHasClosed || auth()->user()->role_id == 1 || auth()->user()->role_id == 2 || auth()->user()->role_id == 3 || $checkIfHasDone || $checkIfHasClosed || (auth()->user()->role_id == 4 && $checkIfHasReopen)) list-group-item-secondary @endif" @if($checkIfHasClosed || auth()->user()->role_id == 1 || auth()->user()->role_id == 2 || auth()->user()->role_id == 3 || $checkIfHasDone || $checkIfHasClosed || (auth()->user()->role_id == 4 && $checkIfHasReopen))@disabled(true)@endif id="assign-to-list-item" data-bs-toggle="list" href="#horizontal-assign-to">Assign To</a>
               </div>
               @if((auth()->user()->role_id == 4 && $checkIfHasDone) || (auth()->user()->role_id == 4 && $checkIfHasClosed) || (auth()->user()->role_id == 4 && $checkIfHasReopen))
               @else
@@ -160,15 +160,18 @@
                         <textarea class="form-control" name="notes" rows="3"></textarea>
                         @error('notes')<div class="form-text text-danger">{{ $message }}</div>@enderror
                       </div>
-                      @if (!$checkIfHasDone)
-                        <div class="d-flex justify-content-between">
-                          <button type="button" class="btn btn-primary" data-action="forwarding" data-route="{{ route('admin.ticket.post-forwarding', $ticket->id) }}" data-name="Process"><i class="fa-solid fa-check"></i> Submit</button>
-                          @if ($checkIfHasProcess)
-                            <button type="button" class="btn btn-danger" data-action="done" data-route="{{ route('admin.ticket.post-done', $ticket->id) }}" data-name="Done"><i class="fa-solid fa-paper-plane"></i> Done</button>
-                          @endif
-                        </div>
+                      @if(!$checkIfHasClosed)
+                        @if (!$checkIfHasDone)
+                          <div class="d-flex justify-content-between">
+                            <button type="button" class="btn btn-primary" data-action="forwarding" data-route="{{ route('admin.ticket.post-forwarding', $ticket->id) }}" data-name="Process"><i class="fa-solid fa-check"></i> Submit</button>
+                            @if ($checkIfHasProcess)
+                              <button type="button" class="btn btn-danger" data-action="done" data-route="{{ route('admin.ticket.post-done', $ticket->id) }}" data-name="Done"><i class="fa-solid fa-paper-plane"></i> Done</button>
+                            @endif
+                          </div>
+                        @else
+                          <button type="button" class="btn btn-danger float-end" data-action="closed" data-route="{{ route('admin.ticket.post-closed', $ticket->id) }}" data-name="Closed">Closed</button>
+                        @endif
                       @else
-                        <button type="button" class="btn btn-danger float-end" data-action="closed" data-route="{{ route('admin.ticket.post-closed', $ticket->id) }}" data-name="Closed">Closed</button>
                       @endif
                     </form>
                   </div>
@@ -192,15 +195,18 @@
                         <textarea class="form-control" name="notes" rows="3"></textarea>
                         @error('notes')<div class="form-text text-danger">{{ $message }}</div>@enderror
                       </div>
-                      @if (!$checkIfHasDone)
-                        <div class="d-flex justify-content-between">
-                          <button type="button" class="btn btn-primary" data-action="forwarding" data-route="{{ route('admin.ticket.post-forwarding', $ticket->id) }}" data-name="Forwarding"><i class="fa-solid fa-check"></i> Submit</button>
-                          @if ($checkIfHasProcess)
-                            <button type="button" class="btn btn-danger" data-action="done" data-route="{{ route('admin.ticket.post-done', $ticket->id) }}" data-name="Done"><i class="fa-solid fa-paper-plane"></i> Done</button>
-                          @endif
-                        </div>
+                      @if(!$checkIfHasClosed)
+                        @if (!$checkIfHasDone)
+                          <div class="d-flex justify-content-between">
+                            <button type="button" class="btn btn-primary" data-action="forwarding" data-route="{{ route('admin.ticket.post-forwarding', $ticket->id) }}" data-name="Forwarding"><i class="fa-solid fa-check"></i> Submit</button>
+                            @if ($checkIfHasProcess)
+                              <button type="button" class="btn btn-danger" data-action="done" data-route="{{ route('admin.ticket.post-done', $ticket->id) }}" data-name="Done"><i class="fa-solid fa-paper-plane"></i> Done</button>
+                            @endif
+                          </div>
+                        @else
+                          <button type="button" class="btn btn-danger float-end" data-action="closed" data-route="{{ route('admin.ticket.post-closed', $ticket->id) }}" data-name="Closed">Closed</button>
+                        @endif
                       @else
-                        <button type="button" class="btn btn-danger float-end" data-action="closed" data-route="{{ route('admin.ticket.post-closed', $ticket->id) }}" data-name="Closed">Closed</button>
                       @endif
                     </form>
                   </div>
@@ -224,15 +230,18 @@
                         <textarea class="form-control" name="notes" rows="3"></textarea>
                         @error('notes')<div class="form-text text-danger">{{ $message }}</div>@enderror
                       </div>
-                      @if (!$checkIfHasDone)
-                        <div class="d-flex justify-content-between">
-                          <button type="button" class="btn btn-primary" data-action="forwarding" data-route="{{ route('admin.ticket.post-forwarding', $ticket->id) }}" data-name="Assign To"><i class="fa-solid fa-check"></i> Submit</button>
-                          @if ($checkIfHasProcess)
-                            <button type="button" class="btn btn-danger" data-action="done" data-route="{{ route('admin.ticket.post-done', $ticket->id) }}" data-name="Done"><i class="fa-solid fa-paper-plane"></i> Done</button>
-                          @endif
-                        </div>
+                      @if(!$checkIfHasClosed)
+                        @if (!$checkIfHasDone)
+                          <div class="d-flex justify-content-between">
+                            <button type="button" class="btn btn-primary" data-action="forwarding" data-route="{{ route('admin.ticket.post-forwarding', $ticket->id) }}" data-name="Assign To"><i class="fa-solid fa-check"></i> Submit</button>
+                            @if ($checkIfHasProcess)
+                              <button type="button" class="btn btn-danger" data-action="done" data-route="{{ route('admin.ticket.post-done', $ticket->id) }}" data-name="Done"><i class="fa-solid fa-paper-plane"></i> Done</button>
+                            @endif
+                          </div>
+                        @else
+                          <button type="button" class="btn btn-danger float-end" data-action="closed" data-route="{{ route('admin.ticket.post-closed', $ticket->id) }}" data-name="Closed">Closed</button>
+                        @endif
                       @else
-                        <button type="button" class="btn btn-danger float-end" data-action="closed" data-route="{{ route('admin.ticket.post-closed', $ticket->id) }}" data-name="Closed">Closed</button>
                       @endif
                     </form>
                   </div>
