@@ -42,6 +42,7 @@
                   data-input-location="{{ $category->input_location }}" 
                   data-input-number-plate="{{ $category->input_number_plate }}"
                   data-input-driver-code="{{ $category->input_driver_code }}"
+                  data-sla="{{ $category->range_time }}"
                   >{{ $category->name }}</option>
                 @endforeach
               </select>
@@ -66,6 +67,12 @@
                 @endforeach
               </select>
               @error('driver_code')<div class="form-text text-danger">{{ $message }}</div>@enderror
+            </div>
+            <input type="hidden" class="form-control" name="range_time" id="rangetime2">
+            <div class="mb-3">
+              <label class="form-label" for="">Range Time <span class="text-danger">*</span> (deadline : <span id="placeDeadline"></span>)</label>
+              <input type="number" class="form-control" name="range_time" id="rangetime" placeholder="rangetime">
+              @error('range_time')<div class="form-text text-danger">{{ $message }}</div>@enderror
             </div>
             <div class="mb-3">
               <label class="form-label" for="">Subject <span class="text-danger">*</span></label>
@@ -302,9 +309,21 @@
 </script>
 
 <script>
+  function addDate(d){
+    let res = moment().add(d, 'days').format('D-M-YYYY');
+    console.log(res + ' ' + d)
+    return res
+  }
+  $('#rangetime').on('change', function() {
+    let deadline = addDate(parseInt($(this).val()))
+    $("#placeDeadline").html(deadline)
+    $("#rangetime2").html(deadline)
+  })
   $('.category').on('change', function() {
     var selectedOption = $(this).find('option:selected');
-    
+    let deadline = addDate(parseInt(selectedOption.attr('data-sla')))
+    $('#rangetime').val(selectedOption.attr('data-sla'));
+    $("#placeDeadline").html(deadline)
     if (selectedOption.data('input-location') === 1) {
       $('.input-location').show();
     } else {

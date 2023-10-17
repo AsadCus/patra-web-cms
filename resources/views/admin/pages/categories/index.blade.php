@@ -60,7 +60,7 @@
                 @endif
               </td>
               <td class="text-truncate" style="max-width: 200px;">
-                <span class="badge bg-danger">{{ \Carbon\Carbon::parse($category->range_time)->diffForHumans() ?? '-' }}</span>
+                <span class="badge bg-danger">{!! $category->range_time ?? '-' !!} Day</span>
               </td>
               <td class="text-truncate" style="max-width: 300px;">{{ \Carbon\Carbon::parse($category->created_at)->isoFormat('DD-MM-YYYY HH:mm:ss') ?? '-' }}</td>
               <td>

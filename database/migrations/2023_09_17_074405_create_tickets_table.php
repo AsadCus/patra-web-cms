@@ -18,6 +18,7 @@ return new class extends Migration
             $table->unsignedBigInteger('priority_id');
             $table->foreign('category_id')->references('id')->on('categories')->onDelete('cascade');
             $table->unsignedBigInteger('pemohon_id');
+            $table->date('range_time');
             $table->dateTime('start_time');
             $table->dateTime('close_time')->nullable();
             $table->date('reopen_date')->nullable();

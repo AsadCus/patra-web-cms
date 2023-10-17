@@ -87,6 +87,10 @@
                 <td>{{ $ticket->category->name }}</td>
               </tr>
               <tr>
+                <td class="align-top" style="width: 25%;">Target Time:</td>
+                <td>{{ $ticket->range_time }}</td>
+              </tr>
+              <tr>
                 <td class="align-top" style="width: 25%;">Subject:</td>
                 <td>{{ $ticket->detailTicket->subject }}</td>
               </tr>
