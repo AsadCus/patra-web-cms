@@ -586,6 +586,7 @@ class TicketController extends Controller
                 'ticket_id' => $ticket->id,
                 'source_id' => $request['source_id'],
                 'subject' => $request['subject'],
+                'priority_id' => $category->priority_id,
                 'content' => $request['content'],
                 'location' => $request['location'],
                 'location_details' => $request['location_details'],
