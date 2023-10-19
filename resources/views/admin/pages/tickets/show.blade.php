@@ -10,7 +10,7 @@
 @section('content')
 <div class="container-xxl flex-grow-1 container-p-y">
   <h4 class="fw-bold py-3 mb-4"><span class="text-muted fw-light">Ticket /</span> Show 
-    <a href="{{ route('admin.ticket.index') }}" class="btn btn-secondary float-end"><i class="fa fa-arrow-left"></i>&nbsp; Back</a>
+    <a href="{{ route('admin.ticket.index') }}" class="btn btn-secondary float-end"><i class="fa fa-arrow-left"></i>&nbsp; Hang Up</a>
   </h4>
   
   @if(Session::get('success'))
@@ -25,6 +25,9 @@
     </div>
   @endif
 
+  <div class="mb-4">
+    <a href="{{ route('admin.ticket.index') }}" class="btn btn-danger"><i class="fa fa-arrow-left"></i>&nbsp; Back</a>
+  </div>
   <div class="row">
     <div class="col-md-8">
       <div class="card mb-4">

@@ -461,6 +461,20 @@ class TicketController extends Controller
         }
     }
 
+    public function call(){
+        $user = auth()->user();
+        $tickets = Ticket::whereHas('ticketHistories', function ($query) use ($user) {
+            if ($user->division_id !== null) {
+                $query->where('division_id', $user->division_id);
+            }
+            $query->where('status', 1);
+        })->latest()->get();
+        
+        return view('admin.pages.calls.index', compact(
+            'tickets',
+        ));
+    }
+
     public function index(){
         $user = auth()->user();
         $tickets = Ticket::whereHas('ticketHistories', function ($query) use ($user) {
@@ -499,16 +513,8 @@ class TicketController extends Controller
                 'category_id' => 'required',
                 'subject' => 'required',
                 'content' => 'required',
+                'name' => 'required',
             ];
-
-            $conditionalRules = [
-                'email' => 'required_if:pemohonSelectEmailOrDriverCode,email',
-                'driver_id' => 'required_if:pemohonSelectEmailOrDriverCode,driverCode',
-            ];
-            
-            $rules = array_merge($commonRules, $conditionalRules);
-            
-            $request->validate($rules);
 
             if ($request['pemohonSelectEmailOrDriverCode'] == 'driverCode') {
                 $existingDriver = Driver::where('id', $request['driver_id'])->first();

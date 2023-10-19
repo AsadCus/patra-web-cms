@@ -102,8 +102,8 @@
       </ul>
     </li>
     @endif
-    @if(auth()->user()->hasPermission('ticket-index') || auth()->user()->hasPermission('ticket-open') || auth()->user()->hasPermission('ticket-forwarding') || auth()->user()->hasPermission('ticket-process') || auth()->user()->hasPermission('ticket-done') || auth()->user()->hasPermission('ticket-closed') || auth()->user()->hasPermission('ticket-reopen'))
-    <li class="menu-item {{ str_contains(Route::currentRouteName(), 'admin.ticket') ? 'active open' : '' }}">
+    @if(auth()->user()->hasPermission('ticket-index') || auth()->user()->hasPermission('call-index') || auth()->user()->hasPermission('ticket-open') || auth()->user()->hasPermission('ticket-forwarding') || auth()->user()->hasPermission('ticket-process') || auth()->user()->hasPermission('ticket-done') || auth()->user()->hasPermission('ticket-closed') || auth()->user()->hasPermission('ticket-reopen'))
+    <li class="menu-item {{ str_contains(Route::currentRouteName(), 'admin.ticket') || str_contains(Route::currentRouteName(), 'admin.call') ? 'active open' : '' }}">
       <a href="javascript:void(0);" class="menu-link menu-toggle">
         <i class="menu-icon fa-solid fa-tags"></i>
         <div data-i18n="Layouts">Ticket</div>
@@ -113,6 +113,13 @@
         <li class="menu-item {{ in_array(Route::currentRouteName(), ['admin.ticket.index', 'admin.ticket.create', 'admin.ticket.show', 'admin.ticket.edit', 'admin.ticket.delete']) ? 'active' : '' }}">
           <a href="{{ route('admin.ticket.index') }}" class="menu-link">
             <div data-i18n="Without navbar">Ticket</div>
+          </a>
+        </li>
+        @endif
+        @if(auth()->user()->hasPermission('call-index'))
+        <li class="menu-item {{ in_array(Route::currentRouteName(), ['admin.call.index', 'admin.call.create']) ? 'active' : '' }}">
+          <a href="{{ route('admin.call.index') }}" class="menu-link">
+            <div data-i18n="Without navbar">Ticket Call</div>
           </a>
         </li>
         @endif
