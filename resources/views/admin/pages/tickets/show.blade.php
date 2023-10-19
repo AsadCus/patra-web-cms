@@ -272,7 +272,7 @@
                       <div class="d-flex justify-content-between">
                         <div class="d-flex gap-2">
                           <button type="button" class="btn btn-xs btn-icon btn-primary" data-bs-toggle="modal" data-bs-target="#basicModal{{ $timeline->id }}"><i class="fa-solid fa-eye" style="font-size: 9px"></i></button>
-                          <div class="fw-bold" style="color: {{ $timeline->activity->color }}">{{ $timeline->activity->public_name }}</div>
+                          <div class="fw-bold" style="color: {{ $timeline->activity->color }}">{{ $timeline->activity->after_status ?? $timeline->activity->public_name  }}</div>
                         </div>
                         <div class="text-muted" style="font-size: 11px;">{{ \Carbon\Carbon::parse($timeline->time_in)->format('d M Y H:i:s') }}</div>
                       </div>

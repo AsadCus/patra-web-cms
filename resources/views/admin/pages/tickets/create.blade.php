@@ -395,7 +395,6 @@
 
       if (selectedOption.data('input-number-plate') === 1) {
         $('.input-number-plate').show();
-        $('.input-number-plate select').prop('required', true);
       } else {
         $('.input-number-plate').hide();
         $('.input-number-plate select').val('');
@@ -403,7 +402,6 @@
 
       if (selectedOption.data('input-driver-code') === 1) {
         $('.input-driver-code').show();
-        $('.input-driver-code select').prop('required', true);
       } else {
         $('.input-driver-code').hide();
         $('.input-driver-code select').val('');
