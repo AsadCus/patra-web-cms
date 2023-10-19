@@ -398,7 +398,7 @@ class DatabaseSeeder extends Seeder
 
         $activities = [
             ['open', 'ACT1', 'Open', '#71DD37'],
-            ['forwarding', 'ACT2', 'Forwarding', '#03C3EC'],
+            ['forwarding', 'ACT2', 'Forwarding', 'Forwarded', '#03C3EC'],
             ['process', 'ACT3', 'Process', '#FFAB00'],
             ['done', 'ACT4', 'Done', '#696CFF'],
             ['closed', 'ACT5', 'Closed', '#8592A3'],
