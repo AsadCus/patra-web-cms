@@ -496,9 +496,6 @@ class TicketController extends Controller
 
             $commonRules = [
                 'source_id' => 'required',
-                'name' => 'required',
-                'phone_number' => 'required',
-                'gender' => 'required',
                 'category_id' => 'required',
                 'subject' => 'required',
                 'content' => 'required',
@@ -554,7 +551,6 @@ class TicketController extends Controller
                 'category_id' => $request['category_id'],
                 'range_time' => $deadline,
                 'pemohon_id' => $pemohon->id,
-                'priority_id' => $category->priority_id,
                 'start_time' => now(),
             ];
 

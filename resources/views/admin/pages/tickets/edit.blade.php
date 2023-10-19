@@ -121,11 +121,13 @@
 @endsection
 @push('scripts')
 <script type="text/javascript">
-  let preloaded = [
-    @foreach($ticket->detailTicket->fileUpload->attachments as $attachment)
-      { id: {{ $attachment->id }}, src: '{{ asset($attachment->file_path) }}', },
-    @endforeach
-  ];
+  @if($ticket->detailTicket->fileUpload)
+    let preloaded = [
+      @foreach($ticket->detailTicket->fileUpload->attachments as $attachment)
+        { id: {{ $attachment->id }}, src: '{{ asset($attachment->file_path) }}', },
+      @endforeach
+    ];
+  @endif
 </script>
 <script>
   $('.category').on('change', function() {
@@ -190,11 +192,13 @@
 @endpush
 @push('scripts')
 <script type="text/javascript">
-  let preloaded = [
-    @foreach($ticket->detailTicket->fileUpload->attachments as $attachment)
-      { id: {{ $attachment->id }}, src: '{{ asset($attachment->file_path . '/' . $attachment->file_hash) }}', },
-    @endforeach
-  ];
+  @if($ticket->detailTicket->fileUpload)
+    let preloaded = [
+      @foreach($ticket->detailTicket->fileUpload->attachments as $attachment)
+        { id: {{ $attachment->id }}, src: '{{ asset($attachment->file_path . '/' . $attachment->file_hash) }}', },
+      @endforeach
+    ];
+  @endif
 
   $(document).ready(function(){
     $('.drag-drop-image-uploader').imageUploader({
