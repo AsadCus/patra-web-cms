@@ -8,7 +8,6 @@ use App\Models\Attachment;
 use App\Models\FileUpload;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\ValidationException;
 
 class OperatorController extends Controller
 {
@@ -79,9 +78,9 @@ class OperatorController extends Controller
                 'role_id' => 3,
             ]);
 
-            if ($request->has('email')) {
-                Email::send($request['email']);
-            }
+            // if ($request->has('email')) {
+            //     Email::send($request['email']);
+            // }
 
             DB::commit();
 
