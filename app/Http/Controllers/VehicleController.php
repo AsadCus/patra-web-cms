@@ -178,7 +178,7 @@ class VehicleController extends Controller
             
                         Attachment::create([
                             'file_upload_id' => $fileUpload->id,
-                            'file_name' => $fileName,
+                            'file_name' => $fileNameWithoutExtension . '.' . $fileExtension,
                             'file_path' => $filePath,
                             'file_hash' => $fileName,
                         ]);
@@ -207,6 +207,10 @@ class VehicleController extends Controller
                 }
     
                 if($request->has('attachment')){
+                    $existFile = $vehicle->attachments->pluck('file_name');
+                    $newFile = collect()
+
+                    /* ---------- compare preload attachment dengan request attachment ---------- */
                     foreach ($request->file('attachment') as $attachment) {
                         $originalFileName = $attachment->getClientOriginalName();
                         
@@ -221,7 +225,7 @@ class VehicleController extends Controller
                         $attachment->move($publicPath, $fileHash . '.' . $fileExtension);
                         Attachment::create([
                             'file_upload_id' => $vehicle->fileUpload->id,
-                            'file_name' => $fileName,
+                            'file_name' => $fileNameWithoutExtension . '.' . $fileExtension,
                             'file_path' => $filePath,
                             'file_hash' => $fileHash . '.' . $fileExtension,
                         ]);

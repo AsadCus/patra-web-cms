@@ -13,6 +13,8 @@ return new class extends Migration
     {
         Schema::create('decisions', function (Blueprint $table) {
             $table->id();
+            $table->unsignedBigInteger('activity_id');
+            $table->unsignedBigInteger('next_activity_id');
             $table->timestamps();
         });
     }

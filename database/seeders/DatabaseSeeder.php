@@ -5,13 +5,15 @@ namespace Database\Seeders;
 // use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use App\Models\Role;
 use App\Models\User;
+use App\Models\Action;
 use App\Models\Driver;
+use App\Models\Message;
 use App\Models\Vehicle;
 use App\Models\Activity;
 use App\Models\Category;
+use App\Models\Division;
 use App\Models\Priority;
 use App\Models\Attachment;
-use App\Models\Division;
 use App\Models\FileUpload;
 use App\Models\Permission;
 use Illuminate\Database\Seeder;
@@ -261,6 +263,33 @@ class DatabaseSeeder extends Seeder
             Division::create([
                 'name' => $division[0],
                 'desc' => $division[1],
+            ]);
+        }
+
+        /* ---------------------------------- action ---------------------------------- */
+        $actions = [
+            ['Send Email', 'send_email'],
+            ['Send SMS', 'send_sms'],
+        ];
+        
+        foreach ($actions as $action) {
+            Action::create([
+                'name' => $action[0],
+                'method' => $action[1],
+            ]);
+        }
+
+        /* ---------------------------------- message ---------------------------------- */
+        $messages = [
+            ['Pemberitahuan Status Ticket', 'Lorem ipsum dolor sit amet #subject# consectetur adipiscing elit metus', 'subject'],
+            ['Lorem ipsum dolor', 'Lorem ipsum dolor sit amet #subject# consectetur adipiscing elit metus', 'subject'],
+        ];
+        
+        foreach ($messages as $message) {
+            Message::create([
+                'subject' => $message[0],
+                'message' => $message[1],
+                'formula' => $message[1],
             ]);
         }
     }

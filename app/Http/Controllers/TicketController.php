@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Carbon\Carbon;
 use App\Models\Chat;
 use App\Models\User;
+use App\Helpers\Email;
 use App\Models\Driver;
 use App\Models\Source;
 use App\Models\Ticket;
@@ -21,7 +22,6 @@ use App\Models\DetailTicket;
 use Illuminate\Http\Request;
 use App\Models\TicketHistory;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
 
@@ -508,13 +508,13 @@ class TicketController extends Controller
         try {
             DB::beginTransaction();
 
-            $commonRules = [
+            $request->validate([
                 'source_id' => 'required',
                 'category_id' => 'required',
                 'subject' => 'required',
                 'content' => 'required',
                 'name' => 'required',
-            ];
+            ]);
 
             if ($request['pemohonSelectEmailOrDriverCode'] == 'driverCode') {
                 $existingDriver = Driver::where('id', $request['driver_id'])->first();
@@ -616,6 +616,10 @@ class TicketController extends Controller
             ];
     
             TicketHistory::create($array3);
+
+            if ($request->has('email')) {
+                Email::send($request['email']);
+            }
 
             DB::commit();
     

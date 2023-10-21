@@ -13,9 +13,9 @@ return new class extends Migration
     {
         Schema::create('actions', function (Blueprint $table) {
             $table->id();
+            $table->string('name');
             $table->string('method');
-            $table->string('keterangan');
-            $table->string('aktif');
+            $table->integer('status')->default(1);
             $table->timestamps();
         });
     }

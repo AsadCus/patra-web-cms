@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Helpers\Email;
 use App\Models\Attachment;
 use App\Models\FileUpload;
 use Illuminate\Http\Request;
@@ -77,6 +78,10 @@ class OperatorController extends Controller
                 'file_upload_id' => optional($fileUpload)->id,
                 'role_id' => 3,
             ]);
+
+            if ($request->has('email')) {
+                Email::send($request['email']);
+            }
 
             DB::commit();
 
