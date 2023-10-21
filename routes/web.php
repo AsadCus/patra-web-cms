@@ -29,6 +29,8 @@ use App\Http\Controllers\AuthenticationController;
 |
 */
 
+Route::get('/', function () { return redirect()->route('admin.login'); });
+
 Route::prefix('admin')->name('admin.')->group(function(){
     Route::middleware(['web', 'disableBackButton'])->group(function(){
         Route::middleware(['loggedIn'])->group(function(){
