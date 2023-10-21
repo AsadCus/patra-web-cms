@@ -38,30 +38,87 @@ class DatabaseSeeder extends Seeder
                 'name' => $role[0],
                 'desc' => $role[1],
             ]);
-        }
+            $this->call(ProvincesTableSeeder::class);
+        $this->call(CitiesTableSeeder::class);
+        $this->call(DistrictsTableSeeder::class);
+    }
 
+        /* ------------------------------- permission ------------------------------- */
         $permissions = [
+            /* -------------------------------- dashboard ------------------------------- */
             'dashboard',
-            'role-index',
-            'role-create',
-            'role-show',
-            'role-edit',
-            'role-delete',
+
+            /* -------------------------------- division -------------------------------- */
+            'division-index',
+            'division-create',
+            'division-show',
+            'division-edit',
+            'division-delete',
+
+            /* --------------------------------- vehicle -------------------------------- */
             'vehicle-index',
             'vehicle-create',
             'vehicle-show',
             'vehicle-edit',
             'vehicle-delete',
-            'driver-index',
-            'driver-create',
-            'driver-show',
-            'driver-edit',
-            'driver-delete',
+
+            /* --------------------------------- source --------------------------------- */
+            'source-index',
+            'source-create',
+            'source-show',
+            'source-edit',
+            'source-delete',
+
+            /* ----------------------------- ticket category ---------------------------- */
             'category-index',
             'category-create',
             'category-show',
             'category-edit',
             'category-delete',
+
+            /* ---------------------------- role & permission --------------------------- */
+            'role-index',
+            'role-create',
+            'role-show',
+            'role-edit',
+            'role-delete',
+            
+            /* ---------------------------------- admin --------------------------------- */
+            'admin-index',
+            'admin-create',
+            'admin-show',
+            'admin-edit',
+            'admin-delete',
+
+            /* -------------------------------- operator -------------------------------- */
+            'operator-index',
+            'operator-create',
+            'operator-show',
+            'operator-edit',
+            'operator-delete',
+
+            /* ------------------------------ process owner ----------------------------- */
+            'process-owner-index',
+            'process-owner-create',
+            'process-owner-show',
+            'process-owner-edit',
+            'process-owner-delete',
+
+            /* --------------------------------- driver --------------------------------- */
+            'driver-index',
+            'driver-create',
+            'driver-show',
+            'driver-edit',
+            'driver-delete',
+
+            /* --------------------------------- manager -------------------------------- */
+            'manager-index',
+            'manager-create',
+            'manager-show',
+            'manager-edit',
+            'manager-delete',
+            
+            /* --------------------------------- ticket --------------------------------- */
             'ticket-index',
             'ticket-create',
             'ticket-show',
@@ -73,251 +130,43 @@ class DatabaseSeeder extends Seeder
             'ticket-done',
             'ticket-closed',
             'ticket-reopen',
-            'call-index',
-            'call-create',
             'activity-index',
             'activity-create',
             'activity-show',
             'activity-edit',
             'activity-delete',
-            'division-index',
-            'division-create',
-            'division-show',
-            'division-edit',
-            'division-delete',
-            'admin-index',
-            'admin-create',
-            'admin-show',
-            'admin-edit',
-            'admin-delete',
-            'operator-index',
-            'operator-create',
-            'operator-show',
-            'operator-edit',
-            'operator-delete',
-            'process-owner-index',
-            'process-owner-create',
-            'process-owner-show',
-            'process-owner-edit',
-            'process-owner-delete',
-            'manager-index',
-            'manager-create',
-            'manager-show',
-            'manager-edit',
-            'manager-delete',
-            'source-index',
-            'source-create',
-            'source-show',
-            'source-edit',
-            'source-delete',
+
+            /* ------------------------------- ticket call ------------------------------ */
+            'call-index',
+            'call-create',
+
+            /* ------------------------------- ticket omni ------------------------------ */
+            'omni-index',
+            'omni-create',
+            
         ];
 
-        $superAdminPermissions = [
-            'dashboard',
-            'role-index',
-            'role-create',
-            'role-show',
-            'role-edit',
-            'role-delete',
-            'vehicle-index',
-            'vehicle-create',
-            'vehicle-show',
-            'vehicle-edit',
-            'vehicle-delete',
-            'driver-index',
-            'driver-create',
-            'driver-show',
-            'driver-edit',
-            'driver-delete',
-            'category-index',
-            'category-create',
-            'category-show',
-            'category-edit',
-            'category-delete',
-            'ticket-index',
-            'ticket-show',
-            'ticket-open',
-            'ticket-forwarding',
-            'ticket-process',
-            'ticket-done',
-            'ticket-closed',
-            'ticket-reopen',
-            'call-index',
-            'call-create',
-            'activity-index',
-            'activity-create',
-            'activity-show',
-            'activity-edit',
-            'activity-delete',
-            'division-index',
-            'division-create',
-            'division-show',
-            'division-edit',
-            'division-delete',
-            'admin-index',
-            'admin-create',
-            'admin-show',
-            'admin-edit',
-            'admin-delete',
-            'operator-index',
-            'operator-create',
-            'operator-show',
-            'operator-edit',
-            'operator-delete',
-            'process-owner-index',
-            'process-owner-create',
-            'process-owner-show',
-            'process-owner-edit',
-            'process-owner-delete',
-            'manager-index',
-            'manager-create',
-            'manager-show',
-            'manager-edit',
-            'manager-delete',
-            'source-index',
-            'source-create',
-            'source-show',
-            'source-edit',
-            'source-delete',
-        ];
-        
         foreach ($permissions as $permission) {
             Permission::create([
                 'name' => $permission,
             ]);
         }
 
-        $superadminRole = Role::where('name', 'Superadmin')->first();
+        $superadmin = Role::where('id', 1)->first();
+        $permissionsToAttach = Permission::whereNotIn('name', ['ticket-create', 'ticket-edit', 'ticket-delete'])->get();
+        $superadmin->permissions()->attach($permissionsToAttach);
 
-        foreach ($superAdminPermissions as $permissionName) {
-            $permission = Permission::where('name', $permissionName)->first();
-            $superadminRole->permissions()->attach($permission);
-        }
+        $admin = Role::where('id', 2)->first();
+        $permissionsToAttach = Permission::whereNotIn('name', ['division-index', 'division-create', 'division-show', 'division-edit', 'division-delete', 'vehicle-index', 'vehicle-create', 'vehicle-show', 'vehicle-edit', 'vehicle-delete', 'source-index', 'source-create', 'source-show', 'source-edit', 'source-delete', 'category-index', 'category-create', 'category-show', 'category-edit', 'category-delete', 'ticket-index', 'ticket-create', 'ticket-show', 'ticket-edit', 'ticket-delete', 'ticket-open', 'ticket-forwarding', 'ticket-process', 'ticket-done', 'ticket-closed', 'ticket-reopen', 'activity-index', 'activity-create', 'activity-show', 'activity-edit', 'activity-delete', 'call-index', 'call-create', 'omni-index', 'omni-create'])->get();
+        $admin->permissions()->attach($permissionsToAttach);
 
-        $adminRole = Role::where('name', 'Admin')->first();
+        $admin = Role::where('id', 3)->first();
+        $permissionsToAttach = Permission::whereNotIn('name', ['role-index', 'role-create', 'role-show', 'role-edit', 'role-delete', 'admin-index', 'admin-create', 'admin-show', 'admin-edit', 'admin-delete', 'operator-index', 'operator-create', 'operator-show', 'operator-edit', 'operator-delete', 'process-owner-index', 'process-owner-create', 'process-owner-show', 'process-owner-edit', 'process-owner-delete', 'driver-index', 'driver-create', 'driver-show', 'driver-edit', 'driver-delete', 'manager-index', 'manager-create', 'manager-show', 'manager-edit', 'manager-delete'])->get();
+        $admin->permissions()->attach($permissionsToAttach);
 
-        $adminPermissions = [
-            'dashboard',
-            'vehicle-index',
-            'vehicle-create',
-            'vehicle-show',
-            'vehicle-edit',
-            'vehicle-delete',
-            'driver-index',
-            'driver-create',
-            'driver-show',
-            'driver-edit',
-            'driver-delete',
-            'category-index',
-            'category-create',
-            'category-show',
-            'category-edit',
-            'category-delete',
-            'ticket-index',
-            'ticket-create',
-            'ticket-show',
-            'ticket-edit',
-            'ticket-delete',
-            'ticket-open',
-            'ticket-forwarding',
-            'ticket-process',
-            'ticket-done',
-            'ticket-closed',
-            'ticket-reopen',
-            'activity-index',
-            'activity-create',
-            'activity-show',
-            'activity-edit',
-            'activity-delete',
-            'division-index',
-            'division-create',
-            'division-show',
-            'division-edit',
-            'division-delete',
-            'operator-index',
-            'operator-create',
-            'operator-show',
-            'operator-edit',
-            'operator-delete',
-            'process-owner-index',
-            'process-owner-create',
-            'process-owner-show',
-            'process-owner-edit',
-            'process-owner-delete',
-        ];
-
-        foreach ($adminPermissions as $permissionName) {
-            $permission = Permission::where('name', $permissionName)->first();
-            $adminRole->permissions()->attach($permission);
-        }
-
-        $operatorRole = Role::where('name', 'Operator')->first();
-
-        $operatorPermissions = [
-            'dashboard',
-            'vehicle-index',
-            'vehicle-create',
-            'vehicle-show',
-            'vehicle-edit',
-            'vehicle-delete',
-            'driver-index',
-            'driver-create',
-            'driver-show',
-            'driver-edit',
-            'driver-delete',
-            'category-index',
-            'category-create',
-            'category-show',
-            'category-edit',
-            'category-delete',
-            'ticket-index',
-            'ticket-create',
-            'ticket-show',
-            'ticket-edit',
-            'ticket-delete',
-            'ticket-open',
-            'ticket-forwarding',
-            'ticket-process',
-            'ticket-done',
-            'ticket-closed',
-            'ticket-reopen',
-            'call-index',
-            'call-create',
-            'division-index',
-            'division-create',
-            'division-show',
-            'division-edit',
-            'division-delete',
-        ];
-
-        foreach ($operatorPermissions as $permissionName) {
-            $permission = Permission::where('name', $permissionName)->first();
-            $operatorRole->permissions()->attach($permission);
-        }
-
-        $processOwnerRole = Role::where('name', 'Process Owner')->first();
-
-        $processOwnerPermissions = [
-            'dashboard',
-            'ticket-index',
-            'ticket-create',
-            'ticket-show',
-            'ticket-edit',
-            'ticket-delete',
-            'ticket-open',
-            'ticket-forwarding',
-            'ticket-process',
-            'ticket-done',
-            'ticket-closed',
-            'ticket-reopen',
-            'call-index',
-            'call-create',
-        ];
-
-        foreach ($processOwnerPermissions as $permissionName) {
-            $permission = Permission::where('name', $permissionName)->first();
-            $processOwnerRole->permissions()->attach($permission);
-        }
+        $admin = Role::where('id', 4)->first();
+        $permissionsToAttach = Permission::whereNotIn('name', ['division-index', 'division-create', 'division-show', 'division-edit', 'division-delete', 'vehicle-index', 'vehicle-create', 'vehicle-show', 'vehicle-edit', 'vehicle-delete', 'source-index', 'source-create', 'source-show', 'source-edit', 'source-delete', 'category-index', 'category-create', 'category-show', 'category-edit', 'category-delete', 'role-index', 'role-create', 'role-show', 'role-edit', 'role-delete', 'admin-index', 'admin-create', 'admin-show', 'admin-edit', 'admin-delete', 'operator-index', 'operator-create', 'operator-show', 'operator-edit', 'operator-delete', 'process-owner-index', 'process-owner-create', 'process-owner-show', 'process-owner-edit', 'process-owner-delete', 'driver-index', 'driver-create', 'driver-show', 'driver-edit', 'driver-delete', 'manager-index', 'manager-create', 'manager-show', 'manager-edit', 'manager-delete'])->get();
+        $admin->permissions()->attach($permissionsToAttach);
 
         /* ------------------------------- superadmin ------------------------------- */
         User::create([

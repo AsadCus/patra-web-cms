@@ -22,6 +22,7 @@ return new class extends Migration
             $table->string('location_details')->nullable();
             $table->string('lat')->nullable();
             $table->string('long')->nullable();
+            $table->string('province')->nullable();
             $table->unsignedBigInteger('file_upload_id')->nullable();
             $table->foreign('file_upload_id')->references('id')->on('file_uploads')->onDelete('cascade');
             $table->string('number_plate')->nullable();

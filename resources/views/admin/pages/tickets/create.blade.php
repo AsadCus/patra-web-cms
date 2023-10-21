@@ -103,6 +103,7 @@
               <input type="hidden" class="form-control" name="location" id="location">
               <input type="hidden" class="form-control" name="lat" id="lat">
               <input type="hidden" class="form-control" name="long" id="long">
+              <input type="hidden" class="form-control" name="province" id="province2">
               <div class="row g-3">
                 <div class="mb-3 col-md-6">
                   <label class="form-label" for="">Provinsi <span class="text-danger">*</span></label>
@@ -541,6 +542,8 @@
         latInput.value = mapsMouseEvent.latLng.lat();
         const longInput = document.querySelector('input[name="long"]');
         longInput.value = mapsMouseEvent.latLng.lng();
+        const provinceInput = document.querySelector('input[name="province"]');
+        provinceInput.value = provinceName;
       });
     }
     

@@ -6,7 +6,7 @@
 @endpush
 @section('content')
 <div class="container-xxl flex-grow-1 container-p-y">
-  <h4 class="fw-bold py-3 mb-4">Vehicle 
+  <h4 class="fw-bold py-3 mb-4">Vehicle
     @if(auth()->user()->hasPermission('vehicle-create'))
     <a href="{{ route('admin.vehicle.create') }}" class="btn btn-primary float-end"><i class="fa-solid fa-plus"></i> Add Vehicle</a>
     @endif
@@ -46,7 +46,7 @@
               <td class="text-truncate" style="max-width: 300px;"><span class="badge bg-primary">{{ $vehicle->number_plate ?? '-' }}</span></td>
               <td class="text-truncate" style="max-width: 300px;">{{ $vehicle->brand ?? '-' }}</td>
               <td class="text-truncate" style="max-width: 300px;">{{ $vehicle->model ?? '-' }}</td>
-              <td class="text-truncate" style="max-width: 300px;">{{ \Carbon\Carbon::parse($vehicle->created_at)->isoFormat('DD-MM-YYYY HH:mm:ss') ?? '-' }}</td>
+              <td class="text-truncate" style="max-width: 300px;">{{ \Carbon\Carbon::parse($vehicle->created_at)->format('d M Y H:m:s') ?? '-' }}</td>
               <td>
                 <form action="{{ route('admin.vehicle.destroy', $vehicle->id) }}" method="POST">
                   @csrf

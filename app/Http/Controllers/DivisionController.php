@@ -5,10 +5,12 @@ namespace App\Http\Controllers;
 use App\Models\Division;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\ValidationException;
 
 class DivisionController extends Controller
 {
+    /* ------------------------------- permission ------------------------------- */
     public function __construct(){
         $this->middleware('auth')->only(['index', 'create', 'show', 'edit', 'delete']);
         $this->middleware('permission:division-index')->only('index');
@@ -18,6 +20,7 @@ class DivisionController extends Controller
         $this->middleware('permission:division-delete')->only('delete');
     }
 
+    /* ---------------------------------- index --------------------------------- */
     public function index(){
         $divisions = Division::where('status', 1)->latest()->paginate(10);
         return view('admin.pages.divisions.index', compact(
@@ -25,17 +28,18 @@ class DivisionController extends Controller
         ));
     }
 
+    /* --------------------------------- create --------------------------------- */
     public function create(){
         return view('admin.pages.divisions.create');
     }
 
+    /* ---------------------------------- store --------------------------------- */
     public function store(Request $request){
         try {
             DB::beginTransaction();
             
             $request->validate([
                 'name' => 'required',
-                'desc' => 'required',
             ]);
 
             $array = [
@@ -54,6 +58,7 @@ class DivisionController extends Controller
         }
     }
 
+    /* ---------------------------------- show ---------------------------------- */
     public function show($id){
         $division = Division::find($id);
         return view('admin.pages.divisions.show', compact(
@@ -61,6 +66,7 @@ class DivisionController extends Controller
         ));
     }
 
+    /* ---------------------------------- edit ---------------------------------- */
     public function edit($id){
         $division = Division::find($id);
         return view('admin.pages.divisions.edit', compact(
@@ -68,6 +74,7 @@ class DivisionController extends Controller
         ));
     }
 
+    /* --------------------------------- update --------------------------------- */
     public function update(Request $request, $id){
         try {
             DB::beginTransaction();
@@ -76,7 +83,6 @@ class DivisionController extends Controller
 
             $request->validate([
                 'name' => 'required',
-                'desc' => 'required',
             ]);
 
             $array = [
@@ -85,7 +91,6 @@ class DivisionController extends Controller
             ];
 
             $division->update($array);
-
 
             DB::commit();
 
@@ -96,6 +101,7 @@ class DivisionController extends Controller
         }
     }
 
+    /* --------------------------------- destroy -------------------------------- */
     public function destroy($id){
         try {
             DB::beginTransaction();            

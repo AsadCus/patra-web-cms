@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\CallController;
+use App\Http\Controllers\OmniController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\DriverController;
@@ -61,7 +62,8 @@ Route::prefix('admin')->name('admin.')->group(function(){
         Route::get('/get-user-emails', [TicketController::class, 'getUserEmails']);
         Route::get('/get-user-by-driver-code', [TicketController::class, 'getUserByDriverCode']);
         Route::resource('/ticket', TicketController::class);
-        Route::resource('/call', CallController::class);
+        Route::resource('/ticket/call', CallController::class);
+        Route::resource('/ticket/omni', OmniController::class);
         Route::resource('/admin', AdminController::class);
         Route::resource('/operator', OperatorController::class);
         Route::resource('/division', DivisionController::class);

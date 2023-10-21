@@ -6,7 +6,7 @@
 @endpush
 @section('content')
 <div class="container-xxl flex-grow-1 container-p-y">
-  <h4 class="fw-bold py-3 mb-4"><span class="text-muted fw-light">Category /</span> Create</h4>
+  <h4 class="fw-bold py-3 mb-4"><a href="{{ route('admin.category.index') }}">Category</a></span> / Create</h4>
 
   @if(Session::get('error'))
     <div class="alert alert-danger" role="alert">
@@ -43,12 +43,12 @@
             </div>
             <div class="mb-3">
               <label class="form-label" for="">Name <span class="text-danger">*</span></label>
-              <input type="text" class="form-control" name="name">
+              <input type="text" class="form-control" name="name" placeholder="Name">
               @error('name')<div class="form-text text-danger">{{ $message }}</div>@enderror
             </div>
             <div class="mb-3">
               <label class="form-label" for="">Icon URL <span class="text-danger">*</span></label>
-              <input type="text" class="form-control" name="icon_url">
+              <input type="text" class="form-control" name="icon_url" placeholder="Icon URL">
               @error('icon_url')<div class="form-text text-danger">{{ $message }}</div>@enderror
             </div>
             <div class="mb-3">
@@ -63,11 +63,11 @@
             </div>
             <div class="mb-3">
               <label class="form-label" for="">Target Time <span class="text-danger">*</span></label>
-              <input type="number" class="form-control" name="range_time">
+              <input type="number" class="form-control" name="range_time" placeholder="Target Time">
               @error('range_time')<div class="form-text text-danger">{{ $message }}</div>@enderror
             </div>
             <div class="mb-3">
-              <label class="form-label" for="">Option</label>
+              <label class="form-label" for="">Option (Optional)</label>
               <div>
                 <div class="form-check">
                   <input class="form-check-input" type="checkbox" name="input_location" value="1">
