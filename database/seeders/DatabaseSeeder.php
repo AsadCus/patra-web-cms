@@ -5,13 +5,15 @@ namespace Database\Seeders;
 // use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use App\Models\Role;
 use App\Models\User;
+use App\Models\Action;
 use App\Models\Driver;
+use App\Models\Message;
 use App\Models\Vehicle;
 use App\Models\Activity;
 use App\Models\Category;
+use App\Models\Division;
 use App\Models\Priority;
 use App\Models\Attachment;
-use App\Models\Division;
 use App\Models\FileUpload;
 use App\Models\Permission;
 use Illuminate\Database\Seeder;
@@ -23,44 +25,102 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        /* ---------------------------------- role ---------------------------------- */
         $roles = [
-            'Superadmin',
-            'Admin',
-            'Operator',
-            'Process Owner',
-            'Driver',
-            'Manager',
+            ['Superadmin', 'Superadmin adalah pemegang peran tertinggi dalam sistem, dengan akses penuh untuk mengelola dan mengendalikan semua aspek dan fitur dalam platform atau aplikasi.'],
+            ['Admin', 'Admin Pengelola Pengguna adalah individu yang bertanggung jawab untuk mengelola akun pengguna, memberikan izin akses, dan memantau aktivitas pengguna dalam sistem atau aplikasi.'],
+            ['Operator', 'Operator CMS mengelola konten dalam sistem untuk menjaga kebaruan dan relevansi informasi.'],
+            ['Process Owner', 'Operator CMS mengelola konten dalam sistem untuk menjaga kebaruan dan relevansi informasi.'],
+            ['Driver', 'Driver adalah individu yang bertugas mengemudikan kendaraan untuk tujuan pengiriman atau transportasi.'],
+            ['Manager', 'Manager adalah pemimpin yang mengelola dan mengkoordinasikan aktivitas tim.'],
         ];
         
         foreach ($roles as $role) {
             Role::create([
-                'name' => $role,
-                'desc' => 'Lorem ipsum dolor sit amet consectetur',
+                'name' => $role[0],
+                'desc' => $role[1],
             ]);
-        }
+            $this->call(ProvincesTableSeeder::class);
+        $this->call(CitiesTableSeeder::class);
+        $this->call(DistrictsTableSeeder::class);
+    }
 
+        /* ------------------------------- permission ------------------------------- */
         $permissions = [
+            /* -------------------------------- dashboard ------------------------------- */
             'dashboard',
-            'role-index',
-            'role-create',
-            'role-show',
-            'role-edit',
-            'role-delete',
+
+            /* -------------------------------- division -------------------------------- */
+            'division-index',
+            'division-create',
+            'division-show',
+            'division-edit',
+            'division-delete',
+
+            /* --------------------------------- vehicle -------------------------------- */
             'vehicle-index',
             'vehicle-create',
             'vehicle-show',
             'vehicle-edit',
             'vehicle-delete',
-            'driver-index',
-            'driver-create',
-            'driver-show',
-            'driver-edit',
-            'driver-delete',
+
+            /* --------------------------------- source --------------------------------- */
+            'source-index',
+            'source-create',
+            'source-show',
+            'source-edit',
+            'source-delete',
+
+            /* ----------------------------- ticket category ---------------------------- */
             'category-index',
             'category-create',
             'category-show',
             'category-edit',
             'category-delete',
+
+            /* ---------------------------- role & permission --------------------------- */
+            'role-index',
+            'role-create',
+            'role-show',
+            'role-edit',
+            'role-delete',
+            
+            /* ---------------------------------- admin --------------------------------- */
+            'admin-index',
+            'admin-create',
+            'admin-show',
+            'admin-edit',
+            'admin-delete',
+
+            /* -------------------------------- operator -------------------------------- */
+            'operator-index',
+            'operator-create',
+            'operator-show',
+            'operator-edit',
+            'operator-delete',
+
+            /* ------------------------------ process owner ----------------------------- */
+            'process-owner-index',
+            'process-owner-create',
+            'process-owner-show',
+            'process-owner-edit',
+            'process-owner-delete',
+
+            /* --------------------------------- driver --------------------------------- */
+            'driver-index',
+            'driver-create',
+            'driver-show',
+            'driver-edit',
+            'driver-delete',
+
+            /* --------------------------------- manager -------------------------------- */
+            'manager-index',
+            'manager-create',
+            'manager-show',
+            'manager-edit',
+            'manager-delete',
+            
+            /* --------------------------------- ticket --------------------------------- */
             'ticket-index',
             'ticket-create',
             'ticket-show',
@@ -77,239 +137,40 @@ class DatabaseSeeder extends Seeder
             'activity-show',
             'activity-edit',
             'activity-delete',
-            'division-index',
-            'division-create',
-            'division-show',
-            'division-edit',
-            'division-delete',
-            'admin-index',
-            'admin-create',
-            'admin-show',
-            'admin-edit',
-            'admin-delete',
-            'operator-index',
-            'operator-create',
-            'operator-show',
-            'operator-edit',
-            'operator-delete',
-            'process-owner-index',
-            'process-owner-create',
-            'process-owner-show',
-            'process-owner-edit',
-            'process-owner-delete',
-            'manager-index',
-            'manager-create',
-            'manager-show',
-            'manager-edit',
-            'manager-delete',
-            'source-index',
-            'source-create',
-            'source-show',
-            'source-edit',
-            'source-delete',
+
+            /* ------------------------------- ticket call ------------------------------ */
+            'call-index',
+            'call-create',
+
+            /* ------------------------------- ticket omni ------------------------------ */
+            'omni-index',
+            'omni-create',
+            
         ];
 
-        $superAdminPermissions = [
-            'dashboard',
-            'role-index',
-            'role-create',
-            'role-show',
-            'role-edit',
-            'role-delete',
-            'vehicle-index',
-            'vehicle-create',
-            'vehicle-show',
-            'vehicle-edit',
-            'vehicle-delete',
-            'driver-index',
-            'driver-create',
-            'driver-show',
-            'driver-edit',
-            'driver-delete',
-            'category-index',
-            'category-create',
-            'category-show',
-            'category-edit',
-            'category-delete',
-            'ticket-index',
-            'ticket-show',
-            'ticket-open',
-            'ticket-forwarding',
-            'ticket-process',
-            'ticket-done',
-            'ticket-closed',
-            'ticket-reopen',
-            'activity-index',
-            'activity-create',
-            'activity-show',
-            'activity-edit',
-            'activity-delete',
-            'division-index',
-            'division-create',
-            'division-show',
-            'division-edit',
-            'division-delete',
-            'admin-index',
-            'admin-create',
-            'admin-show',
-            'admin-edit',
-            'admin-delete',
-            'operator-index',
-            'operator-create',
-            'operator-show',
-            'operator-edit',
-            'operator-delete',
-            'process-owner-index',
-            'process-owner-create',
-            'process-owner-show',
-            'process-owner-edit',
-            'process-owner-delete',
-            'manager-index',
-            'manager-create',
-            'manager-show',
-            'manager-edit',
-            'manager-delete',
-            'source-index',
-            'source-create',
-            'source-show',
-            'source-edit',
-            'source-delete',
-        ];
-        
         foreach ($permissions as $permission) {
             Permission::create([
                 'name' => $permission,
             ]);
         }
 
-        $superadminRole = Role::where('name', 'Superadmin')->first();
+        $superadmin = Role::where('id', 1)->first();
+        $permissionsToAttach = Permission::whereNotIn('name', ['ticket-create', 'ticket-edit', 'ticket-delete'])->get();
+        $superadmin->permissions()->attach($permissionsToAttach);
 
-        foreach ($superAdminPermissions as $permissionName) {
-            $permission = Permission::where('name', $permissionName)->first();
-            $superadminRole->permissions()->attach($permission);
-        }
+        $admin = Role::where('id', 2)->first();
+        $permissionsToAttach = Permission::whereNotIn('name', ['division-index', 'division-create', 'division-show', 'division-edit', 'division-delete', 'vehicle-index', 'vehicle-create', 'vehicle-show', 'vehicle-edit', 'vehicle-delete', 'source-index', 'source-create', 'source-show', 'source-edit', 'source-delete', 'category-index', 'category-create', 'category-show', 'category-edit', 'category-delete', 'ticket-index', 'ticket-create', 'ticket-show', 'ticket-edit', 'ticket-delete', 'ticket-open', 'ticket-forwarding', 'ticket-process', 'ticket-done', 'ticket-closed', 'ticket-reopen', 'activity-index', 'activity-create', 'activity-show', 'activity-edit', 'activity-delete', 'call-index', 'call-create', 'omni-index', 'omni-create'])->get();
+        $admin->permissions()->attach($permissionsToAttach);
 
-        $adminRole = Role::where('name', 'Admin')->first();
+        $admin = Role::where('id', 3)->first();
+        $permissionsToAttach = Permission::whereNotIn('name', ['role-index', 'role-create', 'role-show', 'role-edit', 'role-delete', 'admin-index', 'admin-create', 'admin-show', 'admin-edit', 'admin-delete', 'operator-index', 'operator-create', 'operator-show', 'operator-edit', 'operator-delete', 'process-owner-index', 'process-owner-create', 'process-owner-show', 'process-owner-edit', 'process-owner-delete', 'driver-index', 'driver-create', 'driver-show', 'driver-edit', 'driver-delete', 'manager-index', 'manager-create', 'manager-show', 'manager-edit', 'manager-delete'])->get();
+        $admin->permissions()->attach($permissionsToAttach);
 
-        $adminPermissions = [
-            'dashboard',
-            'vehicle-index',
-            'vehicle-create',
-            'vehicle-show',
-            'vehicle-edit',
-            'vehicle-delete',
-            'driver-index',
-            'driver-create',
-            'driver-show',
-            'driver-edit',
-            'driver-delete',
-            'category-index',
-            'category-create',
-            'category-show',
-            'category-edit',
-            'category-delete',
-            'ticket-index',
-            'ticket-create',
-            'ticket-show',
-            'ticket-edit',
-            'ticket-delete',
-            'ticket-open',
-            'ticket-forwarding',
-            'ticket-process',
-            'ticket-done',
-            'ticket-closed',
-            'ticket-reopen',
-            'activity-index',
-            'activity-create',
-            'activity-show',
-            'activity-edit',
-            'activity-delete',
-            'division-index',
-            'division-create',
-            'division-show',
-            'division-edit',
-            'division-delete',
-            'operator-index',
-            'operator-create',
-            'operator-show',
-            'operator-edit',
-            'operator-delete',
-            'process-owner-index',
-            'process-owner-create',
-            'process-owner-show',
-            'process-owner-edit',
-            'process-owner-delete',
-        ];
+        $admin = Role::where('id', 4)->first();
+        $permissionsToAttach = Permission::whereNotIn('name', ['division-index', 'division-create', 'division-show', 'division-edit', 'division-delete', 'vehicle-index', 'vehicle-create', 'vehicle-show', 'vehicle-edit', 'vehicle-delete', 'source-index', 'source-create', 'source-show', 'source-edit', 'source-delete', 'category-index', 'category-create', 'category-show', 'category-edit', 'category-delete', 'role-index', 'role-create', 'role-show', 'role-edit', 'role-delete', 'admin-index', 'admin-create', 'admin-show', 'admin-edit', 'admin-delete', 'operator-index', 'operator-create', 'operator-show', 'operator-edit', 'operator-delete', 'process-owner-index', 'process-owner-create', 'process-owner-show', 'process-owner-edit', 'process-owner-delete', 'driver-index', 'driver-create', 'driver-show', 'driver-edit', 'driver-delete', 'manager-index', 'manager-create', 'manager-show', 'manager-edit', 'manager-delete'])->get();
+        $admin->permissions()->attach($permissionsToAttach);
 
-        foreach ($adminPermissions as $permissionName) {
-            $permission = Permission::where('name', $permissionName)->first();
-            $adminRole->permissions()->attach($permission);
-        }
-
-        $operatorRole = Role::where('name', 'Operator')->first();
-
-        $operatorPermissions = [
-            'dashboard',
-            'vehicle-index',
-            'vehicle-create',
-            'vehicle-show',
-            'vehicle-edit',
-            'vehicle-delete',
-            'driver-index',
-            'driver-create',
-            'driver-show',
-            'driver-edit',
-            'driver-delete',
-            'category-index',
-            'category-create',
-            'category-show',
-            'category-edit',
-            'category-delete',
-            'ticket-index',
-            'ticket-create',
-            'ticket-show',
-            'ticket-edit',
-            'ticket-delete',
-            'ticket-open',
-            'ticket-forwarding',
-            'ticket-process',
-            'ticket-done',
-            'ticket-closed',
-            'ticket-reopen',
-            'division-index',
-            'division-create',
-            'division-show',
-            'division-edit',
-            'division-delete',
-        ];
-
-        foreach ($operatorPermissions as $permissionName) {
-            $permission = Permission::where('name', $permissionName)->first();
-            $operatorRole->permissions()->attach($permission);
-        }
-
-        $processOwnerRole = Role::where('name', 'Process Owner')->first();
-
-        $processOwnerPermissions = [
-            'dashboard',
-            'ticket-index',
-            'ticket-create',
-            'ticket-show',
-            'ticket-edit',
-            'ticket-delete',
-            'ticket-open',
-            'ticket-forwarding',
-            'ticket-process',
-            'ticket-done',
-            'ticket-closed',
-            'ticket-reopen',
-        ];
-
-        foreach ($processOwnerPermissions as $permissionName) {
-            $permission = Permission::where('name', $permissionName)->first();
-            $processOwnerRole->permissions()->attach($permission);
-        }
-
+        /* ------------------------------- superadmin ------------------------------- */
         User::create([
             'name' => 'Superadmin',
             'email' => 'superadmin@gmail.com',
@@ -317,6 +178,7 @@ class DatabaseSeeder extends Seeder
             'role_id' => 1,
         ]);
 
+        /* ---------------------------------- admin --------------------------------- */
         User::create([
             'name' => 'Admin',
             'email' => 'admin@gmail.com',
@@ -324,6 +186,7 @@ class DatabaseSeeder extends Seeder
             'role_id' => 2,
         ]);
 
+        /* -------------------------------- operator -------------------------------- */
         User::create([
             'name' => 'Operator',
             'email' => 'operator@gmail.com',
@@ -331,23 +194,25 @@ class DatabaseSeeder extends Seeder
             'role_id' => 3,
         ]);
 
+        /* ----------------------------- process owner 1 ---------------------------- */
         User::create([
-            'name' => 'Process Owner',
-            'email' => 'processowner@gmail.com',
+            'name' => 'Process Owner 1',
+            'email' => 'processowner1@gmail.com',
             'password' => bcrypt('par'),
             'role_id' => 4,
             'division_id' => 1,
         ]);
-        
-        User::create([
-            'name' => 'Driver',
-            'email' => 'driver@gmail.com',
-            'password' => bcrypt('par'),
-            'phone_number' => '123456789',
-            'gender' => 'men',
-            'role_id' => 5,
-        ]);
 
+        /* ----------------------------- process owner 2 ---------------------------- */
+        User::create([
+            'name' => 'Process Owner 2',
+            'email' => 'processowner2@gmail.com',
+            'password' => bcrypt('par'),
+            'role_id' => 4,
+            'division_id' => 2,
+        ]);
+        
+        /* --------------------------------- manager -------------------------------- */
         User::create([
             'name' => 'Manager',
             'email' => 'manager@gmail.com',
@@ -355,6 +220,7 @@ class DatabaseSeeder extends Seeder
             'role_id' => 6,
         ]);
 
+        /* -------------------------------- priority -------------------------------- */
         $priorities = [
             'low',
             'medium',
@@ -367,38 +233,10 @@ class DatabaseSeeder extends Seeder
             ]);
         }
 
-        FileUpload::create([
-            'name' => 'driver',
-            'table_ref' => 'drivers',
-            'pk_ref' => 'id',
-        ]);
-
-        Attachment::create([
-            'file_upload_id' => 1,
-            'file_name' => '20230918153406-toodrunk.jpg',
-            'file_path' => 'https://patrajasa.spero-lab.id/attachments/tickets/',
-            'file_hash' => '8e2fec9f729fc71ee499d4eefb3886792e73a5ebb23553f8ce8f8dad8fd775aa.jpg',
-        ]);
-
-        Driver::create([
-            'user_id' => 5,
-            'driver_code' => 'DRIVER1',
-            'file_upload_id' => 1,
-        ]);
-
-        Vehicle::create([
-            'name' => 'Nissan S15',
-            'vehicle_type' => 'Car',
-            'production_year' => '2023',
-            'model' => 'Sedan',
-            'brand' => 'Nissan',
-            'number_plate' => 'A 2828 ABC',
-            'file_upload_id' => 1,
-        ]);
-
+        /* -------------------------------- activity -------------------------------- */
         $activities = [
             ['open', 'ACT1', 'Open', '#71DD37'],
-            ['forwarding', 'ACT2', 'Forwarding', '#03C3EC'],
+            ['forwarding', 'ACT2', 'Forwarding', 'Forwarded', '#03C3EC'],
             ['process', 'ACT3', 'Process', '#FFAB00'],
             ['done', 'ACT4', 'Done', '#696CFF'],
             ['closed', 'ACT5', 'Closed', '#8592A3'],
@@ -414,29 +252,44 @@ class DatabaseSeeder extends Seeder
             ]);
         }
 
-        Category::create([
-            'name' => 'Perbaikan Kendaraan',
-            'acronym' => 'PK',
-            'icon_url' => '<svg xmlns="http://www.w3.org/2000/svg" height="1em" viewBox="0 0 512 512"><!--! Font Awesome Free 6.4.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license (Commercial License) Copyright 2023 Fonticons, Inc. --><path d="M135.2 117.4L109.1 192H402.9l-26.1-74.6C372.3 104.6 360.2 96 346.6 96H165.4c-13.6 0-25.7 8.6-30.2 21.4zM39.6 196.8L74.8 96.3C88.3 57.8 124.6 32 165.4 32H346.6c40.8 0 77.1 25.8 90.6 64.3l35.2 100.5c23.2 9.6 39.6 32.5 39.6 59.2V400v48c0 17.7-14.3 32-32 32H448c-17.7 0-32-14.3-32-32V400H96v48c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32V400 256c0-26.7 16.4-49.6 39.6-59.2zM128 288a32 32 0 1 0 -64 0 32 32 0 1 0 64 0zm288 32a32 32 0 1 0 0-64 32 32 0 1 0 0 64z"/></svg>',
-            'priority_id' => '1',
-            'range_time' => '10',
-            'input_location' => '1',
-            'input_file' => '1',
-            'input_number_plate' => '1',
-            'input_driver_code' => '1',
-        ]);
-
+        /* ---------------------------------- role ---------------------------------- */
         $divisions = [
-            'GA',
-            'HRD',
-            'Accounting',
-            'Operasional Bisnis',
+            ['Customer Service Division', 'Divisi ini bertanggung jawab untuk menangani pertanyaan umum, permintaan bantuan, dan masalah pelanggan.'],
+            ['Technical Support Division', 'Divisi ini memiliki agen yang memiliki pengetahuan teknis yang mendalam tentang produk atau layanan perusahaan.'],
+            ['Human Resources Division', 'Divisi ini mengurus rekrutmen, pelatihan, penilaian kinerja, dan semua masalah SDM yang terkait.'],
         ];
         
         foreach ($divisions as $division) {
             Division::create([
-                'name' => $division,
-                'desc' => 'Lorem ipsum dolor sit amet consectetur',
+                'name' => $division[0],
+                'desc' => $division[1],
+            ]);
+        }
+
+        /* ---------------------------------- action ---------------------------------- */
+        $actions = [
+            ['Send Email', 'send_email'],
+            ['Send SMS', 'send_sms'],
+        ];
+        
+        foreach ($actions as $action) {
+            Action::create([
+                'name' => $action[0],
+                'method' => $action[1],
+            ]);
+        }
+
+        /* ---------------------------------- message ---------------------------------- */
+        $messages = [
+            ['Pemberitahuan Status Ticket', 'Lorem ipsum dolor sit amet #subject# consectetur adipiscing elit metus', 'subject'],
+            ['Lorem ipsum dolor', 'Lorem ipsum dolor sit amet #subject# consectetur adipiscing elit metus', 'subject'],
+        ];
+        
+        foreach ($messages as $message) {
+            Message::create([
+                'subject' => $message[0],
+                'message' => $message[1],
+                'formula' => $message[1],
             ]);
         }
     }

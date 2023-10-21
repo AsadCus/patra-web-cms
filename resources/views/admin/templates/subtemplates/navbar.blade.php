@@ -6,7 +6,7 @@
   </div>
   <div class="navbar-nav-right d-flex align-items-center" id="navbar-collapse">
     <div class="navbar-nav align-items-center">
-      Today : &nbsp;<span class="badge bg-dark" style="text-transform: capitalize"><i class="fa fa-calendar-day"></i>&nbsp; {{ \Carbon\Carbon::now()->format('j F Y') }}</span>
+      Today : &nbsp;<span class="badge bg-dark" style="text-transform: capitalize"><i class="fa fa-calendar-day"></i>&nbsp; {{ \Carbon\Carbon::now()->format('l, d M Y') }}</span>
     </div>
     <ul class="navbar-nav flex-row align-items-center ms-auto">
       <i class="nav-item lh-1 me-3">{{ auth()->user()->name }}</i>

@@ -6,7 +6,7 @@
 @endpush
 @section('content')
 <div class="container-xxl flex-grow-1 container-p-y">
-  <h4 class="fw-bold py-3 mb-4">Source 
+  <h4 class="fw-bold py-3 mb-4">Source
     @if(auth()->user()->hasPermission('source-create'))
     <a href="{{ route('admin.source.create') }}" class="btn btn-primary float-end"><i class="fa-solid fa-plus"></i> Add Kategori</a>
     @endif
@@ -40,7 +40,7 @@
             <tr>
               <td class="text-truncate" style="max-width: 300px;">{{ $loop->iteration }}</td>
               <td class="text-truncate" style="max-width: 300px;">{{ $source->name ?? '-' }}</td>
-              <td class="text-truncate" style="max-width: 300px;">{{ \Carbon\Carbon::parse($source->created_at)->isoFormat('DD-MM-YYYY HH:mm:ss') ?? '-' }}</td>
+              <td class="text-truncate" style="max-width: 300px;">{{ \Carbon\Carbon::parse($source->created_at)->format('d M Y H:m:s') ?? '-' }}</td>
               <td>
                 <form action="{{ route('admin.source.destroy', $source->id) }}" method="POST">
                   @csrf

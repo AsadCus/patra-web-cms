@@ -23,7 +23,7 @@ return new class extends Migration
             $table->unsignedBigInteger('file_upload_id')->nullable();
             $table->unsignedBigInteger('role_id');
             $table->unsignedBigInteger('division_id')->nullable();
-            $table->tinyInteger('status')->default(1);
+            $table->integer('status')->default(1);
             $table->integer('created_by')->nullable();
             $table->integer('updated_by')->nullable();
             $table->timestamps();

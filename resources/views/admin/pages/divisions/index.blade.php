@@ -6,7 +6,7 @@
 @endpush
 @section('content')
 <div class="container-xxl flex-grow-1 container-p-y">
-  <h4 class="fw-bold py-3 mb-4">Division 
+  <h4 class="fw-bold py-3 mb-4">Division
     @if(auth()->user()->hasPermission('division-create'))
     <a href="{{ route('admin.division.create') }}" class="btn btn-primary float-end"><i class="fa-solid fa-plus"></i> Add Division</a>
     @endif
@@ -42,7 +42,7 @@
               <td class="text-truncate" style="max-width: 300px;">{{ $loop->iteration }}</td>
               <td class="text-truncate" style="max-width: 300px;">{{ $division->name ?? '-' }}</td>
               <td class="text-truncate" style="max-width: 300px;">{{ $division->desc ?? '-' }}</td>
-              <td class="text-truncate" style="max-width: 300px;">{{ \Carbon\Carbon::parse($division->created_at)->isoFormat('DD-MM-YYYY HH:mm:ss') ?? '-' }}</td>
+              <td class="text-truncate" style="max-width: 300px;">{{ \Carbon\Carbon::parse($division->created_at)->format('d M Y H:m:s') ?? '-' }}</td>
               <td>
                 <form action="{{ route('admin.division.destroy', $division->id) }}" method="POST">
                   @csrf

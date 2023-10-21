@@ -15,14 +15,13 @@ return new class extends Migration
             $table->id();
             $table->string('ticket_code')->unique();
             $table->unsignedBigInteger('category_id');
-            $table->unsignedBigInteger('priority_id');
             $table->foreign('category_id')->references('id')->on('categories')->onDelete('cascade');
             $table->unsignedBigInteger('pemohon_id');
-            $table->date('range_time');
+            $table->date('range_time')->nullable();
             $table->dateTime('start_time');
             $table->dateTime('close_time')->nullable();
             $table->date('reopen_date')->nullable();
-            $table->tinyInteger('status')->default(1);
+            
             $table->integer('created_by')->nullable();
             $table->integer('updated_by')->nullable();
             $table->timestamps();

@@ -7,3 +7,11 @@
     $('.select2').select2();
   });
 </script>
+
+<script>
+  $(document).ready(function() {
+    $(".select3").select2({
+      tags: true
+    });
+  });
+</script>

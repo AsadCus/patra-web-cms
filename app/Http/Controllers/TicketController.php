@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Carbon\Carbon;
 use App\Models\Chat;
 use App\Models\User;
+use App\Helpers\Email;
 use App\Models\Driver;
 use App\Models\Source;
 use App\Models\Ticket;
@@ -21,7 +22,6 @@ use App\Models\DetailTicket;
 use Illuminate\Http\Request;
 use App\Models\TicketHistory;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
 
@@ -461,6 +461,20 @@ class TicketController extends Controller
         }
     }
 
+    public function call(){
+        $user = auth()->user();
+        $tickets = Ticket::whereHas('ticketHistories', function ($query) use ($user) {
+            if ($user->division_id !== null) {
+                $query->where('division_id', $user->division_id);
+            }
+            $query->where('status', 1);
+        })->latest()->get();
+        
+        return view('admin.pages.calls.index', compact(
+            'tickets',
+        ));
+    }
+
     public function index(){
         $user = auth()->user();
         $tickets = Ticket::whereHas('ticketHistories', function ($query) use ($user) {
@@ -494,24 +508,13 @@ class TicketController extends Controller
         try {
             DB::beginTransaction();
 
-            $commonRules = [
+            $request->validate([
                 'source_id' => 'required',
-                'name' => 'required',
-                'phone_number' => 'required',
-                'gender' => 'required',
                 'category_id' => 'required',
                 'subject' => 'required',
                 'content' => 'required',
-            ];
-
-            $conditionalRules = [
-                'email' => 'required_if:pemohonSelectEmailOrDriverCode,email',
-                'driver_id' => 'required_if:pemohonSelectEmailOrDriverCode,driverCode',
-            ];
-            
-            $rules = array_merge($commonRules, $conditionalRules);
-            
-            $request->validate($rules);
+                'name' => 'required',
+            ]);
 
             if ($request['pemohonSelectEmailOrDriverCode'] == 'driverCode') {
                 $existingDriver = Driver::where('id', $request['driver_id'])->first();
@@ -554,7 +557,6 @@ class TicketController extends Controller
                 'category_id' => $request['category_id'],
                 'range_time' => $deadline,
                 'pemohon_id' => $pemohon->id,
-                'priority_id' => $category->priority_id,
                 'start_time' => now(),
             ];
 
@@ -614,6 +616,10 @@ class TicketController extends Controller
             ];
     
             TicketHistory::create($array3);
+
+            if ($request->has('email')) {
+                Email::send($request['email']);
+            }
 
             DB::commit();
     

@@ -10,7 +10,7 @@
 @section('content')
 <div class="container-xxl flex-grow-1 container-p-y">
   <h4 class="fw-bold py-3 mb-4"><span class="text-muted fw-light">Ticket /</span> Show 
-    <a href="{{ route('admin.ticket.index') }}" class="btn btn-secondary float-end"><i class="fa fa-arrow-left"></i>&nbsp; Back</a>
+    <a href="{{ route('admin.ticket.index') }}" class="btn btn-secondary float-end"><i class="fa fa-arrow-left"></i>&nbsp; Hang Up</a>
   </h4>
   
   @if(Session::get('success'))
@@ -25,6 +25,9 @@
     </div>
   @endif
 
+  <div class="mb-4">
+    <a href="{{ route('admin.ticket.index') }}" class="btn btn-danger"><i class="fa fa-arrow-left"></i>&nbsp; Back</a>
+  </div>
   <div class="row">
     <div class="col-md-8">
       <div class="card mb-4">
@@ -224,7 +227,7 @@
                         <select class="form-select" name="user_id">
                           <option disabled selected>Open this select menu</option>
                           @foreach($drivers as $driver)
-                              <option value="{{ $driver->id }}">{{ $driver->driver->driver_code }} - {{ $driver->name }}</option>
+                              <option value="{{ $driver->id }}">{{ $driver->driver_code }} - {{ $driver->name }}</option>
                           @endforeach
                         </select>
                         @error('user_id')<div class="form-text text-danger">{{ $message }}</div>@enderror
@@ -272,7 +275,7 @@
                       <div class="d-flex justify-content-between">
                         <div class="d-flex gap-2">
                           <button type="button" class="btn btn-xs btn-icon btn-primary" data-bs-toggle="modal" data-bs-target="#basicModal{{ $timeline->id }}"><i class="fa-solid fa-eye" style="font-size: 9px"></i></button>
-                          <div class="fw-bold" style="color: {{ $timeline->activity->color }}">{{ $timeline->activity->public_name }}</div>
+                          <div class="fw-bold" style="color: {{ $timeline->activity->color }}">{{ $timeline->activity->after_status ?? $timeline->activity->public_name  }}</div>
                         </div>
                         <div class="text-muted" style="font-size: 11px;">{{ \Carbon\Carbon::parse($timeline->time_in)->format('d M Y H:i:s') }}</div>
                       </div>

@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('sources', function (Blueprint $table) {
             $table->id();
             $table->string('name');
-            $table->text('url');
+            $table->text('url')->nullable();
             $table->text('icon_url');
             $table->integer('status')->default(1);
             $table->timestamps();
