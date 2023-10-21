@@ -617,9 +617,9 @@ class TicketController extends Controller
     
             TicketHistory::create($array3);
 
-            if ($request->has('email')) {
-                Email::send($request['email']);
-            }
+            // if ($request->has('email')) {
+            //     Email::send($request['email']);
+            // }
 
             DB::commit();
     
