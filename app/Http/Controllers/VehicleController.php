@@ -134,7 +134,9 @@ class VehicleController extends Controller
     public function update(Request $request, $id){
         try {
             DB::beginTransaction();
-            $vehicle = Vehicle::with('fileUpload', 'fileUpload.attachments')->find($id);
+            $vehicle = Vehicle::with(['fileUpload', 'fileUpload.attachments' => function ($query) {
+                $query->where('status', 1);
+            }])->find($id);
 
             $request->validate([
                 'name' => 'required',
@@ -193,6 +195,15 @@ class VehicleController extends Controller
 
             } else {
                 /* -------------------------------- not null -------------------------------- */
+                $existFile = $vehicle->fileUpload->attachments->pluck('file_name')->toArray();
+                $tmpNewFile = collect($request->file('attachment'));
+                $newFile = $tmpNewFile->map(function ($el) {
+                    return $el->getClientOriginalName();
+                })->toArray();
+                
+                dd($existFile, $newFile);
+                $hapusFile = array_diff($existFile,$newFile);
+                $tambahFile = array_diff($newFile,$existFile);
                 if ($request->has('preloaded')) {
                     $preloadedArray = $request->input('preloaded');
                 
@@ -207,8 +218,6 @@ class VehicleController extends Controller
                 }
     
                 if($request->has('attachment')){
-                    $existFile = $vehicle->attachments->pluck('file_name');
-                    $newFile = collect()
 
                     /* ---------- compare preload attachment dengan request attachment ---------- */
                     foreach ($request->file('attachment') as $attachment) {

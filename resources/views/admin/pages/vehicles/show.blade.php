@@ -42,7 +42,10 @@
                   @if($vehicle->file_upload_id == null)
                     -
                   @else
-                    @foreach($vehicle->fileUpload->attachments as $attachment)
+                  @php
+                      $att = $vehicle->fileUpload->attachments;
+                  @endphp
+                    @foreach($att as $attachment)
                       <a href="{{ $attachment->file_path . '/' . $attachment->file_hash }}" data-lightbox="attachment" data-title="{{ $attachment->file_name }}"><img src="{{ $attachment->file_path . '/' . $attachment->file_hash }}" width="100" height="100"></a>
                     @endforeach
                   @endif
