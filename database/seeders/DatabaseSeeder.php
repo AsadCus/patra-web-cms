@@ -40,10 +40,7 @@ class DatabaseSeeder extends Seeder
                 'name' => $role[0],
                 'desc' => $role[1],
             ]);
-            $this->call(ProvincesTableSeeder::class);
-        $this->call(CitiesTableSeeder::class);
-        $this->call(DistrictsTableSeeder::class);
-    }
+        }
 
         /* ------------------------------- permission ------------------------------- */
         $permissions = [
