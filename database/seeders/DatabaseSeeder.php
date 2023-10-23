@@ -232,12 +232,12 @@ class DatabaseSeeder extends Seeder
 
         /* -------------------------------- activity -------------------------------- */
         $activities = [
-            ['open', 'ACT1', 'Open', '#71DD37'],
+            ['open', 'ACT1', 'Open', '', '#71DD37'],
             ['forwarding', 'ACT2', 'Forwarding', 'Forwarded', '#03C3EC'],
-            ['process', 'ACT3', 'Process', '#FFAB00'],
-            ['done', 'ACT4', 'Done', '#696CFF'],
-            ['closed', 'ACT5', 'Closed', '#8592A3'],
-            ['reopen', 'ACT6', 'Re-Open', '#FF3E1D'],
+            ['process', 'ACT3', 'Process', '', '#FFAB00'],
+            ['done', 'ACT4', 'Done', '', '#696CFF'],
+            ['closed', 'ACT5', 'Closed', '', '#8592A3'],
+            ['reopen', 'ACT6', 'Re-Open', '', '#FF3E1D'],
         ];
         
         foreach ($activities as $activity) {
@@ -245,6 +245,7 @@ class DatabaseSeeder extends Seeder
                 'name' => $activity[0],
                 'activity_code' => $activity[1],
                 'public_name' => $activity[2],
+                'after_status' => $activity[2],
                 'color' => $activity[3],
             ]);
         }
