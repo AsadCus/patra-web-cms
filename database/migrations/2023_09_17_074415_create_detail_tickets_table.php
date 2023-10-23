@@ -15,12 +15,14 @@ return new class extends Migration
             $table->id();
             $table->unsignedBigInteger('ticket_id');
             $table->foreign('ticket_id')->references('id')->on('tickets')->onDelete('cascade');
+            $table->unsignedBigInteger('source_id')->nullable();
             $table->string('subject');
             $table->text('content');
             $table->string('location')->nullable();
             $table->string('location_details')->nullable();
             $table->string('lat')->nullable();
             $table->string('long')->nullable();
+            $table->integer('province_id')->nullable();
             $table->unsignedBigInteger('file_upload_id')->nullable();
             $table->foreign('file_upload_id')->references('id')->on('file_uploads')->onDelete('cascade');
             $table->string('number_plate')->nullable();

@@ -6,7 +6,7 @@
 @endpush
 @section('content')
 <div class="container-xxl flex-grow-1 container-p-y">
-  <h4 class="fw-bold py-3 mb-4">Category 
+  <h4 class="fw-bold py-3 mb-4">Category
     @if(auth()->user()->hasPermission('category-create'))
     <a href="{{ route('admin.category.create') }}" class="btn btn-primary float-end"><i class="fa-solid fa-plus"></i> Add Category</a>
     @endif
@@ -60,9 +60,9 @@
                 @endif
               </td>
               <td class="text-truncate" style="max-width: 200px;">
-                <span class="badge bg-danger">{{ \Carbon\Carbon::parse($category->range_time)->diffForHumans() ?? '-' }}</span>
+                <span class="badge bg-danger">{!! $category->range_time ?? '-' !!} Day</span>
               </td>
-              <td class="text-truncate" style="max-width: 300px;">{{ \Carbon\Carbon::parse($category->created_at)->isoFormat('DD-MM-YYYY HH:mm:ss') ?? '-' }}</td>
+              <td class="text-truncate" style="max-width: 300px;">{{ \Carbon\Carbon::parse($category->created_at)->format('d M Y H:m:s') ?? '-' }}</td>
               <td>
                 <form action="{{ route('admin.category.destroy', $category->id) }}" method="POST">
                   @csrf

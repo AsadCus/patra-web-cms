@@ -2,9 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use Carbon\Carbon;
 use App\Models\Chat;
 use App\Models\User;
+use App\Helpers\Email;
 use App\Models\Driver;
+use App\Models\Source;
 use App\Models\Ticket;
 use App\Models\Pemohon;
 use App\Models\Vehicle;
@@ -14,6 +17,7 @@ use App\Models\Priority;
 use App\Models\Province;
 use App\Models\Attachment;
 use App\Models\FileUpload;
+use App\Models\DraftTicket;
 use App\Models\DetailTicket;
 use Illuminate\Http\Request;
 use App\Models\TicketHistory;
@@ -36,6 +40,54 @@ class TicketController extends Controller
         $this->middleware('permission:ticket-done')->only('done');
         $this->middleware('permission:ticket-closed')->only('closed');
         $this->middleware('permission:ticket-reopen')->only('reopen');
+    }
+
+    /* ---------------------------- draft --------------------------- */
+    public function saveDraft(Request $request){
+        dd($request);
+        $request->validate([
+            'user_id' => 'nullable',
+            'category_id' => 'nullable',
+            'number_plate' => 'nullable',
+            'driver_code' => 'nullable',
+            'subject' => 'nullable',
+            'content' => 'nullable',
+            'location' => 'nullable',
+            'lat' => 'nullable',
+            'long' => 'nullable',
+            'province' => 'nullable',
+            'city' => 'nullable',
+            'district' => 'nullable',
+            'subdistrict' => 'nullable',
+            'location_details' => 'nullable',
+            'email' => 'nullable',
+            'name' => 'nullable',
+            'phone_number' => 'nullable',
+            'gender' => 'nullable',
+        ]);
+
+        DraftTicket::create([
+            'user_id' => $request['user_id'],
+            'category_id' => $request['category_id'],
+            'number_plate' => $request['number_plate'],
+            'driver_code' => $request['driver_code'],
+            'subject' => $request['subject'],
+            'content' => $request['content'],
+            'location' => $request['location'],
+            'lat' => $request['lat'],
+            'long' => $request['long'],
+            'province' => $request['province'],
+            'city' => $request['city'],
+            'district' => $request['district'],
+            'subdistrict' => $request['subdistrict'],
+            'location_details' => $request['location_details'],
+            'email' => $request['email'],
+            'name' => $request['name'],
+            'phone_number' => $request['phone_number'],
+            'gender' => $request['gender'],
+        ]);
+
+        return response()->json(['message' => 'Draft ticket saved successfully'], 201);
     }
 
     /* ---------------------------- get user by email --------------------------- */
@@ -409,6 +461,20 @@ class TicketController extends Controller
         }
     }
 
+    public function call(){
+        $user = auth()->user();
+        $tickets = Ticket::whereHas('ticketHistories', function ($query) use ($user) {
+            if ($user->division_id !== null) {
+                $query->where('division_id', $user->division_id);
+            }
+            $query->where('status', 1);
+        })->latest()->get();
+        
+        return view('admin.pages.calls.index', compact(
+            'tickets',
+        ));
+    }
+
     public function index(){
         $user = auth()->user();
         $tickets = Ticket::whereHas('ticketHistories', function ($query) use ($user) {
@@ -423,16 +489,26 @@ class TicketController extends Controller
         ));
     }
 
-    public function create(){
+    public function create(){$user = auth()->user();
+        $tickets = Ticket::whereHas('ticketHistories', function ($query) use ($user) {
+            if ($user->division_id !== null) {
+                $query->where('division_id', $user->division_id);
+            }
+            $query->where('status', 1);
+        })->latest()->get();
+        
         $categories = Category::where('status', 1)->get();
         $vehicles = Vehicle::where('status', 1)->get();
         $drivers = Driver::where('status', 1)->get();
+        $sources = Source::where('status', 1)->get();
         $provinces = Province::all();
         return view('admin.pages.tickets.create', compact(
+            'tickets',
             'categories',
             'vehicles',
             'drivers',
             'provinces',
+            'sources',
         ));
     }
 
@@ -440,62 +516,31 @@ class TicketController extends Controller
         try {
             DB::beginTransaction();
 
-            $commonRules = [
-                'name' => 'required',
-                'phone_number' => 'required',
-                'gender' => 'required',
+            $request->validate([
                 'category_id' => 'required',
                 'subject' => 'required',
                 'content' => 'required',
-            ];
+            ]);
 
-            $conditionalRules = [
-                'email' => 'required_if:pemohonSelectEmailOrDriverCode,email',
-                'driver_id' => 'required_if:pemohonSelectEmailOrDriverCode,driverCode',
+            $pemohonData = [
+                'driver_id' => $request['driver_id'],
+                'name' => $request['name'],
+                'email' => $request['email'],
+                'phone_number' => $request['phone_number'],
+                'gender' => $request['gender'],
             ];
             
-            $rules = array_merge($commonRules, $conditionalRules);
-            
-            $request->validate($rules);
-
-            if ($request['pemohonSelectEmailOrDriverCode'] == 'driverCode') {
-                $existingDriver = Driver::where('id', $request['driver_id'])->first();
-    
-                $pemohonData = [
-                    'name' => $request['name'],
-                    'email' => $request['email'],
-                    'phone_number' => $request['phone_number'],
-                    'gender' => $request['gender'],
-                ];
-                
-                if ($existingDriver) {
-                    $pemohonData['user_id'] = $existingDriver->id;
-                }
-                
-                $pemohon = Pemohon::create($pemohonData);
-            } else {
-                $existingUser = User::where('email', $request['email'])->first();
-    
-                $pemohonData = [
-                    'name' => $request['name'],
-                    'email' => $request['email'],
-                    'phone_number' => $request['phone_number'],
-                    'gender' => $request['gender'],
-                ];
-                
-                if ($existingUser) {
-                    $pemohonData['user_id'] = $existingUser->id;
-                }
-                
-                $pemohon = Pemohon::create($pemohonData);
-            }
+            $pemohon = Pemohon::create($pemohonData);
 
             $category = Category::find($request['category_id']);
 
+            $deadline = Carbon::now()->addHours($request['range_time'])->format('Y-m-d H:i:s');
+
             $array = [
-                'ticket_code' => $category->acronym . date('ymd') . (Ticket::count() + 1),
+                'ticket_code' => $category->acronym . date('dmy') . (Ticket::count() + 1),
                 'category_id' => $request['category_id'],
                 'pemohon_id' => $pemohon->id,
+                'range_time' => $deadline,
                 'start_time' => now(),
             ];
 
@@ -521,7 +566,7 @@ class TicketController extends Controller
         
                     Attachment::create([
                         'file_upload_id' => $fileUpload->id,
-                        'file_name' => $fileName,
+                        'file_name' => $fileNameWithoutExtension . '.' . $fileExtension,
                         'file_path' => $filePath,
                         'file_hash' => $fileName,
                     ]);
@@ -536,6 +581,7 @@ class TicketController extends Controller
                 'location_details' => $request['location_details'],
                 'lat' => $request['lat'],
                 'long' => $request['long'],
+                'province_id' => $request['province'],
                 'file_upload_id' => optional($fileUpload)->id,
                 'number_plate' => $request['number_plate'],
                 'driver_code' => $request['driver_code'],

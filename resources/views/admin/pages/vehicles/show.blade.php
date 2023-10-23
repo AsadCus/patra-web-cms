@@ -5,7 +5,7 @@
 @endpush
 @section('content')
 <div class="container-xxl flex-grow-1 container-p-y">
-  <h4 class="fw-bold py-3 mb-4"><span class="text-muted fw-light">Vehicle /</span> Show</h4>
+  <h4 class="fw-bold py-3 mb-4"><span class="text-muted fw-light"><a href="{{ route('admin.vehicle.index') }}">Vehicle</a></span> / Show</h4>
   <div class="row justify-content-center">
     <div class="col-md-8">
       <div class="card">
@@ -39,22 +39,32 @@
               <tr>
                 <td class="align-top" style="width: 25%;">Attachment:</td>
                 <td>
-                  @foreach($vehicle->fileUpload->attachments as $attachment)
-                    <a href="{{ $attachment->file_path . '/' . $attachment->file_hash }}" data-lightbox="attachment" data-title="{{ $attachment->file_name }}"><img src="{{ $attachment->file_path . '/' . $attachment->file_hash }}" width="100" height="100"></a>
-                  @endforeach
+                  @if($vehicle->file_upload_id == null)
+                    -
+                  @else
+                  {{-- @php --}}
+                      {{-- $att = $vehicle->fileUpload->attachments; --}}
+                  {{-- @endphp --}}
+                    @foreach($vehicle->fileUpload->attachments as $attachment)
+                      <a href="{{ $attachment->file_path . '/' . $attachment->file_hash }}" data-lightbox="attachment" data-title="{{ $attachment->file_name }}"><img src="{{ $attachment->file_path . '/' . $attachment->file_hash }}" width="100" height="100"></a>
+                    @endforeach
+                  @endif
                 </td>
               </tr>
               <tr>
                 <td class="align-top" style="width: 25%;">Created At:</td>
-                <td>{{ $vehicle->created_at ?? '-' }}</td>
+                <td>{{ \Carbon\Carbon::parse($vehicle->created_at)->format('d M Y H:m:s') ?? '-' }}</td>
               </tr>
               <tr>
                 <td class="align-top" style="width: 25%;">Updated At:</td>
-                <td>{{ $vehicle->updated_at ?? '-' }}</td>
+                <td>{{ \Carbon\Carbon::parse($vehicle->updated_at)->format('d M Y H:m:s') ?? '-' }}</td>
               </tr>
             </tbody>
           </table>
           <a href="{{ route('admin.vehicle.index') }}" class="btn btn-secondary">Back</a>
+          @if(auth()->user()->hasPermission('vehicle-edit'))
+            <a href="{{ route('admin.vehicle.edit', $vehicle->id) }}" class="btn btn-warning"><i class="fa-solid fa-pen"></i> Edit</a>
+          @endif
         </div>
       </div>
     </div>

@@ -16,6 +16,7 @@ return new class extends Migration
             $table->string('name');
             $table->string('activity_code')->unique();
             $table->string('public_name');
+            $table->string('after_status')->nullable();
             $table->string('color');
             $table->timestamps();
         });

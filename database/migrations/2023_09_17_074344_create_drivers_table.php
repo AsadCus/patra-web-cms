@@ -18,7 +18,7 @@ return new class extends Migration
             $table->string('driver_code')->unique();
             $table->unsignedBigInteger('file_upload_id')->nullable();
             $table->foreign('file_upload_id')->references('id')->on('file_uploads')->onDelete('cascade');
-            $table->tinyInteger('status')->default(1);
+            $table->integer('status')->default(1);
             $table->integer('created_by')->nullable();
             $table->integer('updated_by')->nullable();
             $table->timestamps();

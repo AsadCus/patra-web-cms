@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en" class="light-style layout-menu-fixed" dir="ltr" data-theme="theme-default" data-assets-path="" data-template="vertical-menu-template-free">
   <head>
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0" />
     <title>@yield('title')</title>
@@ -74,6 +75,8 @@
     <script src="{{ asset('admin/assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.js').'?v='.rand() }}"></script>
     <script src="{{ asset('admin/assets/vendor/js/menu.js').'?v='.rand() }}"></script>
 
+    {{-- <script type="javascript" src="https://momentjs.com/downloads/moment.min.js"></script> --}}
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.18.1/moment.min.js"></script>
     <!-- endbuild -->
     <!-- Vendors JS -->
     <!-- Main JS -->

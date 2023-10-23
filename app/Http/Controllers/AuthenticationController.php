@@ -24,12 +24,19 @@ class AuthenticationController extends Controller
         );
 
         if (Auth::guard('web')->attempt($credentials)) {
-            if (auth()->user()->status == 1) {
+            $user = auth()->user();
+
+            if ($user->status == 1) {
+                if ($user->role_id == 5) {
+                    Auth::guard('web')->logout();
+                    return redirect()->route('admin.login')->with('error', 'You are not allowed to log in.');
+                }
+
                 LogAuth::create([
-                    'user_id' => auth()->user()->id,
+                    'user_id' => $user->id,
                     'status' => 1,
                 ]);
-                
+
                 return redirect()->route('admin.dashboard');
             } else {
                 Auth::guard('web')->logout();

@@ -11,6 +11,7 @@ use Illuminate\Validation\ValidationException;
 
 class VehicleController extends Controller
 {
+    /* ------------------------------- permission ------------------------------- */
     public function __construct(){
         $this->middleware('auth')->only(['index', 'create', 'show', 'edit', 'delete']);
         $this->middleware('permission:vehicle-index')->only('index');
@@ -20,6 +21,7 @@ class VehicleController extends Controller
         $this->middleware('permission:vehicle-delete')->only('delete');
     }
 
+    /* ---------------------------------- index --------------------------------- */
     public function index(){
         $vehicles = Vehicle::where('status', 1)->latest()->get();
         return view('admin.pages.vehicles.index', compact(
@@ -27,10 +29,19 @@ class VehicleController extends Controller
         ));
     }
 
+    /* --------------------------------- create --------------------------------- */
     public function create(){
-        return view('admin.pages.vehicles.create');
+        $vehicleTypes = Vehicle::select('vehicle_type')->groupBy('vehicle_type')->get();
+        $models = Vehicle::select('model')->groupBy('model')->get();
+        $brands = Vehicle::select('brand')->groupBy('brand')->get();
+        return view('admin.pages.vehicles.create', compact(
+            'vehicleTypes',
+            'models',
+            'brands',
+        ));
     }
 
+    /* ---------------------------------- store --------------------------------- */
     public function store(Request $request){
         try {
             DB::beginTransaction();
@@ -42,35 +53,32 @@ class VehicleController extends Controller
                 'model' => 'required',
                 'brand' => 'required',
                 'number_plate' => 'required',
-                'attachment' => 'required',
             ]);
 
-            if ($request->has('attachment')) {
-                $array = [
+            /* ------------------------------- file upload ------------------------------ */
+            $fileUpload = null;
+
+            if ($request->hasFile('attachment')) {
+                $fileUpload = FileUpload::create([
                     'name' => 'vehicle',
                     'table_ref' => 'vehicles',
                     'pk_ref' => 'id',
-                ];
-            
-                $fileUpload = FileUpload::create($array);
-            
+                ]);
+        
                 foreach ($request->file('attachment') as $attachment) {
-                    $originalFileName = $attachment->getClientOriginalName();
-                    
-                    $fileNameWithoutExtension = pathinfo($originalFileName, PATHINFO_FILENAME);
-                    
-                    $fileName = date('YmdHis') . '-' . $originalFileName;
+                    $fileNameWithoutExtension = pathinfo($attachment->getClientOriginalName(), PATHINFO_FILENAME);
+                    $fileExtension = $attachment->getClientOriginalExtension();
+                    $fileHash = hash('sha256', $fileNameWithoutExtension);
+                    $fileName = date('YmdHis') . '-' . $fileHash . '.' . $fileExtension;
                     $publicPath = public_path('attachments/vehicles/');
                     $filePath = url('/attachments/vehicles/');
-                    
-                    $fileHash = hash('sha256', $fileNameWithoutExtension);
-                    $fileExtension = $attachment->getClientOriginalExtension();
-                    $attachment->move($publicPath, $fileHash . '.' . $fileExtension);
+                    $attachment->move($publicPath, $fileName);
+        
                     Attachment::create([
                         'file_upload_id' => $fileUpload->id,
                         'file_name' => $fileName,
                         'file_path' => $filePath,
-                        'file_hash' => $fileHash . '.' . $fileExtension,
+                        'file_hash' => $fileName,
                     ]);
                 }
             }
@@ -82,7 +90,7 @@ class VehicleController extends Controller
                 'model' => $request['model'],
                 'brand' => $request['brand'],
                 'number_plate' => $request['number_plate'],
-                'file_upload_id' => $fileUpload->id,
+                'file_upload_id' => optional($fileUpload)->id,
             ];
     
             Vehicle::create($array2);
@@ -96,6 +104,7 @@ class VehicleController extends Controller
         }
     }
 
+    /* ---------------------------------- show ---------------------------------- */
     public function show($id){
         $vehicle = Vehicle::with(['fileUpload', 'fileUpload.attachments' => function ($query) {
             $query->where('status', 1);
@@ -105,19 +114,29 @@ class VehicleController extends Controller
         ));
     }
 
+    /* ---------------------------------- edit ---------------------------------- */
     public function edit($id){
+        $vehicleTypes = Vehicle::select('vehicle_type')->groupBy('vehicle_type')->get();
+        $models = Vehicle::select('model')->groupBy('model')->get();
+        $brands = Vehicle::select('brand')->groupBy('brand')->get();
         $vehicle = Vehicle::with(['fileUpload', 'fileUpload.attachments' => function ($query) {
             $query->where('status', 1);
         }])->find($id);
         return view('admin.pages.vehicles.edit', compact(
+            'vehicleTypes',
+            'models',
+            'brands',
             'vehicle',
         ));
     }
 
+    /* --------------------------------- update --------------------------------- */
     public function update(Request $request, $id){
         try {
             DB::beginTransaction();
-            $vehicle = Vehicle::with('fileUpload', 'fileUpload.attachments')->find($id);
+            $vehicle = Vehicle::with(['fileUpload', 'fileUpload.attachments' => function ($query) {
+                $query->where('status', 1);
+            }])->find($id);
 
             $request->validate([
                 'name' => 'required',
@@ -137,7 +156,10 @@ class VehicleController extends Controller
                 'number_plate' => $request['number_plate'],
             ];
 
+            /* ------------------------------- file upload ------------------------------ */
             if ($vehicle->file_upload_id == null) {
+
+                /* ---------------------------------- null ---------------------------------- */
                 $fileUpload = null;
 
                 if ($request->hasFile('attachment')) {
@@ -158,7 +180,7 @@ class VehicleController extends Controller
             
                         Attachment::create([
                             'file_upload_id' => $fileUpload->id,
-                            'file_name' => $fileName,
+                            'file_name' => $fileNameWithoutExtension . '.' . $fileExtension,
                             'file_path' => $filePath,
                             'file_hash' => $fileName,
                         ]);
@@ -169,7 +191,19 @@ class VehicleController extends Controller
                     'file_upload_id' => optional($fileUpload)->id,
                 ];
 
+                $vehicle->update($array);
+
             } else {
+                /* -------------------------------- not null -------------------------------- */
+                $existFile = $vehicle->fileUpload->attachments->pluck('file_name')->toArray();
+                $tmpNewFile = collect($request->file('attachment'));
+                $newFile = $tmpNewFile->map(function ($el) {
+                    return $el->getClientOriginalName();
+                })->toArray();
+                
+                dd($existFile, $newFile);
+                $hapusFile = array_diff($existFile,$newFile);
+                $tambahFile = array_diff($newFile,$existFile);
                 if ($request->has('preloaded')) {
                     $preloadedArray = $request->input('preloaded');
                 
@@ -184,6 +218,8 @@ class VehicleController extends Controller
                 }
     
                 if($request->has('attachment')){
+
+                    /* ---------- compare preload attachment dengan request attachment ---------- */
                     foreach ($request->file('attachment') as $attachment) {
                         $originalFileName = $attachment->getClientOriginalName();
                         
@@ -198,15 +234,16 @@ class VehicleController extends Controller
                         $attachment->move($publicPath, $fileHash . '.' . $fileExtension);
                         Attachment::create([
                             'file_upload_id' => $vehicle->fileUpload->id,
-                            'file_name' => $fileName,
+                            'file_name' => $fileNameWithoutExtension . '.' . $fileExtension,
                             'file_path' => $filePath,
                             'file_hash' => $fileHash . '.' . $fileExtension,
                         ]);
                     }
                 }
+
+                $vehicle->update($array);
             }
 
-            $vehicle->update($array);
 
             DB::commit();
 
@@ -217,6 +254,7 @@ class VehicleController extends Controller
         }
     }
 
+    /* --------------------------------- destroy -------------------------------- */
     public function destroy($id){
         try {
             $vehicle = Vehicle::find($id);

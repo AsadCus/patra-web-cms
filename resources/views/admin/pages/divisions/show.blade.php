@@ -2,7 +2,7 @@
 @section('title')
 @section('content')
 <div class="container-xxl flex-grow-1 container-p-y">
-  <h4 class="fw-bold py-3 mb-4"><span class="text-muted fw-light">Division /</span> Show</h4>
+  <h4 class="fw-bold py-3 mb-4"><span class="text-muted fw-light"><a href="{{ route('admin.division.index') }}">Division</a></span> / Show</h4>
   
   <div class="row justify-content-center">
     <div class="col-md-8">
@@ -20,15 +20,18 @@
               </tr>
               <tr>
                 <td class="align-top" style="width: 25%;">Created At:</td>
-                <td>{{ $division->created_at ?? '-' }}</td>
+                <td>{{ \Carbon\Carbon::parse($division->created_at)->format('d M Y H:m:s') ?? '-' }}</td>
               </tr>
               <tr>
                 <td class="align-top" style="width: 25%;">Updated At:</td>
-                <td>{{ $division->updated_at ?? '-' }}</td>
+                <td>{{ \Carbon\Carbon::parse($division->updated_at)->format('d M Y H:m:s') ?? '-' }}</td>
               </tr>
             </tbody>
           </table>
           <a href="{{ route('admin.division.index') }}" class="btn btn-secondary">Back</a>
+          @if(auth()->user()->hasPermission('division-edit'))
+            <a href="{{ route('admin.division.edit', $division->id) }}" class="btn btn-warning"><i class="fa-solid fa-pen"></i> Edit</a>
+          @endif
         </div>
       </div>
     </div>

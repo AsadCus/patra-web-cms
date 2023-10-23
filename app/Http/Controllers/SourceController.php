@@ -4,10 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Models\Source;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class SourceController extends Controller
 {
+    /* ------------------------------- permission ------------------------------- */
     public function __construct(){
         $this->middleware('auth')->only(['index', 'create', 'show', 'edit', 'delete']);
         $this->middleware('permission:source-index')->only('index');
@@ -17,6 +19,7 @@ class SourceController extends Controller
         $this->middleware('permission:source-delete')->only('delete');
     }
 
+    /* ---------------------------------- index --------------------------------- */
     public function index(){
         $sources = Source::where('status', 1)->latest()->paginate(10);
         return view('admin.pages.sources.index', compact(
@@ -24,15 +27,18 @@ class SourceController extends Controller
         ));
     }
 
+    /* --------------------------------- create --------------------------------- */
     public function create(){
         return view('admin.pages.sources.create');
     }
 
+    /* ---------------------------------- store --------------------------------- */
     public function store(Request $request){
         try {
+            DB::beginTransaction();
+
             $request->validate([
                 'name' => 'required',
-                'url' => 'required',
                 'icon_url' => 'required',
             ]);
     
@@ -42,15 +48,18 @@ class SourceController extends Controller
                 'icon_url' => $request['icon_url'],
             ];
     
-            $source = Source::create($array);
-
+            Source::create($array);
     
-            return redirect()->route('admin.source.index')->with('success', 'Data has been created successfully at ' . now());
+            DB::commit();
+
+            return redirect()->route('admin.source.index')->with('success', 'The data has been successfully created. This action was completed at ' . now());
         } catch (ValidationException $e) {
+            DB::rollBack();
             return back()->withErrors($e->validator)->withInput();
         }
     }
 
+    /* ---------------------------------- show ---------------------------------- */
     public function show($id){
         $source = Source::find($id);
         return view('admin.pages.sources.show', compact(
@@ -58,6 +67,7 @@ class SourceController extends Controller
         ));
     }
 
+    /* ---------------------------------- edit ---------------------------------- */
     public function edit($id){
         $source = Source::find($id);
         return view('admin.pages.sources.edit', compact(
@@ -65,13 +75,15 @@ class SourceController extends Controller
         ));
     }
 
+    /* --------------------------------- update --------------------------------- */
     public function update(Request $request, $id){
         try {
+            DB::beginTransaction();
+
             $source = Source::find($id);
 
             $request->validate([
                 'name' => 'required',
-                'url' => 'required',
                 'icon_url' => 'required',
             ]);
 
@@ -83,25 +95,31 @@ class SourceController extends Controller
 
             $source->update($array);
 
-            return redirect()->route('admin.source.index')->with('success', 'Data has been edited successfully at ' . now());
+            DB::commit();
+
+            return redirect()->route('admin.source.index')->with('success', 'The data has been successfully edited. This action was completed at ' . now());
         } catch (ValidationException $e) {
+            DB::rollBack();
             return back()->withErrors($e->validator)->withInput();
         }
     }
 
     public function destroy($id){
         try {
+            DB::beginTransaction();
+
             $source = Source::find($id);
     
             $source->update([
                 'status' => 0,
             ]);
+
+            DB::commit();
     
-            return redirect()->route('admin.source.index')->with('error', 'Data has been deleted successfully at ' . now());
+            return redirect()->route('admin.source.index')->with('error', 'The data has been successfully deleted. This action was completed at ' . now());
         } catch (ValidationException $e) {
+            DB::rollBack();
             return back()->withErrors($e->validator)->withInput();
-        } catch (\Exception $e) {
-            return back()->with($e->getMessage());
         }
     }
 }

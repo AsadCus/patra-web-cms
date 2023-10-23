@@ -45,7 +45,7 @@
               </td>
               <tr>
                 <td class="align-top" style="width: 25%;">Target Time:</td>
-                <td><span class="badge bg-danger">{{ \Carbon\Carbon::parse($category->range_time)->format('d M Y H:i:s') }}</span></td>
+                <td><span class="badge bg-danger">{!! $category->range_time ?? '-' !!} Day</span></td>
               </tr>
               <tr>
                 <td class="align-top" style="width: 25%;">Option:</td>
@@ -70,15 +70,18 @@
               </tr>
               <tr>
                 <td class="align-top" style="width: 25%;">Created At:</td>
-                <td>{{ $category->created_at ?? '-' }}</td>
+                <td>{{ \Carbon\Carbon::parse($category->created_at)->format('d M Y H:m:s') ?? '-' }}</td>
               </tr>
               <tr>
                 <td class="align-top" style="width: 25%;">Updated At:</td>
-                <td>{{ $category->updated_at ?? '-' }}</td>
+                <td>{{ \Carbon\Carbon::parse($category->updated_at)->format('d M Y H:m:s') ?? '-' }}</td>
               </tr>
             </tbody>
           </table>
           <a href="{{ route('admin.category.index') }}" class="btn btn-secondary">Back</a>
+          @if(auth()->user()->hasPermission('category-edit'))
+            <a href="{{ route('admin.category.edit', $category->id) }}" class="btn btn-warning"><i class="fa-solid fa-pen"></i> Edit</a>
+          @endif
         </div>
       </div>
     </div>

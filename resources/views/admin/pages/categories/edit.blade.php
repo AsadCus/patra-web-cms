@@ -44,12 +44,12 @@
             </div>
             <div class="mb-3">
               <label class="form-label" for="">Name <span class="text-danger">*</span></label>
-              <input type="text" class="form-control" name="name" value="{{ $category->name }}">
+              <input type="text" class="form-control" name="name" value="{{ $category->name }}" placeholder="Name">
               @error('name')<div class="form-text text-danger">{{ $message }}</div>@enderror
             </div>
             <div class="mb-3">
               <label class="form-label" for="">Icon Url <span class="text-danger">*</span></label>
-              <input type="text" class="form-control" name="icon_url" value="{{ $category->icon_url }}">
+              <input type="text" class="form-control" name="icon_url" value="{{ $category->icon_url }}" placeholder="Icon URL">
               @error('icon_url')<div class="form-text text-danger">{{ $message }}</div>@enderror
             </div>
             <div class="mb-3">
@@ -64,7 +64,7 @@
             </div>
             <div class="mb-3">
               <label class="form-label" for="">Target Time <span class="text-danger">*</span></label>
-              <input type="datetime-local" class="form-control" name="range_time" value="{{ $category->range_time }}">
+              <input type="number" class="form-control" name="range_time" value="{{ $category->range_time }}" placeholder="Target Time">
               @error('range_time')<div class="form-text text-danger">{{ $message }}</div>@enderror
             </div>
             <div class="mb-3">
@@ -118,6 +118,7 @@
 
       if (selectedOption === 'subcategory') {
         $('#subcategoryDiv').show();
+        $('#subcategoryDiv select').select2();
       }
     });
   });

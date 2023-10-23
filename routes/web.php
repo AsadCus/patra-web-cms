@@ -1,20 +1,23 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\CallController;
+use App\Http\Controllers\OmniController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\CallerController;
 use App\Http\Controllers\DriverController;
+use App\Http\Controllers\SourceController;
 use App\Http\Controllers\TicketController;
+use App\Http\Controllers\ManagerController;
 use App\Http\Controllers\VehicleController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DivisionController;
+use App\Http\Controllers\LocationController;
 use App\Http\Controllers\OperatorController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProcessOwnerController;
 use App\Http\Controllers\AuthenticationController;
-use App\Http\Controllers\LocationController;
-use App\Http\Controllers\ManagerController;
-use App\Http\Controllers\SourceController;
 
 /*
 |--------------------------------------------------------------------------
@@ -26,6 +29,8 @@ use App\Http\Controllers\SourceController;
 | be assigned to the "web" middleware group. Make something great!
 |
 */
+
+Route::get('/', function () { return redirect()->route('admin.login'); });
 
 Route::prefix('admin')->name('admin.')->group(function(){
     Route::middleware(['web', 'disableBackButton'])->group(function(){
@@ -44,6 +49,7 @@ Route::prefix('admin')->name('admin.')->group(function(){
         Route::resource('/driver', DriverController::class);
         Route::resource('/category', CategoryController::class);
         Route::resource('/source', SourceController::class);
+        Route::post('/ticket/save-draft', [TicketController::class, 'saveDraft'])->name('ticket.save-draft');
         Route::get('/ticket/open', [TicketController::class, 'open'])->name('ticket.open');
         Route::get('/ticket/forwarding', [TicketController::class, 'forwarding'])->name('ticket.forwarding');
         Route::post('/ticket/post-forwarding/{id}', [TicketController::class, 'postForwarding'])->name('ticket.post-forwarding');
@@ -58,7 +64,10 @@ Route::prefix('admin')->name('admin.')->group(function(){
         Route::get('/get-user-by-email', [TicketController::class, 'getUserByEmail']);
         Route::get('/get-user-emails', [TicketController::class, 'getUserEmails']);
         Route::get('/get-user-by-driver-code', [TicketController::class, 'getUserByDriverCode']);
+        Route::resource('/ticket/call', CallController::class);
+        Route::resource('/ticket/omni', OmniController::class);
         Route::resource('/ticket', TicketController::class);
+        Route::resource('/caller', CallerController::class);
         Route::resource('/admin', AdminController::class);
         Route::resource('/operator', OperatorController::class);
         Route::resource('/division', DivisionController::class);

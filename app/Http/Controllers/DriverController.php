@@ -41,36 +41,33 @@ class DriverController extends Controller
                 'password' => 'required',
             ]);
 
-            if ($request->has('attachment')) {
-                $array = [
+            $fileUpload = null;
+
+            if ($request->hasFile('attachment')) {
+                $fileUpload = FileUpload::create([
                     'name' => 'driver',
                     'table_ref' => 'drivers',
                     'pk_ref' => 'id',
-                ];
-            
-                $fileUpload = FileUpload::create($array);
-            
+                ]);
+        
                 foreach ($request->file('attachment') as $attachment) {
-                    $originalFileName = $attachment->getClientOriginalName();
-                    
-                    $fileNameWithoutExtension = pathinfo($originalFileName, PATHINFO_FILENAME);
-                    
-                    $fileName = date('YmdHis') . '-' . $originalFileName;
+                    $fileNameWithoutExtension = pathinfo($attachment->getClientOriginalName(), PATHINFO_FILENAME);
+                    $fileExtension = $attachment->getClientOriginalExtension();
+                    $fileHash = hash('sha256', $fileNameWithoutExtension);
+                    $fileName = date('YmdHis') . '-' . $fileHash . '.' . $fileExtension;
                     $publicPath = public_path('attachments/drivers/');
                     $filePath = url('/attachments/drivers/');
-                    
-                    $fileHash = hash('sha256', $fileNameWithoutExtension);
-                    $fileExtension = $attachment->getClientOriginalExtension();
-                    $attachment->move($publicPath, $fileHash . '.' . $fileExtension);
+                    $attachment->move($publicPath, $fileName);
+        
                     Attachment::create([
                         'file_upload_id' => $fileUpload->id,
                         'file_name' => $fileName,
                         'file_path' => $filePath,
-                        'file_hash' => $fileHash . '.' . $fileExtension,
+                        'file_hash' => $fileName,
                     ]);
                 }
             }
-    
+
             $array2 = [
                 'name' => $request['name'],
                 'email' => $request['email'],
@@ -85,7 +82,7 @@ class DriverController extends Controller
             $array3 = [
                 'user_id' => $user->id,
                 'driver_code' => 'DRIVER' . (Driver::count() + 1),
-                'file_upload_id' => $fileUpload->id,
+                'file_upload_id' => optional($fileUpload)->id,
             ];
     
             Driver::create($array3);
