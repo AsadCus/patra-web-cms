@@ -7,6 +7,7 @@
   @include('admin.templates.plugins.map')
   @include('admin.templates.plugins.quill')
   @include('admin.templates.plugins.select2')
+  @include('admin.templates.plugins.datatable')
 @endpush
 @section('content')
 <div class="container-xxl flex-grow-1 container-p-y">
@@ -25,6 +26,84 @@
   <form id="draftTicket" action="{{ route('admin.ticket.store') }}" method="POST" enctype="multipart/form-data">
     @csrf
     <div class="row">
+      {{-- /* --------------------------------- pemohon -------------------------------- */ --}}
+      <div class="col-md-5">
+        <div class="card mb-3">
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">Pemohon</h5>
+
+            <div>
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" value="" id="showDriverCode">
+                <label class="form-check-label">
+                  Driver Code
+                </label>
+              </div>
+            </div>
+          </div>
+          <div class="card-body">
+
+            {{-- /* --------------------------------- channel -------------------------------- */
+            <div class="mb-3">
+              <label class="form-label" for="">Source (Channel) <span class="text-danger">*</span></label>
+              <select class="form-select select3" name="source_id" id="source_id">
+                <option disabled selected value="">Open this select menu</option>
+                @foreach ($sources as $source)
+                  <option value="{{ $source->id }}">{{ $source->name }}</option>
+                @endforeach
+              </select>
+              @error('source_id')<div class="form-text text-danger">{{ $message }}</div>@enderror
+            </div> --}}
+
+            {{-- /* ------------------------- div pemohon driver code ------------------------ */ --}}
+            <div class="mb-3" id="driverCode">
+              <label class="form-label" for="">Driver Code (Optional)</label>
+              <select class="form-select select3" name="driver_id" style="width: 100%;">
+                <option disabled selected value="">Open this select menu</option>
+                @foreach($drivers as $driver)
+                  <option value="{{ $driver->driver_code }}">{{ $driver->driver_code }}</option>
+                @endforeach
+              </select>
+              @error('driver_id')<div class="form-text text-danger">{{ $message }}</div>@enderror
+            </div>
+
+            {{-- /* ---------------------------------- email --------------------------------- */ --}}
+            <div class="mb-3">
+              <label class="form-label" for="">Email (Optional)</label>
+              <input type="email" class="form-control" name="email" id="email" placeholder="Email">
+              @error('email')<div class="form-text text-danger">{{ $message }}</div>@enderror
+            </div>
+
+            {{-- /* ---------------------------------- name ---------------------------------- */ --}}
+            <div class="mb-3">
+              <label class="form-label" for="">Name (Optional)</label>
+              <input type="text" class="form-control" name="name" id="name" placeholder="Name">
+              @error('name')<div class="form-text text-danger">{{ $message }}</div>@enderror
+            </div>
+            {{-- /* ------------------------------ phone number ------------------------------ */ --}}
+            <div class="mb-3">
+              <label class="form-label" for="">Phone Number (Optional)</label>
+              <input type="number" class="form-control" name="phone_number" id="phoneNumber" placeholder="Phone Number">
+              @error('phone_number')<div class="form-text text-danger">{{ $message }}</div>@enderror
+            </div>
+
+            {{-- /* --------------------------------- gender --------------------------------- */ --}}
+            <div class="mb-3">
+              <label class="form-label" for="">Gender (Optional)</label>
+              <select class="form-select select2" name="gender" id="gender">
+                <option disabled selected value="">Open this select menu</option>
+                <option value="men">Men</option>
+                <option value="women">Women</option>
+              </select>
+              @error('gender')<div class="form-text text-danger">{{ $message }}</div>@enderror
+            </div>
+
+            <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#followUp">Follow Up</button>
+          </div>
+        </div>
+      </div>
+
+      {{-- ticket --}}
       <div class="col-md-7">
         <div class="card">
           <div class="card-header d-flex justify-content-between align-items-center">
@@ -79,8 +158,11 @@
 
             {{-- /* ------------------------------- range time ------------------------------- */ --}}
             <div class="mb-3">
-              <label class="form-label" for="">Range Time <span class="text-danger">*</span> (deadline : <span id="placeDeadline"></span>)</label>
-              <input type="number" class="form-control" name="range_time" id="rangetime" placeholder="rangetime" required>
+              <label class="form-label" for="">Range Time (deadline : <span id="placeDeadline"></span>) <span class="text-danger">*</span></label>
+              <div class="input-group">
+                <input type="number" class="form-control" placeholder="Range Time" name="range_time" id="rangetime">
+                <span class="input-group-text">Hours</span>
+              </div>
               @error('range_time')<div class="form-text text-danger">{{ $message }}</div>@enderror
             </div>
 
@@ -103,7 +185,6 @@
               <input type="hidden" class="form-control" name="location" id="location">
               <input type="hidden" class="form-control" name="lat" id="lat">
               <input type="hidden" class="form-control" name="long" id="long">
-              <input type="hidden" class="form-control" name="province" id="province2">
               <div class="row g-3">
                 <div class="mb-3 col-md-6">
                   <label class="form-label" for="">Provinsi <span class="text-danger">*</span></label>
@@ -158,134 +239,130 @@
           </div>
         </div>
       </div>
-
-      {{-- /* --------------------------------- pemohon -------------------------------- */ --}}
-      <div class="col-md-5">
-        <div class="card mb-3">
-          <div class="card-header d-flex justify-content-between align-items-center">
-            <h5 class="mb-0">Pemohon</h5>
-
-            {{-- /* ------------------------------ redio button select email or driver code ------------------------------ */ --}}
-            <div>
-              <div class="form-check form-check-inline">
-                <input class="form-check-input" type="radio" name="pemohonSelectEmailOrDriverCode" value="email" id="pemohonSelectEmailOrDriverCode" checked>
-                <label class="form-check-label">Email</label>
-              </div>
-              <div class="form-check form-check-inline">
-                <input class="form-check-input" type="radio" name="pemohonSelectEmailOrDriverCode" value="driverCode" id="pemohonSelectEmailOrDriverCode">
-                <label class="form-check-label">Driver Code</label>
-              </div>
-            </div>
-          </div>
-          <div class="card-body">
-
-            {{-- /* --------------------------------- channel -------------------------------- */ --}}
-            <div class="mb-3">
-              <label class="form-label" for="">Source (Channel) <span class="text-danger">*</span></label>
-              <select class="form-select select2" name="source_id" id="source_id">
-                <option disabled selected value="">Open this select menu</option>
-                @foreach ($sources as $source)
-                  <option value="{{ $source->id }}">{{ $source->name }}</option>
-                @endforeach
-              </select>
-              @error('source_id')<div class="form-text text-danger">{{ $message }}</div>@enderror
-            </div>
-
-            {{-- /* ---------------------------- div pemohon email --------------------------- */ --}}
-            <div id="pemohonEmail">
-
-              {{-- /* ---------------------------------- email --------------------------------- */ --}}
-              <div class="mb-3">
-                <label class="form-label" for="">Email <span class="text-danger">*</span></label>
-                <input type="email" class="form-control" name="email" id="email" placeholder="Email">
-                @error('email')<div class="form-text text-danger">{{ $message }}</div>@enderror
-              </div>
-
-              {{-- /* ---------------------------------- name ---------------------------------- */ --}}
-              <div class="mb-3">
-                <label class="form-label" for="">Name (Optional)</label>
-                <input type="text" class="form-control" name="name" id="name" placeholder="Name">
-                @error('name')<div class="form-text text-danger">{{ $message }}</div>@enderror
-              </div>
-              <div class="row g-3">
-
-                {{-- /* ------------------------------ phone number ------------------------------ */ --}}
-                <div class="mb-3 col-md-6">
-                  <label class="form-label" for="">Phone Number (Optional)</label>
-                  <input type="number" class="form-control" name="phone_number" id="phoneNumber" placeholder="Phone Number">
-                  @error('phone_number')<div class="form-text text-danger">{{ $message }}</div>@enderror
-                </div>
-
-                {{-- /* --------------------------------- gender --------------------------------- */ --}}
-                <div class="mb-3 col-md-6">
-                  <label class="form-label" for="">Gender (Optional)</label>
-                  <select class="form-select" name="gender" id="gender">
-                    <option disabled selected value="">Open this select menu</option>
-                    <option value="men">Men</option>
-                    <option value="women">Women</option>
-                  </select>
-                  @error('gender')<div class="form-text text-danger">{{ $message }}</div>@enderror
-                </div>
-              </div>
-            </div>
-
-            {{-- /* ------------------------- div pemohon driver code ------------------------ */ --}}
-            <div id="pemohonDriverCode">
-
-              {{-- /* ------------------------------- driver code ------------------------------ */ --}}
-              <div class="mb-3">
-                <label class="form-label" for="">Driver Code <span class="text-danger">*</span></label>
-                <select class="form-select" name="driver_id" id="driver_code2">
-                  <option disabled selected value="">Open this select menu</option>
-                  @foreach($drivers as $driver)
-                    <option value="{{ $driver->id }}">{{ $driver->driver_code }}</option>
-                  @endforeach
-                </select>
-                @error('driver_id')<div class="form-text text-danger">{{ $message }}</div>@enderror
-              </div>
-
-              {{-- /* ---------------------------------- email --------------------------------- */ --}}
-              <div class="mb-3">
-                <label class="form-label" for="">Email (Optional)</label>
-                <input type="email" class="form-control" data-name="email" id="email2" placeholder="Email">
-                @error('email')<div class="form-text text-danger">{{ $message }}</div>@enderror
-              </div>
-
-              {{-- /* ---------------------------------- name ---------------------------------- */ --}}
-              <div class="mb-3">
-                <label class="form-label" for="">Name (Optional)</label>
-                <input type="text" class="form-control" data-name="name" id="name2" placeholder="Name">
-                @error('name')<div class="form-text text-danger">{{ $message }}</div>@enderror
-              </div>
-
-              <div class="row g-3">
-                {{-- /* ------------------------------ phone number ------------------------------ */ --}}
-                <div class="mb-3 col-md-6">
-                  <label class="form-label" for="">Phone Number (Optional)</label>
-                  <input type="number" class="form-control" data-name="phone_number" id="phoneNumber2" placeholder="Phone Number">
-                  @error('phone_number')<div class="form-text text-danger">{{ $message }}</div>@enderror
-                </div>
-
-                {{-- /* --------------------------------- gender --------------------------------- */ --}}
-                <div class="mb-3 col-md-6">
-                  <label class="form-label" for="">Gender (Optional)</label>
-                  <select class="form-select" data-name="gender" id="gender2">
-                    <option disabled selected value="">Open this select menu</option>
-                    <option value="men">Men</option>
-                    <option value="women">Women</option>
-                  </select>
-                  @error('gender')<div class="form-text text-danger">{{ $message }}</div>@enderror
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
     </div>
   </form>
 </div>
+
+{{-- /* ---------------------------- modal detail log ---------------------------- */ --}}
+<div class="modal fade" id="followUp" tabindex="-1" style="padding-left: 0px;" aria-modal="true" role="dialog">
+  <div class="modal-dialog modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="exampleModalLabel1">Follow Up</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <table class="table row-border hover compact datatable" style="width: 100%;">
+          <thead>
+            <tr>
+              <th>No.</th>
+              <th>Status</th>
+              <th>Priority</th>
+              <th>Channel</th>
+              <th>Category</th>
+              <th>Ticket Code</th>
+              <th>Subject</th>
+              <th>Target time</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @foreach($tickets as $ticket)
+              @php
+                $latestHistory = $ticket->ticketHistories->where('status', 1)->last();
+                $activityId = $latestHistory ? $latestHistory->activity_id : null;
+              @endphp
+              <tr class="
+                @if (in_array(auth()->user()->role_id, [1, 2, 3]))
+                  @if ($ticket->ticketHistories->last() && 
+                    $ticket->ticketHistories->last()->status == 1 && 
+                    is_null($ticket->ticketHistories->last()->read_by)) table-active
+                  @endif
+                @elseif (auth()->user()->division_id == $ticket->ticketHistories->last()->division_id &&
+                  is_null($ticket->ticketHistories->last()->read_by) &&
+                  $ticket->ticketHistories->last()->status == 1 && 
+                  $ticket->ticketHistories->last()->activity_id == 2) table-active
+                @endif
+              ">
+                <td class="text-truncate" style="max-width: 200px;">{{ $loop->iteration }}</td>
+                <td>
+                  @if($activityId === 1)
+                    <span class="badge bg-primary">Open</span>
+                  @elseif($activityId === 2)
+                  <div class="text-center">
+                    <span class="badge bg-info">
+                      <span>Forwarding</span>
+                      <br>
+                      <small>
+                        @if ($ticket->ticketHistories->last()->user_id !== null)
+                          to {{ $ticket->ticketHistories->last()->user->name }}
+                        @elseif ($ticket->ticketHistories->last()->division_id !== null)
+                          to {{ $ticket->ticketHistories->last()->division->name }}
+                        @endif
+                      </small>
+                    </span>
+                  </div>
+                  @elseif($activityId === 3)
+                    <span class="badge bg-warning">Process</span>
+                  @elseif($activityId === 4)
+                    <span class="badge bg-success">Done</span>
+                  @elseif($activityId === 5)
+                    <span class="badge bg-secondary">Closed</span>
+                  @elseif($activityId === 6)
+                    <span class="badge bg-danger">Re-Open</span>
+                  @endif
+                </td>
+                <td>
+                  @if($ticket->category->priority_id == 1)
+                    <span class="badge bg-success">Low</span>
+                  @elseif($ticket->category->priority_id == 2)
+                    <span class="badge bg-warning">Medium</span>
+                  @elseif($ticket->category->priority_id == 3)
+                    <span class="badge bg-danger">High</span>
+                  @endif
+                </td>
+                <td class="text-truncate" style="max-width: 200px;">{{ $ticket->detailTicket->source->name ?? '-' }}</td>
+                <td class="text-truncate" style="max-width: 200px;">{{ $ticket->Category->name ?? '-' }}</td>
+                <td class="text-truncate" style="max-width: 200px;">{{ $ticket->ticket_code ?? '-' }}</td>
+                <td class="text-truncate" style="max-width: 200px;">{{ $ticket->detailTicket->subject ?? '-' }}</td>
+                <td class="text-truncate" style="max-width: 200px;">
+                  <span class="badge bg-danger">{{ \Carbon\Carbon::parse($ticket->range_time)->diffForHumans() }}</span>
+                </td>
+                <td>
+                  @if ($activityId === 1)
+                    @if(auth()->user()->hasPermission('ticket-edit'))
+                    <a href="{{ route('admin.ticket.edit', $ticket->id) }}" class="btn btn-sm btn-icon btn-warning"><i class="fa-solid fa-pen"></i></a>
+                    @endif
+                  @endif
+                </td>
+              </tr>
+            @endforeach
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
 @endsection
 @push('scripts')
+  {{-- driver code --}}
+  <script>
+    $(document).ready(function() {
+      $('#driverCode').hide();
+      $('#driverCode select').html('');
+    
+      $('#showDriverCode').change(function() {
+        if ($(this).is(':checked')) {
+          $('#driverCode').show();
+          $('#driverCode select').html('<option disabled selected value="">Open this select menu</option>');
+        } else {
+          $('#driverCode').hide();
+          $('#driverCode select').html('');
+        }
+      });
+    });
+  </script>
+
   {{-- /* ---------------------------------- draft --------------------------------- */ --}}
   <script>
     $(document).ready(function () {
@@ -358,16 +435,17 @@
 
   {{-- /* ---------------------- div show if selected category --------------------- */ --}}
   <script>
-    function addDate(d){
-      let res = moment().add(d, 'days').format('D-M-YYYY');
-      console.log(res + ' ' + d)
-      return res
+    function addDate(h) {
+      let res = moment().add(h, 'hours').format('D-M-YYYY H:mm:ss');
+      console.log(res + ' ' + h);
+      return res;
     }
+
     $('#rangetime').on('change', function() {
-      let deadline = addDate(parseInt($(this).val()))
-      $("#placeDeadline").html(deadline)
-      $("#rangetime2").html(deadline)
-    })
+      let deadline = addDate(parseInt($(this).val()));
+      $("#placeDeadline").html(deadline);
+      $("#rangetime2").html(deadline);
+    });
     $('.category').on('change', function() {
       var selectedOption = $(this).find('option:selected');
       let deadline = addDate(parseInt(selectedOption.attr('data-sla')))
@@ -542,8 +620,6 @@
         latInput.value = mapsMouseEvent.latLng.lat();
         const longInput = document.querySelector('input[name="long"]');
         longInput.value = mapsMouseEvent.latLng.lng();
-        const provinceInput = document.querySelector('input[name="province"]');
-        provinceInput.value = provinceName;
       });
     }
     
@@ -581,10 +657,10 @@
 
       $.get('/admin/get-user-by-driver-code', { id: selectedDriverCode }, function (data) {
           if (data) {
-              $('#name2').val(data.name);
-              $('#email2').val(data.email);
-              $('#phoneNumber2').val(data.phone_number);
-              $('#gender2').val(data.gender);
+            $('#name').val(data.name);
+            $('#email').val(data.email);
+            $('#phoneNumber').val(data.phone_number);
+            $('#gender').val(data.gender);
           }
       });
   });

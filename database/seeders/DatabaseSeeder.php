@@ -142,6 +142,9 @@ class DatabaseSeeder extends Seeder
             /* ------------------------------- ticket omni ------------------------------ */
             'omni-index',
             'omni-create',
+
+            // caller
+            'caller-index'
             
         ];
 

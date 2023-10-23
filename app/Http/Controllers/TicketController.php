@@ -489,13 +489,21 @@ class TicketController extends Controller
         ));
     }
 
-    public function create(){
+    public function create(){$user = auth()->user();
+        $tickets = Ticket::whereHas('ticketHistories', function ($query) use ($user) {
+            if ($user->division_id !== null) {
+                $query->where('division_id', $user->division_id);
+            }
+            $query->where('status', 1);
+        })->latest()->get();
+        
         $categories = Category::where('status', 1)->get();
         $vehicles = Vehicle::where('status', 1)->get();
         $drivers = Driver::where('status', 1)->get();
         $sources = Source::where('status', 1)->get();
         $provinces = Province::all();
         return view('admin.pages.tickets.create', compact(
+            'tickets',
             'categories',
             'vehicles',
             'drivers',
@@ -509,54 +517,30 @@ class TicketController extends Controller
             DB::beginTransaction();
 
             $request->validate([
-                'source_id' => 'required',
                 'category_id' => 'required',
                 'subject' => 'required',
                 'content' => 'required',
-                'name' => 'required',
             ]);
 
-            if ($request['pemohonSelectEmailOrDriverCode'] == 'driverCode') {
-                $existingDriver = Driver::where('id', $request['driver_id'])->first();
-    
-                $pemohonData = [
-                    'name' => $request['name'],
-                    'email' => $request['email'],
-                    'phone_number' => $request['phone_number'],
-                    'gender' => $request['gender'],
-                ];
-                
-                if ($existingDriver) {
-                    $pemohonData['user_id'] = $existingDriver->id;
-                }
-                
-                $pemohon = Pemohon::create($pemohonData);
-            } else {
-                $existingUser = User::where('email', $request['email'])->first();
-    
-                $pemohonData = [
-                    'name' => $request['name'],
-                    'email' => $request['email'],
-                    'phone_number' => $request['phone_number'],
-                    'gender' => $request['gender'],
-                ];
-                
-                if ($existingUser) {
-                    $pemohonData['user_id'] = $existingUser->id;
-                }
-                
-                $pemohon = Pemohon::create($pemohonData);
-            }
+            $pemohonData = [
+                'driver_id' => $request['driver_id'],
+                'name' => $request['name'],
+                'email' => $request['email'],
+                'phone_number' => $request['phone_number'],
+                'gender' => $request['gender'],
+            ];
+            
+            $pemohon = Pemohon::create($pemohonData);
 
             $category = Category::find($request['category_id']);
 
-            $deadline = Carbon::now()->addDay($request['range_time'])->format('Y-m-d');
+            $deadline = Carbon::now()->addHours($request['range_time'])->format('Y-m-d H:i:s');
 
             $array = [
-                'ticket_code' => $category->acronym . date('ymd') . (Ticket::count() + 1),
+                'ticket_code' => $category->acronym . date('dmy') . (Ticket::count() + 1),
                 'category_id' => $request['category_id'],
-                'range_time' => $deadline,
                 'pemohon_id' => $pemohon->id,
+                'range_time' => $deadline,
                 'start_time' => now(),
             ];
 
@@ -582,7 +566,7 @@ class TicketController extends Controller
         
                     Attachment::create([
                         'file_upload_id' => $fileUpload->id,
-                        'file_name' => $fileName,
+                        'file_name' => $fileNameWithoutExtension . '.' . $fileExtension,
                         'file_path' => $filePath,
                         'file_hash' => $fileName,
                     ]);
@@ -591,13 +575,13 @@ class TicketController extends Controller
 
             $array2 = [
                 'ticket_id' => $ticket->id,
-                'source_id' => $request['source_id'],
                 'subject' => $request['subject'],
                 'content' => $request['content'],
                 'location' => $request['location'],
                 'location_details' => $request['location_details'],
                 'lat' => $request['lat'],
                 'long' => $request['long'],
+                'province_id' => $request['province'],
                 'file_upload_id' => optional($fileUpload)->id,
                 'number_plate' => $request['number_plate'],
                 'driver_code' => $request['driver_code'],
@@ -616,10 +600,6 @@ class TicketController extends Controller
             ];
     
             TicketHistory::create($array3);
-
-            // if ($request->has('email')) {
-            //     Email::send($request['email']);
-            // }
 
             DB::commit();
     
