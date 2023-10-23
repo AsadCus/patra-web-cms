@@ -10,7 +10,7 @@
 @section('content')
 <div class="container-xxl flex-grow-1 container-p-y">
   <h4 class="fw-bold py-3 mb-4"><span class="text-muted fw-light">Ticket /</span> Show 
-    <a href="{{ route('admin.ticket.index') }}" class="btn btn-secondary float-end"><i class="fa fa-arrow-left"></i>&nbsp; Hang Up</a>
+    <a href="{{ route('admin.ticket.index') }}" class="btn btn-secondary float-end"><i class="fa fa-arrow-left"></i>&nbsp; Back</a>
   </h4>
   
   @if(Session::get('success'))
@@ -25,43 +25,40 @@
     </div>
   @endif
 
-  <div class="mb-4">
-    <a href="{{ route('admin.ticket.index') }}" class="btn btn-danger"><i class="fa fa-arrow-left"></i>&nbsp; Back</a>
-  </div>
   <div class="row">
     <div class="col-md-8">
       <div class="card mb-4">
         <div class="card-header d-flex justify-content-between align-items-center">
-          <h5 class="mb-0">Pemohon</h5>
+          <h5 class="mb-0">Caller</h5>
         </div>
         <div class="card-body">
           <table style="width: 100%;">
             <tbody>
-              @if($ticket->pemohon->driver_id)
               <tr>
                 <td class="align-top" style="width: 25%;">Driver Code:</td>
-                <td>{{ $ticket->pemohon->driver->driver_code }}</td>
+                <td>{{ $ticket->pemohon->driver_id ?? '-' }}</td>
               </tr>
-              @endif
               <tr>
                 <td class="align-top" style="width: 25%;">Name:</td>
-                <td>{{ $ticket->pemohon->name }}</td>
+                <td>{{ $ticket->pemohon->name ?? '-' }}</td>
               </tr>
               <tr>
                 <td class="align-top" style="width: 25%;">Email:</td>
-                <td>{{ $ticket->pemohon->email }}</td>
+                <td>{{ $ticket->pemohon->email ?? '-' }}</td>
               </tr>
               <tr>
                 <td class="align-top" style="width: 25%;">Phone Number:</td>
-                <td>{{ $ticket->pemohon->phone_number }}</td>
+                <td>{{ $ticket->pemohon->phone_number ?? '-' }}</td>
               </tr>
               <tr>
                 <td class="align-top" style="width: 25%;">Gender:</td>
                 <td>
                   @if($ticket->pemohon->gender == 'men')
                     Men
-                  @else
+                  @elseif($ticket->pemohon->gender == 'women')
                     Women
+                  @else
+                    -
                   @endif
                 </td>
               </tr>
@@ -83,23 +80,23 @@
               </tr>
               <tr>
                 <td class="align-top" style="width: 25%;">Source (Channel):</td>
-                <td>{{ $ticket->detailTicket->source->name }}</td>
+                <td>{{ $ticket->detailTicket->source->name ?? '-' }}</td>
               </tr>
               <tr>
                 <td class="align-top" style="width: 25%;">Category:</td>
-                <td>{{ $ticket->category->name }}</td>
+                <td>{{ $ticket->category->name ?? '-' }}</td>
               </tr>
               <tr>
                 <td class="align-top" style="width: 25%;">Target Time:</td>
-                <td>{{ $ticket->range_time }}</td>
+                <td>{{ \Carbon\Carbon::parse($ticket->range_time)->format('d M Y H:m:s') ?? '-' }}</td>
               </tr>
               <tr>
                 <td class="align-top" style="width: 25%;">Subject:</td>
-                <td>{{ $ticket->detailTicket->subject }}</td>
+                <td>{{ $ticket->detailTicket->subject ?? '-' }}</td>
               </tr>
               <tr>
                 <td class="align-top" style="width: 25%;">Content:</td>
-                <td>{{ $ticket->detailTicket->content }}</td>
+                <td>{{ $ticket->detailTicket->content ?? '-' }}</td>
               </tr>
               @if($ticket->detailTicket->location)
                 <tr>
@@ -108,14 +105,20 @@
                     <div id="map2" style="height: 400px; width: 100%;"></div>
                   </td>
                 </tr>
+                <tr>
+                  <td class="align-top" style="width: 25%;">Location Details:</td>
+                  <td>{{ $ticket->detailTicket->location_details ?? '-' }}</td>
+                </tr>
               @endif
               @if($ticket->detailTicket->fileUpload)
                 <tr>
                   <td class="align-top" style="width: 25%;">Attachment:</td>
                   <td>
-                    @foreach($ticket->detailTicket->fileUpload->attachments as $attachment)
+                    @forelse($ticket->detailTicket->fileUpload->attachments as $attachment)
                       <a href="{{ $attachment->file_path . '/' . $attachment->file_hash }}" data-lightbox="attachment" data-title="{{ $attachment->file_name }}"><img src="{{ $attachment->file_path . '/' . $attachment->file_hash }}" width="100" height="100"></a>
-                    @endforeach
+                    @empty
+                      -
+                    @endforelse
                   </td>
                 </tr>
               @endif
@@ -133,11 +136,11 @@
               @endif
               <tr>
                 <td class="align-top" style="width: 25%;">Created At:</td>
-                <td>{{ $ticket->created_at }}</td>
+                <td>{{ \Carbon\Carbon::parse($ticket->created_at)->format('d M Y H:m:s') ?? '-' }}</td>
               </tr>
               <tr>
                 <td class="align-top" style="width: 25%;">Updated At:</td>
-                <td>{{ $ticket->updated_at }}</td>
+                <td>{{ \Carbon\Carbon::parse($ticket->updated_at)->format('d M Y H:m:s') ?? '-' }}</td>
               </tr>
             </tbody>
           </table>
