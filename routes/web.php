@@ -63,8 +63,9 @@ Route::prefix('admin')->name('admin.')->group(function(){
         Route::post('/ticket/post-message/{id}', [TicketController::class, 'postMessage'])->name('ticket.post-message');
         Route::get('/get-user-by-email', [TicketController::class, 'getUserByEmail']);
         Route::get('/get-user-emails', [TicketController::class, 'getUserEmails']);
-        Route::get('/get-user-by-driver-code', [TicketController::class, 'getUserByDriverCode']);
         Route::get('/get-user-by-phone-number', [TicketController::class, 'getUserByPhoneNumber']);
+        Route::get('/get-user-phone-numbers', [TicketController::class, 'getUserPhoneNumbers']);
+        Route::get('/get-user-by-driver-code', [TicketController::class, 'getUserByDriverCode']);
         Route::resource('/ticket/call', CallController::class);
         Route::resource('/ticket/omni', OmniController::class);
         Route::resource('/ticket', TicketController::class);

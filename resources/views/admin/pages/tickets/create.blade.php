@@ -70,13 +70,7 @@
             {{-- /* ------------------------------ phone number ------------------------------ */ --}}
             <div class="mb-3">
               <label class="form-label" for="">Phone Number <span class="text-danger">*</span></label>
-              <select class="form-select select3" name="phone_number" id="phoneNumber" style="width: 100%;">
-                <option disabled selected value="">Open this select menu</option>
-                @foreach($pemohons as $pemohon)
-                  <option value="{{ $pemohon->phone_number }}">{{ $pemohon->phone_number }}</option>
-                @endforeach
-              </select>
-              {{-- <input type="number" class="form-control" name="phone_number" id="phoneNumber" placeholder="Phone Number"> --}}
+              <input type="number" class="form-control" name="phone_number" id="phoneNumber" placeholder="Phone Number">
               @error('phone_number')<div class="form-text text-danger">{{ $message }}</div>@enderror
             </div>
 
@@ -370,7 +364,7 @@
     });
   </script>
 
-  {{-- /* ---------------------------------- draft --------------------------------- */ --}}
+  {{-- /* ---------------------------------- draft --------------------------------- */
   <script>
     $(document).ready(function () {
       var countdown = 7;
@@ -438,7 +432,7 @@
             saveDraft();
         });
     });
-  </script>
+  </script> --}}
 
   {{-- /* ---------------------- div show if selected category --------------------- */ --}}
   <script>
@@ -649,7 +643,31 @@
                   if (data) {
                       $('#name').val(data.name);
                       $('#phoneNumber').val(data.phone_number);
-                      $('#gender').val(data.gender);
+                      $('#gender').val(data.gender).trigger('change');
+                  }
+              });
+          }
+      });
+    });
+  </script>
+
+  {{-- /* ---------------------------- get user by phone number --------------------------- */ --}}
+  <script>
+    $(document).ready(function () {
+      $("#phoneNumber").autocomplete({
+          source: function (request, response) {
+              $.get('/admin/get-user-phone-numbers', { term: request.term }, function (data) {
+                  response(data);
+              });
+          },
+          minLength: 5,
+          select: function (event, ui) {
+              var selectedPhoneNumber = ui.item.value;
+              $.get('/admin/get-user-by-phone-number', { phoneNumber: selectedPhoneNumber }, function (data) {
+                  if (data) {
+                      $('#name').val(data.name);
+                      $('#email').val(data.email);
+                      $('#gender').val(data.gender).trigger('change');
                   }
               });
           }
@@ -670,22 +688,7 @@
             $('#gender').val(data.gender);
           }
       });
-    });
-  </script>
-
-  {{-- /* ---------------------------- get user by phone number --------------------------- */ --}}
-  <script>
-    $('#phoneNumber').on('change', function () {
-      var selectedPhoneNumber = $(this).val();
-
-      $.get('/admin/get-user-by-phone-number', { id: selectedPhoneNumber }, function (data) {
-          if (data) {
-            $('#name').val(data.name);
-            $('#email').val(data.email);
-            $('#gender').val(data.gender);
-          }
-      });
-    });
+  });
   </script>
 
   {{-- /* --------------------------------- pemohon -------------------------------- */ --}}

@@ -93,10 +93,10 @@ class TicketController extends Controller
     /* ---------------------------- get user by email --------------------------- */
     public function getUserEmails(Request $request){
         $term = $request['term'];
-        $userEmail = User::where('email', 'like', "%$term%")->groupBy('id', 'email')->orderBy('id', 'DESC')->pluck('email')->first();
+        $userEmail = User::where('email', 'like', "%$term%")->groupBy('email')->orderBy('id', 'DESC')->pluck('email')->first();
 
         if (!$userEmail) {
-            $userEmail = Pemohon::where('email', 'like', "%$term%")->groupBy('id', 'email')->orderBy('id', 'DESC')->pluck('email')->first();
+            $userEmail = Pemohon::where('email', 'like', "%$term%")->groupBy('email')->orderBy('id', 'DESC')->pluck('email')->first();
         }
 
         return response()->json(['email' => $userEmail]);
@@ -112,6 +112,28 @@ class TicketController extends Controller
         return response()->json($user);
     }
 
+    /* ---------------------------- get user by phone number --------------------------- */
+    public function getUserPhoneNumbers(Request $request){
+        $term = $request['term'];
+        $userPhoneNumber = User::where('phone_number', 'like', "%$term%")->groupBy('phone_number')->orderBy('id', 'DESC')->pluck('phone_number')->first();
+
+        if (!$userPhoneNumber) {
+            $userPhoneNumber = Pemohon::where('phone_number', 'like', "%$term%")->groupBy('phone_number')->orderBy('id', 'DESC')->pluck('phone_number')->first();
+        }
+
+        return response()->json(['phone_number' => $userPhoneNumber]);
+    }
+
+    public function getUserByPhoneNumber(Request $request){
+        $user = User::where('phone_number', $request['phone_number'])->first();
+
+        if (!$user) {
+            $user = Pemohon::where('phone_number', $request['phone_number'])->first();
+        }
+
+        return response()->json($user);
+    }
+
     /* ---------------------------- get user by driver code --------------------------- */
     public function getUserByDriverCode(Request $request){
         $driver = Driver::where('id', $request['id'])->first();
@@ -120,17 +142,6 @@ class TicketController extends Controller
             $user = User::find($driver->user_id);
         } else {
             $user = Pemohon::where('driver_id', $request['id'])->first();
-        }
-
-        return response()->json($user);
-    }
-
-    /* ---------------------------- get user by driver code --------------------------- */
-    public function getUserByPhoneNumber(Request $request){
-        $user = User::where('phone_number', $request['phone_number'])->first();
-
-        if (!$user) {
-            $user = Pemohon::where('phone_number', $request['phone_number'])->first();
         }
 
         return response()->json($user);
@@ -512,7 +523,16 @@ class TicketController extends Controller
         $categories = Category::where('status', 1)->get();
         $vehicles = Vehicle::where('status', 1)->get();
         $drivers = Driver::where('status', 1)->get();
-        $pemohons = Pemohon::where('status', 1)->get();
+        $phoneNumbers = Pemohon::select('phone_number')
+            ->groupBy('phone_number')
+            ->orderBy('id', 'DESC')
+            ->where('status', 1)
+            ->get();
+        $emails = Pemohon::select('email')
+            ->groupBy('email')
+            ->orderBy('id', 'DESC')
+            ->where('status', 1)
+            ->get();
         $sources = Source::where('status', 1)->get();
         $provinces = Province::all();
         return view('admin.pages.tickets.create', compact(
@@ -520,7 +540,8 @@ class TicketController extends Controller
             'categories',
             'vehicles',
             'drivers',
-            'pemohons',
+            'phoneNumbers',
+            'emails',
             'provinces',
             'sources',
         ));
