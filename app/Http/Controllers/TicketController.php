@@ -93,7 +93,7 @@ class TicketController extends Controller
     /* ---------------------------- get user by email --------------------------- */
     public function getUserEmails(Request $request){
         $term = $request['term'];
-        $userEmail = User::where('email', 'like', "%$term%")->groupBy('email')->orderBy('id', 'DESC')->pluck('email')->first();
+        $userEmail = User::where('email', 'like', "%$term%")->groupBy('id', 'email')->orderBy('id', 'DESC')->pluck('email')->first();
 
         if (!$userEmail) {
             $userEmail = Pemohon::where('email', 'like', "%$term%")->groupBy('email')->orderBy('id', 'DESC')->pluck('email')->first();
@@ -524,12 +524,12 @@ class TicketController extends Controller
         $vehicles = Vehicle::where('status', 1)->get();
         $drivers = Driver::where('status', 1)->get();
         $phoneNumbers = Pemohon::select('phone_number')
-            ->groupBy('phone_number')
+            ->groupBy('id', 'phone_number')
             ->orderBy('id', 'DESC')
             ->where('status', 1)
             ->get();
         $emails = Pemohon::select('email')
-            ->groupBy('email')
+            ->groupBy('id', 'email')
             ->orderBy('id', 'DESC')
             ->where('status', 1)
             ->get();
