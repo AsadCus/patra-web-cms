@@ -70,7 +70,13 @@
             {{-- /* ------------------------------ phone number ------------------------------ */ --}}
             <div class="mb-3">
               <label class="form-label" for="">Phone Number <span class="text-danger">*</span></label>
-              <input type="number" class="form-control" name="phone_number" id="phoneNumber" placeholder="Phone Number">
+              <select class="form-select select3" name="phone_number" id="phoneNumber" style="width: 100%;">
+                <option disabled selected value="">Open this select menu</option>
+                @foreach($pemohons as $pemohon)
+                  <option value="{{ $pemohon->phone_number }}">{{ $pemohon->phone_number }}</option>
+                @endforeach
+              </select>
+              {{-- <input type="number" class="form-control" name="phone_number" id="phoneNumber" placeholder="Phone Number"> --}}
               @error('phone_number')<div class="form-text text-danger">{{ $message }}</div>@enderror
             </div>
 
@@ -91,7 +97,7 @@
             {{-- /* --------------------------------- gender --------------------------------- */ --}}
             <div class="mb-3">
               <label class="form-label" for="">Gender (Optional)</label>
-              <select class="form-select select2" name="gender" id="gender">
+              <select class="form-select" name="gender" id="gender">
                 <option disabled selected value="">Open this select menu</option>
                 <option value="men">Men</option>
                 <option value="women">Women</option>
@@ -664,7 +670,22 @@
             $('#gender').val(data.gender);
           }
       });
-  });
+    });
+  </script>
+
+  {{-- /* ---------------------------- get user by phone number --------------------------- */ --}}
+  <script>
+    $('#phoneNumber').on('change', function () {
+      var selectedPhoneNumber = $(this).val();
+
+      $.get('/admin/get-user-by-phone-number', { id: selectedPhoneNumber }, function (data) {
+          if (data) {
+            $('#name').val(data.name);
+            $('#email').val(data.email);
+            $('#gender').val(data.gender);
+          }
+      });
+    });
   </script>
 
   {{-- /* --------------------------------- pemohon -------------------------------- */ --}}

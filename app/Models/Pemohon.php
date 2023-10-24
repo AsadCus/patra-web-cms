@@ -41,4 +41,8 @@ class Pemohon extends Model
     public function chats(){
         return $this->hasMany(Chat::class);
     }
+
+    public function contacts(){
+        return $this->hasMany(Contact::class);
+    }
 }

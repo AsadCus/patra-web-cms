@@ -125,6 +125,17 @@ class TicketController extends Controller
         return response()->json($user);
     }
 
+    /* ---------------------------- get user by driver code --------------------------- */
+    public function getUserByPhoneNumber(Request $request){
+        $user = User::where('phone_number', $request['phone_number'])->first();
+
+        if (!$user) {
+            $user = Pemohon::where('phone_number', $request['phone_number'])->first();
+        }
+
+        return response()->json($user);
+    }
+
     public function open(){
         $user = auth()->user();
         $tickets = Ticket::whereHas('ticketHistories', function ($query) use ($user) {
@@ -489,7 +500,8 @@ class TicketController extends Controller
         ));
     }
 
-    public function create(){$user = auth()->user();
+    public function create(){
+        $user = auth()->user();
         $tickets = Ticket::whereHas('ticketHistories', function ($query) use ($user) {
             if ($user->division_id !== null) {
                 $query->where('division_id', $user->division_id);
@@ -500,6 +512,7 @@ class TicketController extends Controller
         $categories = Category::where('status', 1)->get();
         $vehicles = Vehicle::where('status', 1)->get();
         $drivers = Driver::where('status', 1)->get();
+        $pemohons = Pemohon::where('status', 1)->get();
         $sources = Source::where('status', 1)->get();
         $provinces = Province::all();
         return view('admin.pages.tickets.create', compact(
@@ -507,6 +520,7 @@ class TicketController extends Controller
             'categories',
             'vehicles',
             'drivers',
+            'pemohons',
             'provinces',
             'sources',
         ));
