@@ -93,7 +93,7 @@ class TicketController extends Controller
     /* ---------------------------- get user by email --------------------------- */
     public function getUserEmails(Request $request){
         $term = $request['term'];
-        $userEmail = Pemohon::where('email', 'like', "%$term%")->groupBy('email')->orderBy('id', 'DESC')->pluck('email')->first();
+        $userEmail = Pemohon::where('email', 'like', "%$term%")->groupBy('id', 'email')->orderBy('id', 'DESC')->pluck('email')->first();
         
         if (!$userEmail) {
             $userEmail = User::where('email', 'like', "%$term%")->groupBy('id', 'email')->orderBy('id', 'DESC')->pluck('email')->first();
