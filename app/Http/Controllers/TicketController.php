@@ -93,20 +93,20 @@ class TicketController extends Controller
     /* ---------------------------- get user by email --------------------------- */
     public function getUserEmails(Request $request){
         $term = $request['term'];
-        $userEmail = User::where('email', 'like', "%$term%")->groupBy('id', 'email')->orderBy('id', 'DESC')->pluck('email')->first();
-
+        $userEmail = Pemohon::where('email', 'like', "%$term%")->groupBy('email')->orderBy('id', 'DESC')->pluck('email')->first();
+        
         if (!$userEmail) {
-            $userEmail = Pemohon::where('email', 'like', "%$term%")->groupBy('email')->orderBy('id', 'DESC')->pluck('email')->first();
+            $userEmail = User::where('email', 'like', "%$term%")->groupBy('id', 'email')->orderBy('id', 'DESC')->pluck('email')->first();
         }
 
         return response()->json(['email' => $userEmail]);
     }
 
     public function getUserByEmail(Request $request){
-        $user = User::where('email', $request['email'])->first();
-
+        $user = Pemohon::where('email', $request['email'])->first();
+        
         if (!$user) {
-            $user = Pemohon::where('email', $request['email'])->first();
+            $user = User::where('email', $request['email'])->first();
         }
 
         return response()->json($user);
@@ -115,20 +115,20 @@ class TicketController extends Controller
     /* ---------------------------- get user by phone number --------------------------- */
     public function getUserPhoneNumbers(Request $request){
         $term = $request['term'];
-        $userPhoneNumber = User::where('phone_number', 'like', "%$term%")->groupBy('id', 'phone_number')->orderBy('id', 'DESC')->pluck('phone_number')->first();
-
+        $userPhoneNumber = Pemohon::where('phone_number', 'like', "%$term%")->groupBy('id', 'phone_number')->orderBy('id', 'DESC')->pluck('phone_number')->first();
+        
         if (!$userPhoneNumber) {
-            $userPhoneNumber = Pemohon::where('phone_number', 'like', "%$term%")->groupBy('id', 'phone_number')->orderBy('id', 'DESC')->pluck('phone_number')->first();
+            $userPhoneNumber = User::where('phone_number', 'like', "%$term%")->groupBy('id', 'phone_number')->orderBy('id', 'DESC')->pluck('phone_number')->first();
         }
 
         return response()->json(['phone_number' => $userPhoneNumber]);
     }
 
     public function getUserByPhoneNumber(Request $request){
-        $user = User::where('phone_number', $request['phone_number'])->first();
-
+        $user = Pemohon::where('phone_number', $request['phone_number'])->first();
+        
         if (!$user) {
-            $user = Pemohon::where('phone_number', $request['phone_number'])->first();
+            $user = User::where('phone_number', $request['phone_number'])->first();
         }
 
         return response()->json($user);
