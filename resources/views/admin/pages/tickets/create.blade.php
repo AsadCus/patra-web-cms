@@ -662,7 +662,7 @@
           minLength: 5,
           select: function (event, ui) {
               var selectedPhoneNumber = ui.item.value;
-              $.get('/admin/get-user-by-phone-number', { phoneNumber: selectedPhoneNumber }, function (data) {
+              $.get('/admin/get-user-by-phone-number', { phone_number: selectedPhoneNumber }, function (data) {
                   if (data) {
                       $('#name').val(data.name);
                       $('#email').val(data.email);

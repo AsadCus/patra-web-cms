@@ -83,37 +83,7 @@
         </div>
       </div>
       <div class="col-md-5">
-        <div class="card mb-3">
-          <div class="card-header d-flex justify-content-between align-items-center">
-            <h5 class="mb-0">Pemohon</h5>
-          </div>
-          <div class="card-body">
-            <div class="mb-3">
-              <label class="form-label" for="">Email <span class="text-danger">*</span></label>
-              <input type="email" class="form-control" name="email" id="email" value="{{ $ticket->pemohon->email }}">
-              @error('email')<div class="form-text text-danger">{{ $message }}</div>@enderror
-            </div>
-            <div class="mb-3">
-              <label class="form-label" for="">Name <span class="text-danger">*</span></label>
-              <input type="text" class="form-control" name="name" id="name" value="{{ $ticket->pemohon->name }}">
-              @error('name')<div class="form-text text-danger">{{ $message }}</div>@enderror
-            </div>
-            <div class="mb-3">
-              <label class="form-label" for="">Phone Number <span class="text-danger">*</span></label>
-              <input type="number" class="form-control" name="phone_number" id="phoneNumber" value="{{ $ticket->pemohon->phone_number }}">
-              @error('phone_number')<div class="form-text text-danger">{{ $message }}</div>@enderror
-            </div>
-            <div class="mb-3">
-              <label class="form-label" for="">Gender <span class="text-danger">*</span></label>
-              <select class="form-select" name="gender" id="gender">
-                <option disabled selected>Open this select menu</option>
-                <option value="men" @if($ticket->pemohon->gender == 'men')@selected(true)@endif>Men</option>
-                <option value="women" @if($ticket->pemohon->gender == 'women')@selected(true)@endif>Women</option>
-              </select>
-              @error('gender')<div class="form-text text-danger">{{ $message }}</div>@enderror
-            </div>
-          </div>
-        </div>
+        
       </div>
     </div>
   </form>
