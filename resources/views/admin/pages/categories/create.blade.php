@@ -64,7 +64,7 @@
             <div class="mb-3">
               <label class="form-label" for="">Target Time <span class="text-danger">*</span></label>
               <div class="input-group">
-                <input type="number" class="form-control" placeholder="Range Time" name="range_time" id="rangetime">
+                <input type="number" class="form-control" placeholder="Target Time" value="1" name="range_time" id="rangetime">
                 <span class="input-group-text">Hours</span>
               </div>
               @error('range_time')<div class="form-text text-danger">{{ $message }}</div>@enderror
