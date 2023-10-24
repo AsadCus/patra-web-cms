@@ -115,10 +115,10 @@ class TicketController extends Controller
     /* ---------------------------- get user by phone number --------------------------- */
     public function getUserPhoneNumbers(Request $request){
         $term = $request['term'];
-        $userPhoneNumber = User::where('phone_number', 'like', "%$term%")->groupBy('phone_number')->orderBy('id', 'DESC')->pluck('phone_number')->first();
+        $userPhoneNumber = User::where('phone_number', 'like', "%$term%")->groupBy('id', 'phone_number')->orderBy('id', 'DESC')->pluck('phone_number')->first();
 
         if (!$userPhoneNumber) {
-            $userPhoneNumber = Pemohon::where('phone_number', 'like', "%$term%")->groupBy('phone_number')->orderBy('id', 'DESC')->pluck('phone_number')->first();
+            $userPhoneNumber = Pemohon::where('phone_number', 'like', "%$term%")->groupBy('id', 'phone_number')->orderBy('id', 'DESC')->pluck('phone_number')->first();
         }
 
         return response()->json(['phone_number' => $userPhoneNumber]);
