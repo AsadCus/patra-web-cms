@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->string('subject');
             $table->text('message');
-            $table->string('formula');
+            $table->string('formula')->nullable();
             $table->integer('status')->default(1);
             $table->timestamps();
         });
