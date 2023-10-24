@@ -179,7 +179,7 @@
     <li class="menu-item {{ in_array(Route::currentRouteName(), ['admin.caller.index']) ? 'active' : '' }}">
       <a href="{{ route('admin.caller.index') }}" class="menu-link">
         <i class="menu-icon fa-solid fa-phone"></i>
-        <div>Caller</div>
+        <div>Caller (History)</div>
       </a>
     </li>
     @endif

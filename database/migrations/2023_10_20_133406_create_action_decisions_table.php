@@ -13,6 +13,8 @@ return new class extends Migration
     {
         Schema::create('action_decisions', function (Blueprint $table) {
             $table->id();
+            $table->unsignedBigInteger('category_id')->nullable();
+            $table->foreign('category_id')->references('id')->on('categories')->onDelete('cascade');
             $table->unsignedBigInteger('decision_id')->nullable();
             $table->foreign('decision_id')->references('id')->on('decisions')->onDelete('cascade');
             $table->unsignedBigInteger('action_id');
@@ -21,8 +23,8 @@ return new class extends Migration
             $table->foreign('message_id')->references('id')->on('messages')->onDelete('cascade');
             $table->integer('send_pemohon')->default(0);
             $table->integer('send_staff')->default(0);
-            $table->string('id_user_cc');
-            $table->string('id_user_bcc');
+            $table->string('id_user_cc')->nullable();
+            $table->string('id_user_bcc')->nullable();
             $table->integer('status')->default(1);
             $table->timestamps();
         });
