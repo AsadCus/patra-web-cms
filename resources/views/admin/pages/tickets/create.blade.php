@@ -30,7 +30,7 @@
       <div class="col-md-5">
         <div class="card mb-3">
           <div class="card-header d-flex justify-content-between align-items-center">
-            <h5 class="mb-0">Pemohon</h5>
+            <h5 class="mb-0">Caller</h5>
 
             <div>
               <div class="form-check">
@@ -67,6 +67,13 @@
               @error('driver_id')<div class="form-text text-danger">{{ $message }}</div>@enderror
             </div>
 
+            {{-- /* ------------------------------ phone number ------------------------------ */ --}}
+            <div class="mb-3">
+              <label class="form-label" for="">Phone Number <span class="text-danger">*</span></label>
+              <input type="number" class="form-control" name="phone_number" id="phoneNumber" placeholder="Phone Number">
+              @error('phone_number')<div class="form-text text-danger">{{ $message }}</div>@enderror
+            </div>
+
             {{-- /* ---------------------------------- email --------------------------------- */ --}}
             <div class="mb-3">
               <label class="form-label" for="">Email (Optional)</label>
@@ -79,12 +86,6 @@
               <label class="form-label" for="">Name (Optional)</label>
               <input type="text" class="form-control" name="name" id="name" placeholder="Name">
               @error('name')<div class="form-text text-danger">{{ $message }}</div>@enderror
-            </div>
-            {{-- /* ------------------------------ phone number ------------------------------ */ --}}
-            <div class="mb-3">
-              <label class="form-label" for="">Phone Number (Optional)</label>
-              <input type="number" class="form-control" name="phone_number" id="phoneNumber" placeholder="Phone Number">
-              @error('phone_number')<div class="form-text text-danger">{{ $message }}</div>@enderror
             </div>
 
             {{-- /* --------------------------------- gender --------------------------------- */ --}}
