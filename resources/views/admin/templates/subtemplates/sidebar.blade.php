@@ -103,7 +103,7 @@
     </li>
     @endif
     @if(auth()->user()->hasPermission('ticket-index') || auth()->user()->hasPermission('call-index') || auth()->user()->hasPermission('omni-index') || auth()->user()->hasPermission('ticket-open') || auth()->user()->hasPermission('ticket-forwarding') || auth()->user()->hasPermission('ticket-process') || auth()->user()->hasPermission('ticket-done') || auth()->user()->hasPermission('ticket-closed') || auth()->user()->hasPermission('ticket-reopen'))
-    <li class="menu-item {{ str_contains(Route::currentRouteName(), 'admin.ticket') || str_contains(Route::currentRouteName(), 'admin.call') || str_contains(Route::currentRouteName(), 'admin.omni') ? 'active open' : '' }}">
+    <li class="menu-item {{ str_contains(Route::currentRouteName(), 'admin.ticket') || str_contains(Route::currentRouteName(), 'admin.call.index') || str_contains(Route::currentRouteName(), 'admin.omni') ? 'active open' : '' }}">
       <a href="javascript:void(0);" class="menu-link menu-toggle">
         <i class="menu-icon fa-solid fa-tags"></i>
         <div data-i18n="Layouts">Ticket</div>

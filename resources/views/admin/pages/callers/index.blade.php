@@ -80,7 +80,6 @@
         <table style="width: 100%;" class="mb-5">
           <tbody>
             @if($caller)
-              
               <tr>
                 <td class="align-top" style="width: 25%;">Phone Number:</td>
                 <td>{{ $caller->phone_number ?? '-' }}</td>
@@ -142,72 +141,74 @@
             </thead>
             <tbody>
               @foreach($tickets as $ticket)
-                @php
-                  $latestHistory = $ticket->ticketHistories->where('status', 1)->last();
-                  $activityId = $latestHistory ? $latestHistory->activity_id : null;
-                @endphp
-                <tr class="
-                  @if (in_array(auth()->user()->role_id, [1, 2, 3]))
-                    @if ($ticket->ticketHistories->last() && 
+                @if($caller->phone_number == $ticket->pemohon->phone_number)
+                  @php
+                    $latestHistory = $ticket->ticketHistories->where('status', 1)->last();
+                    $activityId = $latestHistory ? $latestHistory->activity_id : null;
+                  @endphp
+                  <tr class="
+                    @if (in_array(auth()->user()->role_id, [1, 2, 3]))
+                      @if ($ticket->ticketHistories->last() && 
+                        $ticket->ticketHistories->last()->status == 1 && 
+                        is_null($ticket->ticketHistories->last()->read_by)) table-active
+                      @endif
+                    @elseif (auth()->user()->division_id == $ticket->ticketHistories->last()->division_id &&
+                      is_null($ticket->ticketHistories->last()->read_by) &&
                       $ticket->ticketHistories->last()->status == 1 && 
-                      is_null($ticket->ticketHistories->last()->read_by)) table-active
+                      $ticket->ticketHistories->last()->activity_id == 2) table-active
                     @endif
-                  @elseif (auth()->user()->division_id == $ticket->ticketHistories->last()->division_id &&
-                    is_null($ticket->ticketHistories->last()->read_by) &&
-                    $ticket->ticketHistories->last()->status == 1 && 
-                    $ticket->ticketHistories->last()->activity_id == 2) table-active
-                  @endif
-                ">
-                  <td class="text-truncate" style="max-width: 200px;">{{ $loop->iteration }}</td>
-                  <td>
-                    @if($activityId === 1)
-                      <span class="badge bg-primary">Open</span>
-                    @elseif($activityId === 2)
-                    <div class="text-center">
-                      <span class="badge bg-info">
-                        <span>Forwarding</span>
-                        <br>
-                        <small>
-                          @if ($ticket->ticketHistories->last()->user_id !== null)
-                            to {{ $ticket->ticketHistories->last()->user->name }}
-                          @elseif ($ticket->ticketHistories->last()->division_id !== null)
-                            to {{ $ticket->ticketHistories->last()->division->name }}
-                          @endif
-                        </small>
-                      </span>
-                    </div>
-                    @elseif($activityId === 3)
-                      <span class="badge bg-warning">Process</span>
-                    @elseif($activityId === 4)
-                      <span class="badge bg-success">Done</span>
-                    @elseif($activityId === 5)
-                      <span class="badge bg-secondary">Closed</span>
-                    @elseif($activityId === 6)
-                      <span class="badge bg-danger">Re-Open</span>
-                    @endif
-                  </td>
-                  <td>
-                    @if($ticket->category->priority_id == 1)
-                      <span class="badge bg-success">Low</span>
-                    @elseif($ticket->category->priority_id == 2)
-                      <span class="badge bg-warning">Medium</span>
-                    @elseif($ticket->category->priority_id == 3)
-                      <span class="badge bg-danger">High</span>
-                    @endif
-                  </td>
-                  <td class="text-truncate" style="max-width: 200px;">{{ $ticket->detailTicket->source->name ?? '-' }}</td>
-                  <td class="text-truncate" style="max-width: 200px;">{{ $ticket->Category->name ?? '-' }}</td>
-                  <td class="text-truncate" style="max-width: 200px;">{{ $ticket->ticket_code ?? '-' }}</td>
-                  <td class="text-truncate" style="max-width: 200px;">{{ $ticket->detailTicket->subject ?? '-' }}</td>
-                  <td class="text-truncate" style="max-width: 200px;">
-                    <span class="badge bg-danger">{{ \Carbon\Carbon::parse($ticket->range_time)->diffForHumans() }}</span>
-                  </td>
-                  <td>
-                    @if(auth()->user()->hasPermission('ticket-show'))
-                        <a href="{{ route('admin.ticket.show', $ticket->id) }}" class="btn btn-sm btn-icon btn-primary"><i class="fa-solid fa-eye"></i></a>
-                    @endif
-                  </td>
-                </tr>
+                  ">
+                    <td class="text-truncate" style="max-width: 200px;">{{ $loop->iteration }}</td>
+                    <td>
+                      @if($activityId === 1)
+                        <span class="badge bg-primary">Open</span>
+                      @elseif($activityId === 2)
+                      <div class="text-center">
+                        <span class="badge bg-info">
+                          <span>Forwarding</span>
+                          <br>
+                          <small>
+                            @if ($ticket->ticketHistories->last()->user_id !== null)
+                              to {{ $ticket->ticketHistories->last()->user->name }}
+                            @elseif ($ticket->ticketHistories->last()->division_id !== null)
+                              to {{ $ticket->ticketHistories->last()->division->name }}
+                            @endif
+                          </small>
+                        </span>
+                      </div>
+                      @elseif($activityId === 3)
+                        <span class="badge bg-warning">Process</span>
+                      @elseif($activityId === 4)
+                        <span class="badge bg-success">Done</span>
+                      @elseif($activityId === 5)
+                        <span class="badge bg-secondary">Closed</span>
+                      @elseif($activityId === 6)
+                        <span class="badge bg-danger">Re-Open</span>
+                      @endif
+                    </td>
+                    <td>
+                      @if($ticket->category->priority_id == 1)
+                        <span class="badge bg-success">Low</span>
+                      @elseif($ticket->category->priority_id == 2)
+                        <span class="badge bg-warning">Medium</span>
+                      @elseif($ticket->category->priority_id == 3)
+                        <span class="badge bg-danger">High</span>
+                      @endif
+                    </td>
+                    <td class="text-truncate" style="max-width: 200px;">{{ $ticket->detailTicket->source->name ?? '-' }}</td>
+                    <td class="text-truncate" style="max-width: 200px;">{{ $ticket->Category->name ?? '-' }}</td>
+                    <td class="text-truncate" style="max-width: 200px;">{{ $ticket->ticket_code ?? '-' }}</td>
+                    <td class="text-truncate" style="max-width: 200px;">{{ $ticket->detailTicket->subject ?? '-' }}</td>
+                    <td class="text-truncate" style="max-width: 200px;">
+                      <span class="badge bg-danger">{{ \Carbon\Carbon::parse($ticket->range_time)->diffForHumans() }}</span>
+                    </td>
+                    <td>
+                      @if(auth()->user()->hasPermission('ticket-show'))
+                          <a href="{{ route('admin.ticket.show', $ticket->id) }}" class="btn btn-sm btn-icon btn-primary"><i class="fa-solid fa-eye"></i></a>
+                      @endif
+                    </td>
+                  </tr>
+                @endif
               @endforeach
             </tbody>
         </table>

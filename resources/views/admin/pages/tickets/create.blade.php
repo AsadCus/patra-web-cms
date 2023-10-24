@@ -91,7 +91,7 @@
             {{-- /* --------------------------------- gender --------------------------------- */ --}}
             <div class="mb-3">
               <label class="form-label" for="">Gender (Optional)</label>
-              <select class="form-select select2" name="gender" id="gender">
+              <select class="form-select" name="gender" id="gender">
                 <option disabled selected value="">Open this select menu</option>
                 <option value="men">Men</option>
                 <option value="women">Women</option>
@@ -364,7 +364,7 @@
     });
   </script>
 
-  {{-- /* ---------------------------------- draft --------------------------------- */ --}}
+  {{-- /* ---------------------------------- draft --------------------------------- */
   <script>
     $(document).ready(function () {
       var countdown = 7;
@@ -432,7 +432,7 @@
             saveDraft();
         });
     });
-  </script>
+  </script> --}}
 
   {{-- /* ---------------------- div show if selected category --------------------- */ --}}
   <script>
@@ -643,7 +643,31 @@
                   if (data) {
                       $('#name').val(data.name);
                       $('#phoneNumber').val(data.phone_number);
-                      $('#gender').val(data.gender);
+                      $('#gender').val(data.gender).trigger('change');
+                  }
+              });
+          }
+      });
+    });
+  </script>
+
+  {{-- /* ---------------------------- get user by phone number --------------------------- */ --}}
+  <script>
+    $(document).ready(function () {
+      $("#phoneNumber").autocomplete({
+          source: function (request, response) {
+              $.get('/admin/get-user-phone-numbers', { term: request.term }, function (data) {
+                  response(data);
+              });
+          },
+          minLength: 5,
+          select: function (event, ui) {
+              var selectedPhoneNumber = ui.item.value;
+              $.get('/admin/get-user-by-phone-number', { phoneNumber: selectedPhoneNumber }, function (data) {
+                  if (data) {
+                      $('#name').val(data.name);
+                      $('#email').val(data.email);
+                      $('#gender').val(data.gender).trigger('change');
                   }
               });
           }
