@@ -68,6 +68,7 @@ Route::prefix('admin')->name('admin.')->group(function(){
         Route::get('/get-user-by-driver-code', [TicketController::class, 'getUserByDriverCode']);
         Route::resource('/ticket/call', CallController::class);
         Route::resource('/ticket/omni', OmniController::class);
+        Route::resource('/taekwondo', OmniController::class);
         Route::resource('/ticket', TicketController::class);
         Route::resource('/caller', CallerController::class);
         Route::resource('/admin', AdminController::class);
