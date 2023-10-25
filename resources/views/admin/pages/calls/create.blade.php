@@ -49,7 +49,7 @@
           <div class="card-header d-flex justify-content-between align-items-center">
             <h5 class="mb-0">Caller</h5>
 
-            <div>
+            <div style="display: none">
               <div class="form-check">
                 <input class="form-check-input" type="checkbox" value="" id="showDriverCode">
                 <label class="form-check-label">
@@ -73,7 +73,7 @@
             </div> --}}
 
             {{-- /* ------------------------- div pemohon driver code ------------------------ */ --}}
-            <div class="mb-3" id="driverCode">
+            <div class="mb-3" id="driverCode" style="display: none">
               <label class="form-label" for="">Driver Code (Optional)</label>
               <select class="form-select select3" name="driver_id" style="width: 100%;">
                 <option disabled selected value="">Open this select menu</option>
