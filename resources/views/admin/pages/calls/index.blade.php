@@ -6,7 +6,7 @@
 @endpush
 @section('content')
 <div class="container-xxl flex-grow-1 container-p-y">
-  <h4 class="fw-bold py-3 mb-4"><span class="text-muted fw-light">Ticket /</span> Call</h4>
+  <h4 class="fw-bold py-3 mb-4"><span class="text-muted fw-light">Ticket Call/</span> Call</h4>
 
   @if(Session::get('success'))
     <div class="alert alert-primary" role="alert">
@@ -139,23 +139,9 @@
                 <span class="badge bg-danger">{{ \Carbon\Carbon::parse($ticket->range_time)->diffForHumans() }}</span>
               </td>
               <td>
-                <form action="{{ route('admin.ticket.destroy', $ticket->id) }}" method="POST">
-                  @csrf
-                  @method('DELETE')
-                  @if(auth()->user()->hasPermission('ticket-show'))
-                    <a href="{{ route('admin.ticket.show', $ticket->id) }}" class="btn btn-sm btn-icon btn-primary"><i class="fa-solid fa-eye"></i></a>
-                  @endif
-                  @if ($activityId === 1)
-                    @if(auth()->user()->hasPermission('ticket-edit'))
-                    <a href="{{ route('admin.ticket.edit', $ticket->id) }}" class="btn btn-sm btn-icon btn-warning"><i class="fa-solid fa-pen"></i></a>
-                    @endif
-                  @endif
-                  @if ($activityId === 1)
-                    @if(auth()->user()->hasPermission('ticket-delete'))
-                      <button type="button" class="btn btn-sm btn-icon btn-danger delete"><i class="fa-solid fa-trash"></i></button>
-                    @endif
-                  @endif
-                </form>
+                @if(auth()->user()->hasPermission('ticket-show'))
+                  <a href="{{ route('admin.ticket.show', $ticket->id) }}" class="btn btn-sm btn-icon btn-primary"><i class="fa-solid fa-eye"></i></a>
+                @endif
               </td>
             </tr>
           @endforeach
