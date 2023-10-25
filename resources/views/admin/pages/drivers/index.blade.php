@@ -49,6 +49,7 @@
               <td class="text-truncate" style="max-width: 300px;">{{ $driver->user->gender ?? '-' }}</td>
               <td class="text-truncate" style="max-width: 300px;"><span class="badge bg-primary">{{ $driver->driver_code ?? '-' }}</span></td>
               <td class="text-truncate" style="max-width: 300px;">{{ \Carbon\Carbon::parse($driver->user->created_at)->isoFormat('DD-MM-YYYY HH:mm:ss') ?? '-' }}</td>
+              <td class="text-truncate" style="max-width: 300px;">{{ \Carbon\Carbon::parse($driver->user->created_at)->isoFormat('DD-MM-YYYY HH:mm:ss') ?? '-' }}</td>
               <td>
                 <form action="{{ route('admin.driver.destroy', $driver->id) }}" method="POST">
                   @csrf
