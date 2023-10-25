@@ -43,6 +43,86 @@
   <form id="draftTicket" action="{{ route('admin.ticket.store') }}" method="POST" enctype="multipart/form-data">
     @csrf
     <div class="row">
+      
+      {{-- /* --------------------------------- pemohon -------------------------------- */ --}}
+      <div class="col-md-5">
+        <div class="card mb-3">
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">Caller</h5>
+
+            <div>
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" value="" id="showDriverCode">
+                <label class="form-check-label">
+                  Driver Code
+                </label>
+              </div>
+            </div>
+          </div>
+          <div class="card-body">
+
+            {{-- /* --------------------------------- channel -------------------------------- */
+            <div class="mb-3">
+              <label class="form-label" for="">Source (Channel) <span class="text-danger">*</span></label>
+              <select class="form-select select3" name="source_id" id="source_id">
+                <option disabled selected value="">Open this select menu</option>
+                @foreach ($sources as $source)
+                  <option value="{{ $source->id }}">{{ $source->name }}</option>
+                @endforeach
+              </select>
+              @error('source_id')<div class="form-text text-danger">{{ $message }}</div>@enderror
+            </div> --}}
+
+            {{-- /* ------------------------- div pemohon driver code ------------------------ */ --}}
+            <div class="mb-3" id="driverCode">
+              <label class="form-label" for="">Driver Code (Optional)</label>
+              <select class="form-select select3" name="driver_id" style="width: 100%;">
+                <option disabled selected value="">Open this select menu</option>
+                @foreach($drivers as $driver)
+                  <option value="{{ $driver->driver_code }}">{{ $driver->driver_code }}</option>
+                @endforeach
+              </select>
+              @error('driver_id')<div class="form-text text-danger">{{ $message }}</div>@enderror
+            </div>
+
+            {{-- /* ------------------------------ phone number ------------------------------ */ --}}
+            <div class="mb-3">
+              <label class="form-label" for="">Phone Number <span class="text-danger">*</span></label>
+              <input type="number" class="form-control" name="phone_number" id="phoneNumber" placeholder="Phone Number">
+              @error('phone_number')<div class="form-text text-danger">{{ $message }}</div>@enderror
+            </div>
+
+            {{-- /* ---------------------------------- email --------------------------------- */ --}}
+            <div class="mb-3">
+              <label class="form-label" for="">Email (Optional)</label>
+              <input type="email" class="form-control" name="email" id="email" placeholder="Email">
+              @error('email')<div class="form-text text-danger">{{ $message }}</div>@enderror
+            </div>
+
+            {{-- /* ---------------------------------- name ---------------------------------- */ --}}
+            <div class="mb-3">
+              <label class="form-label" for="">Name (Optional)</label>
+              <input type="text" class="form-control" name="name" id="name" placeholder="Name">
+              @error('name')<div class="form-text text-danger">{{ $message }}</div>@enderror
+            </div>
+
+            {{-- /* --------------------------------- gender --------------------------------- */ --}}
+            <div class="mb-3">
+              <label class="form-label" for="">Gender (Optional)</label>
+              <select class="form-select" name="gender" id="gender">
+                <option disabled selected value="">Open this select menu</option>
+                <option value="men">Men</option>
+                <option value="women">Women</option>
+              </select>
+              @error('gender')<div class="form-text text-danger">{{ $message }}</div>@enderror
+            </div>
+
+            <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#followUp">Follow Up</button>
+          </div>
+        </div>
+      </div>
+
+      {{-- ticket --}}
       <div class="col-md-7">
         <div class="card">
           <div class="card-header d-flex justify-content-between align-items-center">
@@ -97,8 +177,11 @@
 
             {{-- /* ------------------------------- range time ------------------------------- */ --}}
             <div class="mb-3">
-              <label class="form-label" for="">Range Time <span class="text-danger">*</span> (deadline : <span id="placeDeadline"></span>)</label>
-              <input type="number" class="form-control" name="range_time" id="rangetime" placeholder="rangetime" required>
+              <label class="form-label" for="">Range Time (deadline : <span id="placeDeadline"></span>) <span class="text-danger">*</span></label>
+              <div class="input-group">
+                <input type="number" class="form-control" placeholder="Range Time" name="range_time" id="rangetime">
+                <span class="input-group-text">Hours</span>
+              </div>
               @error('range_time')<div class="form-text text-danger">{{ $message }}</div>@enderror
             </div>
 
@@ -175,130 +258,7 @@
           </div>
         </div>
       </div>
-
-      {{-- /* --------------------------------- pemohon -------------------------------- */ --}}
-      <div class="col-md-5">
-        <div class="card mb-3">
-          <div class="card-header d-flex justify-content-between align-items-center">
-            <h5 class="mb-0">Pemohon</h5>
-
-            {{-- /* ------------------------------ redio button select email or driver code ------------------------------ */ --}}
-            <div>
-              <div class="form-check form-check-inline">
-                <input class="form-check-input" type="radio" name="pemohonSelectEmailOrDriverCode" value="email" id="pemohonSelectEmailOrDriverCode" checked>
-                <label class="form-check-label">Email</label>
-              </div>
-              <div class="form-check form-check-inline">
-                <input class="form-check-input" type="radio" name="pemohonSelectEmailOrDriverCode" value="driverCode" id="pemohonSelectEmailOrDriverCode">
-                <label class="form-check-label">Driver Code</label>
-              </div>
-            </div>
-          </div>
-          <div class="card-body">
-
-            {{-- /* --------------------------------- channel -------------------------------- */ --}}
-            <div class="mb-3">
-              <label class="form-label" for="">Source (Channel) <span class="text-danger">*</span></label>
-              <select class="form-select select2" name="source_id" id="source_id">
-                <option disabled selected value="">Open this select menu</option>
-                @foreach ($sources as $source)
-                  <option value="{{ $source->id }}">{{ $source->name }}</option>
-                @endforeach
-              </select>
-              @error('source_id')<div class="form-text text-danger">{{ $message }}</div>@enderror
-            </div>
-
-            {{-- /* ---------------------------- div pemohon email --------------------------- */ --}}
-            <div id="pemohonEmail">
-
-              {{-- /* ---------------------------------- email --------------------------------- */ --}}
-              <div class="mb-3">
-                <label class="form-label" for="">Email <span class="text-danger">*</span></label>
-                <input type="email" class="form-control" name="email" id="email" placeholder="Email">
-                @error('email')<div class="form-text text-danger">{{ $message }}</div>@enderror
-              </div>
-
-              {{-- /* ---------------------------------- name ---------------------------------- */ --}}
-              <div class="mb-3">
-                <label class="form-label" for="">Name (Optional)</label>
-                <input type="text" class="form-control" name="name" id="name" placeholder="Name">
-                @error('name')<div class="form-text text-danger">{{ $message }}</div>@enderror
-              </div>
-              <div class="row g-3">
-
-                {{-- /* ------------------------------ phone number ------------------------------ */ --}}
-                <div class="mb-3 col-md-6">
-                  <label class="form-label" for="">Phone Number (Optional)</label>
-                  <input type="number" class="form-control" name="phone_number" id="phoneNumber" placeholder="Phone Number">
-                  @error('phone_number')<div class="form-text text-danger">{{ $message }}</div>@enderror
-                </div>
-
-                {{-- /* --------------------------------- gender --------------------------------- */ --}}
-                <div class="mb-3 col-md-6">
-                  <label class="form-label" for="">Gender (Optional)</label>
-                  <select class="form-select" name="gender" id="gender">
-                    <option disabled selected value="">Open this select menu</option>
-                    <option value="men">Men</option>
-                    <option value="women">Women</option>
-                  </select>
-                  @error('gender')<div class="form-text text-danger">{{ $message }}</div>@enderror
-                </div>
-              </div>
-            </div>
-
-            {{-- /* ------------------------- div pemohon driver code ------------------------ */ --}}
-            <div id="pemohonDriverCode">
-
-              {{-- /* ------------------------------- driver code ------------------------------ */ --}}
-              <div class="mb-3">
-                <label class="form-label" for="">Driver Code <span class="text-danger">*</span></label>
-                <select class="form-select" name="driver_id" id="driver_code2">
-                  <option disabled selected value="">Open this select menu</option>
-                  @foreach($drivers as $driver)
-                    <option value="{{ $driver->id }}">{{ $driver->driver_code }}</option>
-                  @endforeach
-                </select>
-                @error('driver_id')<div class="form-text text-danger">{{ $message }}</div>@enderror
-              </div>
-
-              {{-- /* ---------------------------------- email --------------------------------- */ --}}
-              <div class="mb-3">
-                <label class="form-label" for="">Email (Optional)</label>
-                <input type="email" class="form-control" data-name="email" id="email2" placeholder="Email">
-                @error('email')<div class="form-text text-danger">{{ $message }}</div>@enderror
-              </div>
-
-              {{-- /* ---------------------------------- name ---------------------------------- */ --}}
-              <div class="mb-3">
-                <label class="form-label" for="">Name (Optional)</label>
-                <input type="text" class="form-control" data-name="name" id="name2" placeholder="Name">
-                @error('name')<div class="form-text text-danger">{{ $message }}</div>@enderror
-              </div>
-
-              <div class="row g-3">
-                {{-- /* ------------------------------ phone number ------------------------------ */ --}}
-                <div class="mb-3 col-md-6">
-                  <label class="form-label" for="">Phone Number (Optional)</label>
-                  <input type="number" class="form-control" data-name="phone_number" id="phoneNumber2" placeholder="Phone Number">
-                  @error('phone_number')<div class="form-text text-danger">{{ $message }}</div>@enderror
-                </div>
-
-                {{-- /* --------------------------------- gender --------------------------------- */ --}}
-                <div class="mb-3 col-md-6">
-                  <label class="form-label" for="">Gender (Optional)</label>
-                  <select class="form-select" data-name="gender" id="gender2">
-                    <option disabled selected value="">Open this select menu</option>
-                    <option value="men">Men</option>
-                    <option value="women">Women</option>
-                  </select>
-                  @error('gender')<div class="form-text text-danger">{{ $message }}</div>@enderror
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
+    </div>  
   </form>
 </div>
 @endsection
