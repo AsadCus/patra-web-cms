@@ -10,7 +10,7 @@
     </div>
   @endif
 
-  <form action="{{ route('admin.ticket.update', $ticket->id) }}" method="POST" enctype="multipart/form-data">
+  <form action="{{ route('admin.omni.update', $ticket->id) }}" method="POST" enctype="multipart/form-data">
     @csrf
     @method('PUT')
     <div class="row">
@@ -110,7 +110,7 @@
               </select>
               @error('driver_code')<div class="form-text text-danger">{{ $message }}</div>@enderror
             </div>
-            <a href="{{ route('admin.ticket.index') }}" class="btn btn-secondary">Cancel</a>
+            <a href="{{ route('admin.omni.index') }}" class="btn btn-secondary">Cancel</a>
             <button type="submit" class="btn btn-primary">Submit</button>
           </div>
         </div>

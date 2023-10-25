@@ -12,7 +12,6 @@
 <div class="container-xxl flex-grow-1 container-p-y">
   <div class="d-flex justify-content-between">
     <h4 class="fw-bold py-3 mb-4"><span class="text-muted fw-light">Ticket Call/</span> Create</h4>
-    {{-- <h4 id="countdown-timer" class="py-3 mb-4 text-muted fw-light">7</h4> --}}
   </div>
 
   @if(Session::get('error'))
@@ -24,17 +23,17 @@
   <div class="row mb-3">
     <div class="col-md-4 d-flex justify-content-start align-items-center">
       <div class="demo-inline-spacing">
-        <a href="{{ route('admin.call.create') }}" class="btn btn-danger"><i class="fa-solid fa-phone-slash"></i> Accept</a>
-        <a href="{{ route('admin.call.create') }}" class="btn btn-warning"><i class="fa-solid fa-phone-volume"></i> Hold</a>
+        <button type="button" class="btn btn-danger  hang-up-button"><i class="fa-solid fa-phone-slash"></i> Hang Up</button>
+        <button type="button" class="btn btn-warning"><i class="fa-solid fa-phone-volume" id="hold"></i> Hold</button>
       </div>
     </div>
     <div class="col-md-4 d-flex justify-content-center align-items-center">
-      <h4 class="mb-0 fw-bold text-danger">00:00;01</h4>
+      <h4 class="mb-0 fw-bold text-danger" id="countdown">00:00:00</h4>
     </div>
     <div class="col-md-4 d-flex justify-content-end align-items-center">
       <div class="d-flex gap-1 align-items-center">
         <h5 class="mb-0">Status :</h5>
-        <div class="btn btn-success">Acctive</div>
+        <div id="status" class="btn btn-success">Acctive</div>
       </div>
     </div>
   </div>
@@ -640,5 +639,69 @@
         form.submit();
       }
     });
+  </script>
+
+  <script>
+  $(document).ready(function() {
+    var timerValue = 0;
+    var timerIsRunning = true;
+    var timerInterval;
+
+    function startTimer() {
+      timerIsRunning = true;
+      timerInterval = setInterval(function() {
+        timerValue++;
+        updateTimerDisplay(timerValue);
+      }, 1000);
+      // Update the status text to "Active" and change the class to "btn-success"
+      $("#status").text("Active").removeClass("btn-danger").addClass("btn-success");
+    }
+
+    function stopTimer() {
+      clearInterval(timerInterval);
+      timerIsRunning = false;
+      // Update the status text to "Stopped" and change the class to "btn-danger"
+      $("#status").text("Stopped").removeClass("btn-success").addClass("btn-danger");
+    }
+
+    function updateTimerDisplay(timeInSeconds) {
+      var hours = Math.floor(timeInSeconds / 3600);
+      var minutes = Math.floor((timeInSeconds % 3600) / 60);
+      var seconds = timeInSeconds % 60;
+
+      var formattedTime = pad(hours, 2) + ":" + pad(minutes, 2) + ":" + pad(seconds, 2);
+
+      $("#countdown").text(formattedTime);
+    }
+
+    function pad(number, width) {
+      var str = number + "";
+      while (str.length < width) {
+        str = "0" + str;
+      }
+      return str;
+    }
+
+    startTimer();
+
+    $(".hang-up-button").click(function(event) {
+      event.preventDefault();
+
+      if (timerIsRunning) {
+        stopTimer();
+      } else {
+        startTimer();
+      }
+    });
+
+    // Add click event handler for the "Hold" button
+    $("#hold").click(function() {
+      if ($("#status").text() === "Active") {
+        $("#status").text("Hold").removeClass("btn-success").addClass("btn-warning");
+      } else if ($("#status").text() === "Hold") {
+        $("#status").text("Active").removeClass("btn-warning").addClass("btn-success");
+      }
+    });
+  });
   </script>
 @endpush

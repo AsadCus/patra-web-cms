@@ -70,61 +70,97 @@
 {{-- /* ---------------------------- caller ---------------------------- */ --}}
 @foreach($callersGroupByPhoneNumbers as $caller)
 <div class="modal fade" id="basicModal{{ $caller->id }}" tabindex="-1" style="padding-left: 0px;" aria-modal="true" role="dialog">
-  <div class="modal-dialog" role="document">
+  <div class="modal-dialog modal-lg" role="document">
     <div class="modal-content">
       <div class="modal-header">
         <h5 class="modal-title" id="exampleModalLabel1">Caller</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
-        <table style="width: 100%;" class="mb-5">
-          <tbody>
-            @if($caller)
-              <tr>
-                <td class="align-top" style="width: 25%;">Phone Number:</td>
-                <td>{{ $caller->phone_number ?? '-' }}</td>
-              </tr>
-              <tr>
-                <td class="align-top" style="width: 25%;">Name:</td>
-                <td>{{ $caller->name ?? '-' }}</td>
-              </tr>
-              <tr>
-                <td class="align-top" style="width: 25%;">Email:</td>
-                <td>
-                  @foreach ($callers->where('phone_number', $caller->phone_number) as $callerEmail)
-                    {{ $callerEmail->email }}<br>
-                  @endforeach
-                </td>
-              </tr>
-              @if($caller->driver_id)
-                <tr>
-                  <td class="align-top" style="width: 25%;">Driver Code:</td>
-                  <td>{{ $caller->driver_id ?? '-' }}</td>
-                </tr>
-              @endif
-              <tr>
-                <td class="align-top" style="width: 25%;">Gender:</td>
-                <td>
-                  @if($caller->gender == 'men')
-                    Men
-                  @elseif($caller->gender == 'women')
-                    Women
-                  @else
-                    -
-                  @endif
-                </td>
-              </tr>
-              <tr>
-                <td class="align-top" style="width: 25%;">Created At:</td>
-                <td>{{ \Carbon\Carbon::parse($caller->created_at)->format('d M Y H:i:s') ?? '-' }}</td>
-              </tr>
-              <tr>
-                <td class="align-top" style="width: 25%;">Updated At:</td>
-                <td>{{ \Carbon\Carbon::parse($caller->updated_at)->format('d M Y H:i:s') ?? '-' }}</td>
-              </tr>
-            @endif
-          </tbody>
-        </table>
+        <div class="row">
+          <div class="col-md-6">
+            <table style="width: 100%;" class="mb-5">
+              <tbody>
+                @if($caller)
+                  <tr>
+                    <td class="align-top" style="width: 25%;"><i class="fa-solid fa-user"></i> Identity:</td>
+                    <td><div class="fw-bold">{{ $caller->phone_number ?? '-' }} - {{ $caller->name ?? '-' }}</div></td>
+                  </tr>
+                  <tr>
+                    <td class="align-top" style="width: 25%;"><i class="fa-solid fa-envelope"></i> Email:</td>
+                    <td>
+                      @foreach ($callers->where('phone_number', $caller->phone_number) as $callerEmail)
+                        {{ $callerEmail->email }}<br>
+                      @endforeach
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="align-top" style="width: 25%;"><i class="fa-solid fa-tag"></i> Gender:</td>
+                    <td>
+                      @if($caller->gender == 'men')
+                        Men
+                      @elseif($caller->gender == 'women')
+                        Women
+                      @else
+                        -
+                      @endif
+                    </td>
+                  </tr>
+                @endif
+              </tbody>
+            </table>
+          </div>
+          <div class="col-md-6">
+            <div class="d-flex mb-3">
+              <div class="flex-shrink-0">
+                <img src="{{ asset('admin/assets/img/icons/brands/facebook.png') }}" alt="facebook" class="me-3" height="30">
+              </div>
+              <div class="flex-grow-1 row">
+                <div class="col-8 col-sm-7 mb-sm-0 mb-2">
+                  <h6 class="mb-0">Facebook</h6>
+                  <small class="text-muted">facebook.com/zuck</small>
+                </div>
+                <div class="col-4 col-sm-5 text-end">
+                  <a href="https://web.facebook.com/zuck/" target="_blank" class="btn btn-icon btn-outline-secondary">
+                    <i class="bx bx-link-alt"></i>
+                  </a>
+                </div>
+              </div>
+            </div>
+            <div class="d-flex mb-3">
+              <div class="flex-shrink-0">
+                <img src="{{ asset('admin/assets/img/icons/brands/instagram.png') }}" alt="instagram" class="me-3" height="30">
+              </div>
+              <div class="flex-grow-1 row">
+                <div class="col-8 col-sm-7 mb-sm-0 mb-2">
+                  <h6 class="mb-0">instagram</h6>
+                  <small class="text-muted">@zuck</small>
+                </div>
+                <div class="col-4 col-sm-5 text-end">
+                  <a href="https://www.instagram.com/zuck/" target="_blank" class="btn btn-icon btn-outline-secondary">
+                    <i class="bx bx-link-alt"></i>
+                  </a>
+                </div>
+              </div>
+            </div>
+            <div class="d-flex mb-3">
+              <div class="flex-shrink-0">
+                <img src="{{ asset('admin/assets/img/icons/brands/whatsapp.png') }}" alt="whatsapp" class="me-3" height="30">
+              </div>
+              <div class="flex-grow-1 row">
+                <div class="col-8 col-sm-7 mb-sm-0 mb-2">
+                  <h6 class="mb-0">WhatsApp</h6>
+                  <small class="text-muted">081290573256</small>
+                </div>
+                <div class="col-4 col-sm-5 text-end">
+                  <a href="https://web.whatsapp.com/" target="_blank" class="btn btn-icon btn-outline-secondary">
+                    <i class="bx bx-link-alt"></i>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
         <table class="table row-border hover compact datatable" style="width: 100%;">
             <thead>
               <tr>
@@ -210,6 +246,17 @@
                   </tr>
                 @endif
               @endforeach
+              <tr>
+                <td><span class="badge bg-success">Call</span></td>
+                <td><span class="badge bg-primary">Open</span></td>
+                <td><span class="badge bg-danger">High</span></td>
+                <td>-</td>
+                <td>Car</td>
+                <td>C2310249</td>
+                <td>Kendaraan mati mesin</td>
+                <td><span class="badge bg-danger">1 Day Ago</span></td>
+                <td><a href="{{ route('admin.call.show', $ticket->id) }}" class="btn btn-sm btn-icon btn-primary"><i class="fa-solid fa-eye"></i></a></td>
+              </tr>
             </tbody>
         </table>
       </div>
