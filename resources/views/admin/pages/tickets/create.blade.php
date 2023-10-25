@@ -44,8 +44,8 @@
           <div class="card-body">
 
             {{-- /* --------------------------------- channel -------------------------------- */ --}}
-            <div class="mb-3">
-              <label class="form-label" for="">Source (Channel) <span class="text-danger">*</span></label>
+            <div class="mb-3" style="display: none">
+              <label class="form-label" for="">Source (Channel)</label>
               <select class="form-select select3" name="source_id" id="source_id">
                 <option disabled selected value="">Open this select menu</option>
                 @foreach ($sources as $source)
