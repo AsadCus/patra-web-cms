@@ -353,9 +353,9 @@
       const phoneNumber = document.querySelector('[name="phone_number"]').value;
       const email = document.querySelector('[name="email"]').value;
       const name = document.querySelector('[name="name"]').value;
-      const gender = document.querySelector('[name="gender"]').value;
+      // const gender = document.querySelector('[name="gender"]').value;
 
-      if (phoneNumber && email && name && gender) {
+      if (phoneNumber && email && name) {
         document.getElementById('divFollowUp').style.display = 'block';
       } else {
         document.getElementById('divFollowUp').style.display = 'none';
