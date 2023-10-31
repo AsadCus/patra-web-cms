@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Models\Driver;
 use App\Models\Source;
 use App\Models\Ticket;
+use App\Mail\SendEmail;
 use App\Models\Pemohon;
 use App\Models\Vehicle;
 use App\Models\Category;
@@ -21,6 +22,7 @@ use Illuminate\Http\Request;
 use App\Models\TicketHistory;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\ValidationException;
 
 class OmniController extends Controller
@@ -37,7 +39,7 @@ class OmniController extends Controller
             $query->whereNotNull('source_id');
         })
         ->latest()->get();
-        
+
         return view('admin.pages.omnis.index', compact(
             'tickets',
         ));
@@ -51,7 +53,7 @@ class OmniController extends Controller
             }
             $query->where('status', 1);
         })->latest()->get();
-        
+
         $categories = Category::where('status', 1)->get();
         $vehicles = Vehicle::where('status', 1)->get();
         $drivers = Driver::where('status', 1)->get();
@@ -96,7 +98,7 @@ class OmniController extends Controller
                 'phone_number' => $request['phone_number'],
                 'gender' => $request['gender'],
             ];
-            
+
             $pemohon = Pemohon::create($pemohonData);
 
             $category = Category::find($request['category_id']);
@@ -112,7 +114,7 @@ class OmniController extends Controller
             ];
 
             $ticket = Ticket::create($array);
-    
+
             $fileUpload = null;
 
             if ($request->hasFile('attachment')) {
@@ -121,7 +123,7 @@ class OmniController extends Controller
                     'table_ref' => 'users',
                     'pk_ref' => 'id',
                 ]);
-        
+
                 foreach ($request->file('attachment') as $attachment) {
                     $fileNameWithoutExtension = pathinfo($attachment->getClientOriginalName(), PATHINFO_FILENAME);
                     $fileExtension = $attachment->getClientOriginalExtension();
@@ -130,7 +132,7 @@ class OmniController extends Controller
                     $publicPath = public_path('attachments/tickets/');
                     $filePath = url('/attachments/tickets/');
                     $attachment->move($publicPath, $fileName);
-        
+
                     Attachment::create([
                         'file_upload_id' => $fileUpload->id,
                         'file_name' => $fileNameWithoutExtension . '.' . $fileExtension,
@@ -153,7 +155,7 @@ class OmniController extends Controller
                 'number_plate' => $request['number_plate'],
                 'driver_code' => $request['driver_code'],
             ];
-    
+
             DetailTicket::create($array2);
 
             $array3 = [
@@ -165,11 +167,20 @@ class OmniController extends Controller
                 'time_out' => null,
                 'notes' => null,
             ];
-    
+
             TicketHistory::create($array3);
 
             DB::commit();
-    
+
+            if ($request->has('email')) {
+                $dataEmail = [
+                    'email' => $request['email'],
+                    'ticket_code' => $ticket['ticket_code'],
+                    'name' => $pemohon['name'],
+                ];
+                Mail::to($request['email'])->send(new SendEmail($dataEmail));
+            }
+
             return redirect()->route('admin.ticket.index')->with('success', 'The data has been successfully created. This action was completed at ' . now());
         } catch (ValidationException $e) {
             DB::rollBack();
@@ -201,7 +212,7 @@ class OmniController extends Controller
                 }
             }
         }
-        
+
         $latestTicketHistory = $ticket->ticketHistories()
         ->where('status', 1)
         ->latest()
@@ -246,7 +257,7 @@ class OmniController extends Controller
         $checkIfHasDone = TicketHistory::where('ticket_id', $id)->where('status', 1)->where('activity_id', 4)->exists();
         $checkIfHasClosed = TicketHistory::where('ticket_id', $id)->where('status', 1)->where('activity_id', 5)->exists();
         $checkIfHasReopen = TicketHistory::where('ticket_id', $id)->where('status', 1)->where('activity_id', 6)->exists();
-        
+
         return view('admin.pages.tickets.show', compact(
             'ticket',
             'drivers',
@@ -290,7 +301,7 @@ class OmniController extends Controller
                 'subject' => 'required',
                 'content' => 'required',
             ]);
-    
+
             $array = [
                 'category_id' => $request['category_id'],
                 'priority_id' => $request['priority_id'],
@@ -305,9 +316,9 @@ class OmniController extends Controller
 
             if ($request->has('preloaded')) {
                 $preloadedArray = $request->input('preloaded');
-            
+
                 $ticketPreloadedArray = $ticket->detailTicket->fileUpload->attachments->pluck('id')->toArray();
-            
+
                 $divArrays = array_diff($ticketPreloadedArray, $preloadedArray);
                 foreach($divArrays as $divArray){
                     Attachment::find($divArray)->update([
@@ -319,13 +330,13 @@ class OmniController extends Controller
             if($request->has('attachment')){
                 foreach ($request->file('attachment') as $attachment) {
                     $originalFileName = $attachment->getClientOriginalName();
-                    
+
                     $fileNameWithoutExtension = pathinfo($originalFileName, PATHINFO_FILENAME);
-                    
+
                     $fileName = date('YmdHis') . '-' . $originalFileName;
                     $publicPath = public_path('attachments/tickets/');
                     $filePath = url('/attachments/tickets/');
-                    
+
                     $fileHash = hash('sha256', $fileNameWithoutExtension);
                     $fileExtension = $attachment->getClientOriginalExtension();
                     $attachment->move($publicPath, $fileHash . '.' . $fileExtension);
@@ -349,7 +360,7 @@ class OmniController extends Controller
                 'number_plate' => $request['number_plate'],
                 'driver_code' => $request['driver_code'],
             ];
-    
+
             $detailTicket->update($array3);
 
             return redirect()->route('admin.ticket.index')->with('success', 'Data has been edited successfully at ' . now());
@@ -363,11 +374,11 @@ class OmniController extends Controller
     public function destroy($id){
         try {
             $ticket = Ticket::find($id);
-    
+
             $ticket->update([
                 'status' => 0,
             ]);
-    
+
             return redirect()->route('admin.ticket.index')->with('error', 'Data has been deleted successfully at ' . now());
         } catch (ValidationException $e) {
             return back()->withErrors($e->validator)->withInput();
