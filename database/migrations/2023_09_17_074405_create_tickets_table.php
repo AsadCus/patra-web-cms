@@ -21,6 +21,7 @@ return new class extends Migration
             $table->dateTime('start_time');
             $table->dateTime('close_time')->nullable();
             $table->date('reopen_date')->nullable();
+            $table->integer('type')->default(1);
             $table->integer('status')->default(1);
             $table->integer('created_by')->nullable();
             $table->integer('updated_by')->nullable();
