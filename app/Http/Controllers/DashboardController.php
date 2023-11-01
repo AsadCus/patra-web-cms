@@ -15,7 +15,7 @@ class DashboardController extends Controller
 
     public function dashboard(){
         $totalTicket = Ticket::where('status', 1)->count();
-        $ticket = Ticket::where('type', 1)->where('status', 1)->whereHas('ticketHistories', function ($query) { $query->where('status', 1)->where('activity_id', 1); })->count();
+        $ticket = Ticket::where('type', 1)->where('status', 1)->whereHas('ticketHistories', function ($query) { $query->where('status', 1)->whereNot('activity_id', 5); })->count();
         $ticketCall = Ticket::where('type', 2)->where('status', 1)->count();
         $ticketOmni = Ticket::where('type', 3)->where('status', 1)->count();
         $ticketOpen = Ticket::whereHas('ticketHistories', function ($query) { $query->where('status', 1)->where('activity_id', 1); })->count();
