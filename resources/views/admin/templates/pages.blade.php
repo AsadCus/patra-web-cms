@@ -69,9 +69,9 @@
     <!-- / Layout wrapper -->
     <!-- Core JS -->
     <!-- build:js assets/vendor/js/core.js -->
-    <script src="{{ asset('admin/assets/vendor/libs/jquery/jquery.js').'?v='.rand() }}"></script>
+    <script src="{{ asset('admin/assets/vendor/libs/jquery/jquery.min.js').'?v='.rand() }}"></script>
     {{-- <script src="{{ asset('admin/assets/vendor/libs/popper/popper.js').'?v='.rand() }}"></script> --}}
-    <script src="{{ asset('admin/assets/vendor/js/bootstrap.js').'?v='.rand() }}"></script>
+    <script src="{{ asset('admin/assets/vendor/js/bootstrap.min.js').'?v='.rand() }}"></script>
     <script src="{{ asset('admin/assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.js').'?v='.rand() }}"></script>
     <script src="{{ asset('admin/assets/vendor/js/menu.js').'?v='.rand() }}"></script>
 

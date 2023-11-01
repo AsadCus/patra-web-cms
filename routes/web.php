@@ -33,8 +33,8 @@ use App\Models\HistoryCall;
 
 Route::get('/', function () { return redirect()->route('admin.login'); });
 Route::get('/getFromNumber', function () {
-    $fromNumber = HistoryCall::select('from_number')->first(); // Modify this based on your data retrieval logic
-    return response()->json(['from_number' => $fromNumber]);
+    $fromNumber = HistoryCall::where('call_type_text', 'Ringing')->first(); // Modify this based on your data retrieval logic
+    return response()->json($fromNumber);
  })->name('getFromNumber');
 
 Route::prefix('admin')->name('admin.')->group(function(){
