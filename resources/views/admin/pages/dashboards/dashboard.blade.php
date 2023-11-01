@@ -113,7 +113,7 @@
                       <span class="avatar-initial bg-warning rounded"><i class="fa-solid fa-phone-volume"></i></span>
                     </div>
                     <small class="fw-semibold d-block mb-1">Waiting</small>
-                    <h6 class="card-title m-0 mb-1 fw-bold">9</h6>
+                    <h6 class="card-title m-0 mb-1 fw-bold">0</h6>
                   </div>
                 </div>
               </div>
@@ -124,7 +124,7 @@
                       <span class="avatar-initial bg-success rounded"><i class="fa-solid fa-phone"></i></span>
                     </div>
                     <small class="fw-semibold d-block mb-1">Answered</small>
-                    <h6 class="card-title m-0 mb-1 fw-bold">9</h6>
+                    <h6 class="card-title m-0 mb-1 fw-bold">0</h6>
                   </div>
                 </div>
               </div>
@@ -135,7 +135,7 @@
                       <span class="avatar-initial bg-danger rounded"><i class="fa-solid fa-volume-xmark"></i></span>
                     </div>
                     <small class="fw-semibold d-block mb-1">Abandoned</small>
-                    <h6 class="card-title m-0 mb-1 fw-bold">9</h6>
+                    <h6 class="card-title m-0 mb-1 fw-bold">0</h6>
                   </div>
                 </div>
               </div>
@@ -146,7 +146,7 @@
                       <span class="avatar-initial rounded" style="background-color: #696CFF;"><i class="fas fa-arrow-up"></i></span>
                     </div>
                     <small class="fw-semibold d-block mb-1">Total</small>
-                    <h6 class="card-title m-0 mb-1 fw-bold">9</h6>
+                    <h6 class="card-title m-0 mb-1 fw-bold">0</h6>
                   </div>
                 </div>
               </div>
@@ -157,7 +157,7 @@
                       <span class="avatar-initial bg-danger rounded"><i class="fa-solid fa-phone-slash"></i></span>
                     </div>
                     <small class="fw-semibold d-block mb-1">Callblocks</small>
-                    <h6 class="card-title m-0 mb-1 fw-bold">9</h6>
+                    <h6 class="card-title m-0 mb-1 fw-bold">0</h6>
                   </div>
                 </div>
               </div>
@@ -168,7 +168,7 @@
                       <span class="avatar-initial bg-info rounded"><i class="fas fa-user"></i></span>
                     </div>
                     <small class="fw-semibold d-block mb-1">Agents Busy</small>
-                    <h6 class="card-title m-0 mb-1 fw-bold">9</h6>
+                    <h6 class="card-title m-0 mb-1 fw-bold">0</h6>
                   </div>
                 </div>
               </div>
@@ -264,7 +264,7 @@
                       <span class="avatar-initial bg-primary rounded"><i class="fa-brands fa-telegram"></i></span>
                     </div>
                     <small class="fw-semibold d-block mb-1">Telegram</small>
-                    <h6 class="card-title m-0 mb-1 fw-bold">9</h6>
+                    <h6 class="card-title m-0 mb-1 fw-bold">0</h6>
                   </div>
                 </div>
               </div>
@@ -275,7 +275,7 @@
                       <span class="avatar-initial bg-success rounded"><i class="fa-brands fa-whatsapp"></i></span>
                     </div>
                     <small class="fw-semibold d-block mb-1">WhatsApp</small>
-                    <h6 class="card-title m-0 mb-1 fw-bold">9</h6>
+                    <h6 class="card-title m-0 mb-1 fw-bold">0</h6>
                   </div>
                 </div>
               </div>
@@ -286,7 +286,7 @@
                       <span class="avatar-initial bg-danger rounded"><i class="fa-brands fa-instagram"></i></span>
                     </div>
                     <small class="fw-semibold d-block mb-1">Instagram</small>
-                    <h6 class="card-title m-0 mb-1 fw-bold">9</h6>
+                    <h6 class="card-title m-0 mb-1 fw-bold">0</h6>
                   </div>
                 </div>
               </div>
