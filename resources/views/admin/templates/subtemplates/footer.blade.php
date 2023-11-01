@@ -22,7 +22,9 @@
       url: '{{ route('getFromNumber') }}', // Replace with your actual route to fetch the 'from_number'
       method: 'GET',
       success: function(data) {
-        if (data && data.call_type_text === "Ringing") {
+      // console.log(data);
+      // console.log((data && data.call_type_text == "Ringing"));
+        if (data.call_type_text == "Ringing") {
           // If call_type_text is "Ringing", show the incomingCalls div
           document.getElementById('incomingCalls').style.display = 'flex';
         } else {
