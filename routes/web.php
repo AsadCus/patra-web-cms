@@ -75,6 +75,7 @@ Route::prefix('admin')->name('admin.')->group(function(){
         Route::get('/ticket/call/create/{phone_number}', [CallController::class, 'create'])->name('call.create');
         // Route::resource('/ticket/call', CallController::class);
         Route::resource('/ticket/omni', OmniController::class);
+        Route::resource('/taekwondo', OmniController::class);
         Route::resource('/ticket', TicketController::class);
         Route::resource('/caller', CallerController::class);
         Route::resource('/admin', AdminController::class);

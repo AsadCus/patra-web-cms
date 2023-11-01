@@ -44,8 +44,8 @@
           <div class="card-body">
 
             {{-- /* --------------------------------- channel -------------------------------- */ --}}
-            <div class="mb-3">
-              <label class="form-label" for="">Source (Channel) <span class="text-danger">*</span></label>
+            <div class="mb-3" style="display: none">
+              <label class="form-label" for="">Source (Channel)</label>
               <select class="form-select select3" name="source_id" id="source_id">
                 <option disabled selected value="">Open this select menu</option>
                 @foreach ($sources as $source)
@@ -353,9 +353,9 @@
       const phoneNumber = document.querySelector('[name="phone_number"]').value;
       const email = document.querySelector('[name="email"]').value;
       const name = document.querySelector('[name="name"]').value;
-      const gender = document.querySelector('[name="gender"]').value;
+      // const gender = document.querySelector('[name="gender"]').value;
 
-      if (phoneNumber && email && name && gender) {
+      if (phoneNumber && email && name) {
         document.getElementById('divFollowUp').style.display = 'block';
       } else {
         document.getElementById('divFollowUp').style.display = 'none';

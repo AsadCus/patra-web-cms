@@ -1,4 +1,4 @@
-<div id="incomingCalls" class="card bg-white border position-fixed p-4" style="width: 200px; height: 250px; top: 30%; right: 0%; display: none !important;">
+<div id="incomingCalls" class="card bg-white border position-fixed p-4" style="width: 200px; height: 250px; top: 30%; right: 0%;">
   <div class="h-100 d-flex flex-column justify-content-between">
     <h5 class="mb-0 text-center" id="fromNumber"></h5>
     <img src="{{ asset('admin/assets/img/avatars/default.png') }}" alt="" class="d-block rounded-circle mx-auto" height="100" width="100" id="uploadedAvatar">
