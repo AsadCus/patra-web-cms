@@ -246,17 +246,6 @@
                   </tr>
                 @endif
               @endforeach
-              <tr>
-                <td><span class="badge bg-success">Call</span></td>
-                <td><span class="badge bg-primary">Open</span></td>
-                <td><span class="badge bg-danger">High</span></td>
-                <td>-</td>
-                <td>Car</td>
-                <td>C2310249</td>
-                <td>Kendaraan mati mesin</td>
-                <td><span class="badge bg-danger">1 Day Ago</span></td>
-                <td><a href="{{ route('admin.call.show', $ticket->id) }}" class="btn btn-sm btn-icon btn-primary"><i class="fa-solid fa-eye"></i></a></td>
-              </tr>
             </tbody>
         </table>
       </div>

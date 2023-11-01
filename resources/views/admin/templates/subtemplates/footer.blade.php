@@ -1,4 +1,4 @@
-<div id="incomingCalls" class="card bg-white border position-fixed p-4" style="width: 200px; height: 250px; top: 30%; right: 0%;">
+<div id="incomingCalls" class="card bg-white border position-fixed p-4" style="width: 200px; height: 250px; top: 30%; right: 0%; display: none;">
   <div class="h-100 d-flex flex-column justify-content-between">
     <h5 class="mb-0 text-center" id="fromNumber"></h5>
     <img src="{{ asset('admin/assets/img/avatars/default.png') }}" alt="" class="d-block rounded-circle mx-auto" height="100" width="100" id="uploadedAvatar">
@@ -16,34 +16,29 @@
 </footer>
 @push('scripts')
 <script>
-  // Function to make an AJAX request to retrieve the 'from_number' from HistoryCall
-  function getFromNumber() {
-    $.ajax({
-      url: '{{ route('getFromNumber') }}', // Replace with your actual route to fetch the 'from_number'
-      method: 'GET',
-      success: function(data) {
-      // console.log(data);
-      // console.log((data && data.call_type_text == "Ringing"));
-        if (data.call_type_text == "Ringing") {
-          // If call_type_text is "Ringing", show the incomingCalls div
-          document.getElementById('incomingCalls').style.display = 'flex';
-        } else {
-          // If call_type_text is not "Ringing", hide the incomingCalls div
-          document.getElementById('incomingCalls').style.display = 'none';
-        }
-        // Update the 'from_number' content in the template
-        document.getElementById('fromNumber').innerText = data.from_number;
-        document.getElementById('callBtn').href = '{{ route('admin.call.create', ['phone_number' => "' + data.from_number + '" ]) }}';
-      },
-      error: function(error) {
-        console.error('Error fetching from_number');
-      }
-    });
-  }
-
-  // Call the function when the document is ready
   $(document).ready(function() {
-    getFromNumber();
+    // Make an AJAX request to the API endpoint
+    $.ajax({
+        url: 'http://stu29.3cx.asia:8888/showallcalls',
+        method: 'GET',
+        success: function(data) {
+            // Check if the received data matches the specified HTML content
+            var expectedHtml = '<html><head></head><body></body></html>';
+
+            if (data.trim() === expectedHtml) {
+                // If the received data matches, show the 'incomingCalls' div
+                $('#incomingCalls').show();
+            } else {
+                // If it doesn't match, hide the 'incomingCalls' div
+                $('#incomingCalls').hide();
+            }
+        },
+        error: function() {
+            // If there's an error in fetching data, handle it here
+            console.log('Error fetching data from the API.');
+          }
+          console.log(url);
+    });
   });
 </script>
 @endpush
