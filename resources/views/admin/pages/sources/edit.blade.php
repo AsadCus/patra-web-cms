@@ -35,6 +35,11 @@
               <input type="text" class="form-control" name="icon_url" value="{{ $source->icon_url }}" placeholder="Icon URL">
               @error('icon_url')<div class="form-text text-danger">{{ $message }}</div>@enderror
             </div>
+            <div class="mb-3">
+              <label class="form-label" for="">Color <span class="text-danger">*</span></label>
+              <input class="form-control" type="color" name="color" value="{{ $source->color }}" id="html5-color-input">
+              @error('color')<div class="form-text text-danger">{{ $message }}</div>@enderror
+            </div>
             <a href="{{ route('admin.source.index') }}" class="btn btn-secondary">Back</a>
             <button type="submit" class="btn btn-primary">Submit</button>
           </form>

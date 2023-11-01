@@ -7,11 +7,13 @@
   @include('admin.templates.plugins.map')
   @include('admin.templates.plugins.quill')
   @include('admin.templates.plugins.select2')
+  @include('admin.templates.plugins.datatable')
 @endpush
 @section('content')
 <div class="container-xxl flex-grow-1 container-p-y">
   <div class="d-flex justify-content-between">
-    <h4 class="fw-bold py-3 mb-4"><span class="text-muted fw-light">Ticket Call/</span> Create</h4>
+    <h4 class="fw-bold py-3 mb-4"><span class="text-muted fw-light"><a href="{{ route('admin.ticket.index') }}">Ticket Omni</a></span> / Create</h4>
+    <h4 class="py-3 mb-4"><i class="fa-solid fa-phone"></i> Caller: <span class="badge bg-primary">{{ $phone_number }}</span></h4>
   </div>
 
   @if(Session::get('error'))
@@ -22,18 +24,22 @@
 
   <div class="row mb-3">
     <div class="col-md-4 d-flex justify-content-start align-items-center">
-      <div class="demo-inline-spacing">
-        <button type="button" class="btn btn-danger  hang-up-button"><i class="fa-solid fa-phone-slash"></i> Hang Up</button>
-        <button type="button" class="btn btn-warning"><i class="fa-solid fa-phone-volume" id="hold"></i> Hold</button>
+      <div class="mt-auto">
+        <button type="button" class="btn btn-danger" id="hang-up-button"><i class="fa-solid fa-phone-slash"></i> Hang Up</button>
+        <button type="button" class="btn btn-warning" id="hold"><i class="fa-solid fa-phone-volume"></i> Hold</button>
       </div>
     </div>
     <div class="col-md-4 d-flex justify-content-center align-items-center">
-      <h4 class="mb-0 fw-bold text-danger" id="countdown">00:00:00</h4>
+      <div class="d-block text-center">
+        <div class="">Time:</div>
+        <h4 class="mb-0 fw-bold text-danger" id="countdown">00:00:00</h4>
+      </div>
     </div>
-    <div class="col-md-4 d-flex justify-content-end align-items-center">
-      <div class="d-flex gap-1 align-items-center">
-        <h5 class="mb-0">Status :</h5>
-        <div id="status" class="btn btn-success">Acctive</div>
+    <div class="col-md-4 d-flex justify-content-end align-items-center gap-1">
+      <div id="redial" class="btn btn-info mt-auto"><i class="fa-solid fa-phone"></i> Redial</div>
+      <div class="d-block text-center">
+        <div class="mb-0">Status :</div>
+        <div id="status" class="btn btn-success">Active</div>
       </div>
     </div>
   </div>
@@ -49,31 +55,22 @@
           <div class="card-header d-flex justify-content-between align-items-center">
             <h5 class="mb-0">Caller</h5>
 
-            <div style="display: none">
+            <div id="divFollowUp">
+              <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#followUp">Follow Up</button>
+            </div>
+            {{-- <div>
               <div class="form-check">
                 <input class="form-check-input" type="checkbox" value="" id="showDriverCode">
                 <label class="form-check-label">
                   Driver Code
                 </label>
               </div>
-            </div>
+            </div> --}}
           </div>
           <div class="card-body">
 
-            {{-- /* --------------------------------- channel -------------------------------- */
-            <div class="mb-3">
-              <label class="form-label" for="">Source (Channel) <span class="text-danger">*</span></label>
-              <select class="form-select select3" name="source_id" id="source_id">
-                <option disabled selected value="">Open this select menu</option>
-                @foreach ($sources as $source)
-                  <option value="{{ $source->id }}">{{ $source->name }}</option>
-                @endforeach
-              </select>
-              @error('source_id')<div class="form-text text-danger">{{ $message }}</div>@enderror
-            </div> --}}
-
-            {{-- /* ------------------------- div pemohon driver code ------------------------ */ --}}
-            <div class="mb-3" id="driverCode" style="display: none">
+            {{-- /* ------------------------- div pemohon driver code ------------------------ */
+            <div class="mb-3" id="driverCode">
               <label class="form-label" for="">Driver Code (Optional)</label>
               <select class="form-select select3" name="driver_id" style="width: 100%;">
                 <option disabled selected value="">Open this select menu</option>
@@ -82,12 +79,12 @@
                 @endforeach
               </select>
               @error('driver_id')<div class="form-text text-danger">{{ $message }}</div>@enderror
-            </div>
+            </div> --}}
 
             {{-- /* ------------------------------ phone number ------------------------------ */ --}}
             <div class="mb-3">
               <label class="form-label" for="">Phone Number <span class="text-danger">*</span></label>
-              <input type="number" class="form-control" name="phone_number" id="phoneNumber" placeholder="Phone Number">
+              <input readonly type="number" class="form-control" name="phone_number" value="{{ $phone_number }}" id="phoneNumber" placeholder="Phone Number">
               @error('phone_number')<div class="form-text text-danger">{{ $message }}</div>@enderror
             </div>
 
@@ -116,7 +113,7 @@
               @error('gender')<div class="form-text text-danger">{{ $message }}</div>@enderror
             </div>
 
-            <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#followUp">Follow Up</button>
+            
           </div>
         </div>
       </div>
@@ -257,12 +254,151 @@
           </div>
         </div>
       </div>
-    </div>  
+    </div>
   </form>
+</div>
+
+{{-- /* ---------------------------- modal detail log ---------------------------- */ --}}
+<div class="modal fade" id="followUp" tabindex="-1" style="padding-left: 0px;" aria-modal="true" role="dialog">
+  <div class="modal-dialog modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="exampleModalLabel1">Follow Up</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <table class="table row-border hover compact datatable" style="width: 100%;">
+          <thead>
+            <tr>
+              <th>No.</th>
+              <th>Status</th>
+              <th>Priority</th>
+              <th>Channel</th>
+              <th>Category</th>
+              <th>Ticket Code</th>
+              <th>Subject</th>
+              <th>Target time</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @foreach($tickets as $ticket)
+              @if($ticket->detailTicket->phone_number == '')
+                @php
+                  $latestHistory = $ticket->ticketHistories->where('status', 1)->last();
+                  $activityId = $latestHistory ? $latestHistory->activity_id : null;
+                @endphp
+                <tr class="
+                  @if (in_array(auth()->user()->role_id, [1, 2, 3]))
+                    @if ($ticket->ticketHistories->last() && 
+                      $ticket->ticketHistories->last()->status == 1 && 
+                      is_null($ticket->ticketHistories->last()->read_by)) table-active
+                    @endif
+                  @elseif (auth()->user()->division_id == $ticket->ticketHistories->last()->division_id &&
+                    is_null($ticket->ticketHistories->last()->read_by) &&
+                    $ticket->ticketHistories->last()->status == 1 && 
+                    $ticket->ticketHistories->last()->activity_id == 2) table-active
+                  @endif
+                ">
+                  <td class="text-truncate" style="max-width: 200px;">{{ $loop->iteration }}</td>
+                  <td>
+                    @if($activityId === 1)
+                      <span class="badge bg-primary">Open</span>
+                    @elseif($activityId === 2)
+                    <div class="text-center">
+                      <span class="badge bg-info">
+                        <span>Forwarding</span>
+                        <br>
+                        <small>
+                          @if ($ticket->ticketHistories->last()->user_id !== null)
+                            to {{ $ticket->ticketHistories->last()->user->name }}
+                          @elseif ($ticket->ticketHistories->last()->division_id !== null)
+                            to {{ $ticket->ticketHistories->last()->division->name }}
+                          @endif
+                        </small>
+                      </span>
+                    </div>
+                    @elseif($activityId === 3)
+                      <span class="badge bg-warning">Process</span>
+                    @elseif($activityId === 4)
+                      <span class="badge bg-success">Done</span>
+                    @elseif($activityId === 5)
+                      <span class="badge bg-secondary">Closed</span>
+                    @elseif($activityId === 6)
+                      <span class="badge bg-danger">Re-Open</span>
+                    @endif
+                  </td>
+                  <td>
+                    @if($ticket->category->priority_id == 1)
+                      <span class="badge bg-success">Low</span>
+                    @elseif($ticket->category->priority_id == 2)
+                      <span class="badge bg-warning">Medium</span>
+                    @elseif($ticket->category->priority_id == 3)
+                      <span class="badge bg-danger">High</span>
+                    @endif
+                  </td>
+                  <td class="text-truncate" style="max-width: 200px;">{{ $ticket->detailTicket->source->name ?? '-' }}</td>
+                  <td class="text-truncate" style="max-width: 200px;">{{ $ticket->Category->name ?? '-' }}</td>
+                  <td class="text-truncate" style="max-width: 200px;">{{ $ticket->ticket_code ?? '-' }}</td>
+                  <td class="text-truncate" style="max-width: 200px;">{{ $ticket->detailTicket->subject ?? '-' }}</td>
+                  <td class="text-truncate" style="max-width: 200px;">
+                    <span class="badge bg-danger">{{ \Carbon\Carbon::parse($ticket->range_time)->diffForHumans() }}</span>
+                  </td>
+                  <td>
+                    @if(auth()->user()->hasPermission('ticket-show'))
+                      <a href="{{ route('admin.ticket.show', $ticket->id) }}" class="btn btn-sm btn-icon btn-primary"><i class="fa-solid fa-eye"></i></a>
+                    @endif
+                  </td>
+                </tr>
+              @endif
+            @endforeach
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
 </div>
 @endsection
 @push('scripts')
-  {{-- /* ---------------------------------- draft --------------------------------- */ --}}
+  <script>
+    function checkInputs() {
+      const phoneNumber = document.querySelector('[name="phone_number"]').value;
+      const email = document.querySelector('[name="email"]').value;
+      const name = document.querySelector('[name="name"]').value;
+      const gender = document.querySelector('[name="gender"]').value;
+
+      if (phoneNumber && email && name && gender) {
+        document.getElementById('divFollowUp').style.display = 'block';
+      } else {
+        document.getElementById('divFollowUp').style.display = 'none';
+      }
+    }
+
+    const inputElements = document.querySelectorAll('input, select');
+    inputElements.forEach(function (element) {
+      element.addEventListener('input', checkInputs);
+    });
+  </script>
+
+  {{-- driver code --}}
+  <script>
+    $(document).ready(function() {
+      $('#driverCode').hide();
+      $('#driverCode select').html('');
+    
+      $('#showDriverCode').change(function() {
+        if ($(this).is(':checked')) {
+          $('#driverCode').show();
+          $('#driverCode select').html('<option disabled selected value="">Open this select menu</option>');
+        } else {
+          $('#driverCode').hide();
+          $('#driverCode select').html('');
+        }
+      });
+    });
+  </script>
+
+  {{-- /* ---------------------------------- draft --------------------------------- */
   <script>
     $(document).ready(function () {
       var countdown = 7;
@@ -330,20 +466,21 @@
             saveDraft();
         });
     });
-  </script>
+  </script> --}}
 
   {{-- /* ---------------------- div show if selected category --------------------- */ --}}
   <script>
-    function addDate(d){
-      let res = moment().add(d, 'days').format('D-M-YYYY');
-      console.log(res + ' ' + d)
-      return res
+    function addDate(h) {
+      let res = moment().add(h, 'hours').format('D-M-YYYY H:mm:ss');
+      console.log(res + ' ' + h);
+      return res;
     }
+
     $('#rangetime').on('change', function() {
-      let deadline = addDate(parseInt($(this).val()))
-      $("#placeDeadline").html(deadline)
-      $("#rangetime2").html(deadline)
-    })
+      let deadline = addDate(parseInt($(this).val()));
+      $("#placeDeadline").html(deadline);
+      $("#rangetime2").html(deadline);
+    });
     $('.category').on('change', function() {
       var selectedOption = $(this).find('option:selected');
       let deadline = addDate(parseInt(selectedOption.attr('data-sla')))
@@ -540,7 +677,31 @@
                   if (data) {
                       $('#name').val(data.name);
                       $('#phoneNumber').val(data.phone_number);
-                      $('#gender').val(data.gender);
+                      $('#gender').val(data.gender).trigger('change');
+                  }
+              });
+          }
+      });
+    });
+  </script>
+
+  {{-- /* ---------------------------- get user by phone number --------------------------- */ --}}
+  <script>
+    $(document).ready(function () {
+      $("#phoneNumber").autocomplete({
+          source: function (request, response) {
+              $.get('/admin/get-user-phone-numbers', { term: request.term }, function (data) {
+                  response(data);
+              });
+          },
+          minLength: 5,
+          select: function (event, ui) {
+              var selectedPhoneNumber = ui.item.value;
+              $.get('/admin/get-user-by-phone-number', { phone_number: selectedPhoneNumber }, function (data) {
+                  if (data) {
+                      $('#name').val(data.name);
+                      $('#email').val(data.email);
+                      $('#gender').val(data.gender).trigger('change');
                   }
               });
           }
@@ -555,10 +716,10 @@
 
       $.get('/admin/get-user-by-driver-code', { id: selectedDriverCode }, function (data) {
           if (data) {
-              $('#name2').val(data.name);
-              $('#email2').val(data.email);
-              $('#phoneNumber2').val(data.phone_number);
-              $('#gender2').val(data.gender);
+            $('#name').val(data.name);
+            $('#email').val(data.email);
+            $('#phoneNumber').val(data.phone_number);
+            $('#gender').val(data.gender);
           }
       });
   });
@@ -642,66 +803,72 @@
   </script>
 
   <script>
-  $(document).ready(function() {
-    var timerValue = 0;
-    var timerIsRunning = true;
-    var timerInterval;
+    $(document).ready(function() {
+      var timerValue = 0;
+      var timerIsRunning = true;
+      var timerInterval;
 
-    function startTimer() {
-      timerIsRunning = true;
-      timerInterval = setInterval(function() {
-        timerValue++;
-        updateTimerDisplay(timerValue);
-      }, 1000);
-      // Update the status text to "Active" and change the class to "btn-success"
-      $("#status").text("Active").removeClass("btn-danger").addClass("btn-success");
-    }
-
-    function stopTimer() {
-      clearInterval(timerInterval);
-      timerIsRunning = false;
-      // Update the status text to "Stopped" and change the class to "btn-danger"
-      $("#status").text("Stopped").removeClass("btn-success").addClass("btn-danger");
-    }
-
-    function updateTimerDisplay(timeInSeconds) {
-      var hours = Math.floor(timeInSeconds / 3600);
-      var minutes = Math.floor((timeInSeconds % 3600) / 60);
-      var seconds = timeInSeconds % 60;
-
-      var formattedTime = pad(hours, 2) + ":" + pad(minutes, 2) + ":" + pad(seconds, 2);
-
-      $("#countdown").text(formattedTime);
-    }
-
-    function pad(number, width) {
-      var str = number + "";
-      while (str.length < width) {
-        str = "0" + str;
+      function startTimer() {
+        timerIsRunning = true;
+        timerInterval = setInterval(function() {
+          timerValue++;
+          updateTimerDisplay(timerValue);
+        }, 1000);
+        // Update the status text to "Active" and change the class to "btn-success"
+        $("#status").text("Active").removeClass("btn-danger").addClass("btn-success");
       }
-      return str;
-    }
 
-    startTimer();
-
-    $(".hang-up-button").click(function(event) {
-      event.preventDefault();
-
-      if (timerIsRunning) {
-        stopTimer();
-      } else {
-        startTimer();
+      function stopTimer() {
+        clearInterval(timerInterval);
+        timerIsRunning = false;
+        // Update the status text to "Stopped" and change the class to "btn-danger"
+        $("#status").text("Stopped").removeClass("btn-success").addClass("btn-danger");
       }
+
+      function updateTimerDisplay(timeInSeconds) {
+        var hours = Math.floor(timeInSeconds / 3600);
+        var minutes = Math.floor((timeInSeconds % 3600) / 60);
+        var seconds = timeInSeconds % 60;
+
+        var formattedTime = pad(hours, 2) + ":" + pad(minutes, 2) + ":" + pad(seconds, 2);
+
+        $("#countdown").text(formattedTime);
+      }
+
+      function pad(number, width) {
+        var str = number + "";
+        while (str.length < width) {
+          str = "0" + str;
+        }
+        return str;
+      }
+
+      startTimer();
+
+      $("#redial").hide();
+      $("#hang-up-button").click(function(event) {
+        event.preventDefault();
+
+        if (timerIsRunning) {
+          stopTimer();
+          // $("#redial").show();
+          $("#hang-up-button").prop('disabled', true);
+          $("#hold").prop('disabled', true);
+        } else {
+          startTimer();
+          // $("#redial").hide();
+          $("#hang-up-button").prop('disabled', false);
+        }
+      });
+
+      // Add click event handler for the "Hold" button
+      $("#hold").click(function() {
+        if ($("#status").text() === "Active") {
+          $("#status").text("Hold").removeClass("btn-success").addClass("btn-warning");
+        } else if ($("#status").text() === "Hold") {
+          $("#status").text("Active").removeClass("btn-warning").addClass("btn-success");
+        }
+      });
     });
-
-    // Add click event handler for the "Hold" button
-    $("#hold").click(function() {
-      if ($("#status").text() === "Active") {
-        $("#status").text("Hold").removeClass("btn-success").addClass("btn-warning");
-      } else if ($("#status").text() === "Hold") {
-        $("#status").text("Active").removeClass("btn-warning").addClass("btn-success");
-      }
-    });
-  });
   </script>
 @endpush
