@@ -213,31 +213,6 @@
                 </tr>
               </thead>
               <tbody>
-                <tr>
-                  <td style="font-size: 13px">KB3010231</td>
-                  <td style="font-size: 13px">081290573256</td>
-                  <td><a href="#" class="btn btn-xs btn-outline-info mb-1"><i class="fas fa-share"></i> Detail</a></td>
-                </tr>
-                <tr>
-                  <td style="font-size: 13px">KB3010231</td>
-                  <td style="font-size: 13px">081290573256</td>
-                  <td><a href="#" class="btn btn-xs btn-outline-info mb-1"><i class="fas fa-share"></i> Detail</a></td>
-                </tr>
-                <tr>
-                  <td style="font-size: 13px">KB3010231</td>
-                  <td style="font-size: 13px">081290573256</td>
-                  <td><a href="#" class="btn btn-xs btn-outline-info mb-1"><i class="fas fa-share"></i> Detail</a></td>
-                </tr>
-                <tr>
-                  <td style="font-size: 13px">KB3010231</td>
-                  <td style="font-size: 13px">081290573256</td>
-                  <td><a href="#" class="btn btn-xs btn-outline-info mb-1"><i class="fas fa-share"></i> Detail</a></td>
-                </tr>
-                <tr>
-                  <td style="font-size: 13px">KB3010231</td>
-                  <td style="font-size: 13px">081290573256</td>
-                  <td><a href="#" class="btn btn-xs btn-outline-info mb-1"><i class="fas fa-share"></i> Detail</a></td>
-                </tr>
               </tbody>
             </table>
           </div>
