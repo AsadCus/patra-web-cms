@@ -14,34 +14,3 @@
     {{-- <div><a href="" target="_blank" class="footer-link me-4">Documentation</a></div> --}}
   </div>
 </footer>
-@push('scripts')
-<script>
-  // Function to make an AJAX request to retrieve the 'from_number' from HistoryCall
-  function getFromNumber() {
-    $.ajax({
-      url: '{{ route('getFromNumber') }}', // Replace with your actual route to fetch the 'from_number'
-      method: 'GET',
-      success: function(data) {
-        if (data && data.call_type_text === "Ringing") {
-          // If call_type_text is "Ringing", show the incomingCalls div
-          document.getElementById('incomingCalls').style.display = 'flex';
-        } else {
-          // If call_type_text is not "Ringing", hide the incomingCalls div
-          document.getElementById('incomingCalls').style.display = 'none';
-        }
-        // Update the 'from_number' content in the template
-        document.getElementById('fromNumber').innerText = data.from_number;
-        document.getElementById('callBtn').href = '{{ route('admin.call.create', ['phone_number' => "' + data.from_number + '" ]) }}';
-      },
-      error: function(error) {
-        console.error('Error fetching from_number');
-      }
-    });
-  }
-
-  // Call the function when the document is ready
-  $(document).ready(function() {
-    getFromNumber();
-  });
-</script>
-@endpush
