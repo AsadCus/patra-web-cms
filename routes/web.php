@@ -49,6 +49,7 @@ Route::prefix('admin')->name('admin.')->group(function(){
 
     Route::middleware(['auth:web', 'disableBackButton'])->group(function(){
         Route::get('/dashboard', [DashboardController::class, 'dashboard'])->name('dashboard');
+        Route::get('/omni', function () { return view('admin.pages.omni'); })->name('omni');
         Route::resource('/role', RoleController::class);
         Route::resource('/vehicle', VehicleController::class);
         Route::resource('/driver', DriverController::class);
