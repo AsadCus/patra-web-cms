@@ -284,7 +284,7 @@
             @foreach($sources as $source)
               <li class="d-flex mb-4 pb-1">
                 <div class="avatar flex-shrink-0 me-3">
-                  <span class="avatar-initial rounded" style="background-color: {{ $source->color }};"><i class="fa-brands fa-whatsapp"></i></span>
+                  <span class="avatar-initial rounded" style="background-color: {{ $source->color }};">{{ $source->icon_url }}</span>
                 </div>
                 <div class="d-flex w-100 flex-wrap align-items-center justify-content-between gap-2">
                   <div class="me-2">

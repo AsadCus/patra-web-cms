@@ -7,6 +7,6 @@
     <title></title>
 </head>
 <body>
-    <iframe src="https://chat.qontak.com/inbox/" width="100%" height="100vh" frameborder="0"></iframe>
+    <iframe src="https://chat.qontak.com/inbox" width="100%" height="100vh" frameborder="0"></iframe>
 </body>
 </html>
