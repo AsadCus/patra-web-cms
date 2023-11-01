@@ -40,12 +40,14 @@ class SourceController extends Controller
             $request->validate([
                 'name' => 'required',
                 'icon_url' => 'required',
+                'color' => 'required',
             ]);
     
             $array = [
                 'name' => $request['name'],
                 'url' => $request['url'],
                 'icon_url' => $request['icon_url'],
+                'color' => $request['color'],
             ];
     
             Source::create($array);
@@ -85,12 +87,14 @@ class SourceController extends Controller
             $request->validate([
                 'name' => 'required',
                 'icon_url' => 'required',
+                'color' => 'required',
             ]);
 
             $array = [
                 'name' => $request['name'],
                 'url' => $request['url'],
                 'icon_url' => $request['icon_url'],
+                'color' => $request['color'],
             ];
 
             $source->update($array);

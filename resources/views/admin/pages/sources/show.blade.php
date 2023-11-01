@@ -19,8 +19,12 @@
                 <td>{{ $source->url ?? '-' }}</td>
               </tr>
               <tr>
-                <td class="align-top" style="width: 25%;">Icon URL:</td>
-                <td>{!! $source->icon_url ?? '-' !!}</td>
+                <td class="align-top" style="width: 25%;">Color Icon:</td>
+                <td>
+                  <div class="avatar flex-shrink-0 mb-1">
+                    <span class="avatar-initial rounded" style="background-color: {{ $source->color }};">{!! $source->icon_url ?? '-' !!}</span>
+                  </div>
+                </td>
               </tr>
               <tr>
                 <td class="align-top" style="width: 25%;">Created At:</td>

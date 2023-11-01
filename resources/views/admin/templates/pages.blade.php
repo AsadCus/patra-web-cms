@@ -81,6 +81,8 @@
     <!-- Vendors JS -->
     <!-- Main JS -->
     <script src="{{ asset('admin/assets/js/main.js').'?v='.rand() }}"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <!-- Page JS -->
     <!-- Place this tag in your head or just before your close body tag. -->
     {{-- <script async src="https://buttons.github.io/buttons.js"></script> --}}
