@@ -33,6 +33,7 @@ class DashboardController extends Controller
         $ticketOmniClosed = Ticket::where('type', 2)->whereHas('ticketHistories', function ($query) { $query->where('status', 1)->where('activity_id', 5); })->count();
         $ticketOmniReopen = Ticket::where('type', 2)->whereHas('ticketHistories', function ($query) { $query->where('status', 1)->where('activity_id', 6); })->count();
 
+        $activeTicket = $totalTicket - $ticketClosed;
         $sources = Source::where('status', 1)->get();
         $chartData = [
             'labels' => [],
@@ -47,7 +48,7 @@ class DashboardController extends Controller
         }
 
         return view('admin.pages.dashboards.dashboard', compact(
-            'totalTicket',
+            'activeTicket',
             'ticket',
             'ticketCall',
             'ticketOmni',
