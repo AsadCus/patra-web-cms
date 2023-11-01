@@ -9,8 +9,8 @@
           <div class="col-sm-7">
             <div class="card-body 1-00">
               <h5 class="card-title fw-bold">Total Active Ticket</h5>
-              <p class="mb-4 text-muted">We have <span class="fw-bold">{{ $totalTicket }} </span> ticket active, be sure to check and process carefully</p>
-              <a href="#" class="btn btn-sm btn-primary"><i class="fa-solid fa-tags"></i> Ticket <span class="badge bg-white text-primary">{{ $ticket }}</span></a>
+              <p class="mb-4 text-muted">We have <span class="fw-bold">{{ $activeTicket }} </span> ticket active, be sure to check and process carefully</p>
+              <a href="#" class="btn btn-sm btn-primary"><i class="fa-solid fa-tags"></i> Ticket <span class="badge bg-white text-primary">{{ $activeTicket }}</span></a>
               <a href="#" class="btn btn-sm btn-warning"><i class="fa-solid fa-phone"></i> Call <span class="badge bg-white text-primary">{{ $ticketCall }}</span></a>
               <a href="#" class="btn btn-sm btn-danger"><i class="fa-solid fa-chain"></i> Omni <span class="badge bg-white text-primary">{{ $ticketOmni }}</span></a>
             </div>
