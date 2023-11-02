@@ -8,7 +8,7 @@
 @endpush
 @section('content')
 <div class="container-xxl flex-grow-1 container-p-y">
-  <h4 class="fw-bold py-3 mb-4"><span class="text-muted fw-light"><a href="{{ route('admin.vehicle.index') }}">Vehicle</a></span> / Edit</h4>
+  <h4 class="fw-bold py-3 mb-4"><span class="text-muted fw-light"><a href="{{ route('admin.vehicle.index') }}" class="text-muted">Vehicle</a></span> / Edit</h4>
 
   @if(Session::get('error'))
     <div class="alert alert-danger" role="alert">

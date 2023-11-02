@@ -14,7 +14,7 @@
     {{-- <div><a href="" target="_blank" class="footer-link me-4">Documentation</a></div> --}}
   </div>
 </footer>
-@push('scripts')
+{{-- @push('scripts')
 <script>
   $(document).ready(function() {
     // Make an AJAX request to the API endpoint
@@ -45,4 +45,4 @@
     var timeout = setInterval(showCall, 5000);    
   });
 </script>
-@endpush
+@endpush --}}

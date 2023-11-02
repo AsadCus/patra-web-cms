@@ -5,7 +5,7 @@
 @endpush
 @section('content')
 <div class="container-xxl flex-grow-1 container-p-y">
-  <h4 class="fw-bold py-3 mb-4"><span class="text-muted fw-light"><a href="{{ route('admin.vehicle.index') }}">Vehicle</a></span> / Show</h4>
+  <h4 class="fw-bold py-3 mb-4"><span class="text-muted fw-light"><a href="{{ route('admin.vehicle.index') }}" class="text-muted">Vehicle</a></span> / Show</h4>
   <div class="row justify-content-center">
     <div class="col-md-8">
       <div class="card">
