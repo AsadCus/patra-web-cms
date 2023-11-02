@@ -7,7 +7,7 @@
 @endpush
 @section('content')
 <div class="container-xxl flex-grow-1 container-p-y">
-  <h4 class="fw-bold py-3 mb-4"><span class="text-muted fw-light">Admin /</span> Edit</h4>
+  <h4 class="fw-bold py-3 mb-4"><span class="text-muted fw-light"><a href="{{ route('admin.admin.index') }}" class="text-muted">Admin</a></span> / Edit</h4>
 
   @if(Session::get('error'))
     <div class="alert alert-danger" role="alert">
@@ -47,8 +47,8 @@
               @error('email')<div class="form-text text-danger">{{ $message }}</div>@enderror
             </div>
             <div class="mb-3">
-              <label class="form-label" for="">Password</label>
-              <input type="text" class="form-control" name="password">
+              <label class="form-label" for="">New Password</label>
+              <input type="text" class="form-control" name="password" placeholder="New Password">
               @error('password')<div class="form-text text-danger">{{ $message }}</div>@enderror
             </div>
             <div class="mb-3">

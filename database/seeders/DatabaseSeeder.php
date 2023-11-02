@@ -131,11 +131,11 @@ class DatabaseSeeder extends Seeder
         }
 
         $superadmin = Role::where('id', 1)->first();
-        $permissionsToAttach = Permission::whereNotIn('name', ['role-create', 'role-edit', 'role-delete', 'ticket-create', 'ticket-edit', 'ticket-delete'])->get();
+        $permissionsToAttach = Permission::whereNotIn('name', ['ticket-create', 'ticket-edit', 'ticket-delete'])->get();
         $superadmin->permissions()->attach($permissionsToAttach);
 
         $admin = Role::where('id', 2)->first();
-        $permissionsToAttach = Permission::whereNotIn('name', ['division-index', 'division-create', 'division-show', 'division-edit', 'division-delete', 'vehicle-index', 'vehicle-create', 'vehicle-show', 'vehicle-edit', 'vehicle-delete', 'source-index', 'source-create', 'source-show', 'source-edit', 'source-delete', 'category-index', 'category-create', 'category-show', 'category-edit', 'category-delete', 'role-create', 'role-edit', 'role-delete', 'ticket-index', 'ticket-create', 'ticket-show', 'ticket-edit', 'ticket-delete', 'ticket-open', 'ticket-forwarding', 'ticket-process', 'ticket-done', 'ticket-closed', 'ticket-reopen', 'activity-index', 'activity-create', 'activity-show', 'activity-edit', 'activity-delete', 'call-index', 'call-create', 'call-show', 'call-edit', 'call-delete', 'omni-index', 'omni-create', 'omni-show', 'omni-edit', 'omni-delete', 'caller-index'])->get();
+        $permissionsToAttach = Permission::whereNotIn('name', ['division-index', 'division-create', 'division-show', 'division-edit', 'division-delete', 'vehicle-index', 'vehicle-create', 'vehicle-show', 'vehicle-edit', 'vehicle-delete', 'source-index', 'source-create', 'source-show', 'source-edit', 'source-delete', 'category-index', 'category-create', 'category-show', 'category-edit', 'category-delete', 'ticket-index', 'ticket-create', 'ticket-show', 'ticket-edit', 'ticket-delete', 'ticket-open', 'ticket-forwarding', 'ticket-process', 'ticket-done', 'ticket-closed', 'ticket-reopen', 'activity-index', 'activity-create', 'activity-show', 'activity-edit', 'activity-delete', 'call-index', 'call-create', 'call-show', 'call-edit', 'call-delete', 'omni-index', 'omni-create', 'omni-show', 'omni-edit', 'omni-delete', 'caller-index'])->get();
         $admin->permissions()->attach($permissionsToAttach);
 
         $admin = Role::where('id', 3)->first();
