@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Role;
 use App\Models\Permission;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class RoleController extends Controller
@@ -34,6 +35,8 @@ class RoleController extends Controller
 
     public function store(Request $request){
         try {
+            DB::beginTransaction();
+
             $request->validate([
                 'name' => 'required',
                 'desc' => 'required',
@@ -48,9 +51,12 @@ class RoleController extends Controller
             $role = Role::create($array);
 
             $role->permissions()->attach($request['permissions']);
+
+            DB::commit();
     
-            return redirect()->route('admin.role.index')->with('success', 'Data has been created successfully at ' . now());
+            return redirect()->route('admin.role.index')->with('success', 'The data has been successfully created. This action was completed at ' . now());
         } catch (ValidationException $e) {
+            DB::rollBack();
             return back()->withErrors($e->validator)->withInput();
         }
     }
@@ -75,6 +81,8 @@ class RoleController extends Controller
 
     public function update(Request $request, $id){
         try {
+            DB::beginTransaction();
+
             $role = Role::find($id);
 
             $request->validate([
@@ -92,27 +100,30 @@ class RoleController extends Controller
 
             $role->permissions()->sync($request['permissions']);
 
-            return redirect()->route('admin.role.index')->with('success', 'Data has been edited successfully at ' . now());
+            DB::commit();
+
+            return redirect()->route('admin.role.index')->with('success', 'The data has been successfully edited. This action was completed at ' . now());
         } catch (ValidationException $e) {
+            DB::rollBack();
             return back()->withErrors($e->validator)->withInput();
-        } catch (\Exception $e) {
-            return back()->with($e->getMessage());
         }
     }
 
     public function destroy($id){
         try {
+            DB::beginTransaction();
+
             $role = Role::find($id);
     
             $role->update([
                 'status' => 0,
             ]);
     
-            return redirect()->route('admin.role.index')->with('error', 'Data has been deleted successfully at ' . now());
+            DB::commit();
+            return redirect()->route('admin.role.index')->with('success', 'The data has been successfully deleted. This action was completed at ' . now());
         } catch (ValidationException $e) {
+            DB::rollBack();
             return back()->withErrors($e->validator)->withInput();
-        } catch (\Exception $e) {
-            return back()->with($e->getMessage());
         }
     }
 }
