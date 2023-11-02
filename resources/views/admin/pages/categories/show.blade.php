@@ -2,7 +2,7 @@
 @section('title')
 @section('content')
 <div class="container-xxl flex-grow-1 container-p-y">
-  <h4 class="fw-bold py-3 mb-4"><span class="text-muted fw-light">Category /</span> Show</h4>
+  <h4 class="fw-bold py-3 mb-4"><a href="{{ route('admin.category.index') }}" class="text-muted">Category</a></span> / Show</h4>
 
   <div class="row justify-content-center">
     <div class="col-md-8">
