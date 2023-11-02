@@ -19,7 +19,7 @@ class RoleController extends Controller
     }
 
     public function index(){
-        $roles = Role::where('status', 1)->latest()->paginate(10);
+        $roles = Role::where('status', 1)->where('id', '!=', 1)->latest()->paginate(10);
         return view('admin.pages.roles.index', compact(
             'roles',
         ));
