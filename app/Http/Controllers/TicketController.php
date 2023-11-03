@@ -96,7 +96,7 @@ class TicketController extends Controller
         $userEmail = Pemohon::where('email', 'like', "%$term%")->groupBy('id', 'email')->orderBy('id', 'DESC')->pluck('email')->first();
         
         if (!$userEmail) {
-            $userEmail = User::where('email', 'like', "%$term%")->groupBy('id', 'email')->orderBy('id', 'DESC')->pluck('email')->first();
+            $userEmail = User::where('email', 'like', "%$term%")->where('role_id', '5')->groupBy('id', 'email')->orderBy('id', 'DESC')->pluck('email')->first();
         }
 
         return response()->json(['email' => $userEmail]);
@@ -624,17 +624,32 @@ class TicketController extends Controller
     
             DetailTicket::create($array2);
 
-            $array3 = [
-                'ticket_id' => $ticket->id,
-                'added_by' => Auth::id(),
-                'status' => 1,
-                'activity_id' => 1,
-                'time_in' => now(),
-                'time_out' => null,
-                'notes' => null,
-            ];
-    
-            TicketHistory::create($array3);
+            if(Auth::user()->role_id == 4){
+                $array3 = [
+                    'ticket_id' => $ticket->id,
+                    'added_by' => Auth::id(),
+                    'division_id' => Auth::user()->division->id,
+                    'status' => 1,
+                    'activity_id' => 1,
+                    'time_in' => now(),
+                    'time_out' => null,
+                    'notes' => null,
+                ];
+
+                TicketHistory::create($array3);
+            }else{
+                $array3 = [
+                    'ticket_id' => $ticket->id,
+                    'added_by' => Auth::id(),
+                    'status' => 1,
+                    'activity_id' => 1,
+                    'time_in' => now(),
+                    'time_out' => null,
+                    'notes' => null,
+                ];
+
+                TicketHistory::create($array3);
+            }
 
             DB::commit();
     

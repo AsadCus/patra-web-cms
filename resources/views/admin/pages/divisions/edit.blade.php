@@ -5,7 +5,7 @@
 @endpush
 @section('content')
 <div class="container-xxl flex-grow-1 container-p-y">
-  <h4 class="fw-bold py-3 mb-4"><span class="text-muted fw-light"><a href="{{ route('admin.division.index') }}">Division</a></span> / Edit</h4>
+  <h4 class="fw-bold py-3 mb-4"><span class="text-muted fw-light"><a href="{{ route('admin.division.index') }}" class="text-muted">Division</a></span> / Edit</h4>
 
   @if(Session::get('error'))
     <div class="alert alert-danger" role="alert">
@@ -22,12 +22,12 @@
             @method('PUT')
             <div class="mb-3">
               <label class="form-label" for="">Name <span class="text-danger">*</span></label>
-              <input type="text" class="form-control" name="name" value="{{ $division->name }}">
+              <input type="text" class="form-control" name="name" value="{{ $division->name }}" placeholder="Name">
               @error('name')<div class="form-text text-danger">{{ $message }}</div>@enderror
             </div>
             <div class="mb-3">
               <label class="form-label" for="">Desc (Optional)</label>
-              <textarea class="form-control" name="desc" rows="3">{{ $division->desc }}</textarea>
+              <textarea class="form-control" name="desc" rows="3" placeholder="Desc">{{ $division->desc }}</textarea>
               @error('desc')<div class="form-text text-danger">{{ $message }}</div>@enderror
             </div>
             <a href="{{ route('admin.division.index') }}" class="btn btn-secondary">Back</a>

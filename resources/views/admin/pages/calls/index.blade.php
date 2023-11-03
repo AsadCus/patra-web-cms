@@ -38,8 +38,8 @@
             <td class="text-truncate" style="max-width: 200px;">081290573260</td>
             <td class="text-truncate" style="max-width: 200px;">19 Okt 2023 16:15:32</td>
             <td class="text-truncate" style="max-width: 200px;">
-              <a href="{{ route('admin.call.create') }}" class="btn btn-sm btn-success"><i class="fa-solid fa-phone"></i> Accept</a>
-              <a href="{{ route('admin.call.create') }}" class="btn btn-sm btn-danger"><i class="fa-solid fa-phone-slash"></i> Reject</a>
+              <a href="{{ route('admin.call.create', ['phone_number' => '081290573256']) }}" class="btn btn-sm btn-success"><i class="fa-solid fa-phone"></i> Accept</a>
+              <a href="#" class="btn btn-sm btn-danger"><i class="fa-solid fa-phone-slash"></i> Reject</a>
             </td>
           </tr>
           {{-- @foreach($tickets as $ticket)
