@@ -376,11 +376,15 @@
     
       $('#showDriverCode').change(function() {
         if ($(this).is(':checked')) {
-          $('#driverCode').show();
-          $('#driverCode select').html('<option disabled selected value="">Open this select menu</option>');
+            $('#driverCode').show();
+            var selectOptions = '<option disabled selected value="">Open this select menu</option>';
+            @foreach($drivers as $driver)
+                selectOptions += '<option value="{{ $driver->driver_code }}">{{ $driver->driver_code }}</option>';
+            @endforeach
+            $('#driverCode select').html(selectOptions);
         } else {
-          $('#driverCode').hide();
-          $('#driverCode select').html('');
+            $('#driverCode').hide();
+            $('#driverCode select').html('');
         }
       });
     });
