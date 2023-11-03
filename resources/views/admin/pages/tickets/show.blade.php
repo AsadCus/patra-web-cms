@@ -79,6 +79,18 @@
                 <td><span class="badge bg-primary">{{ $ticket->ticket_code }}</span></td>
               </tr>
               <tr>
+                <td class="align-top" style="width: 25%;">Type Ticket:</td>
+                <td>
+                  @if($ticket->type == 1)
+                    <span class="badge bg-success">Ticket</span>
+                  @elseif($ticket->type == 2)
+                    <span class="badge bg-warning">Call</span>
+                  @elseif($ticket->type == 3)
+                    <span class="badge bg-danger">Omni</span>
+                  @endif
+                </td>
+              </tr>
+              <tr>
                 <td class="align-top" style="width: 25%;">Source (Channel):</td>
                 <td>{{ $ticket->detailTicket->source->name ?? '-' }}</td>
               </tr>
@@ -86,6 +98,18 @@
                 <td class="align-top" style="width: 25%;">Category:</td>
                 <td>{{ $ticket->category->name ?? '-' }}</td>
               </tr>
+              @if($ticket->detailTicket->number_plate)
+                <tr>
+                  <td class="align-top" style="width: 25%;">Number Plate:</td>
+                  <td>{{ $ticket->detailTicket->number_plate }}</td>
+                </tr>
+              @endif
+              @if($ticket->detailTicket->driver_code)
+                <tr>
+                  <td class="align-top" style="width: 25%;">Driver Code:</td>
+                  <td>{{ $ticket->detailTicket->driver_code }}</td>
+                </tr>
+              @endif
               <tr>
                 <td class="align-top" style="width: 25%;">Target Time:</td>
                 <td>{{ \Carbon\Carbon::parse($ticket->range_time)->format('d M Y H:m:s') ?? '-' }}</td>
@@ -120,18 +144,6 @@
                       -
                     @endforelse
                   </td>
-                </tr>
-              @endif
-              @if($ticket->detailTicket->number_plate)
-                <tr>
-                  <td class="align-top" style="width: 25%;">Number Plate:</td>
-                  <td>{{ $ticket->detailTicket->number_plate }}</td>
-                </tr>
-              @endif
-              @if($ticket->detailTicket->driver_code)
-                <tr>
-                  <td class="align-top" style="width: 25%;">Driver Code:</td>
-                  <td>{{ $ticket->detailTicket->driver_code }}</td>
                 </tr>
               @endif
               <tr>
@@ -174,7 +186,7 @@
                         @if (!$checkIfHasDone)
                           <div class="d-flex justify-content-between">
                             <button type="button" class="btn btn-primary" data-action="forwarding" data-route="{{ route('admin.ticket.post-forwarding', $ticket->id) }}" data-name="Process"><i class="fa-solid fa-check"></i> Submit</button>
-                            @if ($checkIfHasProcess)
+                            @if ($checkIfHasProcess && !auth()->user()->role_id == 4)
                               <button type="button" class="btn btn-danger" data-action="done" data-route="{{ route('admin.ticket.post-done', $ticket->id) }}" data-name="Done"><i class="fa-solid fa-paper-plane"></i> Done</button>
                             @endif
                           </div>
@@ -283,11 +295,11 @@
                         <div class="text-muted" style="font-size: 11px;">{{ \Carbon\Carbon::parse($timeline->time_in)->format('d M Y H:i:s') }}</div>
                       </div>
                       <span class="badge @if($timeline->status == 1) bg-primary @else bg-secondary @endif small" style="font-size: 11px!important;">
-                        @if($timeline->addedBy->role_id == 4) @else <span>{{ $timeline->addedBy->role->name }}</span>@endif
-                        @if($timeline->division_id)<span>{{ $timeline->division->name }}</span>@endif
-                        @if($timeline->user_id)- <span>{{ $timeline->user->name }}</span>@endif
+                        @if($timeline->addedBy->role_id == 4) <span>{{ $timeline->addedBy->role->name }}</span> @else <span>{{ $timeline->addedBy->role->name }}</span>@endif
+                        @if(!$timeline->addedBy->role_id == 4) @if($timeline->division_id) - <span>{{ $timeline->division->name }}</span>@endif @endif
+                        @if($timeline->user_id) - <span>{{ $timeline->user->name }}</span>@endif
                       </span>
-                      @if($timeline->read_by)<div style="font-size: 11px;">Read By {{ $timeline->readBy->name }}</div>@endif
+                      @if($timeline->read_by)<div style="font-size: 11px;">Read By {{ $timeline->readBy->name }} @if($timeline->read_by && $timeline->readBy->division)- {{ $timeline->readBy->division->name }}@endif</div>@endif
                     </div>
                   </div>
                 @endforeach
@@ -371,12 +383,12 @@
             @if($timeline)
               <tr>
                 <td class="align-top" style="width: 25%;">Added By:</td>
-                <td>{{ $timeline->addedBy->role->name ?? '-' }}</td>
+                <td><span class="badge bg-primary">{{ $timeline->addedBy->role->name ?? '-' }}</span> - {{ $timeline->addedBy->name ?? '-' }}</td>
               </tr>
               <tr>
                 <td class="align-top" style="width: 25%;">Forwarding To:</td>
                 <td>
-                  @if($timeline->division_id)<span>{{ $timeline->division->name ?? '-' }}</span>@endif
+                  @if($timeline->addedBy->role_id == 4) - @elseif($timeline->division_id) <span>{{ $timeline->division->name ?? '-' }}</span>@endif
                   @if($timeline->user_id)- <span>{{ $timeline->user->name ?? '-' }}</span>@endif
                 </td>
               </tr>
@@ -394,15 +406,15 @@
               </tr>
               <tr>
                 <td class="align-top" style="width: 25%;">Read By:</td>
-                <td>{{ \Carbon\Carbon::parse($timeline->read_by)->format('d M Y H:i:s') ?? '-' }}</td>
+                <td>{{ $timeline->readBy->name ?? '-' }}@if($timeline->read_by && $timeline->readBy->division)- {{ $timeline->readBy->division->name }}@endif</td>
               </tr>
               <tr>
                 <td class="align-top" style="width: 25%;">Created At:</td>
-                <td>{{ $timeline->created_at ?? '-' }}</td>
+                <td>{{ \Carbon\Carbon::parse($timeline->created_at)->format('d M Y H:i:s') ?? '-' }}</td>
               </tr>
               <tr>
                 <td class="align-top" style="width: 25%;">Updated At:</td>
-                <td>{{ $timeline->updated_at ?? '-' }}</td>
+                <td>{{ \Carbon\Carbon::parse($timeline->updated_at)->format('d M Y H:i:s') ?? '-' }}</td>
               </tr>
             @endif
           </tbody>

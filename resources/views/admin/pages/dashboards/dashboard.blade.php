@@ -154,9 +154,9 @@
                 <div class="card shadow-none bg-transparent border border-primary mb-3">
                   <div class="card-body p-3">
                     <div class="avatar flex-shrink-0 mb-1">
-                      <span class="avatar-initial bg-danger rounded"><i class="fa-solid fa-phone-slash"></i></span>
+                      <span class="avatar-initial bg-danger rounded"><i class="fa-solid fa-share"></i></span>
                     </div>
-                    <small class="fw-semibold d-block mb-1">Callblocks</small>
+                    <small class="fw-semibold d-block mb-1">Callback</small>
                     <h6 class="card-title m-0 mb-1 fw-bold">0</h6>
                   </div>
                 </div>
