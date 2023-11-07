@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->string('name');
             $table->text('url')->nullable();
-            $table->text('icon_url');
+            $table->integer('icon_url');
             $table->text('color');
             $table->integer('status')->default(1);
             $table->timestamps();

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Icon;
 use App\Models\Source;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -29,7 +30,10 @@ class SourceController extends Controller
 
     /* --------------------------------- create --------------------------------- */
     public function create(){
-        return view('admin.pages.sources.create');
+        $iconUrls = Icon::all();
+        return view('admin.pages.sources.create', compact(
+            'iconUrls',
+        ));
     }
 
     /* ---------------------------------- store --------------------------------- */
@@ -63,7 +67,7 @@ class SourceController extends Controller
 
     /* ---------------------------------- show ---------------------------------- */
     public function show($id){
-        $source = Source::find($id);
+        $source = Source::with('icon')->find($id);
         return view('admin.pages.sources.show', compact(
             'source',
         ));
@@ -71,8 +75,10 @@ class SourceController extends Controller
 
     /* ---------------------------------- edit ---------------------------------- */
     public function edit($id){
+        $iconUrls = Icon::all();
         $source = Source::find($id);
         return view('admin.pages.sources.edit', compact(
+            'iconUrls',
             'source',
         ));
     }
