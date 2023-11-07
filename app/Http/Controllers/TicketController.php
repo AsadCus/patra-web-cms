@@ -527,13 +527,8 @@ class TicketController extends Controller
             }
             $query->where('status', 1);
         })->latest()->get();
-<<<<<<< HEAD
         
         $categories = Category::whereNull('ref_id')->where('status', 1)->get();
-=======
-
-        $categories = Category::where('status', 1)->get();
->>>>>>> df2f8e6a056cfcd079e4b4678a2f381057f3dd90
         $vehicles = Vehicle::where('status', 1)->get();
         $drivers = Driver::where('status', 1)->get();
         $phoneNumbers = Pemohon::select('phone_number')
