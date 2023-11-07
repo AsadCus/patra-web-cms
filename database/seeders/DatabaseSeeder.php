@@ -34,7 +34,7 @@ class DatabaseSeeder extends Seeder
             ['Driver', 'Driver adalah individu yang bertugas mengemudikan kendaraan untuk tujuan pengiriman atau transportasi.'],
             ['Manager', 'Manager adalah pemimpin yang mengelola dan mengkoordinasikan aktivitas tim.'],
         ];
-        
+
         foreach ($roles as $role) {
             Role::create([
                 'name' => $role[0],
@@ -70,6 +70,9 @@ class DatabaseSeeder extends Seeder
             'role-show',
             'role-edit',
             'role-delete',
+
+            /* ---------------------------------- admin --------------------------------- */
+
             'admin-index',
             'admin-create',
             'admin-show',
@@ -95,6 +98,8 @@ class DatabaseSeeder extends Seeder
             'manager-show',
             'manager-edit',
             'manager-delete',
+          
+            /* --------------------------------- ticket --------------------------------- */
             'ticket-index',
             'ticket-create',
             'ticket-show',
@@ -195,7 +200,7 @@ class DatabaseSeeder extends Seeder
             'role_id' => 4,
             'division_id' => 2,
         ]);
-        
+
         /* --------------------------------- manager -------------------------------- */
         User::create([
             'name' => 'Manager',
@@ -210,7 +215,7 @@ class DatabaseSeeder extends Seeder
             'medium',
             'high',
         ];
-        
+
         foreach ($priorities as $priority) {
             Priority::create([
                 'name' => $priority,
@@ -226,7 +231,7 @@ class DatabaseSeeder extends Seeder
             ['closed', 'ACT5', 'Closed', null, '#8592A3'],
             ['reopen', 'ACT6', 'Reopen', null, '#FF3E1D'],
         ];
-        
+
         foreach ($activities as $activity) {
             Activity::create([
                 'name' => $activity[0],
@@ -243,7 +248,7 @@ class DatabaseSeeder extends Seeder
             ['Technical Support Division', 'Divisi ini memiliki agen yang memiliki pengetahuan teknis yang mendalam tentang produk atau layanan perusahaan.'],
             ['Human Resources Division', 'Divisi ini mengurus rekrutmen, pelatihan, penilaian kinerja, dan semua masalah SDM yang terkait.'],
         ];
-        
+
         foreach ($divisions as $division) {
             Division::create([
                 'name' => $division[0],
@@ -256,7 +261,7 @@ class DatabaseSeeder extends Seeder
             ['Send Email', 'send_email'],
             ['Send SMS', 'send_sms'],
         ];
-        
+
         foreach ($actions as $action) {
             Action::create([
                 'name' => $action[0],
@@ -269,7 +274,7 @@ class DatabaseSeeder extends Seeder
             ['Pemberitahuan Status Ticket', 'Lorem ipsum dolor sit amet #subject# consectetur adipiscing elit metus', 'subject'],
             ['Lorem ipsum dolor', 'Lorem ipsum dolor sit amet #subject# consectetur adipiscing elit metus', 'subject'],
         ];
-        
+
         foreach ($messages as $message) {
             Message::create([
                 'subject' => $message[0],
@@ -277,5 +282,10 @@ class DatabaseSeeder extends Seeder
                 'formula' => $message[1],
             ]);
         }
+
+        $this->call(ProvincesTableSeeder::class);
+        $this->call(CitiesTableSeeder::class);
+        $this->call(DistrictsTableSeeder::class);
+        $this->call(SubdistrictsTableSeeder::class);
     }
 }
