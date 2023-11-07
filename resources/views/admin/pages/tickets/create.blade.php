@@ -155,7 +155,7 @@
 
             {{-- /* ------------------------------- driver code ------------------------------ */ --}}
             <div class="mb-3 input-driver-code" style="display: none;">
-              <label class="form-label" for="">Driver Code <span class="text-danger">*</span></label>
+              <label class="form-label" for="">Driver Code / Name <span class="text-danger">*</span></label>
               <select class="form-select select3 required" name="driver_code" id="driver_code" style="width: 100%;">
                 <option disabled selected value="">Open this select menu</option>
                 @foreach($drivers as $driver)
