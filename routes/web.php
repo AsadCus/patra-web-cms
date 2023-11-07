@@ -19,6 +19,7 @@ use App\Http\Controllers\OperatorController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProcessOwnerController;
 use App\Http\Controllers\AuthenticationController;
+use App\Models\HistoryCall;
 
 /*
 |--------------------------------------------------------------------------
@@ -32,6 +33,10 @@ use App\Http\Controllers\AuthenticationController;
 */
 
 Route::get('/', function () { return redirect()->route('admin.login'); });
+Route::get('/getFromNumber', function () {
+    $fromNumber = HistoryCall::where('call_type_text', 'Ringing')->first(); // Modify this based on your data retrieval logic
+    return response()->json($fromNumber);
+ })->name('getFromNumber');
 
 Route::prefix('admin')->name('admin.')->group(function(){
     Route::middleware(['web', 'disableBackButton'])->group(function(){
@@ -44,6 +49,7 @@ Route::prefix('admin')->name('admin.')->group(function(){
 
     Route::middleware(['auth:web', 'disableBackButton'])->group(function(){
         Route::get('/dashboard', [DashboardController::class, 'dashboard'])->name('dashboard');
+        Route::get('/omni', function () { return view('admin.pages.omni'); })->name('omni');
         Route::resource('/role', RoleController::class);
         Route::resource('/vehicle', VehicleController::class);
         Route::resource('/driver', DriverController::class);
@@ -66,7 +72,9 @@ Route::prefix('admin')->name('admin.')->group(function(){
         Route::get('/get-user-by-phone-number', [TicketController::class, 'getUserByPhoneNumber']);
         Route::get('/get-user-phone-numbers', [TicketController::class, 'getUserPhoneNumbers']);
         Route::get('/get-user-by-driver-code', [TicketController::class, 'getUserByDriverCode']);
-        Route::resource('/ticket/call', CallController::class);
+        Route::get('/ticket/call/', [CallController::class, 'index'])->name('call.index');
+        Route::get('/ticket/call/create/{phone_number}', [CallController::class, 'create'])->name('call.create');
+        // Route::resource('/ticket/call', CallController::class);
         Route::resource('/ticket/omni', OmniController::class);
         Route::resource('/taekwondo', OmniController::class);
         Route::resource('/ticket', TicketController::class);

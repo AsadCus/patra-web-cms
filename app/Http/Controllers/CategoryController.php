@@ -119,6 +119,7 @@ class CategoryController extends Controller
             $category->update($array);
 
             DB::commit();
+            
             return redirect()->route('admin.category.index')->with('success', 'The data has been successfully edited. This action was completed at ' . now());
         } catch (ValidationException $e) {
             DB::rollBack();

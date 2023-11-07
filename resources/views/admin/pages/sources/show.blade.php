@@ -2,7 +2,7 @@
 @section('title')
 @section('content')
 <div class="container-xxl flex-grow-1 container-p-y">
-  <h4 class="fw-bold py-3 mb-4"><span class="text-muted fw-light"><a href="{{ route('admin.source.index') }}">Source</a></span> / Show</h4>
+  <h4 class="fw-bold py-3 mb-4"><span class="text-muted fw-light"><a href="{{ route('admin.source.index') }}" class="text-muted">Source</a></span> / Show</h4>
 
   <div class="row justify-content-center">
     <div class="col-md-8">
@@ -19,8 +19,12 @@
                 <td>{{ $source->url ?? '-' }}</td>
               </tr>
               <tr>
-                <td class="align-top" style="width: 25%;">Icon URL:</td>
-                <td>{!! $source->icon_url ?? '-' !!}</td>
+                <td class="align-top" style="width: 25%;">Color Icon:</td>
+                <td>
+                  <div class="avatar flex-shrink-0 mb-1">
+                    <span class="avatar-initial rounded" style="background-color: {{ $source->color }};">{!! $source->icon_url ?? '-' !!}</span>
+                  </div>
+                </td>
               </tr>
               <tr>
                 <td class="align-top" style="width: 25%;">Created At:</td>

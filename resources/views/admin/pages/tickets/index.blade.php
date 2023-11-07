@@ -32,7 +32,7 @@
             <th>No.</th>
             <th>Status</th>
             <th>Priority</th>
-            <th>Channel</th>
+            <th>Type</th>
             <th>Category</th>
             <th>Ticket Code</th>
             <th>Subject</th>
@@ -47,7 +47,7 @@
               $activityId = $latestHistory ? $latestHistory->activity_id : null;
             @endphp
             <tr class="
-              @if (in_array(auth()->user()->role_id, [1, 2, 3]))
+              @if (in_array(auth()->user()->role_id, [1, 2, 3, 4]))
                 @if ($ticket->ticketHistories->last() && 
                   $ticket->ticketHistories->last()->status == 1 && 
                   is_null($ticket->ticketHistories->last()->read_by)) table-active
@@ -95,7 +95,15 @@
                   <span class="badge bg-danger">High</span>
                 @endif
               </td>
-              <td class="text-truncate" style="max-width: 200px;">{{ $ticket->detailTicket->source->name ?? '-' }}</td>
+              <td>
+                @if($ticket->type == 1)
+                  <span class="badge bg-success">Ticket</span>
+                @elseif($ticket->type == 2)
+                  <span class="badge bg-warning">Call</span>
+                @elseif($ticket->type == 3)
+                  <span class="badge bg-danger">Omni</span>
+                @endif
+              </td>
               <td class="text-truncate" style="max-width: 200px;">{{ $ticket->Category->name ?? '-' }}</td>
               <td class="text-truncate" style="max-width: 200px;">{{ $ticket->ticket_code ?? '-' }}</td>
               <td class="text-truncate" style="max-width: 200px;">{{ $ticket->detailTicket->subject ?? '-' }}</td>

@@ -12,7 +12,7 @@
 @section('content')
 <div class="container-xxl flex-grow-1 container-p-y">
   <div class="d-flex justify-content-between">
-    <h4 class="fw-bold py-3 mb-4"><span class="text-muted fw-light"><a href="{{ route('admin.taekwondo.index') }}">Ticket Omni</a></span> / Create</h4>
+    <h4 class="fw-bold py-3 mb-4"><span class="text-muted fw-light"><a href="{{ route('admin.ticket.index') }}">Ticket Omni</a></span> / Create</h4>
   </div>
 
   @if(Session::get('error'))
@@ -22,7 +22,7 @@
   @endif
 
   {{-- /* ---------------------------------- form ---------------------------------- */ --}}
-  <form id="draftTicket" action="{{ route('admin.taekwondo.store') }}" method="POST" enctype="multipart/form-data">
+  <form id="draftTicket" action="{{ route('admin.ticket.store') }}" method="POST" enctype="multipart/form-data">
     @csrf
     <div class="row">
       
@@ -237,7 +237,7 @@
               <div class="drag-drop-image-uploader"></div>
               @error('attachment')<div class="form-text text-danger">{{ $message }}</div>@enderror
             </div>
-            <a href="{{ route('admin.taekwondo.index') }}" class="btn btn-secondary">Cancel</a>
+            <a href="{{ route('admin.ticket.index') }}" class="btn btn-secondary">Cancel</a>
             <button type="submit" class="btn btn-primary" id="submitButton">Submit</button>
           </div>
         </div>
@@ -334,7 +334,7 @@
                   </td>
                   <td>
                     @if(auth()->user()->hasPermission('ticket-show'))
-                      <a href="{{ route('admin.taekwondo.show', $ticket->id) }}" class="btn btn-sm btn-icon btn-primary"><i class="fa-solid fa-eye"></i></a>
+                      <a href="{{ route('admin.ticket.show', $ticket->id) }}" class="btn btn-sm btn-icon btn-primary"><i class="fa-solid fa-eye"></i></a>
                     @endif
                   </td>
                 </tr>
@@ -376,11 +376,15 @@
     
       $('#showDriverCode').change(function() {
         if ($(this).is(':checked')) {
-          $('#driverCode').show();
-          $('#driverCode select').html('<option disabled selected value="">Open this select menu</option>');
+            $('#driverCode').show();
+            var selectOptions = '<option disabled selected value="">Open this select menu</option>';
+            @foreach($drivers as $driver)
+                selectOptions += '<option value="{{ $driver->driver_code }}">{{ $driver->driver_code }}</option>';
+            @endforeach
+            $('#driverCode select').html(selectOptions);
         } else {
-          $('#driverCode').hide();
-          $('#driverCode select').html('');
+            $('#driverCode').hide();
+            $('#driverCode select').html('');
         }
       });
     });
@@ -413,7 +417,7 @@
         function saveDraft() {
             $.ajax({
                 type: 'POST',
-                url: "{{ route('admin.taekwondo.save-draft') }}",
+                url: "{{ route('admin.ticket.save-draft') }}",
                 data: {
                   _token: $('meta[name="csrf-token"]').attr('content'),
                   user_id: $('#user_id').val(),

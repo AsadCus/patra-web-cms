@@ -10,8 +10,10 @@ class HistoryCall extends Model
     use HasFactory;
 
     protected $table = 'history_calls';
+  
     protected $primaryKey = 'id';
-    protected $guarded = ['id'];
+
+    protected $guarded = [];
 
     public function pemohon(){
         return $this->belongsTo(Pemohon::class, 'pemohon_id');
