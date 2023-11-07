@@ -10,7 +10,7 @@ class HistoryCall extends Model
     use HasFactory;
 
     protected $table = 'history_calls';
-
+  
     protected $primaryKey = 'id';
 
     protected $guarded = [];
