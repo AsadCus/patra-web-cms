@@ -108,7 +108,7 @@
           <div class="card-header pb-0">
             <div class="card-title mb-0">
               <h5 class="m-0 me-2">Call</h5>
-              <small class="text-muted">{{ \Carbon\Carbon::parse(now())->format('d M Y H:m:s') ?? '-' }}</small>
+              <small class="text-muted"><span id="realtime-clock"></span></small>
             </div>
           </div>
           <div class="card-body">

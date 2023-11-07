@@ -25,6 +25,11 @@
               @error('name')<div class="form-text text-danger">{{ $message }}</div>@enderror
             </div>
             <div class="mb-3">
+              <label class="form-label" for="">Acronym <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" name="acronym" placeholder="Acronym">
+              @error('acronym')<div class="form-text text-danger">{{ $message }}</div>@enderror
+            </div>
+            <div class="mb-3">
               <label class="form-label" for="">Desc (Optional)</label>
               <textarea class="form-control" name="desc" rows="3" placeholder="Desc"></textarea>
               @error('desc')<div class="form-text text-danger">{{ $message }}</div>@enderror

@@ -440,7 +440,7 @@
                 {{-- <a href="#" class="f-fallback email-masthead_name">
                     {{ $data['ticket_code'] }}
                 </a> --}}
-                <img src="{{ asset('PRIMA2.png') }}" alt="Patra Jasa">
+                <img src="{{ $logo }}" width="100px" height="100px">
             </td>
             </tr>
             <tr>

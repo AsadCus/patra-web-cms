@@ -40,10 +40,12 @@ class DivisionController extends Controller
             
             $request->validate([
                 'name' => 'required',
+                'acroynm' => 'required|max:5',
             ]);
 
             $array = [
                 'name' => $request['name'],
+                'acroynm' => $request['acroynm'],
                 'desc' => $request['desc'],
             ];
     
@@ -83,10 +85,12 @@ class DivisionController extends Controller
 
             $request->validate([
                 'name' => 'required',
+                'acroynm' => 'required|max:5',
             ]);
 
             $array = [
                 'name' => $request['name'],
+                'acroynm' => $request['acroynm'],
                 'desc' => $request['desc'],
             ];
 

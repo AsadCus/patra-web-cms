@@ -7,7 +7,7 @@
   
       setTimeout(function(){
           $.LoadingOverlay("hide");
-      }, 3000);
+      }, 12000);
     });
   });
 </script>
