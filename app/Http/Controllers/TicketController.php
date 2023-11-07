@@ -9,6 +9,7 @@ use App\Helpers\Email;
 use App\Models\Driver;
 use App\Models\Source;
 use App\Models\Ticket;
+use App\Mail\SendEmail;
 use App\Models\Pemohon;
 use App\Models\Vehicle;
 use App\Models\Category;
@@ -23,6 +24,7 @@ use Illuminate\Http\Request;
 use App\Models\TicketHistory;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\ValidationException;
 
 class TicketController extends Controller
@@ -100,7 +102,7 @@ class TicketController extends Controller
     public function getUserEmails(Request $request){
         $term = $request['term'];
         $userEmail = Pemohon::where('email', 'like', "%$term%")->groupBy('id', 'email')->orderBy('id', 'DESC')->pluck('email')->first();
-        
+
         if (!$userEmail) {
             $userEmail = User::where('email', 'like', "%$term%")->where('role_id', '5')->groupBy('id', 'email')->orderBy('id', 'DESC')->pluck('email')->first();
         }
@@ -110,7 +112,7 @@ class TicketController extends Controller
 
     public function getUserByEmail(Request $request){
         $user = Pemohon::where('email', $request['email'])->first();
-        
+
         if (!$user) {
             $user = User::where('email', $request['email'])->first();
         }
@@ -122,7 +124,7 @@ class TicketController extends Controller
     public function getUserPhoneNumbers(Request $request){
         $term = $request['term'];
         $userPhoneNumber = Pemohon::where('phone_number', 'like', "%$term%")->groupBy('id', 'phone_number')->orderBy('id', 'DESC')->pluck('phone_number')->first();
-        
+
         if (!$userPhoneNumber) {
             $userPhoneNumber = User::where('phone_number', 'like', "%$term%")->groupBy('id', 'phone_number')->orderBy('id', 'DESC')->pluck('phone_number')->first();
         }
@@ -132,7 +134,7 @@ class TicketController extends Controller
 
     public function getUserByPhoneNumber(Request $request){
         $user = Pemohon::where('phone_number', $request['phone_number'])->first();
-        
+
         if (!$user) {
             $user = User::where('phone_number', $request['phone_number'])->first();
         }
@@ -161,7 +163,7 @@ class TicketController extends Controller
             }
             $query->where('status', 1)->where('activity_id', 1);
         })->latest()->get();
-    
+
         return view('admin.pages.tickets.open', compact('tickets'));
     }
 
@@ -216,18 +218,18 @@ class TicketController extends Controller
                 //     'division_id' => 'required',
                 //     'notes' => 'required',
                 // ]);
-    
+
                 $ticketHistory = TicketHistory::where('ticket_id', $id)
                     ->orderBy('created_at', 'DESC')
                     ->first();
-    
+
                 if ($ticketHistory) {
                     $ticketHistory->update([
                         'status' => 0,
                         'time_out' => now(),
                     ]);
                 }
-    
+
                 $array = [
                     'ticket_id' => $id,
                     'added_by' => Auth::id(),
@@ -238,27 +240,27 @@ class TicketController extends Controller
                     'time_out' => null,
                     'notes' => $request['notes'],
                 ];
-    
+
                 $ticketHistory2 = TicketHistory::create($array);
-    
+
                 return back()->with('success', 'Data has been edited successfully at ' . now());
             } elseif ($activeTab === 'assign-to-list-item') {
                 // $request->validate([
                 //     'user_id' => 'required',
                 //     'notes' => 'required',
                 // ]);
-    
+
                 $ticketHistory = TicketHistory::where('ticket_id', $id)
                     ->orderBy('created_at', 'DESC')
                     ->first();
-    
+
                 if ($ticketHistory) {
                     $ticketHistory->update([
                         'status' => 0,
                         'time_out' => now(),
                     ]);
                 }
-    
+
                 $array = [
                     'ticket_id' => $id,
                     'division_id' => Auth::user()->division_id,
@@ -270,9 +272,9 @@ class TicketController extends Controller
                     'time_out' => null,
                     'notes' => $request['notes'],
                 ];
-    
+
                 $ticketHistory2 = TicketHistory::create($array);
-    
+
                 return back()->with('success', 'Data has been successfully forwarded to ' . $ticketHistory2->user->name . ' at ' . now());
             }else{
                 return back();
@@ -293,7 +295,7 @@ class TicketController extends Controller
             }
             $query->where('status', 1)->where('activity_id', 3);
         })->latest()->get();
-        
+
         return view('admin.pages.tickets.process', compact(
             'tickets',
         ));
@@ -307,7 +309,7 @@ class TicketController extends Controller
             }
             $query->where('status', 1)->where('activity_id', 4);
         })->latest()->get();
-        
+
         return view('admin.pages.tickets.done', compact(
             'tickets',
         ));
@@ -356,7 +358,7 @@ class TicketController extends Controller
             }
             $query->where('status', 1)->where('activity_id', 5);
         })->latest()->get();
-        
+
         return view('admin.pages.tickets.closed', compact(
             'tickets',
         ));
@@ -405,7 +407,7 @@ class TicketController extends Controller
             }
             $query->where('status', 1)->where('activity_id', 6);
         })->latest()->get();
-        
+
         return view('admin.pages.tickets.reopen', compact(
             'tickets',
         ));
@@ -497,7 +499,7 @@ class TicketController extends Controller
             }
             $query->where('status', 1);
         })->latest()->get();
-        
+
         return view('admin.pages.calls.index', compact(
             'tickets',
         ));
@@ -511,7 +513,7 @@ class TicketController extends Controller
             }
             $query->where('status', 1);
         })->latest()->get();
-        
+
         return view('admin.pages.tickets.index', compact(
             'tickets',
         ));
@@ -525,8 +527,13 @@ class TicketController extends Controller
             }
             $query->where('status', 1);
         })->latest()->get();
+<<<<<<< HEAD
         
         $categories = Category::whereNull('ref_id')->where('status', 1)->get();
+=======
+
+        $categories = Category::where('status', 1)->get();
+>>>>>>> df2f8e6a056cfcd079e4b4678a2f381057f3dd90
         $vehicles = Vehicle::where('status', 1)->get();
         $drivers = Driver::where('status', 1)->get();
         $phoneNumbers = Pemohon::select('phone_number')
@@ -570,7 +577,7 @@ class TicketController extends Controller
                 'phone_number' => $request['phone_number'],
                 'gender' => $request['gender'],
             ];
-            
+
             $pemohon = Pemohon::create($pemohonData);
 
             $category = Category::find($request['category_id']);
@@ -586,7 +593,7 @@ class TicketController extends Controller
             ];
 
             $ticket = Ticket::create($array);
-    
+
             $fileUpload = null;
 
             if ($request->hasFile('attachment')) {
@@ -595,7 +602,7 @@ class TicketController extends Controller
                     'table_ref' => 'users',
                     'pk_ref' => 'id',
                 ]);
-        
+
                 foreach ($request->file('attachment') as $attachment) {
                     $fileNameWithoutExtension = pathinfo($attachment->getClientOriginalName(), PATHINFO_FILENAME);
                     $fileExtension = $attachment->getClientOriginalExtension();
@@ -604,7 +611,7 @@ class TicketController extends Controller
                     $publicPath = public_path('attachments/tickets/');
                     $filePath = url('/attachments/tickets/');
                     $attachment->move($publicPath, $fileName);
-        
+
                     Attachment::create([
                         'file_upload_id' => $fileUpload->id,
                         'file_name' => $fileNameWithoutExtension . '.' . $fileExtension,
@@ -627,7 +634,7 @@ class TicketController extends Controller
                 'number_plate' => $request['number_plate'],
                 'driver_code' => $request['driver_code'],
             ];
-    
+
             DetailTicket::create($array2);
 
             if(Auth::user()->role_id == 4){
@@ -658,7 +665,16 @@ class TicketController extends Controller
             }
 
             DB::commit();
-    
+
+            if ($request->has('email')) {
+                $dataEmail = [
+                    'email' => $request['email'],
+                    'ticket_code' => $ticket['ticket_code'],
+                    'name' => $pemohon['name'],
+                ];
+                Mail::to($request['email'])->send(new SendEmail($dataEmail));
+            }
+
             return redirect()->route('admin.ticket.index')->with('success', 'The data has been successfully created. This action was completed at ' . now());
         } catch (ValidationException $e) {
             DB::rollBack();
@@ -690,7 +706,7 @@ class TicketController extends Controller
                 }
             }
         }
-        
+
         $latestTicketHistory = $ticket->ticketHistories()
         ->where('status', 1)
         ->latest()
@@ -735,7 +751,7 @@ class TicketController extends Controller
         $checkIfHasDone = TicketHistory::where('ticket_id', $id)->where('status', 1)->where('activity_id', 4)->exists();
         $checkIfHasClosed = TicketHistory::where('ticket_id', $id)->where('status', 1)->where('activity_id', 5)->exists();
         $checkIfHasReopen = TicketHistory::where('ticket_id', $id)->where('status', 1)->where('activity_id', 6)->exists();
-        
+
         return view('admin.pages.tickets.show', compact(
             'ticket',
             'drivers',
@@ -779,7 +795,7 @@ class TicketController extends Controller
                 'subject' => 'required',
                 'content' => 'required',
             ]);
-    
+
             $array = [
                 'category_id' => $request['category_id'],
                 'priority_id' => $request['priority_id'],
@@ -794,9 +810,9 @@ class TicketController extends Controller
 
             if ($request->has('preloaded')) {
                 $preloadedArray = $request->input('preloaded');
-            
+
                 $ticketPreloadedArray = $ticket->detailTicket->fileUpload->attachments->pluck('id')->toArray();
-            
+
                 $divArrays = array_diff($ticketPreloadedArray, $preloadedArray);
                 foreach($divArrays as $divArray){
                     Attachment::find($divArray)->update([
@@ -808,13 +824,13 @@ class TicketController extends Controller
             if($request->has('attachment')){
                 foreach ($request->file('attachment') as $attachment) {
                     $originalFileName = $attachment->getClientOriginalName();
-                    
+
                     $fileNameWithoutExtension = pathinfo($originalFileName, PATHINFO_FILENAME);
-                    
+
                     $fileName = date('YmdHis') . '-' . $originalFileName;
                     $publicPath = public_path('attachments/tickets/');
                     $filePath = url('/attachments/tickets/');
-                    
+
                     $fileHash = hash('sha256', $fileNameWithoutExtension);
                     $fileExtension = $attachment->getClientOriginalExtension();
                     $attachment->move($publicPath, $fileHash . '.' . $fileExtension);
@@ -838,7 +854,7 @@ class TicketController extends Controller
                 'number_plate' => $request['number_plate'],
                 'driver_code' => $request['driver_code'],
             ];
-    
+
             $detailTicket->update($array3);
 
             return redirect()->route('admin.ticket.index')->with('success', 'Data has been edited successfully at ' . now());
@@ -852,11 +868,11 @@ class TicketController extends Controller
     public function destroy($id){
         try {
             $ticket = Ticket::find($id);
-    
+
             $ticket->update([
                 'status' => 0,
             ]);
-    
+
             return redirect()->route('admin.ticket.index')->with('error', 'Data has been deleted successfully at ' . now());
         } catch (ValidationException $e) {
             return back()->withErrors($e->validator)->withInput();
