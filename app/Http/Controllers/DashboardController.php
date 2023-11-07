@@ -32,7 +32,7 @@ class DashboardController extends Controller
             $totalTicket = Ticket::where('type', 1)
                 ->where('status', 1)
                 ->whereHas('ticketHistories', function ($query) use ($userDivisionId) {
-                    $query->where('status', 1)->where('division_id', $userDivisionId);
+                    $query->where('status', 1)->where('division_id', $userDivisionId)->where('activity_id', '!=', 5);
                 })
                 ->count();
 

@@ -5,7 +5,6 @@ use App\Http\Controllers\CallController;
 use App\Http\Controllers\OmniController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\AdminController;
-use App\Http\Controllers\EmailController;
 use App\Http\Controllers\CallerController;
 use App\Http\Controllers\DriverController;
 use App\Http\Controllers\SourceController;
@@ -43,6 +42,7 @@ Route::prefix('admin')->name('admin.')->group(function(){
             Route::get('/login', [AuthenticationController::class, 'login'])->name('login');
             Route::post('/post-login', [AuthenticationController::class, 'postLogin'])->name('post-login');
         });
+        
         Route::get('/logout', [AuthenticationController::class, 'logout'])->name('logout');
     });
 
@@ -87,6 +87,5 @@ Route::prefix('admin')->name('admin.')->group(function(){
         Route::get('/get-cities', [LocationController::class, 'getCities']);
         Route::get('/get-districts', [LocationController::class, 'getDistricts']);
         Route::get('/get-subdistricts', [LocationController::class, 'getSubdistricts']);
-        Route::get('/send-mail', [EmailController::class, 'sendEmail']);
     });
 });

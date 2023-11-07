@@ -88,6 +88,21 @@
     {{-- <script async src="https://buttons.github.io/buttons.js"></script> --}}
 
     {{-- <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.0/jquery.min.js" integrity="sha512-3gJwYpMe3QewGELv8k/BX9vcqhryRdzRMxVfq6ngyWXwo03GFEzjsUm8Q7RZcHPHksttq7/GFoxjCVUjkjvPdw==" crossorigin="anonymous" referrerpolicy="no-referrer"></script> --}}
+    <script>
+      function updateClock() {
+          var now = new Date();
+          var date = now.toLocaleDateString('en-US', { day: '2-digit', month: 'short', year: 'numeric' });
+          var time = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+          document.getElementById('realtime-clock').textContent = date + ' ' + time;
+      }
+
+      // Update the clock every second
+      setInterval(updateClock, 1000);
+
+      // Initial call to display the clock
+      updateClock();
+    </script>
+
     @stack('scripts')
     @stack('plugins')
   </body>
