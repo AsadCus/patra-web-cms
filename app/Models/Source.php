@@ -19,4 +19,9 @@ class Source extends Model
     {
         return $this->hasMany(DetailTicket::class);
     }
+
+    public function icon()
+    {
+        return $this->belongsTo(Icon::class, 'icon_url');
+    }
 }

@@ -16,7 +16,7 @@ return new class extends Migration
             $table->integer('ref_id')->nullable();
             $table->string('name');
             $table->string('acronym');
-            $table->text('icon_url');
+            $table->integer('icon_url');
             $table->unsignedBigInteger('priority_id');
             $table->integer('range_time');
             $table->integer('input_location')->nullable();

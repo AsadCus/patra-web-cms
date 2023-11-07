@@ -92,6 +92,12 @@ class TicketController extends Controller
         return response()->json(['message' => 'Draft ticket saved successfully'], 201);
     }
 
+    /* ---------------------------- get subcategories --------------------------- */
+    public function getSubcategories($categoryID){
+        $subcategories = Category::where('ref_id', $categoryID)->get();
+        return response()->json($subcategories);
+    }
+
     /* ---------------------------- get user by email --------------------------- */
     public function getUserEmails(Request $request){
         $term = $request['term'];
@@ -521,8 +527,8 @@ class TicketController extends Controller
             }
             $query->where('status', 1);
         })->latest()->get();
-
-        $categories = Category::where('status', 1)->get();
+        
+        $categories = Category::whereNull('ref_id')->where('status', 1)->get();
         $vehicles = Vehicle::where('status', 1)->get();
         $drivers = Driver::where('status', 1)->get();
         $phoneNumbers = Pemohon::select('phone_number')

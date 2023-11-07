@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Icon;
 use App\Models\Category;
 use App\Models\Priority;
 use Illuminate\Http\Request;
@@ -27,9 +28,11 @@ class CategoryController extends Controller
     }
 
     public function create(){
+        $iconUrls = Icon::all();
         $priorities = Priority::all();
         $categories = Category::whereNull('ref_id')->get();
         return view('admin.pages.categories.create', compact(
+            'iconUrls',
             'priorities',
             'categories',
         ));
@@ -43,6 +46,7 @@ class CategoryController extends Controller
                 'category_or_subcategory' => 'required',
                 'ref_id' => 'required_if:category_or_subcategory,subcategory',
                 'name' => 'required',
+                'acronym' => 'required|max:5',
                 'priority_id' => 'required',
                 'range_time' => 'required',
                 'icon_url' => 'required',
@@ -51,7 +55,8 @@ class CategoryController extends Controller
             $array = [
                 'ref_id' => $request['ref_id'],
                 'name' => $request['name'],
-                'acronym' => strtoupper(implode('', array_map(fn($word) => $word[0], preg_split('/\s+/', $request['name'])))),
+                'acronym' => $request['acronym'],
+                // 'acronym' => strtoupper(implode('', array_map(fn($word) => $word[0], preg_split('/\s+/', $request['name'])))),
                 'icon_url' => $request['icon_url'],
                 'priority_id' => $request['priority_id'],
                 'range_time' => $request['range_time'],
@@ -73,17 +78,19 @@ class CategoryController extends Controller
     }
 
     public function show($id){
-        $category = Category::with('priority')->find($id);
+        $category = Category::with('priority', 'icon')->find($id);
         return view('admin.pages.categories.show', compact(
             'category',
         ));
     }
 
     public function edit($id){
+        $iconUrls = Icon::all();
         $category = Category::with('priority')->find($id);
         $priorities = Priority::all();
         $categories = Category::whereNull('ref_id')->whereNotIn('id', [$id])->get();
         return view('admin.pages.categories.edit', compact(
+            'iconUrls',
             'category',
             'priorities',
             'categories',
@@ -100,6 +107,7 @@ class CategoryController extends Controller
                 'category_or_subcategory' => 'required',
                 'ref_id' => 'required_if:category_or_subcategory,subcategory',
                 'name' => 'required',
+                'acronym' => 'required|max:5',
                 'priority_id' => 'required',
                 'range_time' => 'required',
                 'icon_url' => 'required',
@@ -108,7 +116,8 @@ class CategoryController extends Controller
             $array = [
                 'ref_id' => $request['ref_id'],
                 'name' => $request['name'],
-                'acronym' => strtoupper(implode('', array_map(fn($word) => $word[0], preg_split('/\s+/', $request['name'])))),
+                'acronym' => $request['acronym'],
+                // 'acronym' => strtoupper(implode('', array_map(fn($word) => $word[0], preg_split('/\s+/', $request['name'])))),
                 'icon_url' => $request['icon_url'],
                 'input_file' => $request->has('input_file') ? 1 : null,
                 'input_location' => $request->has('input_location') ? 1 : null,

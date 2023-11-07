@@ -30,7 +30,7 @@
               </tr>
               <tr>
                 <td class="align-top" style="width: 25%;">Icon URL:</td>
-                <td>{!! $category->icon_url ?? '-' !!}</td>
+                <td>{!! $category->icon->svg ?? '-' !!}</td>
               </tr>
               <tr>
                 <td class="align-top" style="width: 25%;">Priority:</td>

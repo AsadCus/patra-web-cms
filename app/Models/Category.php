@@ -36,4 +36,9 @@ class Category extends Model
     {
         return $this->belongsTo(Category::class, 'ref_id');
     }
+
+    public function icon()
+    {
+        return $this->belongsTo(Icon::class, 'icon_url');
+    }
 }
