@@ -70,7 +70,7 @@
             {{-- /* ------------------------------ phone number ------------------------------ */ --}}
             <div class="mb-3">
               <label class="form-label" for="">Phone Number <span class="text-danger">*</span></label>
-              <input type="number" class="form-control" name="phone_number" id="phoneNumber" placeholder="Phone Number">
+              <input type="number" class="form-control" name="phone_number" id="phoneNumber" placeholder="Phone Number" required>
               @error('phone_number')<div class="form-text text-danger">{{ $message }}</div>@enderror
             </div>
 
@@ -135,10 +135,16 @@
               @error('category_id')<div class="form-text text-danger">{{ $message }}</div>@enderror
             </div>
 
+            <div class="mb-3" id="subcategory" style="display: none;">
+              <label class="form-label" for="">Subcategory <span class="text-danger">*</span></label>
+              <select class="form-select select2 subcategory" name="subcategory_id" id="subcategory_id" style="width: 100%;">
+              </select>
+            </div>
+
             {{-- /* ------------------------------ number plate ------------------------------ */ --}}
             <div class="mb-3 input-number-plate" style="display: none;">
               <label class="form-label" for="">Number Plate <span class="text-danger">*</span></label>
-              <select class="form-select select3" name="number_plate" id="number_plate" style="width: 100%;">
+              <select class="form-select select3 required" name="number_plate" id="number_plate" style="width: 100%;">
                 <option disabled selected value="">Open this select menu</option>
                 @foreach($vehicles as $vehicle)
                   <option value="{{ $vehicle->number_plate }}">{{ $vehicle->number_plate }}</option>
@@ -150,7 +156,7 @@
             {{-- /* ------------------------------- driver code ------------------------------ */ --}}
             <div class="mb-3 input-driver-code" style="display: none;">
               <label class="form-label" for="">Driver Code <span class="text-danger">*</span></label>
-              <select class="form-select select3" name="driver_code" id="driver_code" style="width: 100%;">
+              <select class="form-select select3 required" name="driver_code" id="driver_code" style="width: 100%;">
                 <option disabled selected value="">Open this select menu</option>
                 @foreach($drivers as $driver)
                   <option value="{{ $driver->driver_code }}">{{ $driver->driver_code }}</option>
@@ -191,7 +197,7 @@
               <div class="row g-3">
                 <div class="mb-3 col-md-6">
                   <label class="form-label" for="">Provinsi <span class="text-danger">*</span></label>
-                  <select class="form-select select2" id="province" name="province" style="width: 100%;">
+                  <select class="form-select select2 required" id="province" name="province" style="width: 100%;">
                     <option disabled selected value="">Open this select menu</option>
                     @foreach ($provinces as $province)
                       <option value="{{ $province->prov_id }}">{{ $province->prov_name }}</option>
@@ -200,20 +206,20 @@
                 </div>
                 <div class="mb-3 col-md-6">
                   <label class="form-label" for="">Kabupaten/Kota <span class="text-danger">*</span></label>
-                  <select class="form-select select2" id="city" name="city" style="width: 100%;">
+                  <select class="form-select select2 required" id="city" name="city" style="width: 100%;">
                     <option disabled selected value="">Open this select menu</option>
                   </select>
                 </div>
               </div>
               <div class="row g-3">
                 <div class="mb-3 col-md-6">
-                  <label class="form-label" for="">Kecamatan <span class="text-danger">*</span></label>
+                  <label class="form-label" for="">Kecamatan (Optional)</label>
                   <select class="form-select select2" id="district" name="district" style="width: 100%;">
                     <option disabled selected value="">Open this select menu</option>
                   </select>
                 </div>
                 <div class="mb-3 col-md-6">
-                  <label class="form-label" for="">Kelurahan <span class="text-danger">*</span></label>
+                  <label class="form-label" for="">Kelurahan (Optional)</label>
                   <select class="form-select select2" id="subdistrict" name="subdistrict" style="width: 100%;">
                     <option disabled selected value="">Open this select menu</option>
                   </select>
@@ -349,6 +355,59 @@
 @endsection
 @push('scripts')
   <script>
+    $(document).ready(function() {
+    $('#category_id').change(function() {
+        var categoryID = $(this).val();
+        if (categoryID) {
+            $.ajax({
+                type: "GET",
+                url: "{{ route('admin.get-subcategories', ':categoryID') }}".replace(':categoryID', categoryID),
+                success: function(subcategories) {
+                    if (subcategories.length > 0) {
+                        $('#subcategory').show();
+                        $('#subcategory_id').empty();
+                        $.each(subcategories, function(key, value) {
+                            $('#subcategory_id').append('<option value="' + value.id + '">' + value.name + '</option>');
+                        });
+                        $('#subcategory_id').trigger('change'); // Trigger subcategory change to handle associated data
+                    } else {
+                        displayCategoryData(categoryID);
+                    }
+                }
+            });
+        } else {
+            $('#subcategory').hide();
+            $('#subcategory_id').empty();
+        }
+    });
+
+    // Handle displaying data attributes for the selected category
+    $('#subcategory_id').change(function() {
+        var selectedSubCategoryID = $(this).val();
+        if (!selectedSubCategoryID) {
+            var categoryID = $('#category_id').val();
+            displayCategoryData(categoryID);
+        }
+    });
+
+    function displayCategoryData(categoryID) {
+        // Replace this section with your logic to display the category data attributes
+        // You can access category attributes based on the selected categoryID
+        // For instance:
+        var selectedCategory = $('option[value="' + categoryID + '"]', '#category_id');
+        var input_file = selectedCategory.data('input-file');
+        var input_location = selectedCategory.data('input-location');
+        var input_number_plate = selectedCategory.data('input-number-plate');
+        var input_driver_code = selectedCategory.data('input-driver-code');
+        var range_time = selectedCategory.data('sla');
+
+        // Display or use these variables as needed (e.g., update HTML elements or perform other actions)
+        // Example: $('#someElement').text(input_file);
+    }
+});
+  </script>
+
+  <script>
     function checkInputs() {
       const phoneNumber = document.querySelector('[name="phone_number"]').value;
       const email = document.querySelector('[name="email"]').value;
@@ -473,6 +532,7 @@
       $("#placeDeadline").html(deadline);
       $("#rangetime2").html(deadline);
     });
+
     $('.category').on('change', function() {
       var selectedOption = $(this).find('option:selected');
       let deadline = addDate(parseInt(selectedOption.attr('data-sla')))
@@ -481,7 +541,7 @@
       if (selectedOption.data('input-location') === 1) {
         $('.input-location').show();
         $('.input-location input').attr('required', 'required');
-        $('.input-location select').prop('required', true);
+        $('.input-location .required').prop('required', true);
       } else {
         $('.input-location').hide();
         $('.input-location input').val('');
@@ -501,6 +561,7 @@
 
       if (selectedOption.data('input-number-plate') === 1) {
         $('.input-number-plate').show();
+        $('.input-number-plate .required').prop('required', true);
       } else {
         $('.input-number-plate').hide();
         $('.input-number-plate select').val('');
@@ -508,6 +569,7 @@
 
       if (selectedOption.data('input-driver-code') === 1) {
         $('.input-driver-code').show();
+        $('.input-driver-code .required').prop('required', true);
       } else {
         $('.input-driver-code').hide();
         $('.input-driver-code select').val('');

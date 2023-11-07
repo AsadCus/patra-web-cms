@@ -14,16 +14,52 @@ class DashboardController extends Controller
     }
 
     public function dashboard(){
-        $totalTicket = Ticket::where('status', 1)->count();
-        $ticket = Ticket::where('type', 1)->where('status', 1)->whereHas('ticketHistories', function ($query) { $query->where('status', 1)->whereNot('activity_id', 5); })->count();
         $ticketCall = Ticket::where('type', 2)->where('status', 1)->count();
         $ticketOmni = Ticket::where('type', 3)->where('status', 1)->count();
-        $ticketOpen = Ticket::whereHas('ticketHistories', function ($query) { $query->where('status', 1)->where('activity_id', 1); })->count();
-        $ticketForwarding = Ticket::whereHas('ticketHistories', function ($query) { $query->where('status', 1)->where('activity_id', 2); })->count();
-        $ticketProcess = Ticket::whereHas('ticketHistories', function ($query) { $query->where('status', 1)->where('activity_id', 3); })->count();
-        $ticketDone = Ticket::whereHas('ticketHistories', function ($query) { $query->where('status', 1)->where('activity_id', 4); })->count();
-        $ticketClosed = Ticket::whereHas('ticketHistories', function ($query) { $query->where('status', 1)->where('activity_id', 5); })->count();
-        $ticketReopen = Ticket::whereHas('ticketHistories', function ($query) { $query->where('status', 1)->where('activity_id', 6); })->count();
+        $totalTicket = Ticket::where('status', 1)->count();
+
+        if(auth()->user()->division_id == null){
+            $ticket = Ticket::where('type', 1)->where('status', 1)->whereHas('ticketHistories', function ($query) { $query->where('status', 1)->whereNot('activity_id', 5); })->count();
+            $ticketOpen = Ticket::whereHas('ticketHistories', function ($query) { $query->where('status', 1)->where('activity_id', 1); })->count();
+            $ticketForwarding = Ticket::whereHas('ticketHistories', function ($query) { $query->where('status', 1)->where('activity_id', 2); })->count();
+            $ticketProcess = Ticket::whereHas('ticketHistories', function ($query) { $query->where('status', 1)->where('activity_id', 3); })->count();
+            $ticketDone = Ticket::whereHas('ticketHistories', function ($query) { $query->where('status', 1)->where('activity_id', 4); })->count();
+            $ticketClosed = Ticket::whereHas('ticketHistories', function ($query) { $query->where('status', 1)->where('activity_id', 5); })->count();
+            $ticketReopen = Ticket::whereHas('ticketHistories', function ($query) { $query->where('status', 1)->where('activity_id', 6); })->count();
+        }else{
+            $userDivisionId = auth()->user()->division_id;
+
+            $ticket = Ticket::where('type', 1)
+                ->where('status', 1)
+                ->whereHas('ticketHistories', function ($query) use ($userDivisionId) {
+                    $query->where('status', 1)->where('division_id', $userDivisionId)->where('activity_id', '!=', 5);
+                })
+                ->count();
+
+            $ticketOpen = Ticket::whereHas('ticketHistories', function ($query) use ($userDivisionId) {
+                $query->where('status', 1)->where('division_id', $userDivisionId)->where('activity_id', 1);
+            })->count();
+
+            $ticketForwarding = Ticket::whereHas('ticketHistories', function ($query) use ($userDivisionId) {
+                $query->where('status', 1)->where('division_id', $userDivisionId)->where('activity_id', 2);
+            })->count();
+
+            $ticketProcess = Ticket::whereHas('ticketHistories', function ($query) use ($userDivisionId) {
+                $query->where('status', 1)->where('division_id', $userDivisionId)->where('activity_id', 3);
+            })->count();
+
+            $ticketDone = Ticket::whereHas('ticketHistories', function ($query) use ($userDivisionId) {
+                $query->where('status', 1)->where('division_id', $userDivisionId)->where('activity_id', 4);
+            })->count();
+
+            $ticketClosed = Ticket::whereHas('ticketHistories', function ($query) use ($userDivisionId) {
+                $query->where('status', 1)->where('division_id', $userDivisionId)->where('activity_id', 5);
+            })->count();
+
+            $ticketReopen = Ticket::whereHas('ticketHistories', function ($query) use ($userDivisionId) {
+                $query->where('status', 1)->where('division_id', $userDivisionId)->where('activity_id', 6);
+            })->count();
+        }
 
         $ticketOmniHistories = Ticket::where('type', 3)->where('status', 1)->latest()->paginate(5);
         $ticketOmniOpen = Ticket::where('type', 2)->whereHas('ticketHistories', function ($query) { $query->where('status', 1)->where('activity_id', 1); })->count();

@@ -22,7 +22,7 @@
                 <td class="align-top" style="width: 25%;">Color Icon:</td>
                 <td>
                   <div class="avatar flex-shrink-0 mb-1">
-                    <span class="avatar-initial rounded" style="background-color: {{ $source->color }};">{!! $source->icon_url ?? '-' !!}</span>
+                    <span class="avatar-initial rounded" style="background-color: {{ $source->color }};">{!! $source->icon->svg ?? '-' !!}</span>
                   </div>
                 </td>
               </tr>

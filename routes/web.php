@@ -36,7 +36,6 @@ Route::get('/getFromNumber', function () {
     $fromNumber = HistoryCall::where('call_type_text', 'Ringing')->first(); // Modify this based on your data retrieval logic
     return response()->json($fromNumber);
  })->name('getFromNumber');
-
 Route::prefix('admin')->name('admin.')->group(function(){
     Route::middleware(['web', 'disableBackButton'])->group(function(){
         Route::middleware(['loggedIn'])->group(function(){
@@ -67,6 +66,7 @@ Route::prefix('admin')->name('admin.')->group(function(){
         Route::get('/ticket/closed', [TicketController::class, 'closed'])->name('ticket.closed');
         Route::get('/ticket/reopen', [TicketController::class, 'reopen'])->name('ticket.reopen');
         Route::post('/ticket/post-message/{id}', [TicketController::class, 'postMessage'])->name('ticket.post-message');
+        Route::get('/get-subcategories{categoryID}', [TicketController::class, 'getSubcategories'])->name('get-subcategories');
         Route::get('/get-user-by-email', [TicketController::class, 'getUserByEmail']);
         Route::get('/get-user-emails', [TicketController::class, 'getUserEmails']);
         Route::get('/get-user-by-phone-number', [TicketController::class, 'getUserByPhoneNumber']);

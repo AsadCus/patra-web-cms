@@ -49,13 +49,23 @@
               @error('name')<div class="form-text text-danger">{{ $message }}</div>@enderror
             </div>
             <div class="mb-3">
-              <label class="form-label" for="">Icon Url <span class="text-danger">*</span></label>
-              <input type="text" class="form-control" name="icon_url" value="{{ $category->icon_url }}" placeholder="Icon URL">
+              <label class="form-label" for="">Acronym <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" name="acronym" value="{{ $category->acronym }}" placeholder="Acronym">
+              @error('acronym')<div class="form-text text-danger">{{ $message }}</div>@enderror
+            </div>
+            <div class="mb-3">
+              <label class="form-label" for="">Icon URL <span class="text-danger">*</span></label>
+              <select class="form-select select2" name="icon_url">
+                <option disabled selected>Open this select menu</option>
+                @foreach($iconUrls as $iconUrl)
+                  <option value="{{ $iconUrl->id }}" @if($category->icon_url == $iconUrl->id)@selected(true)@endif>{{ $iconUrl->name }}</option>
+                @endforeach
+              </select>
               @error('icon_url')<div class="form-text text-danger">{{ $message }}</div>@enderror
             </div>
             <div class="mb-3">
               <label class="form-label" for="">Priority <span class="text-danger">*</span></label>
-              <select class="form-select" name="priority_id">
+              <select class="form-select select2" name="priority_id">
                 <option disabled selected>Open this select menu</option>
                 @foreach($priorities as $priority)
                   <option value="{{ $priority->id }}" @if($category->priority_id == $priority->id)@selected(true)@endif>{{ $priority->name }}</option>
@@ -65,7 +75,10 @@
             </div>
             <div class="mb-3">
               <label class="form-label" for="">Target Time <span class="text-danger">*</span></label>
-              <input type="number" class="form-control" name="range_time" value="{{ $category->range_time }}" placeholder="Target Time">
+              <div class="input-group">
+                <input type="number" class="form-control" name="range_time" value="{{ $category->range_time }}" placeholder="Target Time">
+                <span class="input-group-text">Hours</span>
+              </div>
               @error('range_time')<div class="form-text text-danger">{{ $message }}</div>@enderror
             </div>
             <div class="mb-3">
