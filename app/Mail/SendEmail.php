@@ -53,6 +53,8 @@ class SendEmail extends Mailable
      */
     public function attachments(): array
     {
-        return [];
+        return [
+            'logo' => asset('PRIMA2.png'),
+        ];
     }
 }

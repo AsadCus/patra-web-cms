@@ -49,11 +49,6 @@
               @error('name')<div class="form-text text-danger">{{ $message }}</div>@enderror
             </div>
             <div class="mb-3">
-              <label class="form-label" for="">Acronym <span class="text-danger">*</span></label>
-              <input type="text" class="form-control" name="acronym" value="{{ $category->acronym }}" placeholder="Acronym">
-              @error('acronym')<div class="form-text text-danger">{{ $message }}</div>@enderror
-            </div>
-            <div class="mb-3">
               <label class="form-label" for="">Icon URL <span class="text-danger">*</span></label>
               <select class="form-select select2" name="icon_url">
                 <option disabled selected>Open this select menu</option>
