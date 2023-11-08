@@ -190,6 +190,8 @@ class TicketController extends Controller
                     'notes' => 'required',
                 ]);
 
+                $ticket = Ticket::with('pemohon')->find($id);
+
                 $ticketHistory = TicketHistory::where('ticket_id', $id)
                     ->orderBy('created_at', 'DESC')
                     ->first();
@@ -212,12 +214,23 @@ class TicketController extends Controller
 
                 TicketHistory::create($array);
 
+                
+                if ($ticket->pemohon['email']) {
+                    $dataEmail = [
+                        'subject' => 'Process ticket dengan code ' . $ticket['ticket_code'],
+                        'email' => $ticket->pemohon['email'],
+                        'ticket_code' => $ticket['ticket_code'],
+                        'name' => $ticket->pemohon['name'],
+                        'url' => route('admin.ticket.show', $ticket->id),
+                        'logo' => asset('PRIMA2.png'),
+                    ];
+                    
+                    Mail::to($ticket->pemohon['email'])->send(new SendEmail($dataEmail));
+                }
+
                 return back()->with('success', 'Data has been edited successfully at ' . now());
             } elseif ($activeTab === 'forwarding-list-item') {
-                // $request->validate([
-                //     'division_id' => 'required',
-                //     'notes' => 'required',
-                // ]);
+                $ticket = Ticket::with('pemohon')->find($id);
 
                 $ticketHistory = TicketHistory::where('ticket_id', $id)
                     ->orderBy('created_at', 'DESC')
@@ -243,12 +256,22 @@ class TicketController extends Controller
 
                 $ticketHistory2 = TicketHistory::create($array);
 
+                if ($ticket->pemohon['email']) {
+                    $dataEmail = [
+                        'subject' => 'Forwarding ticket dengan code ' . $ticket['ticket_code'] . ' ke ' . $ticketHistory2->division->name,
+                        'email' => $ticket->pemohon['email'],
+                        'ticket_code' => $ticket['ticket_code'],
+                        'name' => $ticket->pemohon['name'],
+                        'url' => route('admin.ticket.show', $ticket->id),
+                        'logo' => asset('PRIMA2.png'),
+                    ];
+                    
+                    Mail::to($ticket->pemohon['email'])->send(new SendEmail($dataEmail));
+                }
+
                 return back()->with('success', 'Data has been edited successfully at ' . now());
             } elseif ($activeTab === 'assign-to-list-item') {
-                // $request->validate([
-                //     'user_id' => 'required',
-                //     'notes' => 'required',
-                // ]);
+                $ticket = Ticket::with('pemohon')->find($id);
 
                 $ticketHistory = TicketHistory::where('ticket_id', $id)
                     ->orderBy('created_at', 'DESC')
@@ -274,6 +297,19 @@ class TicketController extends Controller
                 ];
 
                 $ticketHistory2 = TicketHistory::create($array);
+
+                if ($ticket->pemohon['email']) {
+                    $dataEmail = [
+                        'subject' => 'Assign to ticket dengan code ' . $ticket['ticket_code'] . ' ke ' . $ticketHistory2->user->driver->driver_code . ' - ' . $ticketHistory2->user->name,
+                        'email' => $ticket->pemohon['email'],
+                        'ticket_code' => $ticket['ticket_code'],
+                        'name' => $ticket->pemohon['name'],
+                        'url' => route('admin.ticket.show', $ticket->id),
+                        'logo' => asset('PRIMA2.png'),
+                    ];
+                    
+                    Mail::to($ticket->pemohon['email'])->send(new SendEmail($dataEmail));
+                }
 
                 return back()->with('success', 'Data has been successfully forwarded to ' . $ticketHistory2->user->name . ' at ' . now());
             }else{
@@ -325,6 +361,8 @@ class TicketController extends Controller
                 'notes' => 'required',
             ]);
 
+            $ticket = Ticket::with('pemohon')->find($id);
+
             $ticketHistory->update([
                 'status' => 0,
                 'time_out' => now(),
@@ -341,6 +379,19 @@ class TicketController extends Controller
             ];
 
             TicketHistory::create($array);
+
+            if ($ticket->pemohon['email']) {
+                $dataEmail = [
+                    'subject' => 'Done ticket dengan code ' . $ticket['ticket_code'],
+                    'email' => $ticket->pemohon['email'],
+                    'ticket_code' => $ticket['ticket_code'],
+                    'name' => $ticket->pemohon['name'],
+                    'url' => route('admin.ticket.show', $ticket->id),
+                    'logo' => asset('PRIMA2.png'),
+                ];
+                
+                Mail::to($ticket->pemohon['email'])->send(new SendEmail($dataEmail));
+            }
 
             return back()->with('success', 'Data has been edited successfully at ' . now());
         } catch (ValidationException $e) {
@@ -374,6 +425,8 @@ class TicketController extends Controller
                 'notes' => 'required',
             ]);
 
+            $ticket = Ticket::with('pemohon')->find($id);
+
             $ticketHistory->update([
                 'status' => 0,
                 'time_out' => now(),
@@ -390,6 +443,19 @@ class TicketController extends Controller
             ];
 
             TicketHistory::create($array);
+
+            if ($ticket->pemohon['email']) {
+                $dataEmail = [
+                    'subject' => 'Closed ticket dengan code ' . $ticket['ticket_code'],
+                    'email' => $ticket->pemohon['email'],
+                    'ticket_code' => $ticket['ticket_code'],
+                    'name' => $ticket->pemohon['name'],
+                    'url' => route('admin.ticket.show', $ticket->id),
+                    'logo' => asset('PRIMA2.png'),
+                ];
+                
+                Mail::to($ticket->pemohon['email'])->send(new SendEmail($dataEmail));
+            }
 
             return back()->with('success', 'Data has been edited successfully at ' . now());
         } catch (ValidationException $e) {
@@ -428,29 +494,7 @@ class TicketController extends Controller
                 'time_out' => now(),
             ]);
 
-            // if ($ticketHistory && $ticketHistory->added_by === null) {
-            //     TicketHistory::create([
-            //         'ticket_id' => $id,
-            //         'user_id' => null,
-            //         'added_by' => Auth::id(),
-            //         'status' => 1,
-            //         'activity_id' => 2,
-            //         'time_in' => now(),
-            //         'time_out' => null,
-            //         'notes' => $request['notes'],
-            //     ]);
-            // } else {
-            //     TicketHistory::create([
-            //         'ticket_id' => $id,
-            //         'user_id' => $ticketHistory->user_id,
-            //         'added_by' => Auth::id(),
-            //         'status' => 1,
-            //         'activity_id' => 3,
-            //         'time_in' => now(),
-            //         'time_out' => null,
-            //         'notes' => $request['notes'],
-            //     ]);
-            // }
+            $ticket = Ticket::with('pemohon')->find($id);
 
             $array = [
                 'ticket_id' => $id,
@@ -463,6 +507,19 @@ class TicketController extends Controller
             ];
 
             TicketHistory::create($array);
+
+            if ($ticket->pemohon['email']) {
+                $dataEmail = [
+                    'subject' => 'Reopen ticket dengan code ' . $ticket['ticket_code'],
+                    'email' => $ticket->pemohon['email'],
+                    'ticket_code' => $ticket['ticket_code'],
+                    'name' => $ticket->pemohon['name'],
+                    'url' => route('admin.ticket.show', $ticket->id),
+                    'logo' => asset('PRIMA2.png'),
+                ];
+                
+                Mail::to($ticket->pemohon['email'])->send(new SendEmail($dataEmail));
+            }
 
             return back()->with('success', 'Data has been edited successfully at ' . now());
         } catch (\Exception $e) {
@@ -666,6 +723,7 @@ class TicketController extends Controller
                     'email' => $request['email'],
                     'ticket_code' => $ticket['ticket_code'],
                     'name' => $pemohon['name'],
+                    'logo' => asset('PRIMA2.png'),
                 ];
                 Mail::to($request['email'])->send(new SendEmail($dataEmail));
             }

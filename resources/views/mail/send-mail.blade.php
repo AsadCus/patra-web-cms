@@ -440,7 +440,7 @@
                 {{-- <a href="#" class="f-fallback email-masthead_name">
                     {{ $data['ticket_code'] }}
                 </a> --}}
-                <img src="{{ $logo }}" width="100px" height="100px">
+                <img src="{{ $data['logo'] }}" width="100px" height="100px">
             </td>
             </tr>
             <tr>
@@ -450,16 +450,7 @@
                     <td class="content-cell">
                     <div class="f-fallback">
                         <h1>Hi, {{ $data['name'] }}</h1>
-                        <p>Email ini merupakan tanda bahwa tiket Anda telah terkonfirmasi. Periksa tautan berikut untuk melihat informasi tiket lebih lanjut <a href="">{{ $data['ticket_code'] }}</a>.</p>
-                        <table class="body-sub" role="presentation">
-                        <tr>
-                            <td>
-                                <p class="f-fallback sub"><strong>Butuh salinan yang dapat dicetak untuk catatan Anda?</strong>
-                                    <br>Kamu bisa <a href="">unduh versi PDF</a>.
-                                </p>
-                            </td>
-                        </tr>
-                        </table>
+                        <p>Email ini merupakan tanda bahwa tiket Anda telah terkonfirmasi. Periksa tautan berikut untuk melihat informasi tiket lebih lanjut <a href="{{ $data['url'] }}">{{ $data['ticket_code'] }}</a>.</p>
                     </div>
                     </td>
                 </tr>
