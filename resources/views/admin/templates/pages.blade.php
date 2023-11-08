@@ -90,16 +90,16 @@
     {{-- <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.0/jquery.min.js" integrity="sha512-3gJwYpMe3QewGELv8k/BX9vcqhryRdzRMxVfq6ngyWXwo03GFEzjsUm8Q7RZcHPHksttq7/GFoxjCVUjkjvPdw==" crossorigin="anonymous" referrerpolicy="no-referrer"></script> --}}
     <script>
       function updateClock() {
-          var now = new Date();
-          var date = now.toLocaleDateString('en-US', { day: '2-digit', month: 'short', year: 'numeric' });
-          var time = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-          document.getElementById('realtime-clock').textContent = date + ' ' + time;
+          const now = new Date();
+          const hours = String(now.getHours()).padStart(2, '0');
+          const minutes = String(now.getMinutes()).padStart(2, '0');
+          const seconds = String(now.getSeconds()).padStart(2, '0');
+          const timeString = `${hours}:${minutes}:${seconds}`;
+          document.getElementById('timeClock').innerText = timeString;
       }
 
-      // Update the clock every second
       setInterval(updateClock, 1000);
 
-      // Initial call to display the clock
       updateClock();
     </script>
 

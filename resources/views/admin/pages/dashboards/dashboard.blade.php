@@ -11,10 +11,10 @@
               <div class="card-body 1-00">
                 <h5 class="card-title fw-bold">Total Active Ticket</h5>
                 <p class="mb-4 text-muted">We have <span class="fw-bold">{{ $activeTicket }} </span> ticket active, be sure to check and process carefully</p>
-                <a href="#" class="btn btn-sm btn-primary"><i class="fa-solid fa-tags"></i> Ticket <span class="badge bg-white text-primary">{{ $activeTicket }}</span></a>
+                <a href="#" class="btn btn-sm btn-primary"><i class="fa-solid fa-tags"></i> Ticket <span class="badge bg-white text-primary" id="ticketActive"></span></a>
                 @if(!auth()->user()->role_id == 4)
-                  <a href="#" class="btn btn-sm btn-warning"><i class="fa-solid fa-phone"></i> Call <span class="badge bg-white text-primary">{{ $ticketCall }}</span></a>
-                  <a href="#" class="btn btn-sm btn-danger"><i class="fa-solid fa-chain"></i> Omni <span class="badge bg-white text-primary">{{ $ticketOmni }}</span></a>
+                  <a href="#" class="btn btn-sm btn-warning"><i class="fa-solid fa-phone"></i> Call <span class="badge bg-white text-primary" id="callActive"></span></a>
+                  <a href="#" class="btn btn-sm btn-danger"><i class="fa-solid fa-chain"></i> Omni <span class="badge bg-white text-primary" id="omni_active"></span></a>
                 @endif
               </div>
             </div>
@@ -35,7 +35,7 @@
                   <span class="avatar-initial rounded" style="background-color: #71DD37;"><i class="fa-solid fa-box"></i></span>
                 </div>
                 <small class="fw-semibold d-block mb-1">Open</small>
-                <h6 class="card-title m-0 mb-1 fw-bold">{{ $ticketOpen }}</h6>
+                <h6 class="card-title m-0 mb-1 fw-bold" id="open"></h6>
               </div>
             </div>
           </div>
@@ -46,7 +46,7 @@
                   <span class="avatar-initial rounded" style="background-color: #03C3EC;"><i class="fa-solid fa-share"></i></span>
                 </div>
                 <small class="fw-semibold d-block mb-1">Forwarding</small>
-                <h6 class="card-title m-0 mb-1 fw-bold">{{ $ticketForwarding }}</h6>
+                <h6 class="card-title m-0 mb-1 fw-bold" id="forwarding"></h6>
               </div>
             </div>
           </div>
@@ -57,7 +57,7 @@
                   <span class="avatar-initial rounded" style="background-color: #FFAB00;"><i class="fa-solid fa-box-open"></i></span>
                 </div>
                 <small class="fw-semibold d-block mb-1">Process</small>
-                <h6 class="card-title m-0 mb-1 fw-bold">{{ $ticketProcess }}</h6>
+                <h6 class="card-title m-0 mb-1 fw-bold" id="process"></h6>
               </div>
             </div>
           </div>
@@ -68,7 +68,7 @@
                   <span class="avatar-initial rounded" style="background-color: #696CFF;"><i class="fas fa-check"></i></span>
                 </div>
                 <small class="fw-semibold d-block mb-1">Done</small>
-                <h6 class="card-title m-0 mb-1 fw-bold">{{ $ticketDone }}</h6>
+                <h6 class="card-title m-0 mb-1 fw-bold" id="done"></h6>
               </div>
             </div>
           </div>
@@ -79,7 +79,7 @@
                   <span class="avatar-initial rounded" style="background-color: #8592A3;"><i class="fas fa-lock"></i></span>
                 </div>
                 <small class="fw-semibold d-block mb-1">Closed</small>
-                <h6 class="card-title m-0 mb-1 fw-bold">{{ $ticketClosed }}</h6>
+                <h6 class="card-title m-0 mb-1 fw-bold" id="closed"></h6>
               </div>
             </div>
           </div>
@@ -90,7 +90,7 @@
                   <span class="avatar-initial rounded" style="background-color: #FF3E1D;"><i class="fa-solid fa-arrows-rotate"></i></span>
                 </div>
                 <small class="fw-semibold d-block mb-1">Reopen</small>
-                <h6 class="card-title m-0 mb-1 fw-bold">{{ $ticketReopen }}</h6>
+                <h6 class="card-title m-0 mb-1 fw-bold" id="reopen"></h6>
               </div>
             </div>
           </div>
@@ -108,7 +108,7 @@
           <div class="card-header pb-0">
             <div class="card-title mb-0">
               <h5 class="m-0 me-2">Call</h5>
-              <small class="text-muted"><span id="realtime-clock"></span></small>
+              <small class="text-muted"><span id="timeClock"></span></small>
             </div>
           </div>
           <div class="card-body">
@@ -121,7 +121,7 @@
                         <span class="avatar-initial bg-warning rounded"><i class="fa-solid fa-phone-volume"></i></span>
                       </div>
                       <small class="fw-semibold d-block mb-1">Waiting</small>
-                      <h6 class="card-title m-0 mb-1 fw-bold">0</h6>
+                      <h6 class="card-title m-0 mb-1 fw-bold" id="waitingCall"></h6>
                     </div>
                   </div>
                 </div>
@@ -132,7 +132,7 @@
                         <span class="avatar-initial bg-success rounded"><i class="fa-solid fa-phone"></i></span>
                       </div>
                       <small class="fw-semibold d-block mb-1">Answered</small>
-                      <h6 class="card-title m-0 mb-1 fw-bold">0</h6>
+                      <h6 class="card-title m-0 mb-1 fw-bold" id="answeredCall"></h6>
                     </div>
                   </div>
                 </div>
@@ -143,7 +143,7 @@
                         <span class="avatar-initial bg-danger rounded"><i class="fa-solid fa-volume-xmark"></i></span>
                       </div>
                       <small class="fw-semibold d-block mb-1">Abandoned</small>
-                      <h6 class="card-title m-0 mb-1 fw-bold">0</h6>
+                      <h6 class="card-title m-0 mb-1 fw-bold" id="abandonedCall"></h6>
                     </div>
                   </div>
                 </div>
@@ -154,7 +154,7 @@
                         <span class="avatar-initial rounded" style="background-color: #696CFF;"><i class="fas fa-arrow-up"></i></span>
                       </div>
                       <small class="fw-semibold d-block mb-1">Total</small>
-                      <h6 class="card-title m-0 mb-1 fw-bold">0</h6>
+                      <h6 class="card-title m-0 mb-1 fw-bold" id="totalCall"></h6>
                     </div>
                   </div>
                 </div>
@@ -165,7 +165,7 @@
                         <span class="avatar-initial bg-danger rounded"><i class="fa-solid fa-share"></i></span>
                       </div>
                       <small class="fw-semibold d-block mb-1">Callback</small>
-                      <h6 class="card-title m-0 mb-1 fw-bold">0</h6>
+                      <h6 class="card-title m-0 mb-1 fw-bold" id="callBlocksCall"></h6>
                     </div>
                   </div>
                 </div>
@@ -176,7 +176,18 @@
                         <span class="avatar-initial bg-info rounded"><i class="fas fa-user"></i></span>
                       </div>
                       <small class="fw-semibold d-block mb-1">Agents Busy</small>
-                      <h6 class="card-title m-0 mb-1 fw-bold">0</h6>
+                      <h6 class="card-title m-0 mb-1 fw-bold" id="agentBusyCall"></h6>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-md-4">
+                  <div class="card h-100 shadow-none bg-transparent border border-primary mb-3" data-bs-toggle="modal" data-bs-target="#outboundCall">
+                    <div class="card-body p-3">
+                      <div class="avatar flex-shrink-0 mb-1">
+                        <span class="avatar-initial rounded" style="background-color: #696CFF;"><i class="fa-regular fa-clock"></i></span>
+                      </div>
+                      <small class="fw-semibold d-block mb-1">Outbound Call</small>
+                      <h6 class="card-title m-0 mb-1 fw-bold" id="outboundCallCall"></h6>
                     </div>
                   </div>
                 </div>
@@ -187,7 +198,7 @@
                         <span class="avatar-initial rounded" style="background-color: #696CFF;"><i class="fa-regular fa-clock"></i></span>
                       </div>
                       <small class="fw-semibold d-block mb-1">AVG Talk Time</small>
-                      <h6 class="card-title m-0 mb-1 fw-bold">00:00:00</h6>
+                      <h6 class="card-title m-0 mb-1 fw-bold" id="avgTalkTimeCall"></h6>
                     </div>
                   </div>
                 </div>
@@ -198,18 +209,7 @@
                         <span class="avatar-initial bg-warning rounded"><i class="fa-solid fa-clock-rotate-left"></i></span>
                       </div>
                       <small class="fw-semibold d-block mb-1">Waiting Time</small>
-                      <h6 class="card-title m-0 mb-1 fw-bold">00:00:00</h6>
-                    </div>
-                  </div>
-                </div>
-                <div class="col-md-4">
-                  <div class="card h-100 shadow-none bg-transparent border border-primary mb-3" data-bs-toggle="modal" data-bs-target="#ongoingCall">
-                    <div class="card-body p-3">
-                      <div class="avatar flex-shrink-0 mb-1">
-                        <span class="avatar-initial rounded" style="background-color: #696CFF;"><i class="fa-regular fa-clock"></i></span>
-                      </div>
-                      <small class="fw-semibold d-block mb-1">Ongoing Call</small>
-                      <h6 class="card-title m-0 mb-1 fw-bold">00:00:00</h6>
+                      <h6 class="card-title m-0 mb-1 fw-bold" id="waitingTimeCall"></h6>
                     </div>
                   </div>
                 </div>
@@ -247,12 +247,7 @@
     <div class="row g-3 mb-3">
       <div class="col-md-4">
         <div class="card">
-          <div class="card-header">
-            <div class="card-title mb-0">
-              <h5 class="m-0 me-2">Omni Graph</h5>
-              <small class="text-muted">Providing a comprehensive view of the overall strategy's effectiveness</small>
-            </div>
-          </div>
+          <h5 class="card-header">Omni Graph</h5>
           <div class="card-body">
             <canvas id="doughnutChart" class="mb-4"></canvas>
             <ul class="p-0 m-0">
@@ -642,12 +637,12 @@
   </div>
 </div>
 
-{{-- ongoing call --}}
-<div class="modal fade" id="ongoingCall" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+{{-- outbound call --}}
+<div class="modal fade" id="outboundCall" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
-        <h1 class="modal-title fs-5" id="exampleModalLabel">Ongoing Call</h1>
+        <h1 class="modal-title fs-5" id="exampleModalLabel">Outbound Call</h1>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
@@ -673,6 +668,38 @@
 </div>
 @endsection
 @push('scripts')
+  <script>
+    $(document).ready(function() {
+        $.ajax({
+            url: "https://apipatra.spero-lab.id/api/v2/dashboard",
+            type: 'GET',
+            success: function(response) {
+              $('#ticketActive').text(response.data.ticket_active);
+              $('#callActive').text(response.data.call_active);
+              $('#omniActive').text(response.data.omni_active);
+              $('#open').text(response.data.ticket_status.open);
+              $('#open').text(response.data.ticket_status.open);
+              $('#forwarding').text(response.data.ticket_status.forwarding);
+              $('#process').text(response.data.ticket_status.process);
+              $('#done').text(response.data.ticket_status.done);
+              $('#closed').text(response.data.ticket_status.closed);
+              $('#reopen').text(response.data.ticket_status.reopen);
+              $('#waitingCall').text(response.data.ticket_omni_status.waiting);
+              $('#answeredCall').text(response.data.ticket_omni_status.answered);
+              $('#abandonedCall').text(response.data.ticket_omni_status.abandoned);
+              $('#totalCall').text(response.data.ticket_omni_status.total);
+              $('#callBlocksCall').text(response.data.ticket_omni_status.call_blocks);
+              $('#agentBusyCall').text(response.data.ticket_omni_status.agent_busy);
+              $('#avgTalkTimeCall').text(response.data.ticket_omni_status.avg_talk_time);
+              $('#waitingTimeCall').text(response.data.ticket_omni_status.waiting_time);
+              $('#outboundCallCall').text(response.data.ticket_omni_status.outbound_call);
+            },
+            error: function(error) {
+              console.log(error);
+            }
+        });
+    });
+  </script>
   <script>
     $(document).ready(function() {
       var ctx = document.getElementById('doughnutChart').getContext('2d');

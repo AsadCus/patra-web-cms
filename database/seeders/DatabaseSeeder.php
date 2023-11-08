@@ -7,15 +7,10 @@ use App\Models\Icon;
 use App\Models\Role;
 use App\Models\User;
 use App\Models\Action;
-use App\Models\Driver;
 use App\Models\Message;
-use App\Models\Vehicle;
 use App\Models\Activity;
-use App\Models\Category;
 use App\Models\Division;
 use App\Models\Priority;
-use App\Models\Attachment;
-use App\Models\FileUpload;
 use App\Models\Permission;
 use Illuminate\Database\Seeder;
 
@@ -160,7 +155,7 @@ class DatabaseSeeder extends Seeder
         User::create([
             'name' => 'Superadmin',
             'email' => 'superadmin@par.com',
-            'password' => bcrypt('par'),
+            'password' => bcrypt('Prima@123456'),
             'role_id' => 1,
         ]);
 
@@ -168,7 +163,7 @@ class DatabaseSeeder extends Seeder
         User::create([
             'name' => 'Admin',
             'email' => 'admin@par.com',
-            'password' => bcrypt('par'),
+            'password' => bcrypt('Prima@123456'),
             'role_id' => 2,
         ]);
 
@@ -176,7 +171,7 @@ class DatabaseSeeder extends Seeder
         User::create([
             'name' => 'Operator 1',
             'email' => 'operator1@par.com',
-            'password' => bcrypt('par'),
+            'password' => bcrypt('Prima@123456'),
             'role_id' => 3,
         ]);
 
@@ -184,7 +179,7 @@ class DatabaseSeeder extends Seeder
         User::create([
             'name' => 'Operator 2',
             'email' => 'operator2@par.com',
-            'password' => bcrypt('par'),
+            'password' => bcrypt('Prima@123456'),
             'role_id' => 3,
         ]);
 
@@ -192,7 +187,7 @@ class DatabaseSeeder extends Seeder
         User::create([
             'name' => 'Process Owner 1',
             'email' => 'processowner1@par.com',
-            'password' => bcrypt('par'),
+            'password' => bcrypt('Prima@123456'),
             'role_id' => 4,
             'division_id' => 1,
         ]);
@@ -201,7 +196,7 @@ class DatabaseSeeder extends Seeder
         User::create([
             'name' => 'Process Owner 2',
             'email' => 'processowner2@par.com',
-            'password' => bcrypt('par'),
+            'password' => bcrypt('Prima@123456'),
             'role_id' => 4,
             'division_id' => 2,
         ]);
@@ -210,7 +205,7 @@ class DatabaseSeeder extends Seeder
         User::create([
             'name' => 'Manager',
             'email' => 'manager@par.com',
-            'password' => bcrypt('par'),
+            'password' => bcrypt('Prima@123456'),
             'role_id' => 6,
         ]);
 
