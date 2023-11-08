@@ -244,15 +244,16 @@ class DatabaseSeeder extends Seeder
 
         /* ---------------------------------- role ---------------------------------- */
         $divisions = [
-            ['Customer Service Division', 'Divisi ini bertanggung jawab untuk menangani pertanyaan umum, permintaan bantuan, dan masalah pelanggan.'],
-            ['Technical Support Division', 'Divisi ini memiliki agen yang memiliki pengetahuan teknis yang mendalam tentang produk atau layanan perusahaan.'],
-            ['Human Resources Division', 'Divisi ini mengurus rekrutmen, pelatihan, penilaian kinerja, dan semua masalah SDM yang terkait.'],
+            ['Customer Service Division', 'CSD', 'Divisi ini bertanggung jawab untuk menangani pertanyaan umum, permintaan bantuan, dan masalah pelanggan.'],
+            ['Technical Support Division', 'TSD', 'Divisi ini memiliki agen yang memiliki pengetahuan teknis yang mendalam tentang produk atau layanan perusahaan.'],
+            ['Human Resources Division', 'HRD', 'Divisi ini mengurus rekrutmen, pelatihan, penilaian kinerja, dan semua masalah SDM yang terkait.'],
         ];
 
         foreach ($divisions as $division) {
             Division::create([
                 'name' => $division[0],
-                'desc' => $division[1],
+                'acronym' => $division[1],
+                'desc' => $division[2],
             ]);
         }
 
