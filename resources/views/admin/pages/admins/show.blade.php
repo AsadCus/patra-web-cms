@@ -1,8 +1,5 @@
 @extends('admin.templates.pages')
 @section('title')
-@push('plugins')
-  @include('admin.templates.plugins.lightbox')
-@endpush
 @section('content')
 <div class="container-xxl flex-grow-1 container-p-y">
   <h4 class="fw-bold py-3 mb-4"><span class="text-muted fw-light"><a href="{{ route('admin.admin.index') }}" class="text-muted">Admin</a></span> / Show</h4>
@@ -30,24 +27,12 @@
                 <td>{{ $admin->gender ?? '-' }}</td>
               </tr>
               <tr>
-                <td class="align-top" style="width: 25%;">Attachment:</td>
-                <td>
-                  @if($admin->fileUpload)
-                    @foreach($admin->fileUpload->attachments as $attachment)
-                      <a href="{{ $attachment->file_path . '/' . $attachment->file_hash }}" data-lightbox="attachment" data-title="{{ $attachment->file_name }}"><img src="{{ $attachment->file_path . '/' . $attachment->file_hash }}" width="100" height="100"></a>
-                    @endforeach
-                  @else
-                    -
-                  @endif
-                </td>
-              </tr>
-              <tr>
                 <td class="align-top" style="width: 25%;">Created At:</td>
-                <td>{{ $admin->created_at ?? '-' }}</td>
+                <td>{{ \Carbon\Carbon::parse($admin->created_at)->format('d M Y H:m:s') ?? '-' }}</td>
               </tr>
               <tr>
                 <td class="align-top" style="width: 25%;">Updated At:</td>
-                <td>{{ $admin->updated_at ?? '-' }}</td>
+                <td>{{ \Carbon\Carbon::parse($admin->updated_at)->format('d M Y H:m:s') ?? '-' }}</td>
               </tr>
             </tbody>
           </table>

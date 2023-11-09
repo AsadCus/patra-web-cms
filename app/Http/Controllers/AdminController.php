@@ -41,40 +41,12 @@ class AdminController extends Controller
                 'password' => 'required',
             ]);
 
-            $fileUpload = null;
-
-            if ($request->hasFile('attachment')) {
-                $fileUpload = FileUpload::create([
-                    'name' => 'admins',
-                    'table_ref' => 'users',
-                    'pk_ref' => 'id',
-                ]);
-        
-                foreach ($request->file('attachment') as $attachment) {
-                    $fileNameWithoutExtension = pathinfo($attachment->getClientOriginalName(), PATHINFO_FILENAME);
-                    $fileExtension = $attachment->getClientOriginalExtension();
-                    $fileHash = hash('sha256', $fileNameWithoutExtension);
-                    $fileName = date('YmdHis') . '-' . $fileHash . '.' . $fileExtension;
-                    $publicPath = public_path('attachments/admins/');
-                    $filePath = url('/attachments/admins/');
-                    $attachment->move($publicPath, $fileName);
-        
-                    Attachment::create([
-                        'file_upload_id' => $fileUpload->id,
-                        'file_name' => $fileName,
-                        'file_path' => $filePath,
-                        'file_hash' => $fileName,
-                    ]);
-                }
-            }
-    
             User::create([
                 'name' => $request['name'],
                 'email' => $request['email'],
                 'password' => bcrypt($request['password']),
                 'phone_number' => $request['phone_number'],
                 'gender' => $request['gender'],
-                'file_upload_id' => optional($fileUpload)->id,
                 'role_id' => 2,
             ]);
 
@@ -122,75 +94,6 @@ class AdminController extends Controller
                 'phone_number' => $request['phone_number'],
                 'gender' => $request['gender'],
             ];
-
-            if ($admin->file_upload_id == null) {
-                $fileUpload = null;
-
-                if ($request->hasFile('attachment')) {
-                    $fileUpload = FileUpload::create([
-                        'name' => 'admins',
-                        'table_ref' => 'users',
-                        'pk_ref' => 'id',
-                    ]);
-            
-                    foreach ($request->file('attachment') as $attachment) {
-                        $fileNameWithoutExtension = pathinfo($attachment->getClientOriginalName(), PATHINFO_FILENAME);
-                        $fileExtension = $attachment->getClientOriginalExtension();
-                        $fileHash = hash('sha256', $fileNameWithoutExtension);
-                        $fileName = date('YmdHis') . '-' . $fileHash . '.' . $fileExtension;
-                        $publicPath = public_path('attachments/admins/');
-                        $filePath = url('/attachments/admins/');
-                        $attachment->move($publicPath, $fileName);
-            
-                        Attachment::create([
-                            'file_upload_id' => $fileUpload->id,
-                            'file_name' => $fileName,
-                            'file_path' => $filePath,
-                            'file_hash' => $fileName,
-                        ]);
-                    }
-                }
-
-                $array = [
-                    'file_upload_id' => optional($fileUpload)->id,
-                ];
-
-            } else {
-                if ($request->has('preloaded')) {
-                    $preloadedArray = $request->input('preloaded');
-                
-                    $adminPreloadedArray = $admin->fileUpload->attachments->pluck('id')->toArray();
-                
-                    $divArrays = array_diff($adminPreloadedArray, $preloadedArray);
-                    foreach($divArrays as $divArray){
-                        Attachment::find($divArray)->update([
-                            'status' => 0,
-                        ]);
-                    }
-                }
-    
-                if($request->has('attachment')){
-                    foreach ($request->file('attachment') as $attachment) {
-                        $originalFileName = $attachment->getClientOriginalName();
-                        
-                        $fileNameWithoutExtension = pathinfo($originalFileName, PATHINFO_FILENAME);
-                        
-                        $fileName = date('YmdHis') . '-' . $originalFileName;
-                        $publicPath = public_path('attachments/admins/');
-                        $filePath = url('/attachments/admins/');
-                        
-                        $fileHash = hash('sha256', $fileNameWithoutExtension);
-                        $fileExtension = $attachment->getClientOriginalExtension();
-                        $attachment->move($publicPath, $fileHash . '.' . $fileExtension);
-                        Attachment::create([
-                            'file_upload_id' => $admin->fileUpload->id,
-                            'file_name' => $fileName,
-                            'file_path' => $filePath,
-                            'file_hash' => $fileHash . '.' . $fileExtension,
-                        ]);
-                    }
-                }
-            }
 
             if($request['password']){
                 $array['password'] = bcrypt($request['password']);

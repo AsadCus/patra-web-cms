@@ -31,7 +31,7 @@
           <tr>
             <th>No.</th>
             <th>Name</th>
-            <th>Desc</th>
+            <th>Acronym</th>
             <th>Created At</th>
             <th>Actions</th>
           </tr>
@@ -41,7 +41,7 @@
             <tr>
               <td class="text-truncate" style="max-width: 300px;">{{ $loop->iteration }}</td>
               <td class="text-truncate" style="max-width: 300px;">{{ $division->name ?? '-' }}</td>
-              <td class="text-truncate" style="max-width: 300px;">{{ $division->desc ?? '-' }}</td>
+              <td class="text-truncate" style="max-width: 300px;"><span class="badge bg-primary">{{ $division->acronym ?? '-' }}</span></td>
               <td class="text-truncate" style="max-width: 300px;">{{ \Carbon\Carbon::parse($division->created_at)->format('d M Y H:m:s') ?? '-' }}</td>
               <td>
                 <form action="{{ route('admin.division.destroy', $division->id) }}" method="POST">

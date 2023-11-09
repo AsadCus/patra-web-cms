@@ -1,7 +1,6 @@
 @extends('admin.templates.pages')
 @section('title')
 @push('plugins')
-  @include('admin.templates.plugins.image-uploader')
   @include('admin.templates.plugins.loading-overlay')
   @include('admin.templates.plugins.select2')
 @endpush
@@ -50,11 +49,6 @@
               <input type="text" class="form-control" name="password" placeholder="Password">
               @error('password')<div class="form-text text-danger">{{ $message }}</div>@enderror
             </div>
-            <div class="mb-3">
-              <label class="form-label" for="">Attachment (Optional)</label>
-              <div class="drag-drop-image-uploader"></div>
-              @error('attachment')<div class="form-text text-danger">{{ $message }}</div>@enderror
-            </div>
             <a href="{{ route('admin.operator.index') }}" class="btn btn-secondary">Back</a>
             <button type="submit" class="btn btn-primary">Submit</button>
           </form>
@@ -64,13 +58,3 @@
   </div>
 </div>
 @endsection
-@push('scripts')
-<script type="text/javascript">
-  $(document).ready(function(){
-    $('.drag-drop-image-uploader').imageUploader({
-      imagesInputName: 'attachment',
-      maxFiles: 1,
-    });
-  });
-</script>
-@endpush

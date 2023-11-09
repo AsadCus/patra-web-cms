@@ -41,33 +41,6 @@ class DriverController extends Controller
                 'password' => 'required',
             ]);
 
-            $fileUpload = null;
-
-            if ($request->hasFile('attachment')) {
-                $fileUpload = FileUpload::create([
-                    'name' => 'driver',
-                    'table_ref' => 'drivers',
-                    'pk_ref' => 'id',
-                ]);
-        
-                foreach ($request->file('attachment') as $attachment) {
-                    $fileNameWithoutExtension = pathinfo($attachment->getClientOriginalName(), PATHINFO_FILENAME);
-                    $fileExtension = $attachment->getClientOriginalExtension();
-                    $fileHash = hash('sha256', $fileNameWithoutExtension);
-                    $fileName = date('YmdHis') . '-' . $fileHash . '.' . $fileExtension;
-                    $publicPath = public_path('attachments/drivers/');
-                    $filePath = url('/attachments/drivers/');
-                    $attachment->move($publicPath, $fileName);
-        
-                    Attachment::create([
-                        'file_upload_id' => $fileUpload->id,
-                        'file_name' => $fileName,
-                        'file_path' => $filePath,
-                        'file_hash' => $fileName,
-                    ]);
-                }
-            }
-
             $array2 = [
                 'name' => $request['name'],
                 'email' => $request['email'],
@@ -82,7 +55,6 @@ class DriverController extends Controller
             $array3 = [
                 'user_id' => $user->id,
                 'driver_code' => 'DRIVER' . (Driver::count() + 1),
-                'file_upload_id' => optional($fileUpload)->id,
             ];
     
             Driver::create($array3);
@@ -130,41 +102,6 @@ class DriverController extends Controller
                 'phone_number' => $request['phone_number'],
                 'gender' => $request['gender'],
             ];
-
-            if ($request->has('preloaded')) {
-                $preloadedArray = $request->input('preloaded');
-            
-                $driverPreloadedArray = $driver->fileUpload->attachments->pluck('id')->toArray();
-            
-                $divArrays = array_diff($driverPreloadedArray, $preloadedArray);
-                foreach($divArrays as $divArray){
-                    Attachment::find($divArray)->update([
-                        'status' => 0,
-                    ]);
-                }
-            }
-
-            if($request->has('attachment')){
-                foreach ($request->file('attachment') as $attachment) {
-                    $originalFileName = $attachment->getClientOriginalName();
-                    
-                    $fileNameWithoutExtension = pathinfo($originalFileName, PATHINFO_FILENAME);
-                    
-                    $fileName = date('YmdHis') . '-' . $originalFileName;
-                    $publicPath = public_path('attachments/drivers/');
-                    $filePath = url('/attachments/drivers/');
-                    
-                    $fileHash = hash('sha256', $fileNameWithoutExtension);
-                    $fileExtension = $attachment->getClientOriginalExtension();
-                    $attachment->move($publicPath, $fileHash . '.' . $fileExtension);
-                    Attachment::create([
-                        'file_upload_id' => $driver->fileUpload->id,
-                        'file_name' => $fileName,
-                        'file_path' => $filePath,
-                        'file_hash' => $fileHash . '.' . $fileExtension,
-                    ]);
-                }
-            }
 
             if($request['password']){
                 $array['password'] = bcrypt($request['password']);

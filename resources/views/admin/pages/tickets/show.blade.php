@@ -192,7 +192,7 @@
                               @endif
                             </div>
                           @else
-                            <button type="button" class="btn btn-danger float-start" data-action="reopen" data-route="{{ route('admin.ticket.post-reopen', $ticket->id) }}">Reopen</button>
+                            <button type="button" class="btn btn-danger float-start" data-action="reopen" data-route="{{ route('admin.ticket.post-reopen', $ticket->id) }}" data-name="Reopen">Reopen</button>
                             <button type="button" class="btn btn-danger float-end" data-action="closed" data-route="{{ route('admin.ticket.post-closed', $ticket->id) }}" data-name="Closed">Closed</button>
                           @endif
                         @else
@@ -228,7 +228,7 @@
                               @endif
                             </div>
                           @else
-                            <button type="button" class="btn btn-danger float-start" data-action="reopen" data-route="{{ route('admin.ticket.post-reopen', $ticket->id) }}">Reopen</button>
+                            <button type="button" class="btn btn-danger float-start" data-action="reopen" data-route="{{ route('admin.ticket.post-reopen', $ticket->id) }}" data-name="Reopen">Reopen</button>
                             <button type="button" class="btn btn-danger float-end" data-action="closed" data-route="{{ route('admin.ticket.post-closed', $ticket->id) }}" data-name="Closed">Closed</button>
                           @endif
                         @else
@@ -245,7 +245,7 @@
                           <select class="form-select" name="user_id">
                             <option disabled selected>Open this select menu</option>
                             @foreach($drivers as $driver)
-                                <option value="{{ $driver->id }}">{{ $driver->driver_code }} - {{ $driver->name }}</option>
+                                <option value="{{ $driver->id }}">{{ $driver->driver->driver_code }} - {{ $driver->name }}</option>
                             @endforeach
                           </select>
                           @error('user_id')<div class="form-text text-danger">{{ $message }}</div>@enderror
@@ -264,7 +264,7 @@
                               @endif
                             </div>
                           @else
-                            <button type="button" class="btn btn-danger float-start" data-action="reopen" data-route="{{ route('admin.ticket.post-reopen', $ticket->id) }}">Reopen</button>
+                            <button type="button" class="btn btn-danger float-start" data-action="reopen" data-route="{{ route('admin.ticket.post-reopen', $ticket->id) }}" data-name="Reopen">Reopen</button>
                             <button type="button" class="btn btn-danger float-end" data-action="closed" data-route="{{ route('admin.ticket.post-closed', $ticket->id) }}" data-name="Closed">Closed</button>
                           @endif
                         @else

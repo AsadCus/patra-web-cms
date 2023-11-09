@@ -29,7 +29,7 @@ class SendEmail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Send Email',
+            subject: $this->data['subject'],
         );
     }
 
@@ -53,8 +53,6 @@ class SendEmail extends Mailable
      */
     public function attachments(): array
     {
-        return [
-            'logo' => asset('PRIMA2.png'),
-        ];
+        return [];
     }
 }
