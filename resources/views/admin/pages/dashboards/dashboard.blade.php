@@ -668,7 +668,11 @@
 </div>
 @endsection
 @push('scripts')
+<script src="https://js.pusher.com/8.0.1/pusher.min.js"></script>
   <script>
+    var pusher = new Pusher("f0f69c0d22ba85c93f21", {
+      cluster: "ap1",
+    });
     $(document).ready(function() {
         $.ajax({
             url: "https://apipatra.spero-lab.id/api/v2/dashboard",
@@ -724,6 +728,12 @@
             }
           }
       });
+    });
+
+    
+    var channel = pusher.subscribe("chat");
+    channel.bind("chat-event", (data) => {
+      
     });
 </script>
 @endpush
