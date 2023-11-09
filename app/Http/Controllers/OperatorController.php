@@ -41,46 +41,14 @@ class OperatorController extends Controller
                 'password' => 'required',
             ]);
 
-            $fileUpload = null;
-
-            if ($request->hasFile('attachment')) {
-                $fileUpload = FileUpload::create([
-                    'name' => 'operator',
-                    'table_ref' => 'users',
-                    'pk_ref' => 'id',
-                ]);
-        
-                foreach ($request->file('attachment') as $attachment) {
-                    $fileNameWithoutExtension = pathinfo($attachment->getClientOriginalName(), PATHINFO_FILENAME);
-                    $fileExtension = $attachment->getClientOriginalExtension();
-                    $fileHash = hash('sha256', $fileNameWithoutExtension);
-                    $fileName = date('YmdHis') . '-' . $fileHash . '.' . $fileExtension;
-                    $publicPath = public_path('attachments/operators/');
-                    $filePath = url('/attachments/operators/');
-                    $attachment->move($publicPath, $fileName);
-        
-                    Attachment::create([
-                        'file_upload_id' => $fileUpload->id,
-                        'file_name' => $fileName,
-                        'file_path' => $filePath,
-                        'file_hash' => $fileName,
-                    ]);
-                }
-            }
-    
             User::create([
                 'name' => $request['name'],
                 'email' => $request['email'],
                 'password' => bcrypt($request['password']),
                 'phone_number' => $request['phone_number'],
                 'gender' => $request['gender'],
-                'file_upload_id' => optional($fileUpload)->id,
                 'role_id' => 3,
             ]);
-
-            // if ($request->has('email')) {
-            //     Email::send($request['email']);
-            // }
 
             DB::commit();
 
@@ -127,40 +95,40 @@ class OperatorController extends Controller
                 'gender' => $request['gender'],
             ];
 
-            if ($request->has('preloaded')) {
-                $preloadedArray = $request->input('preloaded');
+            // if ($request->has('preloaded')) {
+            //     $preloadedArray = $request->input('preloaded');
             
-                $operatorPreloadedArray = $operator->fileUpload->attachments->pluck('id')->toArray();
+            //     $operatorPreloadedArray = $operator->fileUpload->attachments->pluck('id')->toArray();
             
-                $divArrays = array_diff($operatorPreloadedArray, $preloadedArray);
-                foreach($divArrays as $divArray){
-                    Attachment::find($divArray)->update([
-                        'status' => 0,
-                    ]);
-                }
-            }
+            //     $divArrays = array_diff($operatorPreloadedArray, $preloadedArray);
+            //     foreach($divArrays as $divArray){
+            //         Attachment::find($divArray)->update([
+            //             'status' => 0,
+            //         ]);
+            //     }
+            // }
 
-            if($request->has('attachment')){
-                foreach ($request->file('attachment') as $attachment) {
-                    $originalFileName = $attachment->getClientOriginalName();
+            // if($request->has('attachment')){
+            //     foreach ($request->file('attachment') as $attachment) {
+            //         $originalFileName = $attachment->getClientOriginalName();
                     
-                    $fileNameWithoutExtension = pathinfo($originalFileName, PATHINFO_FILENAME);
+            //         $fileNameWithoutExtension = pathinfo($originalFileName, PATHINFO_FILENAME);
                     
-                    $fileName = date('YmdHis') . '-' . $originalFileName;
-                    $publicPath = public_path('attachments/operators/');
-                    $filePath = url('/attachments/operators/');
+            //         $fileName = date('YmdHis') . '-' . $originalFileName;
+            //         $publicPath = public_path('attachments/operators/');
+            //         $filePath = url('/attachments/operators/');
                     
-                    $fileHash = hash('sha256', $fileNameWithoutExtension);
-                    $fileExtension = $attachment->getClientOriginalExtension();
-                    $attachment->move($publicPath, $fileHash . '.' . $fileExtension);
-                    Attachment::create([
-                        'file_upload_id' => $operator->fileUpload->id,
-                        'file_name' => $fileName,
-                        'file_path' => $filePath,
-                        'file_hash' => $fileHash . '.' . $fileExtension,
-                    ]);
-                }
-            }
+            //         $fileHash = hash('sha256', $fileNameWithoutExtension);
+            //         $fileExtension = $attachment->getClientOriginalExtension();
+            //         $attachment->move($publicPath, $fileHash . '.' . $fileExtension);
+            //         Attachment::create([
+            //             'file_upload_id' => $operator->fileUpload->id,
+            //             'file_name' => $fileName,
+            //             'file_path' => $filePath,
+            //             'file_hash' => $fileHash . '.' . $fileExtension,
+            //         ]);
+            //     }
+            // }
 
             if($request['password']){
                 $array['password'] = bcrypt($request['password']);
