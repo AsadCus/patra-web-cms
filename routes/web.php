@@ -1,5 +1,7 @@
 <?php
 
+use App\Models\HistoryCall;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\CallController;
 use App\Http\Controllers\OmniController;
@@ -18,7 +20,6 @@ use App\Http\Controllers\OperatorController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProcessOwnerController;
 use App\Http\Controllers\AuthenticationController;
-use App\Models\HistoryCall;
 
 /*
 |--------------------------------------------------------------------------
@@ -32,10 +33,17 @@ use App\Models\HistoryCall;
 */
 
 Route::get('/', function () { return redirect()->route('admin.login'); });
+
 Route::get('/getFromNumber', function () {
-    $fromNumber = HistoryCall::where('call_type_text', 'Ringing')->first(); // Modify this based on your data retrieval logic
+    $fromNumber = HistoryCall::where('call_type_text', 'Ringing')->first();
     return response()->json($fromNumber);
- })->name('getFromNumber');
+})->name('getFromNumber');
+
+Route::get('/get/dashboard/call', function () {
+    $response = Http::get('https://apipatra.spero-lab.id/api/v2/dashboard');
+    return $response->json();
+})->name('get.dashboard.call');
+
 Route::prefix('admin')->name('admin.')->group(function(){
     Route::middleware(['web', 'disableBackButton'])->group(function(){
         Route::middleware(['loggedIn'])->group(function(){

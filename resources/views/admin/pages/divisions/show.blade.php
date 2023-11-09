@@ -15,6 +15,10 @@
                 <td>{{ $division->name ?? '-' }}</td>
               </tr>
               <tr>
+                <td class="align-top" style="width: 25%;">Acronym:</td>
+                <td><span class="badge bg-primary">{{ $division->acronym ?? '-' }}</span></td>
+              </tr>
+              <tr>
                 <td class="align-top" style="width: 25%;">Desc:</td>
                 <td>{{ $division->desc ?? '-' }}</td>
               </tr>

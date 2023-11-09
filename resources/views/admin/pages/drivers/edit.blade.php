@@ -1,7 +1,6 @@
 @extends('admin.templates.pages')
 @section('title')
 @push('plugins')
-  @include('admin.templates.plugins.image-uploader')
   @include('admin.templates.plugins.loading-overlay')
   @include('admin.templates.plugins.select2')
 @endpush
@@ -51,11 +50,6 @@
               <input type="text" class="form-control" name="password">
               @error('password')<div class="form-text text-danger">{{ $message }}</div>@enderror
             </div>
-            <div class="mb-3">
-              <label class="form-label" for="">Attachment (Optional)</label>
-              <div class="drag-drop-image-uploader mb-3"></div>
-              @error('attachment')<div class="form-text text-danger">{{ $message }}</div>@enderror
-            </div>
             <a href="{{ route('admin.driver.index') }}" class="btn btn-secondary">Back</a>
             <button type="submit" class="btn btn-primary">Submit</button>
           </form>
@@ -65,24 +59,3 @@
   </div>
 </div>
 @endsection
-@push('scripts')
-<script type="text/javascript">
-  @if ($driver && $driver->fileUpload && $driver->fileUpload->attachments)
-    let preloaded = [
-      @foreach($driver->fileUpload->attachments as $attachment)
-        { id: {{ $attachment->id }}, src: '{{ asset($attachment->file_path . '/' . $attachment->file_hash) }}' },
-      @endforeach
-    ];
-  @else
-    let preloaded = [];
-  @endif
-
-  $(document).ready(function(){
-    $('.drag-drop-image-uploader').imageUploader({
-      preloaded: preloaded,
-      imagesInputName: 'attachment',
-      maxFiles: 1,
-    });
-  });
-</script>
-@endpush

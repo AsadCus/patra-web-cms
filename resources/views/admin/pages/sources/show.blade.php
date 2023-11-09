@@ -19,10 +19,14 @@
                 <td>{{ $source->url ?? '-' }}</td>
               </tr>
               <tr>
-                <td class="align-top" style="width: 25%;">Color Icon:</td>
+                <td class="align-top" style="width: 25%;">Icon URL:</td>
+                <td>{!! $source->icon->svg ?? '-' !!}</td>
+              </tr>
+              <tr>
+                <td class="align-top" style="width: 25%;">Color:</td>
                 <td>
                   <div class="avatar flex-shrink-0 mb-1">
-                    <span class="avatar-initial rounded" style="background-color: {{ $source->color }};">{!! $source->icon->svg ?? '-' !!}</span>
+                    <span class="avatar-initial rounded" style="background-color: {{ $source->color }};"></span>
                   </div>
                 </td>
               </tr>
