@@ -673,6 +673,7 @@
     var pusher = new Pusher("f0f69c0d22ba85c93f21", {
       cluster: "ap1",
     });
+    
     $(document).ready(function() {
         $.ajax({
             url: "https://apipatra.spero-lab.id/api/v2/dashboard",

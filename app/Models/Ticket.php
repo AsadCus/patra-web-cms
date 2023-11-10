@@ -48,6 +48,10 @@ class Ticket extends Model
         return $this->hasMany(TicketHistory::class);
     }
 
+    public function actionHistories(){
+        return $this->hasMany(ActionHistory::class);
+    }
+
     public function chats(){
         return $this->hasMany(Chat::class);
     }
