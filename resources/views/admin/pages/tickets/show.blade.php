@@ -732,7 +732,7 @@ $currentUserID = auth()->user()->id;
         };
 
         $.ajax({
-            url: 'https://apipatra.spero-lab.id/api/ticket/post-message',
+            url: '{{env("APP_API_PATRA")}}api/ticket/post-message',
             type: 'POST',
             data: formData,
             success: function (response) {

@@ -225,7 +225,9 @@ class TicketController extends Controller
                         'logo' => asset('PRIMA2.png'),
                     ];
                     
-                    Mail::to($ticket->pemohon['email'])->send(new SendEmail($dataEmail));
+                    if (env('APP_SEND_EMAIL') == true) {
+                        Mail::to($ticket->pemohon['email'])->send(new SendEmail($dataEmail));
+                    }
                 }
 
                 return back()->with('success', 'Data has been edited successfully at ' . now());
@@ -266,7 +268,9 @@ class TicketController extends Controller
                         'logo' => asset('PRIMA2.png'),
                     ];
                     
-                    Mail::to($ticket->pemohon['email'])->send(new SendEmail($dataEmail));
+                    if (env('APP_SEND_EMAIL') == true) {
+                        Mail::to($ticket->pemohon['email'])->send(new SendEmail($dataEmail));
+                    }
                 }
 
                 return back()->with('success', 'Data has been edited successfully at ' . now());
@@ -308,7 +312,9 @@ class TicketController extends Controller
                         'logo' => asset('PRIMA2.png'),
                     ];
                     
-                    Mail::to($ticket->pemohon['email'])->send(new SendEmail($dataEmail));
+                    if (env('APP_SEND_EMAIL') == true) {
+                        Mail::to($ticket->pemohon['email'])->send(new SendEmail($dataEmail));
+                    }
                 }
 
                 return back()->with('success', 'Data has been successfully forwarded to ' . $ticketHistory2->user->name . ' at ' . now());
@@ -390,7 +396,9 @@ class TicketController extends Controller
                     'logo' => asset('PRIMA2.png'),
                 ];
                 
-                Mail::to($ticket->pemohon['email'])->send(new SendEmail($dataEmail));
+                if (env('APP_SEND_EMAIL') == true) {
+                    Mail::to($ticket->pemohon['email'])->send(new SendEmail($dataEmail));
+                }
             }
 
             return back()->with('success', 'Data has been edited successfully at ' . now());
@@ -454,7 +462,9 @@ class TicketController extends Controller
                     'logo' => asset('PRIMA2.png'),
                 ];
                 
-                Mail::to($ticket->pemohon['email'])->send(new SendEmail($dataEmail));
+                if (env('APP_SEND_EMAIL') == true) {
+                    Mail::to($ticket->pemohon['email'])->send(new SendEmail($dataEmail));
+                }
             }
 
             return back()->with('success', 'Data has been edited successfully at ' . now());
@@ -518,7 +528,9 @@ class TicketController extends Controller
                     'logo' => asset('PRIMA2.png'),
                 ];
                 
-                Mail::to($ticket->pemohon['email'])->send(new SendEmail($dataEmail));
+                if (env('APP_SEND_EMAIL') == true) {
+                    Mail::to($ticket->pemohon['email'])->send(new SendEmail($dataEmail));
+                }
             }
 
             return back()->with('success', 'Data has been edited successfully at ' . now());
@@ -725,7 +737,10 @@ class TicketController extends Controller
                     'name' => $pemohon['name'],
                     'logo' => asset('PRIMA2.png'),
                 ];
-                Mail::to($request['email'])->send(new SendEmail($dataEmail));
+
+                if (env('APP_SEND_EMAIL') == true) {
+                    Mail::to($request['email'])->send(new SendEmail($dataEmail));
+                }
             }
 
             return redirect()->route('admin.ticket.index')->with('success', 'The data has been successfully created. This action was completed at ' . now());
