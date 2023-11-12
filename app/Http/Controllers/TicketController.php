@@ -1226,7 +1226,7 @@ class TicketController extends Controller
             }
 
             $client = new Client();
-            $client->get('{{ env("APP_URL_PATRA") }}/api/pusher/ticket/store');
+            $client->get(env("APP_URL_PATRA").'/api/pusher/ticket/store');
 
             if ($newTicketHistory) {
                 if (auth()->user()->email) {
