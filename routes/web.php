@@ -65,17 +65,20 @@ Route::prefix('admin')->name('admin.')->group(function(){
         Route::post('/ticket/save-draft', [TicketController::class, 'saveDraft'])->name('ticket.save-draft');
         Route::get('/ticket/open', [TicketController::class, 'open'])->name('ticket.open');
         Route::get('/ticket/forwarding', [TicketController::class, 'forwarding'])->name('ticket.forwarding');
+
+
+        /* ----------------------------- process ticket ----------------------------- */
         Route::post('/ticket/post-process/{id}', [TicketController::class, 'postProcess'])->name('ticket.post-process');
-        Route::post('/ticket/post-assign-to/{id}', [TicketController::class, 'postAssignTo'])->name('ticket.post-assign-to');
-
-
-
-
-
         Route::post('/ticket/post-forwarding/{id}', [TicketController::class, 'postForwarding'])->name('ticket.post-forwarding');
+        Route::post('/ticket/post-assign-to/{id}', [TicketController::class, 'postAssignTo'])->name('ticket.post-assign-to');
         Route::post('/ticket/post-done/{id}', [TicketController::class, 'postDone'])->name('ticket.post-done');
-        Route::post('/ticket/post-closed/{id}', [TicketController::class, 'postClosed'])->name('ticket.post-closed');
         Route::post('/ticket/post-reopen/{id}', [TicketController::class, 'postReopen'])->name('ticket.post-reopen');
+        Route::post('/ticket/post-closed/{id}', [TicketController::class, 'postClosed'])->name('ticket.post-closed');
+
+        // Route::post('/ticket/post-done/{id}', [TicketController::class, 'postDone'])->name('ticket.post-done');
+        // Route::post('/ticket/post-closed/{id}', [TicketController::class, 'postClosed'])->name('ticket.post-closed');
+        // Route::post('/ticket/post-reopen/{id}', [TicketController::class, 'postReopen'])->name('ticket.post-reopen');
+
         Route::get('/ticket/process', [TicketController::class, 'process'])->name('ticket.process');
         Route::get('/ticket/done', [TicketController::class, 'done'])->name('ticket.done');
         Route::get('/ticket/closed', [TicketController::class, 'closed'])->name('ticket.closed');

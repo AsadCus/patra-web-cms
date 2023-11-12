@@ -161,62 +161,58 @@
       </div>
 
       @if(!$checkIfHasClosed)
-        {{-- /* --------------------------------- action --------------------------------- */ --}}
-        <div class="card">
-          <h5 class="card-header">Action</h5>
-          <div class="card-body">
-            <div class="row">
-              <div class="demo-inline-spacing">
-                <div class="list-group list-group-horizontal-md text-md-center">
-                  {{-- <a class="list-group-item list-group-item-action @if(!$checkIfHasClosed) active @endif @if($checkIfHasClosed || (auth()->user()->role_id == 4 && $checkIfHasDone) || (auth()->user()->role_id == 4 && $checkIfHasClosed) || (auth()->user()->role_id == 4 && $checkIfHasReopen)) list-group-item-secondary @endif" @if($checkIfHasClosed || (auth()->user()->role_id == 4 && $checkIfHasDone) || (auth()->user()->role_id == 4 && $checkIfHasClosed) || (auth()->user()->role_id == 4 && $checkIfHasReopen))@disabled(true)@endif id="process-list-item" data-bs-toggle="list" href="#horizontal-process">Process</a>
-                  <a class="list-group-item list-group-item-action @if($checkIfHasDone || $checkIfHasClosed || (auth()->user()->role_id == 4 && $checkIfHasReopen)) list-group-item-secondary @endif" id="forwarding-list-item" @if($checkIfHasDone || $checkIfHasClosed || (auth()->user()->role_id == 4 && $checkIfHasReopen))@disabled(true)@endif data-bs-toggle="list" href="#horizontal-forwarding">Forwarding</a>
-                  <a class="list-group-item list-group-item-action @if($checkIfHasClosed || auth()->user()->role_id == 1 || auth()->user()->role_id == 2 || auth()->user()->role_id == 3 || $checkIfHasDone || $checkIfHasClosed || (auth()->user()->role_id == 4 && $checkIfHasReopen)) list-group-item-secondary @endif" @if($checkIfHasClosed || auth()->user()->role_id == 1 || auth()->user()->role_id == 2 || auth()->user()->role_id == 3 || $checkIfHasDone || $checkIfHasClosed || (auth()->user()->role_id == 4 && $checkIfHasReopen))@disabled(true)@endif id="assign-to-list-item" data-bs-toggle="list" href="#horizontal-assign-to">Assign To</a> --}}
+        @if(auth()->user()->role_id == 3 || !$checkIfHasDone)
+          {{-- /* --------------------------------- action --------------------------------- */ --}}
+          <div class="card">
+            <h5 class="card-header">Action</h5>
+            <div class="card-body">
+              <div class="row">
+                <div class="demo-inline-spacing">
+                  <div class="list-group list-group-horizontal-md text-md-center">
 
-                  {{-- process --}}
-                  <a class="list-group-item list-group-item-action
-                    @if($checkIfHasDone || $checkIfHasClosed) list-group-item-secondary @else active @endif
-                  "
-                    @if($checkIfHasDone || $checkIfHasClosed) @disabled(true) @endif
-                  id="process-list-item" data-bs-toggle="list" href="#horizontal-process">Process</a>
+                    {{-- /* --------------------------------- process -------------------------------- */ --}}
+                    <a class="list-group-item list-group-item-action
+                      @if($checkIfHasDone || $checkIfHasClosed) list-group-item-secondary @else active @endif
+                    "
+                      @if($checkIfHasDone || $checkIfHasClosed) @disabled(true) @endif
+                    id="process-list-item" data-bs-toggle="list" href="#horizontal-process">Process</a>
 
-                  {{-- forwarding --}}
-                  <a class="list-group-item list-group-item-action
-                    @if($checkIfHasDone || $checkIfHasClosed) list-group-item-secondary @endif
-                  "
-                    @if($checkIfHasDone || $checkIfHasClosed) @disabled(true) @endif
-                  id="process-list-item" data-bs-toggle="list" href="#horizontal-forwarding">Forwarding</a>
+                    {{-- /* ------------------------------- forwarding ------------------------------- */ --}}
+                    <a class="list-group-item list-group-item-action
+                      @if($checkIfHasDone || $checkIfHasClosed) list-group-item-secondary @endif
+                    "
+                      @if($checkIfHasDone || $checkIfHasClosed) @disabled(true) @endif
+                    id="process-list-item" data-bs-toggle="list" href="#horizontal-forwarding">Forwarding</a>
 
-                  {{-- assign to --}}
-                  <a class="list-group-item list-group-item-action
-                    @if($checkIfHasDone || auth()->user()->role_id != 4) list-group-item-secondary @endif
-                  "
-                    @if($checkIfHasDone || auth()->user()->role_id != 4) @disabled(true) @endif
-                  id="process-list-item" data-bs-toggle="list" href="#horizontal-assign-to">Assign To</a>
+                    {{-- /* -------------------------------- assign to ------------------------------- */ --}}
+                    <a class="list-group-item list-group-item-action
+                      @if($checkIfHasDone || $checkIfHasClosed || auth()->user()->role_id != 4) list-group-item-secondary @endif
+                    "
+                      @if($checkIfHasDone || $checkIfHasClosed || auth()->user()->role_id != 4) @disabled(true) @endif
+                    id="process-list-item" data-bs-toggle="list" href="#horizontal-assign-to">Assign To</a>
 
-                  {{-- done --}}
-                  <a class="list-group-item list-group-item-action
-                    @if(!$checkIfHasDone || !$checkIfHasClosed) list-group-item-secondary @endif
-                  "
-                    @if(!$checkIfHasDone || !$checkIfHasClosed) @disabled(true) @endif
-                  id="process-list-item" data-bs-toggle="list" href="#horizontal-done">Done</a>
+                    {{-- /* ---------------------------------- done ---------------------------------- */ --}}
+                    <a class="list-group-item list-group-item-action
+                      @if(!($checkIfHasProcess && auth()->user()->role_id == 3)) list-group-item-secondary @endif
+                    "
+                      @if(!($checkIfHasProcess && auth()->user()->role_id == 3)) @disabled(true) @endif
+                    id="process-list-item" data-bs-toggle="list" href="#horizontal-done">Done</a>
 
-                  {{-- reopen --}}
-                  <a class="list-group-item list-group-item-action
-                    @if(!$checkIfHasDone) list-group-item-secondary @endif
-                  "
-                    @if(!$checkIfHasDone) @disabled(true) @endif
-                  id="process-list-item" data-bs-toggle="list" href="#horizontal-reopen">Reopen</a>
+                    {{-- /* --------------------------------- reopen --------------------------------- */ --}}
+                    <a class="list-group-item list-group-item-action
+                      @if(!($checkIfHasDone && auth()->user()->role_id == 3)) list-group-item-secondary @endif
+                    "
+                      @if(!($checkIfHasDone && auth()->user()->role_id == 3)) @disabled(true) @endif
+                    id="process-list-item" data-bs-toggle="list" href="#horizontal-reopen">Reopen</a>
 
-                  {{-- closed --}}
-                  <a class="list-group-item list-group-item-action
-                    @if(!$checkIfHasDone || !$checkIfHasClosed) list-group-item-secondary @endif
-                  "
-                    @if(!$checkIfHasDone || !$checkIfHasClosed) @disabled(true) @endif
-                  id="process-list-item" data-bs-toggle="list" href="#horizontal-closed">Closed</a>
+                    {{-- /* --------------------------------- closed --------------------------------- */ --}}
+                    <a class="list-group-item list-group-item-action
+                      @if(!($checkIfHasDone && auth()->user()->role_id == 3)) list-group-item-secondary @endif
+                    "
+                      @if(!($checkIfHasDone && auth()->user()->role_id == 3)) @disabled(true) @endif
+                    id="process-list-item" data-bs-toggle="list" href="#horizontal-closed">Closed</a>
 
-                </div>
-                @if((auth()->user()->role_id == 4 && $checkIfHasDone) || (auth()->user()->role_id == 4 && $checkIfHasClosed) || (auth()->user()->role_id == 4 && $checkIfHasReopen))
-                @else
+                  </div>
                   <div class="tab-content p-0 mt-0">
                     
                     {{-- /* --------------------------------- process -------------------------------- */ --}}
@@ -295,6 +291,72 @@
                             @endforeach
                           </select>
                           @error('user_id')<div class="form-text text-danger">{{ $message }}</div>@enderror
+                        </div>
+                        <div class="mb-3">
+                          <label class="form-label" for="">Message <span class="text-danger">*</span></label>
+                          <textarea class="form-control" name="notes" rows="3"></textarea>
+                          @error('notes')<div class="form-text text-danger">{{ $message }}</div>@enderror
+                        </div>
+                        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i> Submit</button>
+                      </form>
+                    </div>
+
+                    {{-- /* --------------------------------- done -------------------------------- */ --}}
+                    <div class="tab-pane fade" id="horizontal-done">
+                      <form id="done" action="{{ route('admin.ticket.post-done', $ticket->id) }}" method="POST" enctype="multipart/form-data">
+                        @csrf
+                        <div class="mb-3">
+                          <label class="form-label" for="">The person who will receive the email (Optional)</label>
+                          <select class="form-select select2" name="emails[]" multiple style="width: 100%;">
+                            @foreach($userEmails as $userEmail)
+                              <option value="{{ $userEmail->id }}">{{ $userEmail->email }} - {{ $userEmail->name }} @if($userEmail->division_id != null) ({{ $userEmail->division->name }}) @endif</option>
+                            @endforeach
+                          </select>
+                          @error('emails')<div class="form-text text-danger">{{ $message }}</div>@enderror
+                        </div>
+                        <div class="mb-3">
+                          <label class="form-label" for="">Message <span class="text-danger">*</span></label>
+                          <textarea class="form-control" name="notes" rows="3"></textarea>
+                          @error('notes')<div class="form-text text-danger">{{ $message }}</div>@enderror
+                        </div>
+                        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i> Submit</button>
+                      </form>
+                    </div>
+
+                    {{-- /* --------------------------------- reopen -------------------------------- */ --}}
+                    <div class="tab-pane fade" id="horizontal-reopen">
+                      <form id="reopen" action="{{ route('admin.ticket.post-reopen', $ticket->id) }}" method="POST" enctype="multipart/form-data">
+                        @csrf
+                        <div class="mb-3">
+                          <label class="form-label" for="">The person who will receive the email (Optional)</label>
+                          <select class="form-select select2" name="emails[]" multiple style="width: 100%;">
+                            @foreach($userEmails as $userEmail)
+                              <option value="{{ $userEmail->id }}">{{ $userEmail->email }} - {{ $userEmail->name }} @if($userEmail->division_id != null) ({{ $userEmail->division->name }}) @endif</option>
+                            @endforeach
+                          </select>
+                          @error('emails')<div class="form-text text-danger">{{ $message }}</div>@enderror
+                        </div>
+                        <div class="mb-3">
+                          <label class="form-label" for="">Message <span class="text-danger">*</span></label>
+                          <textarea class="form-control" name="notes" rows="3"></textarea>
+                          @error('notes')<div class="form-text text-danger">{{ $message }}</div>@enderror
+                        </div>
+                        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i> Submit</button>
+                      </form>
+                    </div>
+
+                    {{-- /* --------------------------------- closed -------------------------------- */ --}}
+                    <div class="tab-pane fade" id="horizontal-closed">
+                      <form id="closed" action="{{ route('admin.ticket.post-closed', $ticket->id) }}" method="POST" enctype="multipart/form-data">
+                        @csrf
+                        <div class="mb-3">
+                          <label class="form-label" for="">The person who will receive the email (Optional)</label>
+                          <select class="form-select select2" name="emails[]" multiple style="width: 100%;">
+                            @foreach($userEmails as $userEmail)
+                              <option value="{{ $userEmail->id }}">{{ $userEmail->email }} - {{ $userEmail->name }} @if($userEmail->division_id != null) ({{ $userEmail->division->name }}) @endif</option>
+                            @endforeach
+                          </select>
+                          @error('emails')<div class="form-text text-danger">{{ $message }}</div>@enderror
                         </div>
                         <div class="mb-3">
                           <label class="form-label" for="">Message <span class="text-danger">*</span></label>
@@ -402,11 +464,11 @@
                       </form>
                     </div> --}}
                   </div>
-                @endif
+                </div>
               </div>
             </div>
           </div>
-        </div>
+        @endif
       @endif
     </div>
     <div class="col-md-4">
@@ -430,7 +492,7 @@
                         <div class="text-muted" style="font-size: 11px;">{{ \Carbon\Carbon::parse($timeline->time_in)->format('d M Y H:i:s') }}</div>
                       </div>
                       <span class="badge @if($timeline->status == 1) bg-primary @else bg-secondary @endif small" style="font-size: 11px!important;">
-                        @if($timeline->addedBy->role_id == 4) <span>{{ $timeline->addedBy->role->name }}</span> @else <span>{{ $timeline->addedBy->role->name }}</span> @if($timeline->division_id)- <span>{{ $timeline->division->name }}</span>@endif @endif
+                        @if($timeline->addedBy->role_id == 4) <span>{{ $timeline->addedBy->role->name }}</span> @else <span>{{ $timeline->addedBy->role->name }}</span> @if($timeline->division_id && $timeline->activity_id == 2) - <span>{{ $timeline->division->name }}</span>@endif @endif
                         @if(!$timeline->addedBy->role_id == 4) @if($timeline->division_id) - <span>{{ $timeline->division->name }}</span>@endif @endif
                         @if($timeline->user_id) - <span>{{ $timeline->user->name }}</span>@endif
                       </span>
@@ -554,7 +616,7 @@
               <tr>
                 <td class="align-top" style="width: 25%;">Forwarding To:</td>
                 <td>
-                  @if($timeline->addedBy->role_id == 4) - @elseif($timeline->division_id) <span>{{ $timeline->division->name ?? '-' }}</span>@endif
+                  @if($timeline->addedBy->role_id == 4) - @elseif($timeline->division_id && $timeline->activity_id == 2) <span>{{ $timeline->division->name ?? '-' }}</span>@endif
                   @if($timeline->user_id)- <span>{{ $timeline->user->name ?? '-' }}</span>@endif
                 </td>
               </tr>
@@ -573,6 +635,16 @@
               <tr>
                 <td class="align-top" style="width: 25%;">Read By:</td>
                 <td>{{ $timeline->readBy->name ?? '-' }}@if($timeline->read_by && $timeline->readBy->division)- {{ $timeline->readBy->division->name }}@endif</td>
+              </tr>
+              <tr>
+                <td class="align-top" style="width: 25%;">Invited Email:</td>
+                <td>
+                  @forelse ($timeline->actionHistories as $invited)
+                    <span class="badge bg-primary" style="text-transform: lowercase;">{{ $invited->email ?? '-' }}</span>
+                  @empty
+                  -
+                  @endforelse
+                </td>
               </tr>
               <tr>
                 <td class="align-top" style="width: 25%;">Created At:</td>
@@ -732,7 +804,7 @@ $currentUserID = auth()->user()->id;
         };
 
         $.ajax({
-            url: '{{env("APP_API_PATRA")}}api/ticket/post-message',
+            url: '{{ env("APP_URL_PATRA") }}/api/ticket/post-message',
             type: 'POST',
             data: formData,
             success: function (response) {
