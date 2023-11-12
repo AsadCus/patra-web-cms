@@ -12,7 +12,7 @@
 @section('content')
 <div class="container-xxl flex-grow-1 container-p-y">
   <div class="d-flex justify-content-between">
-    <h4 class="fw-bold py-3 mb-4"><span class="text-muted fw-light"><a href="{{ route('admin.ticket.index') }}">Ticket Omni</a></span> / Create</h4>
+    <h4 class="fw-bold py-3 mb-4"><span class="text-muted fw-light"><a href="{{ route('admin.ticket.index') }}" class="text-muted">Ticket</a></span> / Create</h4>
   </div>
 
   @if(Session::get('error'))
@@ -166,14 +166,14 @@
             </div>
 
             {{-- /* ------------------------------- range time ------------------------------- */ --}}
-            <div class="mb-3">
+            {{-- <div class="mb-3">
               <label class="form-label" for="">Range Time (deadline : <span id="placeDeadline"></span>) <span class="text-danger">*</span></label>
               <div class="input-group">
                 <input type="number" class="form-control" placeholder="Range Time" name="range_time" id="rangetime">
                 <span class="input-group-text">Hours</span>
               </div>
               @error('range_time')<div class="form-text text-danger">{{ $message }}</div>@enderror
-            </div>
+            </div> --}}
 
             {{-- /* --------------------------------- subject -------------------------------- */ --}}
             <div class="mb-3">

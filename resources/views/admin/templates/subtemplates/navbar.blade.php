@@ -29,6 +29,39 @@
             <div class="dropdown-divider"></div>
           </li>
           <li>
+            <a class="dropdown-item" href="">
+              <i class="fa-solid fa-square-full text-success me-2"></i>
+              <span class="align-middle">Available</span>
+            </a>
+          </li>
+          <li>
+            <a class="dropdown-item" href="">
+              <i class="fa-solid fa-square-full text-warning me-2"></i>
+              <span class="align-middle">Away</span>
+            </a>
+          </li>
+          <li>
+            <a class="dropdown-item" href="">
+              <i class="fa-solid fa-square-full text-danger me-2"></i>
+              <span class="align-middle">Do not disturb</span>
+            </a>
+          </li>
+          <li>
+            <a class="dropdown-item" href="">
+              <i class="fa-solid fa-square-full text-success me-2"></i>
+              <span class="align-middle">Lunch</span>
+            </a>
+          </li>
+          <li>
+            <a class="dropdown-item" href="">
+              <i class="fa-solid fa-square-full text-danger me-2"></i>
+              <span class="align-middle">Business Trip</span>
+            </a>
+          </li>
+          <li>
+            <div class="dropdown-divider"></div>
+          </li>
+          <li>
             <a class="dropdown-item" href="{{ route('admin.logout') }}">
               <i class="fa-solid fa-right-from-bracket fs-5 me-2"></i>
               <span class="align-middle">Log Out</span>
