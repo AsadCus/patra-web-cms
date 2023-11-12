@@ -6,10 +6,11 @@
   @include('admin.templates.plugins.lightbox')
   @include('admin.templates.plugins.sweetalert')
   @include('admin.templates.plugins.loading-overlay')
+  @include('admin.templates.plugins.select2')
 @endpush
 @section('content')
 <div class="container-xxl flex-grow-1 container-p-y">
-  <h4 class="fw-bold py-3 mb-4"><span class="text-muted fw-light">Ticket /</span> Show 
+  <h4 class="fw-bold py-3 mb-4"><span class="text-muted fw-light"><a href="{{ route('admin.ticket.index') }}" class="text-muted">Ticket</a></span> / Show
     <a href="{{ route('admin.ticket.index') }}" class="btn btn-secondary float-end"><i class="fa fa-arrow-left"></i>&nbsp; Back</a>
   </h4>
   
@@ -167,15 +168,144 @@
             <div class="row">
               <div class="demo-inline-spacing">
                 <div class="list-group list-group-horizontal-md text-md-center">
-                  <a class="list-group-item list-group-item-action @if(!$checkIfHasClosed) active @endif @if($checkIfHasClosed || (auth()->user()->role_id == 4 && $checkIfHasDone) || (auth()->user()->role_id == 4 && $checkIfHasClosed) || (auth()->user()->role_id == 4 && $checkIfHasReopen)) list-group-item-secondary @endif" @if($checkIfHasClosed || (auth()->user()->role_id == 4 && $checkIfHasDone) || (auth()->user()->role_id == 4 && $checkIfHasClosed) || (auth()->user()->role_id == 4 && $checkIfHasReopen))@disabled(true)@endif id="process-list-item" data-bs-toggle="list" href="#horizontal-process">Process</a>
+                  {{-- <a class="list-group-item list-group-item-action @if(!$checkIfHasClosed) active @endif @if($checkIfHasClosed || (auth()->user()->role_id == 4 && $checkIfHasDone) || (auth()->user()->role_id == 4 && $checkIfHasClosed) || (auth()->user()->role_id == 4 && $checkIfHasReopen)) list-group-item-secondary @endif" @if($checkIfHasClosed || (auth()->user()->role_id == 4 && $checkIfHasDone) || (auth()->user()->role_id == 4 && $checkIfHasClosed) || (auth()->user()->role_id == 4 && $checkIfHasReopen))@disabled(true)@endif id="process-list-item" data-bs-toggle="list" href="#horizontal-process">Process</a>
                   <a class="list-group-item list-group-item-action @if($checkIfHasDone || $checkIfHasClosed || (auth()->user()->role_id == 4 && $checkIfHasReopen)) list-group-item-secondary @endif" id="forwarding-list-item" @if($checkIfHasDone || $checkIfHasClosed || (auth()->user()->role_id == 4 && $checkIfHasReopen))@disabled(true)@endif data-bs-toggle="list" href="#horizontal-forwarding">Forwarding</a>
-                  <a class="list-group-item list-group-item-action @if($checkIfHasClosed || auth()->user()->role_id == 1 || auth()->user()->role_id == 2 || auth()->user()->role_id == 3 || $checkIfHasDone || $checkIfHasClosed || (auth()->user()->role_id == 4 && $checkIfHasReopen)) list-group-item-secondary @endif" @if($checkIfHasClosed || auth()->user()->role_id == 1 || auth()->user()->role_id == 2 || auth()->user()->role_id == 3 || $checkIfHasDone || $checkIfHasClosed || (auth()->user()->role_id == 4 && $checkIfHasReopen))@disabled(true)@endif id="assign-to-list-item" data-bs-toggle="list" href="#horizontal-assign-to">Assign To</a>
+                  <a class="list-group-item list-group-item-action @if($checkIfHasClosed || auth()->user()->role_id == 1 || auth()->user()->role_id == 2 || auth()->user()->role_id == 3 || $checkIfHasDone || $checkIfHasClosed || (auth()->user()->role_id == 4 && $checkIfHasReopen)) list-group-item-secondary @endif" @if($checkIfHasClosed || auth()->user()->role_id == 1 || auth()->user()->role_id == 2 || auth()->user()->role_id == 3 || $checkIfHasDone || $checkIfHasClosed || (auth()->user()->role_id == 4 && $checkIfHasReopen))@disabled(true)@endif id="assign-to-list-item" data-bs-toggle="list" href="#horizontal-assign-to">Assign To</a> --}}
+
+                  {{-- process --}}
+                  <a class="list-group-item list-group-item-action
+                    @if($checkIfHasDone || $checkIfHasClosed) list-group-item-secondary @else active @endif
+                  "
+                    @if($checkIfHasDone || $checkIfHasClosed) @disabled(true) @endif
+                  id="process-list-item" data-bs-toggle="list" href="#horizontal-process">Process</a>
+
+                  {{-- forwarding --}}
+                  <a class="list-group-item list-group-item-action
+                    @if($checkIfHasDone || $checkIfHasClosed) list-group-item-secondary @endif
+                  "
+                    @if($checkIfHasDone || $checkIfHasClosed) @disabled(true) @endif
+                  id="process-list-item" data-bs-toggle="list" href="#horizontal-forwarding">Forwarding</a>
+
+                  {{-- assign to --}}
+                  <a class="list-group-item list-group-item-action
+                    @if($checkIfHasDone || auth()->user()->role_id != 4) list-group-item-secondary @endif
+                  "
+                    @if($checkIfHasDone || auth()->user()->role_id != 4) @disabled(true) @endif
+                  id="process-list-item" data-bs-toggle="list" href="#horizontal-assign-to">Assign To</a>
+
+                  {{-- done --}}
+                  <a class="list-group-item list-group-item-action
+                    @if(!$checkIfHasDone || !$checkIfHasClosed) list-group-item-secondary @endif
+                  "
+                    @if(!$checkIfHasDone || !$checkIfHasClosed) @disabled(true) @endif
+                  id="process-list-item" data-bs-toggle="list" href="#horizontal-done">Done</a>
+
+                  {{-- reopen --}}
+                  <a class="list-group-item list-group-item-action
+                    @if(!$checkIfHasDone) list-group-item-secondary @endif
+                  "
+                    @if(!$checkIfHasDone) @disabled(true) @endif
+                  id="process-list-item" data-bs-toggle="list" href="#horizontal-reopen">Reopen</a>
+
+                  {{-- closed --}}
+                  <a class="list-group-item list-group-item-action
+                    @if(!$checkIfHasDone || !$checkIfHasClosed) list-group-item-secondary @endif
+                  "
+                    @if(!$checkIfHasDone || !$checkIfHasClosed) @disabled(true) @endif
+                  id="process-list-item" data-bs-toggle="list" href="#horizontal-closed">Closed</a>
+
                 </div>
                 @if((auth()->user()->role_id == 4 && $checkIfHasDone) || (auth()->user()->role_id == 4 && $checkIfHasClosed) || (auth()->user()->role_id == 4 && $checkIfHasReopen))
                 @else
                   <div class="tab-content p-0 mt-0">
                     
                     {{-- /* --------------------------------- process -------------------------------- */ --}}
+                    <div class="tab-pane fade active show" id="horizontal-process">
+                      <form id="process" action="{{ route('admin.ticket.post-process', $ticket->id) }}" method="POST" enctype="multipart/form-data">
+                        @csrf
+                        <div class="mb-3">
+                          <label class="form-label" for="">The person who will receive the email (Optional)</label>
+                          <select class="form-select select2" name="emails[]" multiple style="width: 100%;">
+                            @foreach($userEmails as $userEmail)
+                              <option value="{{ $userEmail->id }}">{{ $userEmail->email }} - {{ $userEmail->name }} @if($userEmail->division_id != null) ({{ $userEmail->division->name }}) @endif</option>
+                            @endforeach
+                          </select>
+                          @error('emails')<div class="form-text text-danger">{{ $message }}</div>@enderror
+                        </div>
+                        <div class="mb-3">
+                          <label class="form-label" for="">Message <span class="text-danger">*</span></label>
+                          <textarea class="form-control" name="notes" rows="3"></textarea>
+                          @error('notes')<div class="form-text text-danger">{{ $message }}</div>@enderror
+                        </div>
+                        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i> Submit</button>
+                      </form>
+                    </div>
+
+                    {{-- /* --------------------------------- forwarding -------------------------------- */ --}}
+                    <div class="tab-pane fade" id="horizontal-forwarding">
+                      <form id="forwarding" action="{{ route('admin.ticket.post-forwarding', $ticket->id) }}" method="POST" enctype="multipart/form-data">
+                        @csrf
+                        <div class="mb-3">
+                          <label class="form-label" for="">The person who will receive the email (Optional)</label>
+                          <select class="form-select select2" name="emails[]" multiple style="width: 100%;">
+                            @foreach($userEmails as $userEmail)
+                              <option value="{{ $userEmail->id }}">{{ $userEmail->email }} - {{ $userEmail->name }} @if($userEmail->division_id != null) ({{ $userEmail->division->name }}) @endif</option>
+                            @endforeach
+                          </select>
+                          @error('emails')<div class="form-text text-danger">{{ $message }}</div>@enderror
+                        </div>
+                        <div class="mb-3">
+                          <label class="form-label" for="">Process Owner <span class="text-danger">*</span></label>
+                          <select class="form-select" name="division_id">
+                            <option value="" selected>Open this select menu</option>
+                            @foreach($divisions as $division)
+                                <option value="{{ $division->id }}">{{ $division->name }}</option>
+                            @endforeach
+                          </select>
+                          @error('division_id')<div class="form-text text-danger">{{ $message }}</div>@enderror
+                        </div>
+                        <div class="mb-3">
+                          <label class="form-label" for="">Message <span class="text-danger">*</span></label>
+                          <textarea class="form-control" name="notes" rows="3"></textarea>
+                          @error('notes')<div class="form-text text-danger">{{ $message }}</div>@enderror
+                        </div>
+                        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i> Submit</button>
+                      </form>
+                    </div>
+
+                    {{-- /* --------------------------------- assign to -------------------------------- */ --}}
+                    <div class="tab-pane fade" id="horizontal-assign-to">
+                      <form id="assign-to" action="{{ route('admin.ticket.post-assign-to', $ticket->id) }}" method="POST" enctype="multipart/form-data">
+                        @csrf
+                        <div class="mb-3">
+                          <label class="form-label" for="">The person who will receive the email (Optional)</label>
+                          <select class="form-select select2" name="emails[]" multiple style="width: 100%;">
+                            @foreach($userEmails as $userEmail)
+                              <option value="{{ $userEmail->id }}">{{ $userEmail->email }} - {{ $userEmail->name }} @if($userEmail->division_id != null) ({{ $userEmail->division->name }}) @endif</option>
+                            @endforeach
+                          </select>
+                          @error('emails')<div class="form-text text-danger">{{ $message }}</div>@enderror
+                        </div>
+                        <div class="mb-3">
+                          <label class="form-label" for="">Driver <span class="text-danger">*</span></label>
+                          <select class="form-select" name="user_id">
+                            <option value="" disabled selected>Open this select menu</option>
+                            @foreach($drivers as $driver)
+                                <option value="{{ $driver->id }}">{{ $driver->driver->driver_code }} - {{ $driver->name }}</option>
+                            @endforeach
+                          </select>
+                          @error('user_id')<div class="form-text text-danger">{{ $message }}</div>@enderror
+                        </div>
+                        <div class="mb-3">
+                          <label class="form-label" for="">Message <span class="text-danger">*</span></label>
+                          <textarea class="form-control" name="notes" rows="3"></textarea>
+                          @error('notes')<div class="form-text text-danger">{{ $message }}</div>@enderror
+                        </div>
+                        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i> Submit</button>
+                      </form>
+                    </div>
+
+                    {{-- /* --------------------------------- process -------------------------------- */
                     <div class="tab-pane fade active show" id="horizontal-process">
                       <form id="forwarding" method="POST" enctype="multipart/form-data">
                         @csrf
@@ -200,7 +330,7 @@
                       </form>
                     </div>
                     
-                    {{-- /* ------------------------------- forwarding ------------------------------- */ --}}
+                    /* ------------------------------- forwarding ------------------------------- */
                     <div class="tab-pane fade" id="horizontal-forwarding">
                       <form  method="POST" enctype="multipart/form-data">
                         @csrf
@@ -236,7 +366,7 @@
                       </form>
                     </div>
 
-                    {{-- /* -------------------------------- assign to ------------------------------- */ --}}
+                    /* -------------------------------- assign to ------------------------------- */
                     <div class="tab-pane fade" id="horizontal-assign-to">
                       <form  method="POST" enctype="multipart/form-data">
                         @csrf
@@ -270,7 +400,7 @@
                         @else
                         @endif
                       </form>
-                    </div>
+                    </div> --}}
                   </div>
                 @endif
               </div>
@@ -317,14 +447,41 @@
         <div class="card">
           <h5 class="card-header">Chat</h5>
           <div class="card-body">
-            <div class="p-2 pb-0 rounded border" style="min-height: min-content; max-height: max-content; background-color: rgba(67,89,113, 0.05);">
+            <div class="mb-2 p-2 pb-0 rounded border" style="min-height: min-content; max-height: max-content; background-color: rgba(67,89,113, 0.05);">
               <div class="mb-2" id="scrollable-container" style="min-height: min-content; max-height: 200px; overflow-y: auto; overflow-x: hidden;">
+
+                <div class="mb-2 d-flex gap-2 justify-content-end" id="chatDuplicate" style="display:none !important">
+                  <div class="bg-primary text-white rounded-start rounded-top p-2 ms-4">
+                    <div class="d-flex justify-content-between mb-2 gap-2">
+                      <div style="font-size: 11px;" class="placeTimeChat"></div>
+                      <div class="fw-bold small placeNameChat"></div>
+                    </div>
+                    <div class="small lh-sm placeContentChat" style="font-size: 11px;"></div>
+                  </div>
+                  <div class="avatar avatar-sm mt-auto">
+                    <img src="" class="rounded-circle placeImageChat">
+                  </div>
+                </div>                
+                
+                <div class=" mb-2 d-flex gap-2 justify-content-start" id="chatDuplicate2" style="display:none !important">
+                  <div class="avatar avatar-sm mt-auto">
+                    <img src="" class="rounded-circle placeImageChat">
+                  </div>
+                  <div class="bg-light border rounded-end rounded-top p-2 me-4">
+                    <div class="d-flex justify-content-between mb-2 gap-2">
+                      <div class="fw-bold small placeNameChat"></div>
+                      <div style="font-size: 11px;" class="placeTimeChat"></div>
+                    </div>
+                    <div class="small lh-sm placeContentChat" style="font-size: 11px;"></div>
+                  </div>
+                </div>
+                
                 @forelse($chats as $chat)
                   @if($chat->user_id == auth()->user()->id)
-                    <div class="@if(!$loop->last) mb-2 @endif d-flex gap-2 justify-content-end">
+                    <div class="mb-2 d-flex gap-2 justify-content-end">
                       <div class="bg-primary text-white rounded-start rounded-top p-2 ms-4">
                         <div class="d-flex justify-content-between mb-2 gap-2">
-                          <div style="font-size: 11px;">{{ \Carbon\Carbon::parse($chat->created_at)->diffForHumans() }}</div>
+                          <div style="font-size: 11px;">{{ \Carbon\Carbon::parse($chat->created_at)->format('H:i:s') }}</div>
                           <div class="fw-bold small">Me</div>
                         </div>
                         <div class="small lh-sm" style="font-size: 11px;">{{ $chat->content }}</div>
@@ -334,14 +491,14 @@
                       </div>
                     </div>
                   @else
-                    <div class="@if(!$loop->last) mb-2 @endif d-flex gap-2 justify-content-start">
+                    <div class="mb-2 d-flex gap-2 justify-content-start">
                       <div class="avatar avatar-sm mt-auto">
                         <img src="{{ asset('admin/assets/img/avatars/1.png') }}" class="rounded-circle" />
                       </div>
                       <div class="bg-light border rounded-end rounded-top p-2 me-4">
                         <div class="d-flex justify-content-between mb-2 gap-2">
                           <div class="fw-bold small">{{ $chat->user->name }}</div>
-                          <div style="font-size: 11px;">{{ \Carbon\Carbon::parse($chat->created_at)->diffForHumans() }}</div>
+                          <div style="font-size: 11px;">{{ \Carbon\Carbon::parse($chat->created_at)->format('H:i:s') }}</div>
                         </div>
                         <div class="small lh-sm" style="font-size: 11px;">{{ $chat->content }}</div>
                       </div>
@@ -354,14 +511,17 @@
                 @endforelse
               </div>
               @if ($checkIfHasForwarding || $checkIfHasProcess)
-                <form action="{{ route('admin.ticket.post-message', $ticket->id) }}" method="POST" enctype="multipart/form-data">
+                <form id="postMessageForm" method="POST" enctype="multipart/form-data">
                   @csrf
+                  <input type="hidden" name="ticket_id" value="{{ $ticket->id }}">
                   <div class="mb-2">
-                    <textarea class="form-control" name="content" rows="3" placeholder="Type your message here..."></textarea>
+                    <textarea id="content" class="form-control" name="content" rows="3" placeholder="Type your message here"></textarea>
                     @error('content')<div class="form-text text-danger">{{ $message }}</div>@enderror
                   </div>
                   <div class="d-flex justify-content-between">
-                    <button type="submit" class="btn btn-primary w-100 mb-2"><i class="fa-solid fa-paper-plane"></i> Send</button>
+                    <button type="button" onclick="sendMessage()" class="btn btn-primary w-100 mb-2">
+                        <i class="fa-solid fa-paper-plane"></i> Send
+                    </button>
                   </div>
                 </form>
               @endif
@@ -372,6 +532,7 @@
     </div>
   </div>
 </div>
+
 
 {{-- /* ---------------------------- modal detail log ---------------------------- */ --}}
 @foreach($timelines as $timeline)
@@ -403,7 +564,7 @@
               </tr>
               <tr>
                 <td class="align-top" style="width: 25%;">Time Out:</td>
-                <td>{{ \Carbon\Carbon::parse($timeline->time_out)->format('d M Y H:i:s') ?? '-' }}</td>
+                <td>{{ $timeline->time_out ? \Carbon\Carbon::parse($timeline->time_out)->format('d M Y H:i:s') : '-' }}</td>
               </tr>
               <tr>
                 <td class="align-top" style="width: 25%;">Notes:</td>
@@ -431,32 +592,6 @@
 @endforeach
 @endsection
 @push('scripts')
-<script>
-  $(document).ready(function () {
-    var forwardingTextarea = $('.forwarding textarea');
-    var forwardingSelect = $('.forwarding select');
-    var tidakForwardingTextarea = $('.tidak-forwarding textarea');
-
-    $('.tidak-forwarding').show();
-    $('.forwarding').hide();
-    tidakForwardingTextarea.val('');
-
-    $('.action').change(function () {
-      if ($('.action').is(':checked')) {
-        $('.forwarding').show();
-        $('.tidak-forwarding').hide();
-        tidakForwardingTextarea.val('');
-        forwardingSelect.val('');
-        forwardingTextarea.val('');
-      } else {
-        $('.tidak-forwarding').show();
-        $('.forwarding').hide();
-        forwardingTextarea.val('');
-        forwardingSelect.val('');
-      }
-    });
-  });
-</script>
 <script type="text/javascript">
   var map;
   
@@ -478,6 +613,8 @@
     });			
   }
 </script>
+
+{{-- chat --}}
 <script type="text/javascript">
   $(document).ready(function () {
     function scrollToBottom() {
@@ -490,49 +627,37 @@
     window.addEventListener('load', scrollToBottom);
   });
 </script>
-<script>
-  $(document).ready(function () {
-    $('#button1').click(function () {
-        var route = $(this).data('route');
-        $('#forwarding').attr('action', route).submit();
-    });
 
-    $('#button2').click(function () {
-        var route = $(this).data('route');
-        $('#forwarding').attr('action', route).submit();
-    });
-
-    $('#button3').click(function () {
-        var route = $(this).data('route');
-        $('#forwarding').attr('action', route).submit();
-    });
-  });
-</script>
-
-<script type="text/javascript">
+{{-- <script type="text/javascript">
   $(document).ready(function() {
     $("#horizontal-process form, #horizontal-forwarding form, #horizontal-assign-to form").submit(function(event) {
       var activeTabId = $(".list-group-item.active").attr("id");
       $(this).append('<input type="hidden" name="active_tab" value="' + activeTabId + '">');
     });
   });
-</script>
+</script> --}}
 
-<script type="text/javascript">
-  $(document).on( "click", ".list-group-item.list-group-item-action", function() {
+<script>
+  $(document).on("click", ".list-group-item.list-group-item-action", function() {
     let href = $(this).attr('href');
-    $(document).find('.demo-inline-spacing .tab-pane').each(function (idx, item) {
+    $(document).find('.demo-inline-spacing .tab-pane').each(function(idx, item) {
       $(item).find('form').attr('id', '')
-      $(item).find('form').find('textarea').each(function (idxinp, iteminp){
+      $(item).find('form').find('textarea').each(function(idxinp, iteminp) {
         $(iteminp).val('')
       })
-      $(item).find('form').find('select').each(function (idxsel, itemsel){
-        $(itemsel).val('').attr('selected', true)
+      $(item).find('form').find('select').each(function(idxsel, itemsel) {
+        if ($(itemsel).hasClass('select2')) {
+          $(itemsel).val(null).trigger('change');
+        } else {
+          $(itemsel).val('').attr('selected', true);
+        }
       })
     })
     $(document).find(href).find('form').attr('id', 'forwarding')
-  })
+  });
+</script>
 
+<script type="text/javascript">
   $('button[data-action]').click(function(event) {
     const button = $(this);
     const action = button.data('action');
@@ -556,5 +681,70 @@
       }
     });
   });
+</script>
+
+<?php
+$currentUserID = auth()->user()->id;
+?>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://js.pusher.com/7.0/pusher.min.js"></script>
+<script>
+    var pusher = new Pusher('f0f69c0d22ba85c93f21', {
+        cluster: 'ap1'
+    });
+
+    var channel = pusher.subscribe('private-chat.' + <?php echo $ticket->id; ?>);
+    channel.bind('chat-event', function (data) {
+      let newMessage = JSON.parse(data.message);
+      let html;
+      let formattedDate = moment(newMessage.created_at).format('H:mm:ss');
+      let currentUserID = <?php echo json_encode($currentUserID); ?>;
+
+      if (newMessage.user_id === currentUserID) {
+          html = $('#chatDuplicate').clone();
+      } else {
+          html = $('#chatDuplicate2').clone();
+      }
+
+      html.find('.placeImageChat').attr('src', newMessage.user.profile_picture);
+      html.find('.placeNameChat').text(newMessage.user.name);
+      html.find('.placeTimeChat').text(formattedDate);
+      html.find('.placeContentChat').html(newMessage.content);
+      html.attr('style', '');
+      $('#scrollable-container').append(html);
+      $('#messageContainer').append('<div>' + newMessage + '</div>');
+    });
+
+    function clearTextarea() {
+        document.getElementById('content').value = '';
+    }
+
+    function sendMessage() {
+        var content = document.getElementById('content').value;
+        var ticketId = document.querySelector('input[name="ticket_id"]').value;
+        var userId = "{{ auth()->user()->id }}";
+
+        var formData = {
+            ticket_id: ticketId,
+            user_id: userId,
+            content: content
+        };
+
+        $.ajax({
+            url: 'https://apipatra.spero-lab.id/api/ticket/post-message',
+            type: 'POST',
+            data: formData,
+            success: function (response) {
+                channel.trigger('new-message', {
+                    message: 'New message sent'
+                });
+            },
+            error: function (error) {
+            }
+        });
+
+        clearTextarea();
+    }
 </script>
 @endpush

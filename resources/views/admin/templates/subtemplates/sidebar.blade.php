@@ -43,7 +43,7 @@
           @if(auth()->user()->hasPermission('category-index'))
           <li class="menu-item {{ in_array(Route::currentRouteName(), ['admin.category.index', 'admin.category.create', 'admin.category.show', 'admin.category.edit', 'admin.category.delete']) ? 'active' : '' }}">
             <a href="{{ route('admin.category.index') }}" class="menu-link">
-              <div>Ticket Category</div>
+              <div>Category</div>
             </a>
           </li>
           @endif
