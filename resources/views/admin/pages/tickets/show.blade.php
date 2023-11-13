@@ -763,12 +763,16 @@ $currentUserID = auth()->user()->id;
 <script src="https://js.pusher.com/7.0/pusher.min.js"></script>
 <script>
     var pusher = new Pusher('f0f69c0d22ba85c93f21', {
-        cluster: 'ap1'
+        cluster: 'ap1',
+        encrypted: true
     });
 
     var channel = pusher.subscribe('private-chat.' + <?php echo $ticket->id; ?>);
+    console.log(channel);
+
     channel.bind('chat-event', function (data) {
       let newMessage = JSON.parse(data.message);
+
       let html;
       let formattedDate = moment(newMessage.created_at).format('H:mm:ss');
       let currentUserID = <?php echo json_encode($currentUserID); ?>;
@@ -785,7 +789,6 @@ $currentUserID = auth()->user()->id;
       html.find('.placeContentChat').html(newMessage.content);
       html.attr('style', '');
       $('#scrollable-container').append(html);
-      $('#messageContainer').append('<div>' + newMessage + '</div>');
     });
 
     function clearTextarea() {

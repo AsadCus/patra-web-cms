@@ -41,4 +41,9 @@ class Category extends Model
     {
         return $this->belongsTo(Icon::class, 'icon_url');
     }
+
+    public function subcategories()
+    {
+        return $this->hasMany(Category::class, 'ref_id', 'id');
+    }
 }

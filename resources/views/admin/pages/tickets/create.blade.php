@@ -119,30 +119,24 @@
             {{-- /* -------------------------------- category -------------------------------- */ --}}
             <div class="mb-3">
               <label class="form-label" for="">Category <span class="text-danger">*</span></label>
-              <select class="form-select select2 category" name="category_id" id="category_id" required>
+              {{-- <select class="form-select select2 category" name="category_id" id="category" required> --}}
+              <select class="form-select select2" name="category_id" id="category" style="width: 100%" required>
                 <option disabled selected value="">Open this select menu</option>
                 @foreach($categories as $category)
-                  <option
-                  value="{{ $category->id }}"
-                  data-input-file="{{ $category->input_file }}" 
-                  data-input-location="{{ $category->input_location }}" 
-                  data-input-number-plate="{{ $category->input_number_plate }}"
-                  data-input-driver-code="{{ $category->input_driver_code }}"
-                  data-sla="{{ $category->range_time }}"
-                  >{{ $category->name }}</option>
+                  <option value="{{ $category->id }}" data-input-location="{{ $category->input_location }}" data-input-file="{{ $category->input_file }}" data-input-number-plate="{{ $category->input_number_plate }}" data-input-driver-code="{{ $category->input_driver_code }}" data-input-range-time="{{ $category->range_time }}">{{ $category->name }}</option>
                 @endforeach
               </select>
               @error('category_id')<div class="form-text text-danger">{{ $message }}</div>@enderror
             </div>
 
-            <div class="mb-3" id="subcategory" style="display: none;">
-              <label class="form-label" for="">Subcategory <span class="text-danger">*</span></label>
-              <select class="form-select select2 subcategory" name="subcategory_id" id="subcategory_id" style="width: 100%;">
-              </select>
+            <div class="mb-3" id="subcategoryContainer" style="display: none;">
+              <label class="form-label" for="">Subcategory (Optional)</label>
+              <select class="form-select select2" name="subcategory_id" id="subcategory" style="width: 100%"></select>
+              @error('subcategory_id')<div class="form-text text-danger">{{ $message }}</div>@enderror
             </div>
 
-            {{-- /* ------------------------------ number plate ------------------------------ */ --}}
-            <div class="mb-3 input-number-plate" style="display: none;">
+            {{-- /* --------------------------- input number plate --------------------------- */ --}}
+            <div class="mb-3" id="inputNumberPlateContainer" style="display: none;">
               <label class="form-label" for="">Number Plate <span class="text-danger">*</span></label>
               <select class="form-select select3 required" name="number_plate" id="number_plate" style="width: 100%;">
                 <option disabled selected value="">Open this select menu</option>
@@ -153,8 +147,8 @@
               @error('number_plate')<div class="form-text text-danger">{{ $message }}</div>@enderror
             </div>
 
-            {{-- /* ------------------------------- driver code ------------------------------ */ --}}
-            <div class="mb-3 input-driver-code" style="display: none;">
+            {{-- /* ---------------------------- input driver code --------------------------- */ --}}
+            <div class="mb-3" id="inputDriverCodeContainer" style="display: none;">
               <label class="form-label" for="">Driver Code / Name <span class="text-danger">*</span></label>
               <select class="form-select select3 required" name="driver_code" id="driver_code" style="width: 100%;">
                 <option disabled selected value="">Open this select menu</option>
@@ -175,6 +169,13 @@
               @error('range_time')<div class="form-text text-danger">{{ $message }}</div>@enderror
             </div> --}}
 
+            {{-- /* --------------------------- input range time --------------------------- */ --}}
+            <div class="mb-3" id="inputRangeTimeContainer" style="display: none;">
+              <label class="form-label" for="">Range Time</label>
+              <input type="number" class="form-control" name="range_time" id="rangetime">
+              @error('range_time')<div class="form-text text-danger">{{ $message }}</div>@enderror
+            </div>
+
             {{-- /* --------------------------------- subject -------------------------------- */ --}}
             <div class="mb-3">
               <label class="form-label" for="">Subject <span class="text-danger">*</span></label>
@@ -189,8 +190,8 @@
               @error('content')<div class="form-text text-danger">{{ $message }}</div>@enderror
             </div>
 
-            {{-- /* -------------------------------- location -------------------------------- */ --}}
-            <div class="mb-3 input-location" style="display: none;">
+            {{-- /* -------------------------------- input location -------------------------------- */ --}}
+            <div class="mb-3" id="inputLocationContainer" style="display: none;">
               <input type="hidden" class="form-control" name="location" id="location">
               <input type="hidden" class="form-control" name="lat" id="lat">
               <input type="hidden" class="form-control" name="long" id="long">
@@ -237,12 +238,13 @@
               </div>
             </div>
 
-            {{-- /* ------------------------------- attachment ------------------------------- */ --}}
-            <div class="mb-3 input-file" style="display: none;">
+            {{-- /* ------------------------------- input file ------------------------------- */ --}}
+            <div class="mb-3" id="inputFileContainer" style="display: none;">
               <label class="form-label" for="">Attachment (Optional)</label>
               <div class="drag-drop-image-uploader"></div>
               @error('attachment')<div class="form-text text-danger">{{ $message }}</div>@enderror
             </div>
+
             <a href="{{ route('admin.ticket.index') }}" class="btn btn-secondary">Cancel</a>
             <button type="submit" class="btn btn-primary" id="submitButton">Submit</button>
           </div>
@@ -355,57 +357,222 @@
 @endsection
 @push('scripts')
   <script>
-    $(document).ready(function() {
-    $('#category_id').change(function() {
-        var categoryID = $(this).val();
-        if (categoryID) {
+    $(document).ready(function () {
+      $('#category').change(function () {
+        var categoryId = $(this).val();
+        var inputLocation = $(this).find(':selected').data('input-location');
+        var inputFile = $(this).find(':selected').data('input-file');
+        var inputNumberPlate = $(this).find(':selected').data('input-number-plate');
+        var inputDriverCode = $(this).find(':selected').data('input-driver-code');
+        var inputRangeTime = $(this).find(':selected').data('input-range-time');
+
+        let deadline = addDate(parseInt(inputRangeTime));
+        $('#rangetime').val(inputRangeTime);
+        $("#placeDeadline").html(deadline);
+
+        $('#subcategory').empty();
+        $('#subcategoryContainer').hide();
+        $('#inputLocationContainer').hide();
+        $('#inputFileContainer').hide();
+        $('#inputNumberPlateContainer').hide();
+        $('#inputDriverCodeContainer').hide();
+        $('#inputRangeTimeContainer').hide();
+
+        if (categoryId) {
             $.ajax({
-                type: "GET",
-                url: "{{ route('admin.get-subcategories', ':categoryID') }}".replace(':categoryID', categoryID),
-                success: function(subcategories) {
-                    if (subcategories.length > 0) {
-                        $('#subcategory').show();
-                        $('#subcategory_id').empty();
-                        $.each(subcategories, function(key, value) {
-                            $('#subcategory_id').append('<option value="' + value.id + '">' + value.name + '</option>');
-                        });
-                        $('#subcategory_id').trigger('change'); // Trigger subcategory change to handle associated data
-                    } else {
-                        displayCategoryData(categoryID);
-                    }
+                url: "{{ route('admin.get-subcategories', ':categoryId') }}".replace(':categoryId', categoryId),
+                type: 'GET',
+                success: function (data) {
+                  if (data.length > 0) {
+                      $('#subcategory').append('<option value="" selected>Open this select menu</option>');
+                      $.each(data, function (key, value) {
+                        $('#subcategory').append('<option value="' + value.id + '" ' + 'data-input-location="' + value.input_location + '" ' + 'data-input-file="' + value.input_file + '" ' + 'data-input-number-plate="' + value.input_number_plate + '" ' + 'data-input-driver-code="' + value.input_driver_code + '" ' + 'data-input-range-time="' + value.range_time + '">' + value.name + '</option>');
+                      });
+                      $('#subcategoryContainer').show();
+
+                      showInputContainers();
+                  } else {
+                    showInputContainers(
+                      inputLocation,
+                      inputFile,
+                      inputNumberPlate,
+                      inputDriverCode,
+                      inputRangeTime
+                    );
+                  }
                 }
             });
         } else {
-            $('#subcategory').hide();
-            $('#subcategory_id').empty();
+            hideInputContainers();
         }
-    });
 
-    // Handle displaying data attributes for the selected category
-    $('#subcategory_id').change(function() {
-        var selectedSubCategoryID = $(this).val();
-        if (!selectedSubCategoryID) {
-            var categoryID = $('#category_id').val();
-            displayCategoryData(categoryID);
+        $('#subcategory').change(function () {
+            var inputLocation = $('#subcategory').find(':selected').data('input-location');
+            var inputFile = $('#subcategory').find(':selected').data('input-file');
+            var inputNumberPlate = $('#subcategory').find(':selected').data('input-number-plate');
+            var inputDriverCode = $('#subcategory').find(':selected').data('input-driver-code');
+            var inputRangeTime = $('#subcategory').find(':selected').data('input-range-time');
+
+            let deadline = addDate(parseInt(inputRangeTime));
+            $('#rangetime').val(inputRangeTime);
+            $("#placeDeadline").html(deadline);
+
+            showInputContainers();
+        });
+
+        function showInputContainers() {
+          var inputLocation = $('#subcategory').find(':selected').data('input-location') !== undefined ?
+              $('#subcategory').find(':selected').data('input-location') :
+              $('#category').find(':selected').data('input-location');
+
+          var inputFile = $('#subcategory').find(':selected').data('input-file') !== undefined ?
+              $('#subcategory').find(':selected').data('input-file') :
+              $('#category').find(':selected').data('input-file');
+
+          var inputNumberPlate = $('#subcategory').find(':selected').data('input-number-plate') !== undefined ?
+              $('#subcategory').find(':selected').data('input-number-plate') :
+              $('#category').find(':selected').data('input-number-plate');
+
+          var inputDriverCode = $('#subcategory').find(':selected').data('input-driver-code') !== undefined ?
+              $('#subcategory').find(':selected').data('input-driver-code') :
+              $('#category').find(':selected').data('input-driver-code');
+
+          var inputRangeTime = $('#subcategory').find(':selected').data('input-range-time') !== undefined ?
+                $('#subcategory').find(':selected').data('input-range-time') :
+                $('#category').find(':selected').data('input-range-time');
+              
+          $('#inputLocationContainer input, #inputFileContainer input, #inputNumberPlateContainer input, #inputDriverCodeContainer input, #inputRangeTimeContainer input').prop('required', false);
+          $('#inputLocationContainer select, #inputFileContainer select, #inputNumberPlateContainer select, #inputDriverCodeContainer select, #inputRangeTimeContainer select').prop('required', false);
+          $('#inputLocationContainer textarea, #inputFileContainer textarea, #inputNumberPlateContainer textarea, #inputDriverCodeContainer textarea, #inputRangeTimeContainer textarea').prop('required', false);
+
+          if (inputLocation == 1) {
+              $('#inputLocationContainer').show();
+              $('#inputLocationContainer input, #inputLocationContainer #province, #inputLocationContainer #city').prop('required', true);
+          } else {
+              $('#inputLocationContainer').hide();
+          }
+
+          if (inputFile == 1) {
+              $('#inputFileContainer').show();
+              $(document).find('.drag-drop-image-uploader').html('')
+              $('.drag-drop-image-uploader').imageUploader({
+                imagesInputName: 'attachment',
+              });
+          } else {
+              $('#inputFileContainer').hide();
+              $(document).find('.drag-drop-image-uploader').html('')
+          }
+
+          if (inputNumberPlate == 1) {
+              $('#inputNumberPlateContainer').show();
+              $('#inputNumberPlateContainer input, #inputNumberPlateContainer select, #inputNumberPlateContainer textarea').prop('required', true);
+          } else {
+              $('#inputNumberPlateContainer').hide();
+          }
+
+          if (inputDriverCode == 1) {
+              $('#inputDriverCodeContainer').show();
+              $('#inputDriverCodeContainer input, #inputDriverCodeContainer select, #inputDriverCodeContainer textarea').prop('required', true);
+          } else {
+              $('#inputDriverCodeContainer').hide();
+          }
+
+          if (inputRangeTime) {
+              $('#inputRangeTimeContainer').show();
+              $('#inputRangeTimeContainer input, #inputRangeTimeContainer select, #inputRangeTimeContainer textarea').prop('required', true);
+
+              let deadline = addDate(parseInt(inputRangeTime));
+              $('#rangetime').val(inputRangeTime);
+              $("#placeDeadline").html(deadline);
+          } else {
+              $('#inputRangeTimeContainer').hide();
+          }
         }
+
+        function hideInputContainers() {
+            $('#inputLocationContainer').hide();
+            $('#inputFileContainer').hide();
+            $('#inputNumberPlateContainer').hide();
+            $('#inputDriverCodeContainer').hide();
+            $('#inputRangeTimeContainer').hide();
+        }
+      });
     });
-
-    function displayCategoryData(categoryID) {
-        // Replace this section with your logic to display the category data attributes
-        // You can access category attributes based on the selected categoryID
-        // For instance:
-        var selectedCategory = $('option[value="' + categoryID + '"]', '#category_id');
-        var input_file = selectedCategory.data('input-file');
-        var input_location = selectedCategory.data('input-location');
-        var input_number_plate = selectedCategory.data('input-number-plate');
-        var input_driver_code = selectedCategory.data('input-driver-code');
-        var range_time = selectedCategory.data('sla');
-
-        // Display or use these variables as needed (e.g., update HTML elements or perform other actions)
-        // Example: $('#someElement').text(input_file);
-    }
-});
   </script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  {{-- <script>
+    $(document).ready(function() {
+      $('#category_id').change(function() {
+          var categoryID = $(this).val();
+          if (categoryID) {
+              $.ajax({
+                  type: "GET",
+                  url: "{{ route('admin.get-subcategories', ':categoryID') }}".replace(':categoryID', categoryID),
+                  success: function(subcategories) {
+                      if (subcategories.length > 0) {
+                          $('#subcategory').show();
+                          $('#subcategory_id').empty();
+                          $.each(subcategories, function(key, value) {
+                              $('#subcategory_id').append('<option value="' + value.id + '">' + value.name + '</option>');
+                          });
+                          $('#subcategory_id').trigger('change'); // Trigger subcategory change to handle associated data
+                      } else {
+                          displayCategoryData(categoryID);
+                      }
+                  }
+              });
+          } else {
+              $('#subcategory').hide();
+              $('#subcategory_id').empty();
+          }
+      });
+
+      // Handle displaying data attributes for the selected category
+      $('#subcategory_id').change(function() {
+          var selectedSubCategoryID = $(this).val();
+          if (!selectedSubCategoryID) {
+              var categoryID = $('#category_id').val();
+              displayCategoryData(categoryID);
+          }
+      });
+
+      function displayCategoryData(categoryID) {
+          // Replace this section with your logic to display the category data attributes
+          // You can access category attributes based on the selected categoryID
+          // For instance:
+          var selectedCategory = $('option[value="' + categoryID + '"]', '#category_id');
+          var input_file = selectedCategory.data('input-file');
+          var input_location = selectedCategory.data('input-location');
+          var input_number_plate = selectedCategory.data('input-number-plate');
+          var input_driver_code = selectedCategory.data('input-driver-code');
+          var range_time = selectedCategory.data('sla');
+
+          // Display or use these variables as needed (e.g., update HTML elements or perform other actions)
+          // Example: $('#someElement').text(input_file);
+      }
+    });
+  </script> --}}
 
   <script>
     function checkInputs() {
@@ -533,48 +700,48 @@
       $("#rangetime2").html(deadline);
     });
 
-    $('.category').on('change', function() {
-      var selectedOption = $(this).find('option:selected');
-      let deadline = addDate(parseInt(selectedOption.attr('data-sla')))
-      $('#rangetime').val(selectedOption.attr('data-sla'));
-      $("#placeDeadline").html(deadline)
-      if (selectedOption.data('input-location') === 1) {
-        $('.input-location').show();
-        $('.input-location input').attr('required', 'required');
-        $('.input-location .required').prop('required', true);
-      } else {
-        $('.input-location').hide();
-        $('.input-location input').val('');
-        $('.input-location textarea').val('');
-      }
+    // $('.category').on('change', function() {
+    //   var selectedOption = $(this).find('option:selected');
+    //   let deadline = addDate(parseInt(selectedOption.attr('data-sla')))
+    //   $('#rangetime').val(selectedOption.attr('data-sla'));
+    //   $("#placeDeadline").html(deadline)
+    //   if (selectedOption.data('input-location') === 1) {
+    //     $('.input-location').show();
+    //     $('.input-location input').attr('required', 'required');
+    //     $('.input-location .required').prop('required', true);
+    //   } else {
+    //     $('.input-location').hide();
+    //     $('.input-location input').val('');
+    //     $('.input-location textarea').val('');
+    //   }
 
-      if (selectedOption.data('input-file') === 1) {
-        $('.input-file').show();
-        $(document).find('.drag-drop-image-uploader').html('')
-        $('.drag-drop-image-uploader').imageUploader({
-          imagesInputName: 'attachment',
-        });
-      } else {
-        $('.input-file').hide();
-        $(document).find('.drag-drop-image-uploader').html('')
-      }
+    //   if (selectedOption.data('input-file') === 1) {
+    //     $('.input-file').show();
+    //     $(document).find('.drag-drop-image-uploader').html('')
+    //     $('.drag-drop-image-uploader').imageUploader({
+    //       imagesInputName: 'attachment',
+    //     });
+    //   } else {
+    //     $('.input-file').hide();
+    //     $(document).find('.drag-drop-image-uploader').html('')
+    //   }
 
-      if (selectedOption.data('input-number-plate') === 1) {
-        $('.input-number-plate').show();
-        $('.input-number-plate .required').prop('required', true);
-      } else {
-        $('.input-number-plate').hide();
-        $('.input-number-plate select').val('');
-      }
+    //   if (selectedOption.data('input-number-plate') === 1) {
+    //     $('.input-number-plate').show();
+    //     $('.input-number-plate .required').prop('required', true);
+    //   } else {
+    //     $('.input-number-plate').hide();
+    //     $('.input-number-plate select').val('');
+    //   }
 
-      if (selectedOption.data('input-driver-code') === 1) {
-        $('.input-driver-code').show();
-        $('.input-driver-code .required').prop('required', true);
-      } else {
-        $('.input-driver-code').hide();
-        $('.input-driver-code select').val('');
-      }
-    });
+    //   if (selectedOption.data('input-driver-code') === 1) {
+    //     $('.input-driver-code').show();
+    //     $('.input-driver-code .required').prop('required', true);
+    //   } else {
+    //     $('.input-driver-code').hide();
+    //     $('.input-driver-code select').val('');
+    //   }
+    // });
   </script>
 
   {{-- /* ---------------- provinces, cities, district, subdistrict ---------------- */ --}}

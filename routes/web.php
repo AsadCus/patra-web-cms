@@ -84,7 +84,7 @@ Route::prefix('admin')->name('admin.')->group(function(){
         Route::get('/ticket/closed', [TicketController::class, 'closed'])->name('ticket.closed');
         Route::get('/ticket/reopen', [TicketController::class, 'reopen'])->name('ticket.reopen');
         Route::post('/ticket/post-message/{id}', [TicketController::class, 'postMessage'])->name('ticket.post-message');
-        Route::get('/get-subcategories{categoryID}', [TicketController::class, 'getSubcategories'])->name('get-subcategories');
+        Route::get('/get-subcategories{id}', [TicketController::class, 'getSubcategories'])->name('get-subcategories');
         Route::get('/get-user-by-email', [TicketController::class, 'getUserByEmail']);
         Route::get('/get-user-emails', [TicketController::class, 'getUserEmails']);
         Route::get('/get-user-by-phone-number', [TicketController::class, 'getUserByPhoneNumber']);
