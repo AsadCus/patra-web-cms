@@ -21,8 +21,6 @@ return new class extends Migration
             $table->foreign('action_id')->references('id')->on('actions')->onDelete('cascade');
             $table->text('email');
             $table->text('message');
-            $table->integer('created_by')->nullable();
-            $table->integer('updated_by')->nullable();
             $table->timestamps();
         });
     }

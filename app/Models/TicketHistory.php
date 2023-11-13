@@ -41,4 +41,8 @@ class TicketHistory extends Model
     public function readBy(){
         return $this->belongsTo(User::class, 'read_by');
     }
+
+    public function actionHistories(){
+        return $this->hasMany(ActionHistory::class);
+    }
 }
