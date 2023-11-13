@@ -95,8 +95,8 @@ class TicketController extends Controller
     }
 
     /* ---------------------------- get subcategories --------------------------- */
-    public function getSubcategories($categoryID){
-        $subcategories = Category::where('ref_id', $categoryID)->get();
+    public function getSubcategories($id){
+        $subcategories = Category::where('ref_id', $id)->where('status', 1)->get();
         return response()->json($subcategories);
     }
 
@@ -183,154 +183,6 @@ class TicketController extends Controller
         ));
     }
 
-    public function postForwarding2(Request $request, $id){
-        try {
-            $activeTab = $request->input('active_tab');
-
-            if ($activeTab === 'process-list-item') {
-                $request->validate([
-                    'notes' => 'required',
-                ]);
-
-                $ticket = Ticket::with('pemohon')->find($id);
-
-                $ticketHistory = TicketHistory::where('ticket_id', $id)
-                    ->orderBy('created_at', 'DESC')
-                    ->first();
-
-                $ticketHistory->update([
-                    'status' => 0,
-                    'time_out' => now(),
-                ]);
-
-                $array = [
-                    'ticket_id' => $id,
-                    'division_id' => $ticketHistory ? $ticketHistory->division_id : null,
-                    'added_by' => Auth::id(),
-                    'status' => 1,
-                    'activity_id' => 3,
-                    'time_in' => now(),
-                    'time_out' => null,
-                    'notes' => $request['notes'],
-                ];
-
-                TicketHistory::create($array);
-
-                
-                if ($ticket->pemohon['email']) {
-                    $dataEmail = [
-                        'subject' => 'Process ticket dengan code ' . $ticket['ticket_code'],
-                        'email' => $ticket->pemohon['email'],
-                        'ticket_code' => $ticket['ticket_code'],
-                        'name' => $ticket->pemohon['name'],
-                        'url' => route('admin.ticket.show', $ticket->id),
-                        'logo' => asset('PRIMA2.png'),
-                    ];
-                    
-                    if (env('APP_SEND_EMAIL') == true) {
-                        Mail::to($ticket->pemohon['email'])->send(new SendEmail($dataEmail));
-                    }
-                }
-
-                return back()->with('success', 'Data has been edited successfully at ' . now());
-            } elseif ($activeTab === 'forwarding-list-item') {
-                $ticket = Ticket::with('pemohon')->find($id);
-
-                $ticketHistory = TicketHistory::where('ticket_id', $id)
-                    ->orderBy('created_at', 'DESC')
-                    ->first();
-
-                if ($ticketHistory) {
-                    $ticketHistory->update([
-                        'status' => 0,
-                        'time_out' => now(),
-                    ]);
-                }
-
-                $array = [
-                    'ticket_id' => $id,
-                    'added_by' => Auth::id(),
-                    'division_id' => $request['division_id'],
-                    'status' => 1,
-                    'activity_id' => 2,
-                    'time_in' => now(),
-                    'time_out' => null,
-                    'notes' => $request['notes'],
-                ];
-
-                $ticketHistory2 = TicketHistory::create($array);
-
-                if ($ticket->pemohon['email']) {
-                    $dataEmail = [
-                        'subject' => 'Forwarding ticket dengan code ' . $ticket['ticket_code'] . ' ke ' . $ticketHistory2->division->name,
-                        'email' => $ticket->pemohon['email'],
-                        'ticket_code' => $ticket['ticket_code'],
-                        'name' => $ticket->pemohon['name'],
-                        'url' => route('admin.ticket.show', $ticket->id),
-                        'logo' => asset('PRIMA2.png'),
-                    ];
-                    
-                    if (env('APP_SEND_EMAIL') == true) {
-                        Mail::to($ticket->pemohon['email'])->send(new SendEmail($dataEmail));
-                    }
-                }
-
-                return back()->with('success', 'Data has been edited successfully at ' . now());
-            } elseif ($activeTab === 'assign-to-list-item') {
-                $ticket = Ticket::with('pemohon')->find($id);
-
-                $ticketHistory = TicketHistory::where('ticket_id', $id)
-                    ->orderBy('created_at', 'DESC')
-                    ->first();
-
-                if ($ticketHistory) {
-                    $ticketHistory->update([
-                        'status' => 0,
-                        'time_out' => now(),
-                    ]);
-                }
-
-                $array = [
-                    'ticket_id' => $id,
-                    'division_id' => Auth::user()->division_id,
-                    'added_by' => Auth::id(),
-                    'user_id' => $request['user_id'],
-                    'status' => 1,
-                    'activity_id' => 2,
-                    'time_in' => now(),
-                    'time_out' => null,
-                    'notes' => $request['notes'],
-                ];
-
-                $ticketHistory2 = TicketHistory::create($array);
-
-                if ($ticket->pemohon['email']) {
-                    $dataEmail = [
-                        'subject' => 'Assign to ticket dengan code ' . $ticket['ticket_code'] . ' ke ' . $ticketHistory2->user->driver->driver_code . ' - ' . $ticketHistory2->user->name,
-                        'email' => $ticket->pemohon['email'],
-                        'ticket_code' => $ticket['ticket_code'],
-                        'name' => $ticket->pemohon['name'],
-                        'url' => route('admin.ticket.show', $ticket->id),
-                        'logo' => asset('PRIMA2.png'),
-                    ];
-                    
-                    if (env('APP_SEND_EMAIL') == true) {
-                        Mail::to($ticket->pemohon['email'])->send(new SendEmail($dataEmail));
-                    }
-                }
-
-                return back()->with('success', 'Data has been successfully forwarded to ' . $ticketHistory2->user->name . ' at ' . now());
-            }else{
-                return back();
-            }
-
-        } catch (ValidationException $e) {
-            return back()->withErrors($e->validator)->withInput();
-        } catch (\Exception $e) {
-            return back()->with($e->getMessage());
-        }
-    }
-
     /* ------------------------------ post process ------------------------------ */
     public function postProcess(Request $request, $id){
         try {
@@ -362,6 +214,13 @@ class TicketController extends Controller
 
             $newTicketHistory = TicketHistory::create($arrayTicketHistory);
 
+            $client = new Client();
+            $client->get(env("APP_URL_PATRA").'/api/pusher/ticket', [
+                'query' => [
+                    'status' => 'process',
+                ],
+            ]);
+
             if ($newTicketHistory) {
                 if ($request['emails']) {
                     foreach ($request['emails'] as $email) {
@@ -378,7 +237,9 @@ class TicketController extends Controller
                             'url' => route('admin.ticket.show', $ticket->id),
                         ];
                         
-                        Mail::to($user->email)->send(new SendEmail($dataEmail));
+                        if (env('APP_SEND_EMAIL') == true) {
+                            Mail::to($user->email)->send(new SendEmail($dataEmail));
+                        }
 
                         $arrayActionHistory = [
                             'ticket_id' => $id,
@@ -404,7 +265,9 @@ class TicketController extends Controller
                         'url' => route('admin.ticket.show', $ticket->id),
                     ];
                     
-                    Mail::to($ticket->pemohon['email'])->send(new SendEmail($dataEmail));
+                    if (env('APP_SEND_EMAIL') == true) {
+                        Mail::to($ticket->pemohon['email'])->send(new SendEmail($dataEmail));
+                    }
                 }
 
                 if (auth()->user()->email) {
@@ -419,7 +282,9 @@ class TicketController extends Controller
                         'url' => route('admin.ticket.show', $ticket->id),
                     ];
                     
-                    Mail::to(auth()->user()->email)->send(new SendEmail($dataEmail));
+                    if (env('APP_SEND_EMAIL') == true) {
+                        Mail::to(auth()->user()->email)->send(new SendEmail($dataEmail));
+                    }
                 }
             }
 
@@ -464,6 +329,13 @@ class TicketController extends Controller
 
             $newTicketHistory = TicketHistory::create($arrayTicketHistory);
 
+            $client = new Client();
+            $client->get(env("APP_URL_PATRA").'/api/pusher/ticket', [
+                'query' => [
+                    'status' => 'forwarding',
+                ],
+            ]);
+
             if ($newTicketHistory) {
                 if ($request['emails']) {
                     foreach ($request['emails'] as $email) {
@@ -480,7 +352,9 @@ class TicketController extends Controller
                             'url' => route('admin.ticket.show', $ticket->id),
                         ];
                         
-                        Mail::to($user->email)->send(new SendEmail($dataEmail));
+                        if (env('APP_SEND_EMAIL') == true) {
+                            Mail::to($user->email)->send(new SendEmail($dataEmail));
+                        }
 
                         $arrayActionHistory = [
                             'ticket_id' => $id,
@@ -509,7 +383,9 @@ class TicketController extends Controller
                             'url' => route('admin.ticket.show', $ticket->id),
                         ];
                         
-                        Mail::to($user->email)->send(new SendEmail($dataEmail));
+                        if (env('APP_SEND_EMAIL') == true) {
+                            Mail::to($user->email)->send(new SendEmail($dataEmail));
+                        }
                     }
                 }
                 
@@ -525,7 +401,9 @@ class TicketController extends Controller
                         'url' => route('admin.ticket.show', $ticket->id),
                     ];
                     
-                    Mail::to($ticket->pemohon['email'])->send(new SendEmail($dataEmail));
+                    if (env('APP_SEND_EMAIL') == true) {
+                        Mail::to($ticket->pemohon['email'])->send(new SendEmail($dataEmail));
+                    }
                 }
 
                 if (auth()->user()->email) {
@@ -540,7 +418,9 @@ class TicketController extends Controller
                         'url' => route('admin.ticket.show', $ticket->id),
                     ];
                     
-                    Mail::to(auth()->user()->email)->send(new SendEmail($dataEmail));
+                    if (env('APP_SEND_EMAIL') == true) {
+                        Mail::to(auth()->user()->email)->send(new SendEmail($dataEmail));
+                    }
                 }
             }
 
@@ -586,6 +466,13 @@ class TicketController extends Controller
 
             $newTicketHistory = TicketHistory::create($arrayTicketHistory);
 
+            $client = new Client();
+            $client->get(env("APP_URL_PATRA").'/api/pusher/ticket', [
+                'query' => [
+                    'status' => 'forwarding',
+                ],
+            ]);
+
             if ($newTicketHistory) {
                 if ($request['emails']) {
                     foreach ($request['emails'] as $email) {
@@ -602,7 +489,9 @@ class TicketController extends Controller
                             'url' => route('admin.ticket.show', $ticket->id),
                         ];
                         
-                        Mail::to($user->email)->send(new SendEmail($dataEmail));
+                        if (env('APP_SEND_EMAIL') == true) {
+                            Mail::to($user->email)->send(new SendEmail($dataEmail));
+                        }
 
                         $arrayActionHistory = [
                             'ticket_id' => $id,
@@ -611,7 +500,7 @@ class TicketController extends Controller
                             'email' => $user->email,
                             'message' => $newTicketHistory->notes,
                         ];
-            
+                        
                         ActionHistory::create($arrayActionHistory);
                     }
                 }
@@ -630,7 +519,9 @@ class TicketController extends Controller
                         'url' => route('admin.ticket.show', $ticket->id),
                     ];
                     
-                    Mail::to($user->email)->send(new SendEmail($dataEmail));
+                    if (env('APP_SEND_EMAIL') == true) {
+                        Mail::to($user->email)->send(new SendEmail($dataEmail));
+                    }
                 }
 
                 if ($ticket->pemohon['email']) {
@@ -645,7 +536,9 @@ class TicketController extends Controller
                         'url' => route('admin.ticket.show', $ticket->id),
                     ];
                     
-                    Mail::to($ticket->pemohon['email'])->send(new SendEmail($dataEmail));
+                    if (env('APP_SEND_EMAIL') == true) {
+                        Mail::to($ticket->pemohon['email'])->send(new SendEmail($dataEmail));
+                    }
                 }
 
                 if (auth()->user()->email) {
@@ -660,7 +553,9 @@ class TicketController extends Controller
                         'url' => route('admin.ticket.show', $ticket->id),
                     ];
                     
-                    Mail::to(auth()->user()->email)->send(new SendEmail($dataEmail));
+                    if (env('APP_SEND_EMAIL') == true) {
+                        Mail::to(auth()->user()->email)->send(new SendEmail($dataEmail));
+                    }
                 }
             }
 
@@ -705,6 +600,13 @@ class TicketController extends Controller
 
             $newTicketHistory = TicketHistory::create($arrayTicketHistory);
 
+            $client = new Client();
+            $client->get(env("APP_URL_PATRA").'/api/pusher/ticket', [
+                'query' => [
+                    'status' => 'done',
+                ],
+            ]);
+
             if ($newTicketHistory) {
                 if ($request['emails']) {
                     foreach ($request['emails'] as $email) {
@@ -721,7 +623,9 @@ class TicketController extends Controller
                             'url' => route('admin.ticket.show', $ticket->id),
                         ];
                         
-                        Mail::to($user->email)->send(new SendEmail($dataEmail));
+                        if (env('APP_SEND_EMAIL') == true) {
+                            Mail::to($user->email)->send(new SendEmail($dataEmail));
+                        }
 
                         $arrayActionHistory = [
                             'ticket_id' => $id,
@@ -747,7 +651,9 @@ class TicketController extends Controller
                         'url' => route('admin.ticket.show', $ticket->id),
                     ];
                     
-                    Mail::to($ticket->pemohon['email'])->send(new SendEmail($dataEmail));
+                    if (env('APP_SEND_EMAIL') == true) {
+                        Mail::to($ticket->pemohon['email'])->send(new SendEmail($dataEmail));
+                    }
                 }
 
                 if (auth()->user()->email) {
@@ -762,7 +668,9 @@ class TicketController extends Controller
                         'url' => route('admin.ticket.show', $ticket->id),
                     ];
                     
-                    Mail::to(auth()->user()->email)->send(new SendEmail($dataEmail));
+                    if (env('APP_SEND_EMAIL') == true) {
+                        Mail::to(auth()->user()->email)->send(new SendEmail($dataEmail));
+                    }
                 }
             }
 
@@ -807,6 +715,13 @@ class TicketController extends Controller
 
             $newTicketHistory = TicketHistory::create($arrayTicketHistory);
 
+            $client = new Client();
+            $client->get(env("APP_URL_PATRA").'/api/pusher/ticket', [
+                'query' => [
+                    'status' => 'reopen',
+                ],
+            ]);
+
             if ($newTicketHistory) {
                 if ($request['emails']) {
                     foreach ($request['emails'] as $email) {
@@ -823,7 +738,9 @@ class TicketController extends Controller
                             'url' => route('admin.ticket.show', $ticket->id),
                         ];
                         
-                        Mail::to($user->email)->send(new SendEmail($dataEmail));
+                        if (env('APP_SEND_EMAIL') == true) {
+                            Mail::to($user->email)->send(new SendEmail($dataEmail));
+                        }
 
                         $arrayActionHistory = [
                             'ticket_id' => $id,
@@ -849,7 +766,9 @@ class TicketController extends Controller
                         'url' => route('admin.ticket.show', $ticket->id),
                     ];
                     
-                    Mail::to($ticket->pemohon['email'])->send(new SendEmail($dataEmail));
+                    if (env('APP_SEND_EMAIL') == true) {
+                        Mail::to($ticket->pemohon['email'])->send(new SendEmail($dataEmail));
+                    }
                 }
 
                 if (auth()->user()->email) {
@@ -864,7 +783,9 @@ class TicketController extends Controller
                         'url' => route('admin.ticket.show', $ticket->id),
                     ];
                     
-                    Mail::to(auth()->user()->email)->send(new SendEmail($dataEmail));
+                    if (env('APP_SEND_EMAIL') == true) {
+                        Mail::to(auth()->user()->email)->send(new SendEmail($dataEmail));
+                    }
                 }
             }
 
@@ -909,6 +830,13 @@ class TicketController extends Controller
 
             $newTicketHistory = TicketHistory::create($arrayTicketHistory);
 
+            $client = new Client();
+            $client->get(env("APP_URL_PATRA").'/api/pusher/ticket', [
+                'query' => [
+                    'status' => 'closed',
+                ],
+            ]);
+
             if ($newTicketHistory) {
                 if ($request['emails']) {
                     foreach ($request['emails'] as $email) {
@@ -925,7 +853,9 @@ class TicketController extends Controller
                             'url' => route('admin.ticket.show', $ticket->id),
                         ];
                         
-                        Mail::to($user->email)->send(new SendEmail($dataEmail));
+                        if (env('APP_SEND_EMAIL') == true) {
+                            Mail::to($user->email)->send(new SendEmail($dataEmail));
+                        }
 
                         $arrayActionHistory = [
                             'ticket_id' => $id,
@@ -951,7 +881,9 @@ class TicketController extends Controller
                         'url' => route('admin.ticket.show', $ticket->id),
                     ];
                     
-                    Mail::to($ticket->pemohon['email'])->send(new SendEmail($dataEmail));
+                    if (env('APP_SEND_EMAIL') == true) {
+                        Mail::to($ticket->pemohon['email'])->send(new SendEmail($dataEmail));
+                    }
                 }
 
                 if (auth()->user()->email) {
@@ -966,7 +898,9 @@ class TicketController extends Controller
                         'url' => route('admin.ticket.show', $ticket->id),
                     ];
                     
-                    Mail::to(auth()->user()->email)->send(new SendEmail($dataEmail));
+                    if (env('APP_SEND_EMAIL') == true) {
+                        Mail::to(auth()->user()->email)->send(new SendEmail($dataEmail));
+                    }
                 }
             }
 
@@ -1086,6 +1020,16 @@ class TicketController extends Controller
     }
 
     public function create(){
+        $categories = Category::whereNull('ref_id')->where('status', 1)->get();
+
+
+
+
+
+
+
+
+        
         $user = auth()->user();
         $tickets = Ticket::whereHas('ticketHistories', function ($query) use ($user) {
             if ($user->division_id !== null) {
@@ -1094,7 +1038,6 @@ class TicketController extends Controller
             $query->where('status', 1);
         })->latest()->get();
         
-        $categories = Category::whereNull('ref_id')->where('status', 1)->get();
         $vehicles = Vehicle::where('status', 1)->get();
         $drivers = Driver::where('status', 1)->get();
         $phoneNumbers = Pemohon::select('phone_number')
@@ -1226,7 +1169,11 @@ class TicketController extends Controller
             }
 
             $client = new Client();
-            $client->get(env("APP_URL_PATRA").'/api/pusher/ticket/store');
+            $client->get(env("APP_URL_PATRA").'/api/pusher/ticket', [
+                'query' => [
+                    'status' => 'open',
+                ],
+            ]);
 
             if ($newTicketHistory) {
                 if (auth()->user()->email) {
@@ -1241,7 +1188,9 @@ class TicketController extends Controller
                         'url' => route('admin.ticket.show', $ticket->id),
                     ];
                     
-                    Mail::to(auth()->user()->email)->send(new SendEmail($dataEmail));
+                    if (env('APP_SEND_EMAIL') == true) {
+                        Mail::to(auth()->user()->email)->send(new SendEmail($dataEmail));
+                    }
                 }
     
                 if ($pemohon->email) {
@@ -1257,7 +1206,9 @@ class TicketController extends Controller
                             'url' => route('admin.ticket.show', $ticket->id),
                         ];
                         
-                        Mail::to($request['email'])->send(new SendEmail($dataEmail));
+                        if (env('APP_SEND_EMAIL') == true) {
+                            Mail::to($request['email'])->send(new SendEmail($dataEmail));
+                        }
                     }
                 }
             }
