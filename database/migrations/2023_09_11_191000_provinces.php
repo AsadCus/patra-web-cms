@@ -12,8 +12,10 @@ return new class extends Migration
             $table->id();
             $table->integer('prov_id');
             $table->string('prov_name');
-            $table->string('osm_name');
+            $table->string('map_name');
             $table->string('simple_name');
+            $table->string('lat')->nullable();
+            $table->string('long')->nullable();
             $table->integer('locationid');
             $table->integer('status');
             $table->timestamps();
