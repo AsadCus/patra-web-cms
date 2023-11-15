@@ -803,6 +803,7 @@
   </script>
 
   <script>
+    const extNow = "{{auth()->user()->extension ?? ''}}"
     $(document).ready(function() {
       var timerValue = 0;
       var timerIsRunning = true;
@@ -848,12 +849,21 @@
       $("#redial").hide();
       $("#hang-up-button").click(function(event) {
         event.preventDefault();
-
         if (timerIsRunning) {
           stopTimer();
           // $("#redial").show();
           $("#hang-up-button").prop('disabled', true);
           $("#hold").prop('disabled', true);
+          $.ajax({
+            url: '/dropping-call/'+ extNow,
+            type: 'GET',
+            data: {},
+            success: function (response) {
+                console.log('status berubah', status)
+            },
+            error: function (error) {
+            }
+        });
         } else {
           startTimer();
           // $("#redial").hide();
@@ -865,8 +875,30 @@
       $("#hold").click(function() {
         if ($("#status").text() === "Active") {
           $("#status").text("Hold").removeClass("btn-success").addClass("btn-warning");
+          $("#hold").html('<i class="fa-solid fa-phone-volume"></i> Unhold').removeClass("btn-warning").addClass("btn-success");
+          $.ajax({
+            url: '/pause/'+ extNow,
+            type: 'GET',
+            data: {},
+            success: function (response) {
+                
+            },
+            error: function (error) {
+            }
+          });
         } else if ($("#status").text() === "Hold") {
           $("#status").text("Active").removeClass("btn-warning").addClass("btn-success");
+          $("#hold").html('<i class="fa-solid fa-phone-volume"></i> Hold').removeClass("btn-success").addClass("btn-warning");
+          $.ajax({
+            url: '/unpause/'+ extNow,
+            type: 'GET',
+            data: {},
+            success: function (response) {
+                
+            },
+            error: function (error) {
+            }
+          });
         }
       });
     });
