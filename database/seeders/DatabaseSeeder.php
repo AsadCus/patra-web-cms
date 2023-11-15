@@ -10,8 +10,10 @@ use App\Models\Action;
 use App\Models\Message;
 use App\Models\Activity;
 use App\Models\Division;
+use App\Models\Category;
 use App\Models\Priority;
 use App\Models\Permission;
+use App\Models\Label;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
@@ -170,17 +172,28 @@ class DatabaseSeeder extends Seeder
         /* -------------------------------- operator 1 -------------------------------- */
         User::create([
             'name' => 'Operator 1',
-            'email' => 'operator1@par.com',
+            'email' => 'eanggawahyu@gmail.com',
             'password' => bcrypt('Prima@123456'),
             'role_id' => 3,
+            'extension' => '2000'
         ]);
 
         /* -------------------------------- operator 2 -------------------------------- */
         User::create([
             'name' => 'Operator 2',
-            'email' => 'operator2@par.com',
+            'email' => 'demotestmail099@gmail.com',
             'password' => bcrypt('Prima@123456'),
             'role_id' => 3,
+            'extension' => '2001'
+        ]);
+
+        /* -------------------------------- operator 3 -------------------------------- */
+        User::create([
+            'name' => 'Operator 3',
+            'email' => 'icbpunvr2019@gmail.com',
+            'password' => bcrypt('Prima@123456'),
+            'role_id' => 3,
+            'extension' => '2002'
         ]);
 
         /* ----------------------------- process owner 1 ---------------------------- */
@@ -207,6 +220,17 @@ class DatabaseSeeder extends Seeder
             'email' => 'manager@par.com',
             'password' => bcrypt('Prima@123456'),
             'role_id' => 6,
+        
+        ]);
+        /* --------------------------------- category -------------------------------- */
+        Category::create([
+            'name' => 'Category 1',
+            'acronym' => 'C',
+            'icon_url' => 1,
+            'priority_id' => 1,
+            'range_time' => 1,
+            'input_location' => 1,
+            'status' => 1,
         ]);
 
         /* -------------------------------- priority -------------------------------- */
@@ -299,6 +323,25 @@ class DatabaseSeeder extends Seeder
                 'svg' => $icon[1],
             ]);
         }
+
+        /* ---------------------------------- label ---------------------------------- */
+        $icons = [
+            ['Available', 'online', 'Available'],
+            ['Away', 'away', 'Away'],
+            ['Do not disturb', 'busy', 'Do not disturb'],
+            ['Lunch', 'away', 'Lunch'],
+            ['Business Trip', 'busy', 'Business Trip'],
+            ['Offline', 'offline', 'Away'],
+        ];
+        
+        foreach ($icons as $icon) {
+            Label::create([
+                'label' => $icon[0],
+                'status_label' => $icon[1],
+                '3cx_label' => $icon[2],
+            ]);
+        }
+
         $this->call(ProvincesTableSeeder::class);
         $this->call(CitiesTableSeeder::class);
         $this->call(DistrictsTableSeeder::class);
