@@ -13,6 +13,8 @@ use App\Models\Division;
 use App\Models\Province;
 use Illuminate\Http\Request;
 use App\Models\TicketHistory;
+use Illuminate\Support\Facades\Auth;
+use GuzzleHttp\Client;
 
 class CallController extends Controller
 {
@@ -49,6 +51,15 @@ class CallController extends Controller
             }
             $query->where('status', 1);
         })->latest()->get();
+
+        $client = new Client();
+        $client->get(env("APP_PATRA_3CX").'/answer/'.(Auth::user()->extension ?? ''), [
+        ]);
+
+        $client = new Client();
+        $client->get(env("APP_PATRA_3CX").'/record/'.(Auth::user()->extension ?? '').'/0', [
+        ]);
+
         return view('admin.pages.calls.create', compact(
             'phone_number',
             'categories',

@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\LogAuth;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use GuzzleHttp\Client;
+
 
 class AuthenticationController extends Controller
 {
@@ -34,9 +36,14 @@ class AuthenticationController extends Controller
 
                 LogAuth::create([
                     'user_id' => $user->id,
+                    'label_id' => 1,
                     'status' => 1,
                 ]);
 
+                $client = new Client();
+                $client->get(env("APP_PATRA_3CX").'/setstatus/'.(Auth::user()->extension ?? '').'/avail', [
+                ]);
+                
                 return redirect()->route('admin.dashboard');
             } else {
                 Auth::guard('web')->logout();
@@ -45,12 +52,19 @@ class AuthenticationController extends Controller
         } else {
             return back()->with('error', 'The email or password you entered is incorrect. Please try again.');
         }
+
     }
 
     public function logout() {
         $logout = LogAuth::create([
             'user_id' => auth()->user()->id,
+            'label_id' => 6,
             'status' => 0,
+        ]);
+
+
+        $client = new Client();
+        $client->get(env("APP_PATRA_3CX").'/setstatus/'.(Auth::user()->extension ?? '').'/oof', [
         ]);
 
         if($logout){

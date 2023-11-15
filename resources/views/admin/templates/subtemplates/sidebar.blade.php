@@ -12,44 +12,6 @@
       </a>
     </li>
     @endif
-    @if(auth()->user()->hasPermission('division-index') || auth()->user()->hasPermission('vehicle-index') || auth()->user()->hasPermission('source-index') || auth()->user()->hasPermission('category-index'))
-      <li class="menu-item {{ str_contains(Route::currentRouteName(), 'admin.division') || str_contains(Route::currentRouteName(), 'admin.vehicle') || str_contains(Route::currentRouteName(), 'admin.source') || str_contains(Route::currentRouteName(), 'admin.category') ? 'active open' : '' }}">
-        <a href="javascript:void(0);" class="menu-link menu-toggle">
-          <i class="menu-icon fa-solid fa-database"></i>
-          <div>Master Data</div>
-        </a>
-        <ul class="menu-sub">
-          @if(auth()->user()->hasPermission('division-index'))
-          <li class="menu-item {{ in_array(Route::currentRouteName(), ['admin.division.index', 'admin.division.create', 'admin.division.show', 'admin.division.edit', 'admin.division.delete']) ? 'active' : '' }}">
-            <a href="{{ route('admin.division.index') }}" class="menu-link">
-              <div>Division</div>
-            </a>
-          </li>
-          @endif
-          @if(auth()->user()->hasPermission('vehicle-index'))
-          <li class="menu-item {{ in_array(Route::currentRouteName(), ['admin.vehicle.index', 'admin.vehicle.create', 'admin.vehicle.show', 'admin.vehicle.edit', 'admin.vehicle.delete']) ? 'active' : '' }}">
-            <a href="{{ route('admin.vehicle.index') }}" class="menu-link">
-              <div>Vehicle</div>
-            </a>
-          </li>
-          @endif
-          @if(auth()->user()->hasPermission('source-index'))
-          <li class="menu-item {{ in_array(Route::currentRouteName(), ['admin.source.index', 'admin.source.create', 'admin.source.show', 'admin.source.edit', 'admin.source.delete']) ? 'active' : '' }}">
-            <a href="{{ route('admin.source.index') }}" class="menu-link">
-              <div>Source (Channel)</div>
-            </a>
-          </li>
-          @endif
-          @if(auth()->user()->hasPermission('category-index'))
-          <li class="menu-item {{ in_array(Route::currentRouteName(), ['admin.category.index', 'admin.category.create', 'admin.category.show', 'admin.category.edit', 'admin.category.delete']) ? 'active' : '' }}">
-            <a href="{{ route('admin.category.index') }}" class="menu-link">
-              <div>Category</div>
-            </a>
-          </li>
-          @endif
-        </ul>
-      </li>
-    @endif
     @if(auth()->user()->hasPermission('role-index') || auth()->user()->hasPermission('admin-index') || auth()->user()->hasPermission('operator-index') || auth()->user()->hasPermission('process-owner-index') || auth()->user()->hasPermission('driver-index') || auth()->user()->hasPermission('manager-index'))
     <li class="menu-item {{ str_contains(Route::currentRouteName(), 'admin.role') || str_contains(Route::currentRouteName(), 'admin.admin') || str_contains(Route::currentRouteName(), 'admin.operator') || str_contains(Route::currentRouteName(), 'admin.process-owner') || str_contains(Route::currentRouteName(), 'admin.driver') || str_contains(Route::currentRouteName(), 'admin.manager') ? 'active open' : '' }}">
       <a href="javascript:void(0);" class="menu-link menu-toggle">
@@ -101,6 +63,44 @@
         @endif
       </ul>
     </li>
+    @endif
+    @if(auth()->user()->hasPermission('division-index') || auth()->user()->hasPermission('vehicle-index') || auth()->user()->hasPermission('source-index') || auth()->user()->hasPermission('category-index'))
+      <li class="menu-item {{ str_contains(Route::currentRouteName(), 'admin.division') || str_contains(Route::currentRouteName(), 'admin.vehicle') || str_contains(Route::currentRouteName(), 'admin.source') || str_contains(Route::currentRouteName(), 'admin.category') ? 'active open' : '' }}">
+        <a href="javascript:void(0);" class="menu-link menu-toggle">
+          <i class="menu-icon fa-solid fa-database"></i>
+          <div>Master Data</div>
+        </a>
+        <ul class="menu-sub">
+          @if(auth()->user()->hasPermission('division-index'))
+          <li class="menu-item {{ in_array(Route::currentRouteName(), ['admin.division.index', 'admin.division.create', 'admin.division.show', 'admin.division.edit', 'admin.division.delete']) ? 'active' : '' }}">
+            <a href="{{ route('admin.division.index') }}" class="menu-link">
+              <div>Division</div>
+            </a>
+          </li>
+          @endif
+          @if(auth()->user()->hasPermission('vehicle-index'))
+          <li class="menu-item {{ in_array(Route::currentRouteName(), ['admin.vehicle.index', 'admin.vehicle.create', 'admin.vehicle.show', 'admin.vehicle.edit', 'admin.vehicle.delete']) ? 'active' : '' }}">
+            <a href="{{ route('admin.vehicle.index') }}" class="menu-link">
+              <div>Vehicle</div>
+            </a>
+          </li>
+          @endif
+          @if(auth()->user()->hasPermission('source-index'))
+          <li class="menu-item {{ in_array(Route::currentRouteName(), ['admin.source.index', 'admin.source.create', 'admin.source.show', 'admin.source.edit', 'admin.source.delete']) ? 'active' : '' }}">
+            <a href="{{ route('admin.source.index') }}" class="menu-link">
+              <div>Source (Channel)</div>
+            </a>
+          </li>
+          @endif
+          @if(auth()->user()->hasPermission('category-index'))
+          <li class="menu-item {{ in_array(Route::currentRouteName(), ['admin.category.index', 'admin.category.create', 'admin.category.show', 'admin.category.edit', 'admin.category.delete']) ? 'active' : '' }}">
+            <a href="{{ route('admin.category.index') }}" class="menu-link">
+              <div>Category</div>
+            </a>
+          </li>
+          @endif
+        </ul>
+      </li>
     @endif
     @if(auth()->user()->hasPermission('ticket-index') || auth()->user()->hasPermission('call-index') || auth()->user()->hasPermission('omni-index') || auth()->user()->hasPermission('ticket-open') || auth()->user()->hasPermission('ticket-forwarding') || auth()->user()->hasPermission('ticket-process') || auth()->user()->hasPermission('ticket-done') || auth()->user()->hasPermission('ticket-closed') || auth()->user()->hasPermission('ticket-reopen'))
     <li class="menu-item {{ str_contains(Route::currentRouteName(), 'admin.ticket') || str_contains(Route::currentRouteName(), 'admin.call.index') || str_contains(Route::currentRouteName(), 'admin.omni') ? 'active open' : '' }}">
