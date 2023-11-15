@@ -1,3 +1,6 @@
+{{-- /* -------------------------------------------------------------------------- */
+/*                        kotak ketika panggilan masuk                        */
+/* -------------------------------------------------------------------------- */ --}}
 <div id="placeCall" class="position-fixed" style=" right: 0%;">
   <div class="card bg-white border p-4 incomingCalls" id="forCopy" style="width: 200px; height: 250px; top: 30%; display: none;">
     <div class="h-100 d-flex flex-column justify-content-between">
@@ -10,6 +13,7 @@
     </div>
   </div>
 </div>
+
 <footer class="content-footer footer bg-footer-theme">
   <div class="container-xxl d-flex flex-wrap justify-content-between py-2 flex-md-row flex-column">
     <div class="mb-2 mb-md-0">Copyright 2023 Prima Armada Raya All rights reserved.</div>

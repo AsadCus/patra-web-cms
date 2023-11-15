@@ -221,9 +221,9 @@
                         @csrf
                         <div class="mb-3">
                           <label class="form-label" for="">The person who will receive the email (Optional)</label>
-                          <select class="form-select select2" name="emails[]" multiple style="width: 100%;">
+                          <select class="form-select select3" name="emails[]" multiple style="width: 100%;">
                             @foreach($userEmails as $userEmail)
-                              <option value="{{ $userEmail->id }}">{{ $userEmail->email }} - {{ $userEmail->name }} @if($userEmail->division_id != null) ({{ $userEmail->division->name }}) @endif</option>
+                              <option value="{{ $userEmail->email }}">{{ $userEmail->email }} - {{ $userEmail->name }} @if($userEmail->division_id != null) ({{ $userEmail->division->name }}) @endif</option>
                             @endforeach
                           </select>
                           @error('emails')<div class="form-text text-danger">{{ $message }}</div>@enderror
@@ -243,9 +243,9 @@
                         @csrf
                         <div class="mb-3">
                           <label class="form-label" for="">The person who will receive the email (Optional)</label>
-                          <select class="form-select select2" name="emails[]" multiple style="width: 100%;">
+                          <select class="form-select select3" name="emails[]" multiple style="width: 100%;">
                             @foreach($userEmails as $userEmail)
-                              <option value="{{ $userEmail->id }}">{{ $userEmail->email }} - {{ $userEmail->name }} @if($userEmail->division_id != null) ({{ $userEmail->division->name }}) @endif</option>
+                              <option value="{{ $userEmail->email }}">{{ $userEmail->email }} - {{ $userEmail->name }} @if($userEmail->division_id != null) ({{ $userEmail->division->name }}) @endif</option>
                             @endforeach
                           </select>
                           @error('emails')<div class="form-text text-danger">{{ $message }}</div>@enderror
@@ -275,9 +275,9 @@
                         @csrf
                         <div class="mb-3">
                           <label class="form-label" for="">The person who will receive the email (Optional)</label>
-                          <select class="form-select select2" name="emails[]" multiple style="width: 100%;">
+                          <select class="form-select select3" name="emails[]" multiple style="width: 100%;">
                             @foreach($userEmails as $userEmail)
-                              <option value="{{ $userEmail->id }}">{{ $userEmail->email }} - {{ $userEmail->name }} @if($userEmail->division_id != null) ({{ $userEmail->division->name }}) @endif</option>
+                              <option value="{{ $userEmail->email }}">{{ $userEmail->email }} - {{ $userEmail->name }} @if($userEmail->division_id != null) ({{ $userEmail->division->name }}) @endif</option>
                             @endforeach
                           </select>
                           @error('emails')<div class="form-text text-danger">{{ $message }}</div>@enderror
@@ -307,9 +307,9 @@
                         @csrf
                         <div class="mb-3">
                           <label class="form-label" for="">The person who will receive the email (Optional)</label>
-                          <select class="form-select select2" name="emails[]" multiple style="width: 100%;">
+                          <select class="form-select select3" name="emails[]" multiple style="width: 100%;">
                             @foreach($userEmails as $userEmail)
-                              <option value="{{ $userEmail->id }}">{{ $userEmail->email }} - {{ $userEmail->name }} @if($userEmail->division_id != null) ({{ $userEmail->division->name }}) @endif</option>
+                              <option value="{{ $userEmail->email }}">{{ $userEmail->email }} - {{ $userEmail->name }} @if($userEmail->division_id != null) ({{ $userEmail->division->name }}) @endif</option>
                             @endforeach
                           </select>
                           @error('emails')<div class="form-text text-danger">{{ $message }}</div>@enderror
@@ -329,9 +329,9 @@
                         @csrf
                         <div class="mb-3">
                           <label class="form-label" for="">The person who will receive the email (Optional)</label>
-                          <select class="form-select select2" name="emails[]" multiple style="width: 100%;">
+                          <select class="form-select select3" name="emails[]" multiple style="width: 100%;">
                             @foreach($userEmails as $userEmail)
-                              <option value="{{ $userEmail->id }}">{{ $userEmail->email }} - {{ $userEmail->name }} @if($userEmail->division_id != null) ({{ $userEmail->division->name }}) @endif</option>
+                              <option value="{{ $userEmail->email }}">{{ $userEmail->email }} - {{ $userEmail->name }} @if($userEmail->division_id != null) ({{ $userEmail->division->name }}) @endif</option>
                             @endforeach
                           </select>
                           @error('emails')<div class="form-text text-danger">{{ $message }}</div>@enderror
@@ -351,9 +351,9 @@
                         @csrf
                         <div class="mb-3">
                           <label class="form-label" for="">The person who will receive the email (Optional)</label>
-                          <select class="form-select select2" name="emails[]" multiple style="width: 100%;">
+                          <select class="form-select select3" name="emails[]" multiple style="width: 100%;">
                             @foreach($userEmails as $userEmail)
-                              <option value="{{ $userEmail->id }}">{{ $userEmail->email }} - {{ $userEmail->name }} @if($userEmail->division_id != null) ({{ $userEmail->division->name }}) @endif</option>
+                              <option value="{{ $userEmail->email }}">{{ $userEmail->email }} - {{ $userEmail->name }} @if($userEmail->division_id != null) ({{ $userEmail->division->name }}) @endif</option>
                             @endforeach
                           </select>
                           @error('emails')<div class="form-text text-danger">{{ $message }}</div>@enderror
@@ -767,7 +767,7 @@ $currentUserID = auth()->user()->id;
         encrypted: true
     });
 
-    var channel = pusher.subscribe('private-chat.' + <?php echo $ticket->id; ?>);
+    var channel = pusher.subscribe('private-chat.' + '<?php echo $ticket->id; ?>');
     console.log(channel);
 
     channel.bind('chat-event', function (data) {
@@ -775,7 +775,7 @@ $currentUserID = auth()->user()->id;
 
       let html;
       let formattedDate = moment(newMessage.created_at).format('H:mm:ss');
-      let currentUserID = <?php echo json_encode($currentUserID); ?>;
+      let currentUserID = '<?php echo json_encode($currentUserID); ?>';
 
       if (newMessage.user_id === currentUserID) {
           html = $('#chatDuplicate').clone();

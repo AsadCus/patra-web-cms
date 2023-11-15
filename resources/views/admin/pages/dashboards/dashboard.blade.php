@@ -676,28 +676,28 @@
     
     $(document).ready(function() {
         $.ajax({
-            url: "https://apipatra.spero-lab.id/api/v2/dashboard",
+            url: "https://api-command-center.par.co.id/api/v2/dashboard",
             type: 'GET',
             success: function(response) {
+              console.log(response);
               $('#ticketActive').text(response.data.ticket_active);
               $('#callActive').text(response.data.call_active);
               $('#omniActive').text(response.data.omni_active);
-              $('#open').text(response.data.ticket_status.open);
-              $('#open').text(response.data.ticket_status.open);
-              $('#forwarding').text(response.data.ticket_status.forwarding);
-              $('#process').text(response.data.ticket_status.process);
-              $('#done').text(response.data.ticket_status.done);
-              $('#closed').text(response.data.ticket_status.closed);
-              $('#reopen').text(response.data.ticket_status.reopen);
-              $('#waitingCall').text(response.data.ticket_omni_status.waiting);
-              $('#answeredCall').text(response.data.ticket_omni_status.answered);
-              $('#abandonedCall').text(response.data.ticket_omni_status.abandoned);
-              $('#totalCall').text(response.data.ticket_omni_status.total);
-              $('#callBlocksCall').text(response.data.ticket_omni_status.call_blocks);
-              $('#agentBusyCall').text(response.data.ticket_omni_status.agent_busy);
-              $('#avgTalkTimeCall').text(response.data.ticket_omni_status.avg_talk_time);
-              $('#waitingTimeCall').text(response.data.ticket_omni_status.waiting_time);
-              $('#outboundCallCall').text(response.data.ticket_omni_status.outbound_call);
+              $('#open').text(response.data.ticket.status.open);
+              $('#forwarding').text(response.data.ticket.status.forwarding);
+              $('#process').text(response.data.ticket.status.process);
+              $('#done').text(response.data.ticket.status.done);
+              $('#closed').text(response.data.ticket.status.closed);
+              $('#reopen').text(response.data.ticket.status.reopen);
+              $('#waitingCall').text(response.data.ticket_call.status.waiting);
+              $('#answeredCall').text(response.data.ticket_call.status.answered);
+              $('#abandonedCall').text(response.data.ticket_call.status.abandoned);
+              $('#totalCall').text(response.data.ticket_call.status.total);
+              $('#callBlocksCall').text(response.data.ticket_call.status.call_blocks);
+              $('#agentBusyCall').text(response.data.ticket_call.status.agent_busy);
+              $('#avgTalkTimeCall').text(response.data.ticket_call.status.avg_talk_time);
+              $('#waitingTimeCall').text(response.data.ticket_call.status.waiting_time);
+              $('#outboundCallCall').text(response.data.ticket_call.status.outbound_call);
             },
             error: function(error) {
               console.log(error);
