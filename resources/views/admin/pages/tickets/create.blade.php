@@ -176,6 +176,7 @@
               @error('range_time')<div class="form-text text-danger">{{ $message }}</div>@enderror
             </div>
 
+
             {{-- /* --------------------------------- subject -------------------------------- */ --}}
             <div class="mb-3">
               <label class="form-label" for="">Subject <span class="text-danger">*</span></label>
