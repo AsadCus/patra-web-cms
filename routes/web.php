@@ -44,6 +44,24 @@ Route::get('/get/dashboard/call', function () {
     return $response->json();
 })->name('get.dashboard.call');
 
+Route::get('/dropping-call/{ext}', function ($ext) {
+    $response = Http::get(env("APP_PATRA_3CX").'/drop/'.$ext);
+    // dd(env("APP_PATRA_3CX").'/drop/'.$ext);
+    return $response->json();
+})->name('dropping-call');
+
+Route::get('/pause/{ext}', function ($ext) {
+    $response = Http::get(env("APP_PATRA_3CX").'/park/'.$ext.'/');
+    // dd(env("APP_PATRA_3CX").'/drop/'.$ext);
+    return $response->json('true');
+})->name('pause');
+
+Route::get('/unpause/{ext}', function ($ext) {
+    $response = Http::get(env("APP_PATRA_3CX").'/unpark/'.$ext.'/');
+    // dd(env("APP_PATRA_3CX").'/drop/'.$ext);
+    return $response->json('true');
+})->name('unpause');
+
 Route::prefix('admin')->name('admin.')->group(function(){
     Route::middleware(['web', 'disableBackButton'])->group(function(){
         Route::middleware(['loggedIn'])->group(function(){
