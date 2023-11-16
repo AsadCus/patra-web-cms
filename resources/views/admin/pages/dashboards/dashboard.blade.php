@@ -226,8 +226,8 @@
               <table class="table">
                 <thead>
                   <tr class="text-center">
-                    <th>Ticket Code</th>
-                    <th>Phone Number</th>
+                    <th>From Number</th>
+                    <th>To Number</th>
                     <th>Created At</th>
                   </tr>
                 </thead>
