@@ -189,28 +189,26 @@ class TicketController extends Controller
             if ($newTicketHistory) {
                 if ($request['emails']) {
                     foreach ($request['emails'] as $email) {
-                        $user = User::find($email);
-    
                         $dataEmail = [
-                            'email' => $user->email,
+                            'email' => $email,
                             'subject' => 'Pemberitahuan. Ticket dengan code ' . $ticket['ticket_code'] . ' sedang diprocess.',
                             'title' => 'Ticket dengan code ' . $ticket['ticket_code'] . ' sedang diprocess.',
                             'ticketCode' => $ticket['ticket_code'],
                             'desc' => $newTicketHistory->notes,
                             'executionDate' => $newTicketHistory['time_in'],
                             'executionBy' => $newTicketHistory->addedBy->division_id === null ? $newTicketHistory->addedBy->name : $newTicketHistory->addedBy->name . ' - ' . $newTicketHistory->addedBy->division->name,
-                            'url' => route('admin.ticket.show', $ticket->id),
+                            'url' => route('show-email-using-email', $ticket->id),
                         ];
                         
                         if (env('APP_SEND_EMAIL') == true) {
-                            Mail::to($user->email)->send(new SendEmail($dataEmail));
+                            Mail::to($email)->send(new SendEmail($dataEmail));
                         }
 
                         $arrayActionHistory = [
                             'ticket_id' => $id,
                             'ticket_history_id' => $newTicketHistory->id,
                             'action_id' => 3,
-                            'email' => $user->email,
+                            'email' => $email,
                             'message' => $newTicketHistory->notes,
                         ];
             
@@ -227,7 +225,7 @@ class TicketController extends Controller
                         'desc' => $newTicketHistory->notes,
                         'executionDate' => $newTicketHistory['time_in'],
                         'executionBy' => $newTicketHistory->addedBy->division_id === null ? $newTicketHistory->addedBy->name : $newTicketHistory->addedBy->name . ' - ' . $newTicketHistory->addedBy->division->name,
-                        'url' => route('admin.ticket.show', $ticket->id),
+                        'url' => route('show-email-using-email', $ticket->id),
                     ];
                     
                     if (env('APP_SEND_EMAIL') == true) {
@@ -235,22 +233,7 @@ class TicketController extends Controller
                     }
                 }
 
-                if (auth()->user()->email) {
-                    $dataEmail = [
-                        'email' => auth()->user()->email,
-                        'subject' => 'Pemberitahuan. Ticket dengan code ' . $ticket['ticket_code'] . ' sedang diprocess.',
-                            'title' => 'Ticket dengan code ' . $ticket['ticket_code'] . ' sedang diprocess.',
-                        'ticketCode' => $ticket['ticket_code'],
-                        'desc' => $newTicketHistory->content,
-                        'executionDate' => $newTicketHistory['time_in'],
-                        'executionBy' => $newTicketHistory->addedBy->division_id === null ? $newTicketHistory->addedBy->name : $newTicketHistory->addedBy->name . ' - ' . $newTicketHistory->addedBy->division->name,
-                        'url' => route('admin.ticket.show', $ticket->id),
-                    ];
-                    
-                    if (env('APP_SEND_EMAIL') == true) {
-                        Mail::to(auth()->user()->email)->send(new SendEmail($dataEmail));
-                    }
-                }
+                
             }
 
             DB::commit();
@@ -306,28 +289,26 @@ class TicketController extends Controller
             if ($newTicketHistory) {
                 if ($request['emails']) {
                     foreach ($request['emails'] as $email) {
-                        $user = User::find($email);
-    
                         $dataEmail = [
-                            'email' => $user->email,
+                            'email' => $email,
                             'subject' => 'Pemberitahuan. Ticket dengan code ' . $ticket['ticket_code'] . ' diforwarding ke ' . $newTicketHistory->division->name . '.',
                             'title' => 'Ticket dengan code ' . $ticket['ticket_code'] . ' diforwarding ke ' . $newTicketHistory->division->name . '.',
                             'ticketCode' => $ticket['ticket_code'],
                             'desc' => $newTicketHistory->notes,
                             'executionDate' => $newTicketHistory['time_in'],
                             'executionBy' => $newTicketHistory->addedBy->division_id === null ? $newTicketHistory->addedBy->name : $newTicketHistory->addedBy->name . ' - ' . $newTicketHistory->addedBy->division->name,
-                            'url' => route('admin.ticket.show', $ticket->id),
+                            'url' => route('show-email-using-email', $ticket->id),
                         ];
                         
                         if (env('APP_SEND_EMAIL') == true) {
-                            Mail::to($user->email)->send(new SendEmail($dataEmail));
+                            Mail::to($email)->send(new SendEmail($dataEmail));
                         }
 
                         $arrayActionHistory = [
                             'ticket_id' => $id,
                             'ticket_history_id' => $newTicketHistory->id,
                             'action_id' => 3,
-                            'email' => $user->email,
+                            'email' => $email,
                             'message' => $newTicketHistory->notes,
                         ];
             
@@ -356,23 +337,6 @@ class TicketController extends Controller
                     }
                 }
                 
-                if ($ticket->pemohon['email']) {
-                    $dataEmail = [
-                        'email' => $ticket->pemohon['email'],
-                        'subject' => 'Pemberitahuan. Ticket dengan code ' . $ticket['ticket_code'] . ' diforwarding ke ' . $newTicketHistory->division->name . '.',
-                        'title' => 'Ticket dengan code ' . $ticket['ticket_code'] . ' diforwarding ke ' . $newTicketHistory->division->name . '.',
-                        'ticketCode' => $ticket['ticket_code'],
-                        'desc' => $newTicketHistory->notes,
-                        'executionDate' => $newTicketHistory['time_in'],
-                        'executionBy' => $newTicketHistory->addedBy->division_id === null ? $newTicketHistory->addedBy->name : $newTicketHistory->addedBy->name . ' - ' . $newTicketHistory->addedBy->division->name,
-                        'url' => route('admin.ticket.show', $ticket->id),
-                    ];
-                    
-                    if (env('APP_SEND_EMAIL') == true) {
-                        Mail::to($ticket->pemohon['email'])->send(new SendEmail($dataEmail));
-                    }
-                }
-
                 if (auth()->user()->email) {
                     $dataEmail = [
                         'email' => auth()->user()->email,
@@ -445,28 +409,26 @@ class TicketController extends Controller
             if ($newTicketHistory) {
                 if ($request['emails']) {
                     foreach ($request['emails'] as $email) {
-                        $user = User::find($email);
-    
                         $dataEmail = [
-                            'email' => $user->email,
+                            'email' => $email,
                             'subject' => 'Pemberitahuan. Ticket dengan code ' . $ticket['ticket_code'] . ' diforwarding ke ' . $newTicketHistory->division->name . '.',
                             'title' => 'Ticket dengan code ' . $ticket['ticket_code'] . ' diforwarding ke ' . $newTicketHistory->division->name . '.',
                             'ticketCode' => $ticket['ticket_code'],
                             'desc' => $newTicketHistory->notes,
                             'executionDate' => $newTicketHistory['time_in'],
                             'executionBy' => $newTicketHistory->addedBy->division_id === null ? $newTicketHistory->addedBy->name : $newTicketHistory->addedBy->name . ' - ' . $newTicketHistory->addedBy->division->name,
-                            'url' => route('admin.ticket.show', $ticket->id),
+                            'url' => route('show-email-using-email', $ticket->id),
                         ];
                         
                         if (env('APP_SEND_EMAIL') == true) {
-                            Mail::to($user->email)->send(new SendEmail($dataEmail));
+                            Mail::to($email)->send(new SendEmail($dataEmail));
                         }
 
                         $arrayActionHistory = [
                             'ticket_id' => $id,
                             'ticket_history_id' => $newTicketHistory->id,
                             'action_id' => 3,
-                            'email' => $user->email,
+                            'email' => $email,
                             'message' => $newTicketHistory->notes,
                         ];
                         
@@ -490,23 +452,6 @@ class TicketController extends Controller
                     
                     if (env('APP_SEND_EMAIL') == true) {
                         Mail::to($user->email)->send(new SendEmail($dataEmail));
-                    }
-                }
-
-                if ($ticket->pemohon['email']) {
-                    $dataEmail = [
-                        'email' => $ticket->pemohon['email'],
-                        'subject' => 'Pemberitahuan. Ticket dengan code ' . $ticket['ticket_code'] . ' diforwarding ke ' . $newTicketHistory->division->name . '.',
-                        'title' => 'Ticket dengan code ' . $ticket['ticket_code'] . ' diforwarding ke ' . $newTicketHistory->division->name . '.',
-                        'ticketCode' => $ticket['ticket_code'],
-                        'desc' => $newTicketHistory->notes,
-                        'executionDate' => $newTicketHistory['time_in'],
-                        'executionBy' => $newTicketHistory->addedBy->division_id === null ? $newTicketHistory->addedBy->name : $newTicketHistory->addedBy->name . ' - ' . $newTicketHistory->addedBy->division->name,
-                        'url' => route('admin.ticket.show', $ticket->id),
-                    ];
-                    
-                    if (env('APP_SEND_EMAIL') == true) {
-                        Mail::to($ticket->pemohon['email'])->send(new SendEmail($dataEmail));
                     }
                 }
 
@@ -581,28 +526,26 @@ class TicketController extends Controller
             if ($newTicketHistory) {
                 if ($request['emails']) {
                     foreach ($request['emails'] as $email) {
-                        $user = User::find($email);
-    
                         $dataEmail = [
-                            'email' => $user->email,
+                            'email' => $email,
                             'subject' => 'Pemberitahuan. Ticket dengan code ' . $ticket['ticket_code'] . ' done.',
                             'title' => 'Ticket dengan code ' . $ticket['ticket_code'] . ' done.',
                             'ticketCode' => $ticket['ticket_code'],
                             'desc' => $newTicketHistory->notes,
                             'executionDate' => $newTicketHistory['time_in'],
                             'executionBy' => $newTicketHistory->addedBy->division_id === null ? $newTicketHistory->addedBy->name : $newTicketHistory->addedBy->name . ' - ' . $newTicketHistory->addedBy->division->name,
-                            'url' => route('admin.ticket.show', $ticket->id),
+                            'url' => route('show-email-using-email', $ticket->id),
                         ];
                         
                         if (env('APP_SEND_EMAIL') == true) {
-                            Mail::to($user->email)->send(new SendEmail($dataEmail));
+                            Mail::to($email)->send(new SendEmail($dataEmail));
                         }
 
                         $arrayActionHistory = [
                             'ticket_id' => $id,
                             'ticket_history_id' => $newTicketHistory->id,
                             'action_id' => 3,
-                            'email' => $user->email,
+                            'email' => $email,
                             'message' => $newTicketHistory->notes,
                         ];
             
@@ -619,7 +562,7 @@ class TicketController extends Controller
                         'desc' => $newTicketHistory->notes,
                         'executionDate' => $newTicketHistory['time_in'],
                         'executionBy' => $newTicketHistory->addedBy->division_id === null ? $newTicketHistory->addedBy->name : $newTicketHistory->addedBy->name . ' - ' . $newTicketHistory->addedBy->division->name,
-                        'url' => route('admin.ticket.show', $ticket->id),
+                        'url' => route('show-email-using-email', $ticket->id),
                     ];
                     
                     if (env('APP_SEND_EMAIL') == true) {
@@ -698,28 +641,26 @@ class TicketController extends Controller
             if ($newTicketHistory) {
                 if ($request['emails']) {
                     foreach ($request['emails'] as $email) {
-                        $user = User::find($email);
-    
                         $dataEmail = [
-                            'email' => $user->email,
+                            'email' => $email,
                             'subject' => 'Pemberitahuan. Ticket dengan code ' . $ticket['ticket_code'] . ' direopen.',
                             'title' => 'Ticket dengan code ' . $ticket['ticket_code'] . ' direopen.',
                             'ticketCode' => $ticket['ticket_code'],
                             'desc' => $newTicketHistory->notes,
                             'executionDate' => $newTicketHistory['time_in'],
                             'executionBy' => $newTicketHistory->addedBy->division_id === null ? $newTicketHistory->addedBy->name : $newTicketHistory->addedBy->name . ' - ' . $newTicketHistory->addedBy->division->name,
-                            'url' => route('admin.ticket.show', $ticket->id),
+                            'url' => route('show-email-using-email', $ticket->id),
                         ];
                         
                         if (env('APP_SEND_EMAIL') == true) {
-                            Mail::to($user->email)->send(new SendEmail($dataEmail));
+                            Mail::to($email)->send(new SendEmail($dataEmail));
                         }
 
                         $arrayActionHistory = [
                             'ticket_id' => $id,
                             'ticket_history_id' => $newTicketHistory->id,
                             'action_id' => 3,
-                            'email' => $user->email,
+                            'email' => $email,
                             'message' => $newTicketHistory->notes,
                         ];
             
@@ -736,7 +677,7 @@ class TicketController extends Controller
                         'desc' => $newTicketHistory->notes,
                         'executionDate' => $newTicketHistory['time_in'],
                         'executionBy' => $newTicketHistory->addedBy->division_id === null ? $newTicketHistory->addedBy->name : $newTicketHistory->addedBy->name . ' - ' . $newTicketHistory->addedBy->division->name,
-                        'url' => route('admin.ticket.show', $ticket->id),
+                        'url' => route('show-email-using-email', $ticket->id),
                     ];
                     
                     if (env('APP_SEND_EMAIL') == true) {
@@ -825,7 +766,7 @@ class TicketController extends Controller
                             'desc' => $newTicketHistory->notes,
                             'executionDate' => $newTicketHistory['time_in'],
                             'executionBy' => $newTicketHistory->addedBy->division_id === null ? $newTicketHistory->addedBy->name : $newTicketHistory->addedBy->name . ' - ' . $newTicketHistory->addedBy->division->name,
-                            'url' => route('admin.ticket.show', $ticket->id),
+                            'url' => route('show-email-using-email', $ticket->id),
                         ];
                         
                         if (env('APP_SEND_EMAIL') == true) {
@@ -853,7 +794,7 @@ class TicketController extends Controller
                         'desc' => $newTicketHistory->notes,
                         'executionDate' => $newTicketHistory['time_in'],
                         'executionBy' => $newTicketHistory->addedBy->division_id === null ? $newTicketHistory->addedBy->name : $newTicketHistory->addedBy->name . ' - ' . $newTicketHistory->addedBy->division->name,
-                        'url' => route('admin.ticket.show', $ticket->id),
+                        'url' => route('show-email-using-email', $ticket->id),
                     ];
                     
                     if (env('APP_SEND_EMAIL') == true) {
@@ -1003,6 +944,82 @@ class TicketController extends Controller
 
         return view('admin.pages.calls.index', compact(
             'tickets',
+        ));
+    }
+
+    /* -------------------------------------------------------------------------- */
+    /*                           show ticket using email                          */
+    /* -------------------------------------------------------------------------- */
+    public function showTicketUsingEmail($id){
+        $userEmails = User::where('status', 1)->get();
+        $ticket = Ticket::find($id);
+        $drivers = User::where('status', 1)->where('role_id', 5)->get();
+        $divisions = Division::where('status', 1)->get();
+        $ticketHistory = TicketHistory::where('ticket_id', $id)->orderBy('created_at', 'DESC')->first();
+        $chats = Chat::where('ticket_id', $id)->get();
+
+        $latestTicketHistory = $ticket->ticketHistories()
+        ->where('status', 1)
+        ->latest()
+        ->first();
+
+        $comments = $ticket->ticketHistories()
+        ->where('activity_id', 3)
+        ->get();
+
+        $uniqueActivities = [];
+
+        $filteredHistories = [];
+        foreach ($ticket->ticketHistories as $ticketHistory) {
+            if (!in_array($ticketHistory->activity_id, $uniqueActivities)) {
+                $filteredHistories[] = $ticketHistory;
+                $uniqueActivities[] = $ticketHistory->activity_id;
+            }
+        }
+
+        $hasActivityId3 = false;
+
+        foreach ($ticket->ticketHistories as $history) {
+            if ($history->activity_id == 3) {
+                $hasActivityId3 = true;
+                break;
+            }
+        }
+
+        $hasActivityId4 = false;
+
+        foreach ($ticket->ticketHistories as $history) {
+            if ($history->activity_id == 4) {
+                $hasActivityId4 = true;
+                break;
+            }
+        }
+
+        $timelines = $ticket->ticketHistories()->latest()->get();
+
+        $checkIfHasForwarding = TicketHistory::where('ticket_id', $id)->where('status', 1)->where('activity_id', 2)->exists();
+        $checkIfHasProcess = TicketHistory::where('ticket_id', $id)->where('status', 1)->where('activity_id', 3)->exists();
+        $checkIfHasDone = TicketHistory::where('ticket_id', $id)->where('status', 1)->where('activity_id', 4)->exists();
+        $checkIfHasClosed = TicketHistory::where('ticket_id', $id)->where('status', 1)->where('activity_id', 5)->exists();
+        $checkIfHasReopen = TicketHistory::where('ticket_id', $id)->where('status', 1)->where('activity_id', 6)->exists();
+
+        return view('admin.pages.tickets.show-ticket-using-email', compact(
+            'userEmails',
+            'ticket',
+            'drivers',
+            'divisions',
+            'latestTicketHistory',
+            'comments',
+            'filteredHistories',
+            'hasActivityId3',
+            'hasActivityId4',
+            'chats',
+            'timelines',
+            'checkIfHasForwarding',
+            'checkIfHasProcess',
+            'checkIfHasDone',
+            'checkIfHasClosed',
+            'checkIfHasReopen',
         ));
     }
 
