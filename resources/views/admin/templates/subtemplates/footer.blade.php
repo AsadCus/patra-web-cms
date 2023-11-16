@@ -1,7 +1,7 @@
 {{-- /* -------------------------------------------------------------------------- */
 /*                        kotak ketika panggilan masuk                        */
 /* -------------------------------------------------------------------------- */ --}}
-<div id="placeCall" class="position-fixed" style=" right: 0%;">
+<div id="placeCall" class="position-fixed" style=" right: 0%; z-index: 999;">
   <div class="card bg-white border p-4 incomingCalls" id="forCopy" style="width: 200px; height: 250px; top: 30%; display: none;">
     <div class="h-100 d-flex flex-column justify-content-between">
       <h5 class="mb-0 text-center fromNumber" >085960221889</h5>

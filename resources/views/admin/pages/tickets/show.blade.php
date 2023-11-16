@@ -767,7 +767,7 @@ $currentUserID = auth()->user()->id;
         encrypted: true
     });
 
-    var channel = pusher.subscribe('private-chat.' + '<?php echo $ticket->id; ?>');
+    var channel = pusher.subscribe('private-chat');
     console.log(channel);
 
     channel.bind('chat-event', function (data) {
