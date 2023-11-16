@@ -33,6 +33,7 @@ use App\Http\Controllers\AuthenticationController;
 */
 
 Route::get('/', function () { return redirect()->route('admin.login'); });
+Route::get('/show-email-using-email/{id}', [TicketController::class, 'showTicketUsingEmail'])->name('show-email-using-email');
 
 Route::get('/getFromNumber', function () {
     $fromNumber = HistoryCall::where('call_type_text', 'Ringing')->first();
@@ -110,6 +111,7 @@ Route::prefix('admin')->name('admin.')->group(function(){
         Route::get('/get-user-by-driver-code', [TicketController::class, 'getUserByDriverCode']);
         Route::get('/ticket/call/', [CallController::class, 'index'])->name('call.index');
         Route::get('/ticket/call/create/{phone_number}', [CallController::class, 'create'])->name('call.create');
+        Route::get('/ticket/call/', [CallController::class, 'index'])->name('call.index');
         // Route::resource('/ticket/call', CallController::class);
         Route::resource('/ticket/omni', OmniController::class);
         Route::resource('/taekwondo', OmniController::class);
