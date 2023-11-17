@@ -668,74 +668,6 @@
 </div>
 @endsection
 @push('scripts')
-<script src="https://js.pusher.com/8.0.1/pusher.min.js"></script>
-  <script>
-    var pusher = new Pusher("f0f69c0d22ba85c93f21", {
-      cluster: "ap1",
-    });
-    
-    $(document).ready(function() {
-        $.ajax({
-            url: "https://api-command-center.par.co.id/api/v2/dashboard",
-            type: 'GET',
-            success: function(response) {
-              console.log(response);
-              $('#totalTicket').text(response.data.total_ticket);
-              $('#ticketActive').text(response.data.ticket.total);
-              $('#callActive').text(response.data.ticket_call.total);
-              $('#omniActive').text(response.data.ticket_omni.total);
-              $('#open').text(response.data.ticket.status.open);
-              $('#forwarding').text(response.data.ticket.status.forwarding);
-              $('#process').text(response.data.ticket.status.process);
-              $('#done').text(response.data.ticket.status.done);
-              $('#closed').text(response.data.ticket.status.closed);
-              $('#reopen').text(response.data.ticket.status.reopen);
-              $('#waitingCall').text(response.data.ticket_call.status.waiting);
-              $('#answeredCall').text(response.data.ticket_call.status.answered);
-              $('#abandonedCall').text(response.data.ticket_call.status.abandoned);
-              $('#totalCall').text(response.data.ticket_call.total);
-              $('#callBlocksCall').text(response.data.ticket_call.status.call_back);
-              $('#agentBusyCall').text(response.data.ticket_call.status.agent_busy);
-              $('#avgTalkTimeCall').text(response.data.ticket_call.status.avg_talk_time);
-              $('#waitingTimeCall').text(response.data.ticket_call.status.waiting_time);
-              $('#outboundCallCall').text(response.data.ticket_call.status.outbound_call);
-
-              $('#listCall').empty();
-              var maxDisplayedItems = 10;
-
-              response.data.ticket_call.data.slice(0, maxDisplayedItems).forEach(function(call) {
-                  var createdAtDate = new Date(call.created_at);
-                  var formattedDate = formatDate(createdAtDate);
-
-                  var row = '<tr class="text-center">' +
-                      '<td>' + call.from_number + '</td>' +
-                      '<td>' + call.to_number + '</td>' +
-                      '<td>' + formattedDate + '</td>' +
-                      '</tr>';
-
-                  $('#listCall').append(row);
-              });
-
-              function formatDate(date) {
-                  var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-                  var day = date.getDate();
-                  var month = months[date.getMonth()];
-                  var year = date.getFullYear();
-                  var hours = ('0' + date.getHours()).slice(-2);
-                  var minutes = ('0' + date.getMinutes()).slice(-2);
-                  var seconds = ('0' + date.getSeconds()).slice(-2);
-
-                  var formattedDate = day + ' ' + month + ' ' + year + ' ' + hours + ':' + minutes + ':' + seconds;
-
-                  return formattedDate;
-              }
-            },
-            error: function(error) {
-              console.log(error);
-            }
-        });
-    });
-  </script>
   <script>
     $(document).ready(function() {
       var ctx = document.getElementById('doughnutChart').getContext('2d');
@@ -762,10 +694,10 @@
       });
     });
 
-    
+
     var channel = pusher.subscribe("chat");
     channel.bind("chat-event", (data) => {
-      
+
     });
 </script>
 @endpush

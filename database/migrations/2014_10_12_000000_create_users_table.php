@@ -24,6 +24,7 @@ return new class extends Migration
             $table->unsignedBigInteger('role_id');
             $table->unsignedBigInteger('division_id')->nullable();
             $table->string('extension')->nullable();
+            $table->integer('busy')->default(0);
             $table->integer('status')->default(1);
             $table->integer('created_by')->nullable();
             $table->integer('updated_by')->nullable();

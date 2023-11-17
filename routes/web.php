@@ -10,6 +10,7 @@ use App\Http\Controllers\AdminController;
 use App\Http\Controllers\CallerController;
 use App\Http\Controllers\DriverController;
 use App\Http\Controllers\SourceController;
+use App\Http\Controllers\StatusController;
 use App\Http\Controllers\TicketController;
 use App\Http\Controllers\ManagerController;
 use App\Http\Controllers\VehicleController;
@@ -69,7 +70,7 @@ Route::prefix('admin')->name('admin.')->group(function(){
             Route::get('/login', [AuthenticationController::class, 'login'])->name('login');
             Route::post('/post-login', [AuthenticationController::class, 'postLogin'])->name('post-login');
         });
-        
+
         Route::get('/logout', [AuthenticationController::class, 'logout'])->name('logout');
     });
 
@@ -86,7 +87,9 @@ Route::prefix('admin')->name('admin.')->group(function(){
         Route::get('/ticket/forwarding', [TicketController::class, 'forwarding'])->name('ticket.forwarding');
 
 
-        /* ----------------------------- process ticket ----------------------------- */
+        /* -------------------------------------------------------------------------- */
+        /*                               process ticket                               */
+        /* -------------------------------------------------------------------------- */
         Route::post('/ticket/post-process/{id}', [TicketController::class, 'postProcess'])->name('ticket.post-process');
         Route::post('/ticket/post-forwarding/{id}', [TicketController::class, 'postForwarding'])->name('ticket.post-forwarding');
         Route::post('/ticket/post-assign-to/{id}', [TicketController::class, 'postAssignTo'])->name('ticket.post-assign-to');
@@ -94,9 +97,7 @@ Route::prefix('admin')->name('admin.')->group(function(){
         Route::post('/ticket/post-reopen/{id}', [TicketController::class, 'postReopen'])->name('ticket.post-reopen');
         Route::post('/ticket/post-closed/{id}', [TicketController::class, 'postClosed'])->name('ticket.post-closed');
 
-        // Route::post('/ticket/post-done/{id}', [TicketController::class, 'postDone'])->name('ticket.post-done');
-        // Route::post('/ticket/post-closed/{id}', [TicketController::class, 'postClosed'])->name('ticket.post-closed');
-        // Route::post('/ticket/post-reopen/{id}', [TicketController::class, 'postReopen'])->name('ticket.post-reopen');
+        Route::post('/status', [StatusController::class, 'status'])->name('status');
 
         Route::get('/ticket/process', [TicketController::class, 'process'])->name('ticket.process');
         Route::get('/ticket/done', [TicketController::class, 'done'])->name('ticket.done');
@@ -112,7 +113,6 @@ Route::prefix('admin')->name('admin.')->group(function(){
         Route::get('/ticket/call/', [CallController::class, 'index'])->name('call.index');
         Route::get('/ticket/call/create/{phone_number}', [CallController::class, 'create'])->name('call.create');
         Route::get('/ticket/call/', [CallController::class, 'index'])->name('call.index');
-        // Route::resource('/ticket/call', CallController::class);
         Route::resource('/ticket/omni', OmniController::class);
         Route::resource('/taekwondo', OmniController::class);
         Route::resource('/ticket', TicketController::class);

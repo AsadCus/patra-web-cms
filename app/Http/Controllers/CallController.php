@@ -31,8 +31,8 @@ class CallController extends Controller
                 $query->where('division_id', $user->division_id);
             }
             $query->where('status', 1);
-        })->latest()->get();
-        
+        })->where('type', 2)->latest()->get();
+
         return view('admin.pages.calls.index', compact(
             'tickets',
         ));
