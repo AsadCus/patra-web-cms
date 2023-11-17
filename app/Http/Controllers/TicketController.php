@@ -1087,6 +1087,7 @@ class TicketController extends Controller
             DB::beginTransaction();
 
             $request->validate([
+                'ticket_type' => 'required',
                 'category_id' => 'required',
                 'subject' => 'required',
                 'content' => 'required',
@@ -1112,6 +1113,7 @@ class TicketController extends Controller
                 'pemohon_id' => $pemohon->id,
                 'range_time' => $deadline,
                 'start_time' => now(),
+                'type' => ($request['ticket_type'] == 'ticket') ? 1 : (($request['ticket_type'] == 'call') ? 2 : (($request['ticket_type'] == 'omni') ? 3 : null)),
             ];
 
             $ticket = Ticket::create($array);
@@ -1145,6 +1147,7 @@ class TicketController extends Controller
 
             $array2 = [
                 'ticket_id' => $ticket->id,
+                'source_id' => $request['ticket_type'] == 'omni' ? $request['source_id'] : null,
                 'subject' => $request['subject'],
                 'content' => $request['content'],
                 'location' => $request['location'],
@@ -1193,6 +1196,14 @@ class TicketController extends Controller
                 ],
             ]);
 
+            $client = new Client();
+            $client->get(env("APP_PATRA_3CX").'/answer/'.(Auth::user()->extension ?? ''), [
+            ]);
+
+            $client = new Client();
+            $client->get(env("APP_PATRA_3CX").'/record/'.(Auth::user()->extension ?? '').'/0', [
+            ]);
+
             if ($newTicketHistory) {
                 if (auth()->user()->email) {
                     $dataEmail = [
@@ -1233,7 +1244,13 @@ class TicketController extends Controller
 
             DB::commit();
 
-            return redirect()->route('admin.ticket.index')->with('success', 'The data has been successfully created. This action was completed at ' . now());
+            if($request['ticket_type'] == 'call'){
+                return redirect()->route('admin.call.index')->with('success', 'The data has been successfully created. This action was completed at ' . now());
+            }elseif($request['ticket_type'] == 'omni'){
+                return redirect()->route('admin.omni.index')->with('success', 'The data has been successfully created. This action was completed at ' . now());
+            }else{
+                return redirect()->route('admin.ticket.index')->with('success', 'The data has been successfully created. This action was completed at ' . now());
+            }
         } catch (ValidationException $e) {
             DB::rollBack();
             return back()->withErrors($e->validator)->withInput();

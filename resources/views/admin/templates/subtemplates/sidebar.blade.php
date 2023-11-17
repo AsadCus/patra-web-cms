@@ -102,7 +102,7 @@
         </ul>
       </li>
     @endif
-    @if(auth()->user()->hasPermission('ticket-index') || auth()->user()->hasPermission('call-index') || auth()->user()->hasPermission('omni-index') || auth()->user()->hasPermission('ticket-open') || auth()->user()->hasPermission('ticket-forwarding') || auth()->user()->hasPermission('ticket-process') || auth()->user()->hasPermission('ticket-done') || auth()->user()->hasPermission('ticket-closed') || auth()->user()->hasPermission('ticket-reopen'))
+    @if(auth()->user()->hasPermission('ticket-index') || auth()->user()->hasPermission('ticket-call-index') || auth()->user()->hasPermission('ticket-omni-index') || auth()->user()->hasPermission('ticket-open') || auth()->user()->hasPermission('ticket-forwarding') || auth()->user()->hasPermission('ticket-process') || auth()->user()->hasPermission('ticket-done') || auth()->user()->hasPermission('ticket-closed') || auth()->user()->hasPermission('ticket-reopen'))
     <li class="menu-item {{ str_contains(Route::currentRouteName(), 'admin.ticket') || str_contains(Route::currentRouteName(), 'admin.omni') ? 'active open' : '' }}">
       <a href="javascript:void(0);" class="menu-link menu-toggle">
         <i class="menu-icon fa-solid fa-tags"></i>
@@ -116,62 +116,20 @@
           </a>
         </li>
         @endif
-        {{-- @if(auth()->user()->hasPermission('call-index'))
-        <li class="menu-item {{ in_array(Route::currentRouteName(), ['admin.call.index', 'admin.call.create']) ? 'active' : '' }}">
-          <a href="{{ route('admin.call.index') }}" class="menu-link">
+        @if(auth()->user()->hasPermission('ticket-call-index'))
+        <li class="menu-item {{ in_array(Route::currentRouteName(), ['admin.ticket.call.index']) && request()->ticket_type == 'call' ? 'active' : '' }}">
+          <a href="{{ route('admin.ticket.call.index') }}" class="menu-link">
             <div data-i18n="Without navbar">Ticket Call</div>
           </a>
         </li>
-        @endif --}}
-        @if(auth()->user()->hasPermission('omni-index'))
-        <li class="menu-item {{ in_array(Route::currentRouteName(), ['admin.omni.index', 'admin.omni.create']) ? 'active' : '' }}">
-          <a href="{{ route('admin.omni.index') }}" class="menu-link">
+        @endif
+        @if(auth()->user()->hasPermission('ticket-omni-index'))
+        <li class="menu-item {{ in_array(Route::currentRouteName(), ['admin.ticket.omni.index']) && request()->ticket_type == 'omni' ? 'active' : '' }}">
+          <a href="{{ route('admin.ticket.omni.index') }}" class="menu-link">
             <div data-i18n="Without navbar">Ticket Omni</div>
           </a>
         </li>
         @endif
-        {{-- @if(auth()->user()->hasPermission('ticket-open'))
-        <li class="menu-item {{ in_array(Route::currentRouteName(), ['admin.ticket.open']) ? 'active' : '' }}">
-          <a href="{{ route('admin.ticket.open') }}" class="menu-link">
-            <div data-i18n="Without navbar">Ticket Open</div>
-          </a>
-        </li>
-        @endif
-        @if(auth()->user()->hasPermission('ticket-forwarding'))
-        <li class="menu-item {{ in_array(Route::currentRouteName(), ['admin.ticket.forwarding']) ? 'active' : '' }}">
-          <a href="{{ route('admin.ticket.forwarding') }}" class="menu-link">
-            <div data-i18n="Without navbar">Ticket Forwarding</div>
-          </a>
-        </li>
-        @endif
-        @if(auth()->user()->hasPermission('ticket-process'))
-        <li class="menu-item {{ in_array(Route::currentRouteName(), ['admin.ticket.process']) ? 'active' : '' }}">
-          <a href="{{ route('admin.ticket.process') }}" class="menu-link">
-            <div data-i18n="Without navbar">Ticket Process</div>
-          </a>
-        </li>
-        @endif
-        @if(auth()->user()->hasPermission('ticket-done'))
-        <li class="menu-item {{ in_array(Route::currentRouteName(), ['admin.ticket.done']) ? 'active' : '' }}">
-          <a href="{{ route('admin.ticket.done') }}" class="menu-link">
-            <div data-i18n="Without navbar">Ticket Done</div>
-          </a>
-        </li>
-        @endif
-        @if(auth()->user()->hasPermission('ticket-closed'))
-        <li class="menu-item {{ in_array(Route::currentRouteName(), ['admin.ticket.closed']) ? 'active' : '' }}">
-          <a href="{{ route('admin.ticket.closed') }}" class="menu-link">
-            <div data-i18n="Without navbar">Ticket Closed</div>
-          </a>
-        </li>
-        @endif
-        @if(auth()->user()->hasPermission('ticket-reopen'))
-        <li class="menu-item {{ in_array(Route::currentRouteName(), ['admin.ticket.reopen']) ? 'active' : '' }}">
-          <a href="{{ route('admin.ticket.reopen') }}" class="menu-link">
-            <div data-i18n="Without navbar">Ticket Re-Open</div>
-          </a>
-        </li>
-        @endif --}}
       </ul>
     </li>
     @endif

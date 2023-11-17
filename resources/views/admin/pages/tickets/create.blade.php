@@ -21,6 +21,30 @@
     </div>
   @endif
 
+  @if(request()->input('ticket_type') == 'call')
+    <div class="row mb-3">
+      <div class="col-md-4 d-flex justify-content-start align-items-center">
+        <div class="mt-auto">
+          <button type="button" class="btn btn-danger" id="hang-up-button"><i class="fa-solid fa-phone-slash"></i> Hang Up</button>
+          <button type="button" class="btn btn-warning" id="hold"><i class="fa-solid fa-phone-volume"></i> Hold</button>
+        </div>
+      </div>
+      <div class="col-md-4 d-flex justify-content-center align-items-center">
+        <div class="d-block text-center">
+          <div class="">Time:</div>
+          <h4 class="mb-0 fw-bold text-danger" id="countdown">00:00:00</h4>
+        </div>
+      </div>
+      <div class="col-md-4 d-flex justify-content-end align-items-center gap-1">
+        <div id="redial" class="btn btn-info mt-auto"><i class="fa-solid fa-phone"></i> Redial</div>
+        <div class="d-block text-center">
+          <div class="mb-0">Status :</div>
+          <div id="status" class="btn btn-success">Active</div>
+        </div>
+      </div>
+    </div>
+  @endif
+
   {{-- /* ---------------------------------- form ---------------------------------- */ --}}
   <form id="draftTicket" action="{{ route('admin.ticket.store') }}" method="POST" enctype="multipart/form-data">
     @csrf
@@ -70,7 +94,7 @@
             {{-- /* ------------------------------ phone number ------------------------------ */ --}}
             <div class="mb-3">
               <label class="form-label" for="">Phone Number <span class="text-danger">*</span></label>
-              <input type="number" class="form-control" name="phone_number" id="phoneNumber" placeholder="Phone Number" required>
+              <input type="number" class="form-control" name="phone_number" id="phoneNumber" placeholder="Phone Number" @if(request()->input('ticket_type') == 'call') readonly value="{{ request()->input('phone_number') }}" @endif required>
               @error('phone_number')<div class="form-text text-danger">{{ $message }}</div>@enderror
             </div>
 
@@ -115,6 +139,27 @@
           <div class="card-body">
             {{-- /* --------------------------------- user id -------------------------------- */ --}}
             <input type="hidden" class="form-control" name="user_id" id="user_id" value="{{ auth()->user()->id }}">
+            
+            {{-- /* ---------------------------------- omni ---------------------------------- */ --}}
+            @if(request()->input('ticket_type') == 'omni')
+              <input type="hidden" class="form-control" name="ticket_type" value="omni">
+              <div class="mb-3">
+                <label class="form-label" for="">Source (Channel) <span class="text-danger">*</span></label>
+                <select class="form-select select3" name="source_id" id="source_id" @if(request()->input('ticket_type') == 'omni') required @endif>
+                  <option disabled selected value="">Open this select menu</option>
+                  @foreach ($sources as $source)
+                    <option value="{{ $source->id }}">{{ $source->name }}</option>
+                  @endforeach
+                </select>
+                @error('source_id')<div class="form-text text-danger">{{ $message }}</div>@enderror
+              </div>
+
+            {{-- /* ---------------------------------- call ---------------------------------- */ --}}
+            @elseif(request()->input('ticket_type') == 'call')
+              <input type="hidden" class="form-control" name="ticket_type" value="call">
+            @else
+              <input type="hidden" class="form-control" name="ticket_type" value="ticket">
+            @endif
 
             {{-- /* -------------------------------- category -------------------------------- */ --}}
             <div class="mb-3">
@@ -1021,6 +1066,108 @@
       if (form.checkValidity()) {
         form.submit();
       }
+    });
+  </script>
+
+  <script>
+    const extNow = "{{auth()->user()->extension ?? ''}}"
+    $(document).ready(function() {
+      var timerValue = 0;
+      var timerIsRunning = true;
+      var timerInterval;
+
+      function startTimer() {
+        timerIsRunning = true;
+        timerInterval = setInterval(function() {
+          timerValue++;
+          updateTimerDisplay(timerValue);
+        }, 1000);
+        // Update the status text to "Active" and change the class to "btn-success"
+        $("#status").text("Active").removeClass("btn-danger").addClass("btn-success");
+      }
+
+      function stopTimer() {
+        clearInterval(timerInterval);
+        timerIsRunning = false;
+        // Update the status text to "Stopped" and change the class to "btn-danger"
+        $("#status").text("Stopped").removeClass("btn-success").addClass("btn-danger");
+      }
+
+      function updateTimerDisplay(timeInSeconds) {
+        var hours = Math.floor(timeInSeconds / 3600);
+        var minutes = Math.floor((timeInSeconds % 3600) / 60);
+        var seconds = timeInSeconds % 60;
+
+        var formattedTime = pad(hours, 2) + ":" + pad(minutes, 2) + ":" + pad(seconds, 2);
+
+        $("#countdown").text(formattedTime);
+      }
+
+      function pad(number, width) {
+        var str = number + "";
+        while (str.length < width) {
+          str = "0" + str;
+        }
+        return str;
+      }
+
+      startTimer();
+
+      $("#redial").hide();
+      $("#hang-up-button").click(function(event) {
+        event.preventDefault();
+        if (timerIsRunning) {
+          stopTimer();
+          // $("#redial").show();
+          $("#hang-up-button").prop('disabled', true);
+          $("#hold").prop('disabled', true);
+          $.ajax({
+            url: '/dropping-call/'+ extNow,
+            type: 'GET',
+            data: {},
+            success: function (response) {
+                console.log('status berubah', status)
+            },
+            error: function (error) {
+            }
+        });
+        } else {
+          startTimer();
+          // $("#redial").hide();
+          $("#hang-up-button").prop('disabled', false);
+        }
+      });
+
+      // Add click event handler for the "Hold" button
+      $("#hold").click(function() {
+        if ($("#status").text() === "Active") {
+          $("#status").text("Hold").removeClass("btn-success").addClass("btn-warning");
+          $("#hold").html('<i class="fa-solid fa-phone-volume"></i> Unhold').removeClass("btn-warning").addClass("btn-success");
+          $.ajax({
+            url: '/pause/'+ extNow,
+            type: 'GET',
+            data: {},
+            success: function (response) {
+                
+            },
+            error: function (error) {
+            }
+          });
+        } else if ($("#status").text() === "Hold") {
+          $("#status").text("Active").removeClass("btn-warning").addClass("btn-success");
+          $("#hold").html('<i class="fa-solid fa-phone-volume"></i> Hold').removeClass("btn-success").addClass("btn-warning");
+          $.ajax({
+            url: '/unpause/'+ extNow,
+            type: 'GET',
+            data: {},
+            success: function (response) {
+                
+            },
+            error: function (error) {
+            }
+          });
+        }
+      });
     });
   </script>
 @endpush

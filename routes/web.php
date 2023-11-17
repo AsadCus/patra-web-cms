@@ -19,6 +19,8 @@ use App\Http\Controllers\DivisionController;
 use App\Http\Controllers\LocationController;
 use App\Http\Controllers\OperatorController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\TicketCallController;
+use App\Http\Controllers\TicketOmniController;
 use App\Http\Controllers\ProcessOwnerController;
 use App\Http\Controllers\AuthenticationController;
 
@@ -110,11 +112,14 @@ Route::prefix('admin')->name('admin.')->group(function(){
         Route::get('/get-user-by-phone-number', [TicketController::class, 'getUserByPhoneNumber']);
         Route::get('/get-user-phone-numbers', [TicketController::class, 'getUserPhoneNumbers']);
         Route::get('/get-user-by-driver-code', [TicketController::class, 'getUserByDriverCode']);
-        Route::get('/ticket/call/', [CallController::class, 'index'])->name('call.index');
-        Route::get('/ticket/call/create/{phone_number}', [CallController::class, 'create'])->name('call.create');
-        Route::get('/ticket/call/', [CallController::class, 'index'])->name('call.index');
-        Route::resource('/ticket/omni', OmniController::class);
-        Route::resource('/taekwondo', OmniController::class);
+
+
+
+
+        Route::get('/call', [CallController::class, 'index'])->name('call.index');
+        Route::get('/ticket/call/', [TicketCallController::class, 'index'])->name('ticket.call.index');
+        Route::get('/ticket/omni/', [TicketOmniController::class, 'index'])->name('ticket.omni.index');
+
         Route::resource('/ticket', TicketController::class);
         Route::resource('/caller', CallerController::class);
         Route::resource('/admin', AdminController::class);
