@@ -13,9 +13,10 @@ return new class extends Migration
     {
         Schema::create('labels', function (Blueprint $table) {
             $table->id();
-            $table->text('label');
-            $table->text('status_label');
-            $table->text('3cx_label');
+            $table->string('label')->unique();
+            $table->string('status_label');
+            $table->string('default_label');
+            $table->string('color');
             $table->integer('status')->default(1);
             $table->timestamps();
         });

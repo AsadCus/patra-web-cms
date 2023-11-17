@@ -103,7 +103,7 @@
       </li>
     @endif
     @if(auth()->user()->hasPermission('ticket-index') || auth()->user()->hasPermission('call-index') || auth()->user()->hasPermission('omni-index') || auth()->user()->hasPermission('ticket-open') || auth()->user()->hasPermission('ticket-forwarding') || auth()->user()->hasPermission('ticket-process') || auth()->user()->hasPermission('ticket-done') || auth()->user()->hasPermission('ticket-closed') || auth()->user()->hasPermission('ticket-reopen'))
-    <li class="menu-item {{ str_contains(Route::currentRouteName(), 'admin.ticket') || str_contains(Route::currentRouteName(), 'admin.call.index') || str_contains(Route::currentRouteName(), 'admin.omni') ? 'active open' : '' }}">
+    <li class="menu-item {{ str_contains(Route::currentRouteName(), 'admin.ticket') || str_contains(Route::currentRouteName(), 'admin.omni') ? 'active open' : '' }}">
       <a href="javascript:void(0);" class="menu-link menu-toggle">
         <i class="menu-icon fa-solid fa-tags"></i>
         <div data-i18n="Layouts">Ticket</div>
@@ -116,13 +116,13 @@
           </a>
         </li>
         @endif
-        @if(auth()->user()->hasPermission('call-index'))
+        {{-- @if(auth()->user()->hasPermission('call-index'))
         <li class="menu-item {{ in_array(Route::currentRouteName(), ['admin.call.index', 'admin.call.create']) ? 'active' : '' }}">
           <a href="{{ route('admin.call.index') }}" class="menu-link">
             <div data-i18n="Without navbar">Ticket Call</div>
           </a>
         </li>
-        @endif
+        @endif --}}
         @if(auth()->user()->hasPermission('omni-index'))
         <li class="menu-item {{ in_array(Route::currentRouteName(), ['admin.omni.index', 'admin.omni.create']) ? 'active' : '' }}">
           <a href="{{ route('admin.omni.index') }}" class="menu-link">
@@ -175,11 +175,19 @@
       </ul>
     </li>
     @endif
+    @if(auth()->user()->hasPermission('call-index'))
+    <li class="menu-item {{ in_array(Route::currentRouteName(), ['admin.call.index']) ? 'active' : '' }}">
+      <a href="{{ route('admin.call.index') }}" class="menu-link">
+        <i class="menu-icon fa-solid fa-phone"></i>
+        <div>Call Management</div>
+      </a>
+    </li>
+    @endif
     @if(auth()->user()->hasPermission('caller-index'))
     <li class="menu-item {{ in_array(Route::currentRouteName(), ['admin.caller.index']) ? 'active' : '' }}">
       <a href="{{ route('admin.caller.index') }}" class="menu-link">
-        <i class="menu-icon fa-solid fa-phone"></i>
-        <div>Caller (History)</div>
+        <i class="menu-icon fa-solid fa-address-book"></i>
+        <div>Phone Book</div>
       </a>
     </li>
     @endif

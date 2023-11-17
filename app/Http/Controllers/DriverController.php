@@ -2,10 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use App\Models\Driver;
+use GuzzleHttp\Client;
 use App\Models\Attachment;
 use App\Models\FileUpload;
-use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 
@@ -49,16 +50,30 @@ class DriverController extends Controller
                 'gender' => $request['gender'],
                 'role_id' => 5,
             ];
-    
+
             $user = User::create($array2);
 
             $array3 = [
                 'user_id' => $user->id,
                 'driver_code' => 'DRIVER' . (Driver::count() + 1),
             ];
-    
-            Driver::create($array3);
-    
+
+            $driver = Driver::create($array3);
+
+            $client = new Client();
+            $URI = env("APP_URL_PATRA").'/api/pusher/driver';
+            $params['headers'] = ['Content-Type' => 'application/json'];
+            $params['form_params'] = [
+                'driver_id' => $driver->id,
+                'driver_code' => $driver->driver_code,
+                'name' => $user->name,
+                'lat' => null,
+                'long' => null,
+                'status' => 'offline',
+                'created_at' => $user->created_at,
+            ];
+            $client->post($URI, $params);
+
             return redirect()->route('admin.driver.index')->with('success', 'Data has been created successfully at ' . now());
         } catch (ValidationException $e) {
             return back()->withErrors($e->validator)->withInput();
@@ -120,11 +135,11 @@ class DriverController extends Controller
     public function destroy($id){
         try {
             $driver = Driver::find($id);
-    
+
             $driver->update([
                 'status' => 0,
             ]);
-    
+
             return redirect()->route('admin.driver.index')->with('error', 'Data has been deleted successfully at ' . now());
         } catch (ValidationException $e) {
             return back()->withErrors($e->validator)->withInput();
