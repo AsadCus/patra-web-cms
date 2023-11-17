@@ -7,7 +7,7 @@
 
 <script type="text/javascript">
   $(document).ready( function () {
-    $('.table').DataTable( {
+    $('.datatable').DataTable( {
       scrollX: true,
     } );
   });

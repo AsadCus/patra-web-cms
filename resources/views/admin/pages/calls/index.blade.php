@@ -21,133 +21,233 @@
   @endif
 
   <div class="card mb-4">
-    <h5 class="card-header pb-0">Telepon</h5>
+    <h5 class="card-header pb-0">Incoming Calls</h5>
     <div class="text-nowrap p-4">
-      <table class="table row-border hover compact datatable" style="width: 100%;">
+      <table class="table" style="width: 100%;">
         <thead>
           <tr>
             <th>No.</th>
             <th>Phone Number</th>
             <th>Tanggal Jam Masuk Telepon</th>
+            <th>Status</th>
             <th>Actions</th>
           </tr>
         </thead>
-        <tbody>
-          <tr>
-            <td class="text-truncate" style="max-width: 200px;">1</td>
-            <td class="text-truncate" style="max-width: 200px;">081290573260</td>
-            <td class="text-truncate" style="max-width: 200px;">19 Okt 2023 16:15:32</td>
-            <td class="text-truncate" style="max-width: 200px;">
-              <a href="{{ route('admin.call.create', ['phone_number' => '081290573256']) }}" class="btn btn-sm btn-success"><i class="fa-solid fa-phone"></i> Accept</a>
-              <a href="#" class="btn btn-sm btn-danger"><i class="fa-solid fa-phone-slash"></i> Reject</a>
-            </td>
-          </tr>
-          {{-- @foreach($tickets as $ticket)
-            <tr>
-              <td class="text-truncate" style="max-width: 200px;">{{ $loop->iteration }}</td>
-              <td class="text-truncate" style="max-width: 200px;">{{ $ticket->phone_number ?? '-' }}</td>
-              <td class="text-truncate" style="max-width: 200px;">{{ $ticket->jam_masuk_telepon ?? '-' }}</td>
-              <td>
-                @if(auth()->user()->hasPermission('ticket-show'))
-                  <a href="{{ route('admin.ticket.show', $ticket->id) }}" class="btn btn-sm btn-icon btn-primary"><i class="fa-solid fa-eye"></i></a>
-                @endif
-              </td>
-            </tr>
-          @endforeach --}}
+        <tbody id="incomingCalls">
         </tbody>
       </table>
     </div>
   </div>
 
-  <div class="card">
-    <h5 class="card-header pb-0">Ticket</h5>
-    <div class="text-nowrap p-4">
-      <table class="table row-border hover compact datatable" style="width: 100%;">
-        <thead>
-          <tr>
-            <th>No.</th>
-            <th>Status</th>
-            <th>Priority</th>
-            <th>Channel</th>
-            <th>Category</th>
-            <th>Ticket Code</th>
-            <th>Subject</th>
-            <th>Target time</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          @foreach($tickets as $ticket)
-            @php
-              $latestHistory = $ticket->ticketHistories->where('status', 1)->last();
-              $activityId = $latestHistory ? $latestHistory->activity_id : null;
-            @endphp
-            <tr class="
-              @if (in_array(auth()->user()->role_id, [1, 2, 3]))
-                @if ($ticket->ticketHistories->last() && 
-                  $ticket->ticketHistories->last()->status == 1 && 
-                  is_null($ticket->ticketHistories->last()->read_by)) table-active
-                @endif
-              @elseif (auth()->user()->division_id == $ticket->ticketHistories->last()->division_id &&
-                is_null($ticket->ticketHistories->last()->read_by) &&
-                $ticket->ticketHistories->last()->status == 1 && 
-                $ticket->ticketHistories->last()->activity_id == 2) table-active
-              @endif
-            ">
-              <td class="text-truncate" style="max-width: 200px;">{{ $loop->iteration }}</td>
-              <td>
-                @if($activityId === 1)
-                  <span class="badge bg-primary">Open</span>
-                @elseif($activityId === 2)
-                <div class="text-center">
-                  <span class="badge bg-info">
-                    <span>Forwarding</span>
-                    <br>
-                    <small>
-                      @if ($ticket->ticketHistories->last()->user_id !== null)
-                        to {{ $ticket->ticketHistories->last()->user->name }}
-                      @elseif ($ticket->ticketHistories->last()->division_id !== null)
-                        to {{ $ticket->ticketHistories->last()->division->name }}
-                      @endif
-                    </small>
-                  </span>
+  <div class="row g-3">
+    <div class="col-md-6">
+      <div class="card h-100 mb-3">
+        <div class="card-header pb-0">
+          <div class="card-title mb-0">
+            <h5 class="m-0 me-2">Call</h5>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="row g-3">
+              <div class="col-md-4">
+                <div class="card h-100 shadow-none bg-transparent border border-primary mb-3" data-bs-toggle="modal" data-bs-target="#waiting">
+                  <div class="card-body p-3">
+                    <div class="avatar flex-shrink-0 mb-1">
+                      <span class="avatar-initial bg-warning rounded"><i class="fa-solid fa-phone-volume"></i></span>
+                    </div>
+                    <small class="fw-semibold d-block mb-1">Waiting</small>
+                    <h6 class="card-title m-0 mb-1 fw-bold" id="waitingCall"></h6>
+                  </div>
                 </div>
-                @elseif($activityId === 3)
-                  <span class="badge bg-warning">Process</span>
-                @elseif($activityId === 4)
-                  <span class="badge bg-success">Done</span>
-                @elseif($activityId === 5)
-                  <span class="badge bg-secondary">Closed</span>
-                @elseif($activityId === 6)
-                  <span class="badge bg-danger">Re-Open</span>
-                @endif
-              </td>
-              <td>
-                @if($ticket->category->priority_id == 1)
-                  <span class="badge bg-success">Low</span>
-                @elseif($ticket->category->priority_id == 2)
-                  <span class="badge bg-warning">Medium</span>
-                @elseif($ticket->category->priority_id == 3)
-                  <span class="badge bg-danger">High</span>
-                @endif
-              </td>
-              <td class="text-truncate" style="max-width: 200px;">{{ $ticket->detailTicket->source->name ?? '-' }}</td>
-              <td class="text-truncate" style="max-width: 200px;">{{ $ticket->Category->name ?? '-' }}</td>
-              <td class="text-truncate" style="max-width: 200px;">{{ $ticket->ticket_code ?? '-' }}</td>
-              <td class="text-truncate" style="max-width: 200px;">{{ $ticket->detailTicket->subject ?? '-' }}</td>
-              <td class="text-truncate" style="max-width: 200px;">
-                <span class="badge bg-danger">{{ \Carbon\Carbon::parse($ticket->range_time)->diffForHumans() }}</span>
-              </td>
-              <td>
-                @if(auth()->user()->hasPermission('ticket-show'))
-                  <a href="{{ route('admin.ticket.show', $ticket->id) }}" class="btn btn-sm btn-icon btn-primary"><i class="fa-solid fa-eye"></i></a>
-                @endif
-              </td>
-            </tr>
-          @endforeach
-        </tbody>
-      </table>
+              </div>
+              <div class="col-md-4">
+                <div class="card h-100 shadow-none bg-transparent border border-primary mb-3" data-bs-toggle="modal" data-bs-target="#answered">
+                  <div class="card-body p-3">
+                    <div class="avatar flex-shrink-0 mb-1">
+                      <span class="avatar-initial bg-success rounded"><i class="fa-solid fa-phone"></i></span>
+                    </div>
+                    <small class="fw-semibold d-block mb-1">Answered</small>
+                    <h6 class="card-title m-0 mb-1 fw-bold" id="answeredCall"></h6>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="card h-100 shadow-none bg-transparent border border-primary mb-3" data-bs-toggle="modal" data-bs-target="#abandoned">
+                  <div class="card-body p-3">
+                    <div class="avatar flex-shrink-0 mb-1">
+                      <span class="avatar-initial bg-danger rounded"><i class="fa-solid fa-volume-xmark"></i></span>
+                    </div>
+                    <small class="fw-semibold d-block mb-1">Abandoned</small>
+                    <h6 class="card-title m-0 mb-1 fw-bold" id="abandonedCall"></h6>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="card h-100 shadow-none bg-transparent border border-primary mb-3" data-bs-toggle="modal" data-bs-target="#total">
+                  <div class="card-body p-3">
+                    <div class="avatar flex-shrink-0 mb-1">
+                      <span class="avatar-initial rounded" style="background-color: #696CFF;"><i class="fas fa-arrow-up"></i></span>
+                    </div>
+                    <small class="fw-semibold d-block mb-1">Total</small>
+                    <h6 class="card-title m-0 mb-1 fw-bold" id="totalCall"></h6>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="card h-100 shadow-none bg-transparent border border-primary mb-3" data-bs-toggle="modal" data-bs-target="#callback">
+                  <div class="card-body p-3">
+                    <div class="avatar flex-shrink-0 mb-1">
+                      <span class="avatar-initial bg-danger rounded"><i class="fa-solid fa-share"></i></span>
+                    </div>
+                    <small class="fw-semibold d-block mb-1">Callback</small>
+                    <h6 class="card-title m-0 mb-1 fw-bold" id="callBlocksCall"></h6>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="card h-100 shadow-none bg-transparent border border-primary mb-3" data-bs-toggle="modal" data-bs-target="#agentsBusy">
+                  <div class="card-body p-3">
+                    <div class="avatar flex-shrink-0 mb-1">
+                      <span class="avatar-initial bg-info rounded"><i class="fas fa-user"></i></span>
+                    </div>
+                    <small class="fw-semibold d-block mb-1">Agents Busy</small>
+                    <h6 class="card-title m-0 mb-1 fw-bold" id="agentBusyCall"></h6>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="card h-100 shadow-none bg-transparent border border-primary mb-3" data-bs-toggle="modal" data-bs-target="#outboundCall">
+                  <div class="card-body p-3">
+                    <div class="avatar flex-shrink-0 mb-1">
+                      <span class="avatar-initial rounded" style="background-color: #696CFF;"><i class="fa-regular fa-clock"></i></span>
+                    </div>
+                    <small class="fw-semibold d-block mb-1">Outbound Call</small>
+                    <h6 class="card-title m-0 mb-1 fw-bold" id="outboundCallCall"></h6>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="card h-100 shadow-none bg-transparent border border-primary mb-3" data-bs-toggle="modal" data-bs-target="#avgTalkTime">
+                  <div class="card-body p-3">
+                    <div class="avatar flex-shrink-0 mb-1">
+                      <span class="avatar-initial rounded" style="background-color: #696CFF;"><i class="fa-regular fa-clock"></i></span>
+                    </div>
+                    <small class="fw-semibold d-block mb-1">AVG Talk Time</small>
+                    <h6 class="card-title m-0 mb-1 fw-bold" id="avgTalkTimeCall"></h6>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="card h-100 shadow-none bg-transparent border border-primary mb-3" data-bs-toggle="modal" data-bs-target="#waitingTime">
+                  <div class="card-body p-3">
+                    <div class="avatar flex-shrink-0 mb-1">
+                      <span class="avatar-initial bg-warning rounded"><i class="fa-solid fa-clock-rotate-left"></i></span>
+                    </div>
+                    <small class="fw-semibold d-block mb-1">Waiting Time</small>
+                    <h6 class="card-title m-0 mb-1 fw-bold" id="waitingTimeCall"></h6>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="card h-100">
+        <h5 class="card-header">Call History</h5>
+        <div class="card-body p-3 pt-0">
+          <div class="table-responsive text-nowrap">
+            <table class="table">
+              <thead>
+                <tr class="text-center">
+                  <th>Caller</th>
+                  <th>Operator ID</th>
+                  <th>Created At</th>
+                </tr>
+              </thead>
+              <tbody id="listCall">
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </div>
 @endsection
+@push('scripts')
+<script>
+    const extN = "{{auth()->user()->extension ?? ''}}"
+    $(document).ready(function() {
+      var pusher = new Pusher('{{env("PUSHER_APP_KEY")}}', {
+          cluster: '{{env("PUSHER_APP_CLUSTER")}}'
+      });
+      let arr = [];
+      let x = 0
+
+      var channel = pusher.subscribe('incoming-call');
+      console.log(channel);
+      channel.bind('incoming-call-event', function (data) {
+        console.log(data);
+          $.each(data.message, function (i, val) {
+              if ($.inArray(val.from_number, arr) == -1 && val.from_number != extN) {
+                  arr[x] = val.from_number;
+                  x++;
+
+                  if (val.call_type_text == 'Connected') {
+                      $('#incomingCalls').append(
+                        `<tr data-time="${moment().format('d MMM Y H:m:s')}">
+                          <td>${x}</td>
+                          <td>${val.from_number}</td>
+                          <td>${moment().format('d MMM Y H:m:s')}</td>
+                          <td><label class="badge badge-xs bg-danger"><i class="fas fa-refresh"></i> Waiting</label></td>
+                          <td>
+                            <a href="call/create/${val.from_number}" class="btn btn-sm btn-success"><i class="fa-solid fa-phone"></i> Accept</a>
+                          </td>
+                          </tr>
+                        `);
+                  }else if(val.call_type_text == 'Dialing'){
+                    $('#incomingCalls').append(
+                        `<tr data-time="${moment().format('d MMM Y H:m:s')}">
+                          <td>${x}</td>
+                          <td>${val.from_number}</td>
+                          <td>${moment().format('d MMM Y H:m:s')}</td>
+                          <td><label class="badge badge-xs bg-danger"><i class="fas fa-refresh"></i> Waiting</label></td>
+                          <td>
+                            <a href="call/create/${val.from_number}" class="btn btn-sm btn-success"><i class="fa-solid fa-phone"></i> Accept</a>
+                          </td>
+                          </tr>
+                        `);
+                  }else{
+                    $('#incomingCalls').append(
+                        `<tr data-time="${moment().format('d MMM Y H:m:s')}">
+                          <td>${x}</td>
+                          <td>${val.from_number}</td>
+                          <td>${moment().format('d MMM Y H:m:s')}</td>
+                          <td></td>
+                          <td>
+                          </td>
+                          </tr>
+                        `);
+                  }
+              }
+          });
+      });
+
+    });
+    function deleteCall() {
+
+        console.log(moment().add(5, 'seconds').format('d MMM Y H:m:s'))
+        $(document).find("#incomingCalls tr").each(function() {
+            let nowtime = $(this).attr('data-time')
+            console.log('testing' + nowtime)
+
+        if (nowtime == moment().subtract(35, 'seconds').format('d MMM Y H:m:s'))
+          $(this).remove()
+      });
+    }
+    setInterval(deleteCall, 1000);
+</script>
+@endpush
