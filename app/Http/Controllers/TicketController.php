@@ -122,6 +122,14 @@ class TicketController extends Controller
         return response()->json($user);
     }
 
+    public function followUpByPhoneNumber(Request $request){
+        $tickets = Ticket::whereHas('pemohon', function ($query) use ($request) {
+            $query->where('phone_number', $request->input('phone_number'))->where('status', 1);
+        })->latest()->get();
+
+        return response()->json($tickets);
+    }
+
     /* -------------------------------------------------------------------------- */
     /*                                post message                                */
     /* -------------------------------------------------------------------------- */
@@ -180,8 +188,9 @@ class TicketController extends Controller
             $newTicketHistory = TicketHistory::create($arrayTicketHistory);
 
             $client = new Client();
-            $client->get(env("APP_URL_PATRA").'/api/pusher/ticket', [
-                'query' => [
+            $client->post(env("APP_URL_PATRA").'/api/pusher/ticket', [
+                'form_params' => [
+                    'ticket_id' => $id,
                     'status' => 'process',
                 ],
             ]);
@@ -280,8 +289,9 @@ class TicketController extends Controller
             $newTicketHistory = TicketHistory::create($arrayTicketHistory);
 
             $client = new Client();
-            $client->get(env("APP_URL_PATRA").'/api/pusher/ticket', [
-                'query' => [
+            $client->post(env("APP_URL_PATRA").'/api/pusher/ticket', [
+                'form_params' => [
+                    'ticket_id' => $id,
                     'status' => 'forwarding',
                 ],
             ]);
@@ -400,8 +410,9 @@ class TicketController extends Controller
             $newTicketHistory = TicketHistory::create($arrayTicketHistory);
 
             $client = new Client();
-            $client->get(env("APP_URL_PATRA").'/api/pusher/ticket', [
-                'query' => [
+            $client->post(env("APP_URL_PATRA").'/api/pusher/ticket', [
+                'form_params' => [
+                    'ticket_id' => $id,
                     'status' => 'forwarding',
                 ],
             ]);
@@ -517,8 +528,9 @@ class TicketController extends Controller
             $newTicketHistory = TicketHistory::create($arrayTicketHistory);
 
             $client = new Client();
-            $client->get(env("APP_URL_PATRA").'/api/pusher/ticket', [
-                'query' => [
+            $client->post(env("APP_URL_PATRA").'/api/pusher/ticket', [
+                'form_params' => [
+                    'ticket_id' => $id,
                     'status' => 'done',
                 ],
             ]);
@@ -632,8 +644,9 @@ class TicketController extends Controller
             $newTicketHistory = TicketHistory::create($arrayTicketHistory);
 
             $client = new Client();
-            $client->get(env("APP_URL_PATRA").'/api/pusher/ticket', [
-                'query' => [
+            $client->post(env("APP_URL_PATRA").'/api/pusher/ticket', [
+                'form_params' => [
+                    'ticket_id' => $id,
                     'status' => 'reopen',
                 ],
             ]);
@@ -747,8 +760,9 @@ class TicketController extends Controller
             $newTicketHistory = TicketHistory::create($arrayTicketHistory);
 
             $client = new Client();
-            $client->get(env("APP_URL_PATRA").'/api/pusher/ticket', [
-                'query' => [
+            $client->post(env("APP_URL_PATRA").'/api/pusher/ticket', [
+                'form_params' => [
+                    'ticket_id' => $id,
                     'status' => 'closed',
                 ],
             ]);
@@ -1045,13 +1059,6 @@ class TicketController extends Controller
     /* -------------------------------------------------------------------------- */
     public function create(){
         $categories = Category::whereNull('ref_id')->where('status', 1)->get();
-        $user = auth()->user();
-        $tickets = Ticket::whereHas('ticketHistories', function ($query) use ($user) {
-            if ($user->division_id !== null) {
-                $query->where('division_id', $user->division_id);
-            }
-            $query->where('status', 1);
-        })->latest()->get();
         
         $vehicles = Vehicle::where('status', 1)->get();
         $drivers = Driver::where('status', 1)->get();
@@ -1067,8 +1074,8 @@ class TicketController extends Controller
             ->get();
         $sources = Source::where('status', 1)->get();
         $provinces = Province::all();
+        
         return view('admin.pages.tickets.create', compact(
-            'tickets',
             'categories',
             'vehicles',
             'drivers',
@@ -1189,20 +1196,26 @@ class TicketController extends Controller
                 $newTicketHistory = TicketHistory::create($array3);
             }
 
-            $client = new Client();
-            $client->get(env("APP_URL_PATRA").'/api/pusher/ticket', [
-                'query' => [
-                    'status' => 'open',
-                ],
-            ]);
+            if (env('APP_PUSHER') == true) {
+                $client = new Client();
+                $client->post(env("APP_URL_PATRA").'/api/pusher/ticket', [
+                    'form_params' => [
+                        'ticket_id' => $ticket->id,
+                        'status' => 'open',
+                        'type' => $ticket->type,
+                    ],
+                ]);
+            }
 
-            $client = new Client();
-            $client->get(env("APP_PATRA_3CX").'/answer/'.(Auth::user()->extension ?? ''), [
-            ]);
+            if (env('APP_3CX') == true) {
+                $client = new Client();
+                $client->get(env("APP_PATRA_3CX").'/answer/'.(Auth::user()->extension ?? ''), [
+                ]);
 
-            $client = new Client();
-            $client->get(env("APP_PATRA_3CX").'/record/'.(Auth::user()->extension ?? '').'/0', [
-            ]);
+                $client = new Client();
+                $client->get(env("APP_PATRA_3CX").'/record/'.(Auth::user()->extension ?? '').'/0', [
+                ]);
+            }
 
             if ($newTicketHistory) {
                 if (auth()->user()->email) {

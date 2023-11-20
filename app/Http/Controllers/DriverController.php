@@ -5,8 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use App\Models\Driver;
 use GuzzleHttp\Client;
-use App\Models\Attachment;
-use App\Models\FileUpload;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 
@@ -64,13 +62,7 @@ class DriverController extends Controller
             $URI = env("APP_URL_PATRA").'/api/pusher/driver';
             $params['headers'] = ['Content-Type' => 'application/json'];
             $params['form_params'] = [
-                'driver_id' => $driver->id,
-                'driver_code' => $driver->driver_code,
-                'name' => $user->name,
-                'lat' => null,
-                'long' => null,
-                'status' => 'offline',
-                'created_at' => $user->created_at,
+                'user_id' => $user->id,
             ];
             $client->post($URI, $params);
 
