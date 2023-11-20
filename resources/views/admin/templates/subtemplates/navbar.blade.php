@@ -38,7 +38,7 @@
             <form id="setStatusForm" action="{{ route('admin.status') }}" method="POST">
                 @csrf
                 <input type="hidden" name="label_id" id="labelIdInput">
-            <form>
+            </form>
 
             @foreach(\App\Models\Label::where('status', 1)->whereNotIn('label', ['Offline'])->get() as $label)
                 <li>

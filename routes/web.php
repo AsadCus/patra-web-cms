@@ -112,6 +112,7 @@ Route::prefix('admin')->name('admin.')->group(function(){
         Route::get('/get-user-by-phone-number', [TicketController::class, 'getUserByPhoneNumber']);
         Route::get('/get-user-phone-numbers', [TicketController::class, 'getUserPhoneNumbers']);
         Route::get('/get-user-by-driver-code', [TicketController::class, 'getUserByDriverCode']);
+        Route::get('/follow-up-by-phone-number', [TicketController::class, 'followUpByPhoneNumber']);
 
 
 

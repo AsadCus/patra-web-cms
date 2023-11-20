@@ -300,7 +300,7 @@
   </form>
 </div>
 
-{{-- /* ---------------------------- modal detail log ---------------------------- */ --}}
+{{-- /* ---------------------------- modal follow up ---------------------------- */ --}}
 <div class="modal fade" id="followUp" tabindex="-1" style="padding-left: 0px;" aria-modal="true" role="dialog">
   <div class="modal-dialog modal-lg" role="document">
     <div class="modal-content">
@@ -402,6 +402,40 @@
 </div>
 @endsection
 @push('scripts')
+<script>
+  $(document).ready(function() {
+    $('#phoneNumber').on('blur', function() {
+      var phoneNumber = $(this).val();
+
+      $.ajax({
+          url: '/follow-up-by-phone-number',
+          type: 'POST',
+          data: { phone_number: phoneNumber },
+          success: function(response) {
+            var tickets = response;
+
+            $('#followUp tbody').empty();
+
+            $.each(tickets, function(index, ticket) {
+                var row = '<tr>' +
+                    '<td>' + (index + 1) + '</td>' +
+                    '<td>' + ticket.status + '</td>' +
+                    '<td>' + ticket.priority + '</td>' +
+                    '<td>Actions</td>' +
+                    '</tr>';
+                $('#followUp tbody').append(row);
+            });
+
+            // Show the modal
+            $('#followUp').modal('show');
+          },
+          error: function(error) {
+              console.error(error);
+          }
+      });
+    });
+  });
+</script>
   <script>
     $(document).ready(function () {
       $('#category').change(function () {
@@ -546,99 +580,92 @@
     });
   </script>
 
+<script>
+  function checkInputs() {
+    const phoneNumber = document.querySelector('input[name="phone_number"]').value;
+    const email = document.querySelector('input[name="email"]').value;
+    const name = document.querySelector('input[name="name"]').value;
+    const gender = document.querySelector('select[name="gender"]').value;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-  {{-- <script>
-    $(document).ready(function() {
-      $('#category_id').change(function() {
-          var categoryID = $(this).val();
-          if (categoryID) {
-              $.ajax({
-                  type: "GET",
-                  url: "{{ route('admin.get-subcategories', ':categoryID') }}".replace(':categoryID', categoryID),
-                  success: function(subcategories) {
-                      if (subcategories.length > 0) {
-                          $('#subcategory').show();
-                          $('#subcategory_id').empty();
-                          $.each(subcategories, function(key, value) {
-                              $('#subcategory_id').append('<option value="' + value.id + '">' + value.name + '</option>');
-                          });
-                          $('#subcategory_id').trigger('change'); // Trigger subcategory change to handle associated data
-                      } else {
-                          displayCategoryData(categoryID);
-                      }
-                  }
-              });
-          } else {
-              $('#subcategory').hide();
-              $('#subcategory_id').empty();
-          }
-      });
-
-      // Handle displaying data attributes for the selected category
-      $('#subcategory_id').change(function() {
-          var selectedSubCategoryID = $(this).val();
-          if (!selectedSubCategoryID) {
-              var categoryID = $('#category_id').val();
-              displayCategoryData(categoryID);
-          }
-      });
-
-      function displayCategoryData(categoryID) {
-          // Replace this section with your logic to display the category data attributes
-          // You can access category attributes based on the selected categoryID
-          // For instance:
-          var selectedCategory = $('option[value="' + categoryID + '"]', '#category_id');
-          var input_file = selectedCategory.data('input-file');
-          var input_location = selectedCategory.data('input-location');
-          var input_number_plate = selectedCategory.data('input-number-plate');
-          var input_driver_code = selectedCategory.data('input-driver-code');
-          var range_time = selectedCategory.data('sla');
-
-          // Display or use these variables as needed (e.g., update HTML elements or perform other actions)
-          // Example: $('#someElement').text(input_file);
-      }
-    });
-  </script> --}}
-
-  <script>
-    function checkInputs() {
-      const phoneNumber = document.querySelector('[name="phone_number"]').value;
-      const email = document.querySelector('[name="email"]').value;
-      const name = document.querySelector('[name="name"]').value;
-      // const gender = document.querySelector('[name="gender"]').value;
-
-      if (phoneNumber && email && name) {
-        document.getElementById('divFollowUp').style.display = 'block';
-      } else {
-        document.getElementById('divFollowUp').style.display = 'none';
-      }
+    if (phoneNumber && email && name) {
+      document.getElementById('divFollowUp').style.display = 'block';
+    } else {
+      document.getElementById('divFollowUp').style.display = 'none';
     }
+  }
 
-    const inputElements = document.querySelectorAll('input, select');
-    inputElements.forEach(function (element) {
-      element.addEventListener('input', checkInputs);
+  const inputElements = document.querySelectorAll('input, select');
+  inputElements.forEach(function (element) {
+    element.addEventListener('input', checkInputs);
+  });
+</script>
+
+{{-- /* ---------------------------- get user by email --------------------------- */ --}}
+<script>
+  $(document).ready(function () {
+    $("#email").autocomplete({
+        source: function (request, response) {
+            $.get('/admin/get-user-emails', { term: request.term }, function (data) {
+                response(data);
+            });
+        },
+        minLength: 2,
+        select: function (event, ui) {
+            var selectedEmail = ui.item.value;
+            $.get('/admin/get-user-by-email', { email: selectedEmail }, function (data) {
+                if (data) {
+                    $('#name').val(data.name);
+                    $('#phoneNumber').val(data.phone_number);
+                    $('#gender').val(data.gender).trigger('change');
+                    checkInputs();
+                }
+            });
+        }
     });
-  </script>
+  });
+</script>
+
+{{-- /* ---------------------------- get user by phone number --------------------------- */ --}}
+<script>
+  $(document).ready(function () {
+    $("#phoneNumber").autocomplete({
+        source: function (request, response) {
+            $.get('/admin/get-user-phone-numbers', { term: request.term }, function (data) {
+                response(data);
+            });
+        },
+        minLength: 5,
+        select: function (event, ui) {
+            var selectedPhoneNumber = ui.item.value;
+            $.get('/admin/get-user-by-phone-number', { phone_number: selectedPhoneNumber }, function (data) {
+                if (data) {
+                    $('#name').val(data.name);
+                    $('#email').val(data.email);
+                    $('#gender').val(data.gender).trigger('change');
+                    checkInputs();
+                }
+            });
+        }
+    });
+  });
+</script>
+
+{{-- /* ---------------------------- get user by driver code --------------------------- */ --}}
+<script>
+  $('#driver_code2').on('change', function () {
+    var selectedDriverCode = $(this).val();
+
+    $.get('/admin/get-user-by-driver-code', { id: selectedDriverCode }, function (data) {
+        if (data) {
+          $('#name').val(data.name);
+          $('#email').val(data.email);
+          $('#phoneNumber').val(data.phone_number);
+          $('#gender').val(data.gender);
+          checkInputs();
+        }
+    });
+});
+</script>
 
   {{-- driver code --}}
   <script>
@@ -662,76 +689,6 @@
     });
   </script>
 
-  {{-- /* ---------------------------------- draft --------------------------------- */
-  <script>
-    $(document).ready(function () {
-      var countdown = 7;
-        
-        function updateCountdown() {
-            $('#countdown-timer').text(countdown);
-        }
-
-        function decrementCountdown() {
-            countdown--;
-            if (countdown <= 0) {
-                countdown = 7;
-                saveDraft();
-            }
-            updateCountdown();
-        }
-
-        updateCountdown();
-
-        var countdownInterval = setInterval(function () {
-            decrementCountdown();
-        }, 1000);
-
-        function saveDraft() {
-            $.ajax({
-                type: 'POST',
-                url: "{{ route('admin.ticket.save-draft') }}",
-                data: {
-                  _token: $('meta[name="csrf-token"]').attr('content'),
-                  user_id: $('#user_id').val(),
-                  category_id: $('#category_id').val(),
-                  number_plate: $('#number_plate').val(),
-                  driver_code: $('#driver_code').val(),
-                  subject: $('#subject').val(),
-                  content: $('#content').val(),
-                  location: $('#location').val(),
-                  lat: $('#lat').val(),
-                  long: $('#long').val(),
-                  province: $('#province').val(),
-                  city: $('#city').val(),
-                  district: $('#district').val(),
-                  subdistrict: $('#subdistrict').val(),
-                  location_details: $('#location_details').val(),
-                  pemohonSelectEmailOrDriverCode: $('#pemohonSelectEmailOrDriverCode').val(),
-                  email: $('#email').val(),
-                  email: $('#email2').val(),
-                  driver_id: $('#driver_code2').val(),
-                  name: $('#name').val(),
-                  phone_number: $('#phoneNumber').val(),
-                  gender: $('#gender').val(),
-                },
-                headers: {
-                  'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-                },
-                success: function (response) {
-                    console.log('Ini adalah pesan panjang yang ditampilkan di konsol JavaScript. Anda dapat menggunakan console.log untuk menampilkan informasi, meng-debug kode, atau mengidentifikasi masalah dalam aplikasi Anda.');
-                },
-                error: function (error) {
-                    console.error("error");
-                }
-            });
-        }
-
-        $('#save-draft').click(function () {
-            saveDraft();
-        });
-    });
-  </script> --}}
-
   {{-- /* ---------------------- div show if selected category --------------------- */ --}}
   <script>
     function addDate(h) {
@@ -745,49 +702,6 @@
       $("#placeDeadline").html(deadline);
       $("#rangetime2").html(deadline);
     });
-
-    // $('.category').on('change', function() {
-    //   var selectedOption = $(this).find('option:selected');
-    //   let deadline = addDate(parseInt(selectedOption.attr('data-sla')))
-    //   $('#rangetime').val(selectedOption.attr('data-sla'));
-    //   $("#placeDeadline").html(deadline)
-    //   if (selectedOption.data('input-location') === 1) {
-    //     $('.input-location').show();
-    //     $('.input-location input').attr('required', 'required');
-    //     $('.input-location .required').prop('required', true);
-    //   } else {
-    //     $('.input-location').hide();
-    //     $('.input-location input').val('');
-    //     $('.input-location textarea').val('');
-    //   }
-
-    //   if (selectedOption.data('input-file') === 1) {
-    //     $('.input-file').show();
-    //     $(document).find('.drag-drop-image-uploader').html('')
-    //     $('.drag-drop-image-uploader').imageUploader({
-    //       imagesInputName: 'attachment',
-    //     });
-    //   } else {
-    //     $('.input-file').hide();
-    //     $(document).find('.drag-drop-image-uploader').html('')
-    //   }
-
-    //   if (selectedOption.data('input-number-plate') === 1) {
-    //     $('.input-number-plate').show();
-    //     $('.input-number-plate .required').prop('required', true);
-    //   } else {
-    //     $('.input-number-plate').hide();
-    //     $('.input-number-plate select').val('');
-    //   }
-
-    //   if (selectedOption.data('input-driver-code') === 1) {
-    //     $('.input-driver-code').show();
-    //     $('.input-driver-code .required').prop('required', true);
-    //   } else {
-    //     $('.input-driver-code').hide();
-    //     $('.input-driver-code select').val('');
-    //   }
-    // });
   </script>
 
   {{-- /* ---------------- provinces, cities, district, subdistrict ---------------- */ --}}
@@ -926,70 +840,6 @@
     }
     
     window.initMap = initMap;
-  </script>
-
-  {{-- /* ---------------------------- get user by email --------------------------- */ --}}
-  <script>
-    $(document).ready(function () {
-      $("#email").autocomplete({
-          source: function (request, response) {
-              $.get('/admin/get-user-emails', { term: request.term }, function (data) {
-                  response(data);
-              });
-          },
-          minLength: 2,
-          select: function (event, ui) {
-              var selectedEmail = ui.item.value;
-              $.get('/admin/get-user-by-email', { email: selectedEmail }, function (data) {
-                  if (data) {
-                      $('#name').val(data.name);
-                      $('#phoneNumber').val(data.phone_number);
-                      $('#gender').val(data.gender).trigger('change');
-                  }
-              });
-          }
-      });
-    });
-  </script>
-
-  {{-- /* ---------------------------- get user by phone number --------------------------- */ --}}
-  <script>
-    $(document).ready(function () {
-      $("#phoneNumber").autocomplete({
-          source: function (request, response) {
-              $.get('/admin/get-user-phone-numbers', { term: request.term }, function (data) {
-                  response(data);
-              });
-          },
-          minLength: 5,
-          select: function (event, ui) {
-              var selectedPhoneNumber = ui.item.value;
-              $.get('/admin/get-user-by-phone-number', { phone_number: selectedPhoneNumber }, function (data) {
-                  if (data) {
-                      $('#name').val(data.name);
-                      $('#email').val(data.email);
-                      $('#gender').val(data.gender).trigger('change');
-                  }
-              });
-          }
-      });
-    });
-  </script>
-
-  {{-- /* ---------------------------- get user by driver code --------------------------- */ --}}
-  <script>
-    $('#driver_code2').on('change', function () {
-      var selectedDriverCode = $(this).val();
-
-      $.get('/admin/get-user-by-driver-code', { id: selectedDriverCode }, function (data) {
-          if (data) {
-            $('#name').val(data.name);
-            $('#email').val(data.email);
-            $('#phoneNumber').val(data.phone_number);
-            $('#gender').val(data.gender);
-          }
-      });
-  });
   </script>
 
   {{-- /* --------------------------------- pemohon -------------------------------- */ --}}

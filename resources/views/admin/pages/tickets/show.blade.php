@@ -13,7 +13,7 @@
   <h4 class="fw-bold py-3 mb-4"><span class="text-muted fw-light"><a href="{{ route('admin.ticket.index') }}" class="text-muted">Ticket</a></span> / Show
     <a href="{{ route('admin.ticket.index') }}" class="btn btn-secondary float-end"><i class="fa fa-arrow-left"></i>&nbsp; Back</a>
   </h4>
-
+  
   @if(Session::get('success'))
     <div class="alert alert-primary" role="alert">
       {{ Session::get('success') }}
@@ -67,7 +67,7 @@
           </table>
         </div>
       </div>
-
+    
       <div class="card mb-4">
         <div class="card-header d-flex justify-content-between align-items-center">
           <h5 class="mb-0">Ticket</h5>
@@ -214,7 +214,7 @@
 
                   </div>
                   <div class="tab-content p-0 mt-0">
-
+                    
                     {{-- /* --------------------------------- process -------------------------------- */ --}}
                     <div class="tab-pane fade active show" id="horizontal-process">
                       <form id="process" action="{{ route('admin.ticket.post-process', $ticket->id) }}" method="POST" enctype="multipart/form-data">
@@ -391,7 +391,7 @@
                         @endif
                       </form>
                     </div>
-
+                    
                     /* ------------------------------- forwarding ------------------------------- */
                     <div class="tab-pane fade" id="horizontal-forwarding">
                       <form  method="POST" enctype="multipart/form-data">
@@ -524,7 +524,7 @@
                     <img src="" class="rounded-circle placeImageChat">
                   </div>
                 </div>
-
+                
                 <div class=" mb-2 d-flex gap-2 justify-content-start" id="chatDuplicate2" style="display:none !important">
                   <div class="avatar avatar-sm mt-auto">
                     <img src="" class="rounded-circle placeImageChat">
@@ -537,7 +537,7 @@
                     <div class="small lh-sm placeContentChat" style="font-size: 11px;"></div>
                   </div>
                 </div>
-
+                
                 @forelse($chats as $chat)
                   @if($chat->user_id == auth()->user()->id)
                     <div class="mb-2 d-flex gap-2 justify-content-end">
@@ -666,23 +666,23 @@
 @push('scripts')
 <script type="text/javascript">
   var map;
-
+  
   function initMap() {
     var latitude = {{ $ticket->detailTicket->lat }};
     var longitude = {{ $ticket->detailTicket->long }};
-
+    
     var myLatLng = {lat: latitude, lng: longitude};
-
+    
     map = new google.maps.Map(document.getElementById('map2'), {
       center: myLatLng,
       zoom: 14
     });
-
+        
     var marker = new google.maps.Marker({
       position: myLatLng,
       map: map,
       title: latitude + ', ' + longitude
-    });
+    });			
   }
 </script>
 
@@ -759,13 +759,15 @@
 $currentUserID = auth()->user()->id;
 ?>
 
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://js.pusher.com/7.0/pusher.min.js"></script>
 <script>
     var pusher = new Pusher('f0f69c0d22ba85c93f21', {
         cluster: 'ap1',
         encrypted: true
     });
 
-    var channel = pusher.subscribe('private-chat');
+    var channel = pusher.subscribe('private-chat.' + '<?php echo $ticket->id; ?>');
     console.log(channel);
 
     channel.bind('chat-event', function (data) {
