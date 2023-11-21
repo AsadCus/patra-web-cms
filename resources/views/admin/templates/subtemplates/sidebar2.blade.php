@@ -1,0 +1,33 @@
+<aside id="layout-menu" class="layout-menu menu-vertical menu bg-menu-theme">
+    <div class="app-brand demo text-center justify-content-center">
+      <img src="{{ asset('PRIMA.png') }}" width="150" alt="">
+    </div>
+    <div class="menu-inner-shadow"></div>
+    <ul class="menu-inner py-1">
+      @if(auth()->user()->hasPermission('call-index'))
+      <li class="menu-item {{ in_array(Route::currentRouteName(), ['admin.call.index']) ? 'active' : '' }}">
+        <a href="{{ route('admin.call.index') }}" class="menu-link">
+          <i class="menu-icon fa-solid fa-phone"></i>
+          <div>Call Management</div>
+        </a>
+      </li>
+      @endif
+      @if(auth()->user()->hasPermission('call-index'))
+      <li class="menu-item {{ in_array(Route::currentRouteName(), ['admin.call.history.index']) ? 'active' : '' }}">
+        <a href="{{ route('admin.call.history.index') }}" class="menu-link">
+          <i class="menu-icon fa-solid fa-clock-rotate-left"></i>
+          <div>Call History</div>
+        </a>
+      </li>
+      @endif
+      @if(auth()->user()->hasPermission('caller-index'))
+      <li class="menu-item {{ in_array(Route::currentRouteName(), ['admin.caller.index']) ? 'active' : '' }}">
+        <a href="{{ route('admin.caller.index') }}" class="menu-link">
+          <i class="menu-icon fa-solid fa-address-book"></i>
+          <div>Phone Book</div>
+        </a>
+      </li>
+      @endif
+    </ul>
+  </aside>
+  

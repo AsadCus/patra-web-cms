@@ -97,7 +97,7 @@
               </td>
               <td>
                 @if($ticket->type == 1)
-                  <span class="badge bg-success">Ticket</span>
+                  <span class="badge bg-primary">Ticket</span>
                 @elseif($ticket->type == 2)
                   <span class="badge bg-warning">Call</span>
                 @elseif($ticket->type == 3)

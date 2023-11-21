@@ -7,7 +7,7 @@
       <h5 class="mb-0 text-center fromNumber" >085960221889</h5>
       <img src="{{ asset('admin/assets/img/avatars/default.png') }}" alt="" class="d-block rounded-circle mx-auto" height="100" width="100" id="uploadedAvatar">
       <div class="text-center">
-          <a href="{{ url('/')}}/admin/ticket/call/create/" class="btn btn-success callBtn" fdprocessedid="0qb71c"><i class="fa-solid fa-phone"></i></a>
+          <a href="{{ url('/')}}/admin/ticket/create/" class="btn btn-success callBtn" fdprocessedid="0qb71c"><i class="fa-solid fa-phone"></i></a>
           {{-- <a href="{{ ''}}" class="btn btn-danger" fdprocessedid="j19fk"><i class="fa-solid fa-phone-slash"></i></a> --}}
       </div>
     </div>
@@ -52,7 +52,7 @@
           let forClone = $('#forCopy').clone()
           forClone.attr('id', valx)
           forClone.find('.fromNumber').text(valx)
-          forClone.find('.callBtn').attr('href', (forClone.find('.callBtn').attr('href') + valx))
+          forClone.find('.callBtn').attr('href', (forClone.find('.callBtn').attr('href') + '?ticket_type=call&phone_number=' + valx))
           forClone.attr('style', 'width: 200px; height: 250px; top: 30%; margin-top: 10px; margin-right: 10px')
 
           if ($(document).find('#placeCall').find('#'+valx).length == 0) {

@@ -56,8 +56,9 @@ class AuthenticationController extends Controller
     }
 
     public function logout() {
+        $user = Auth::id();
         $logout = LogAuth::create([
-            'user_id' => auth()->user()->id,
+            'user_id' => $user,
             'label_id' => 6,
             'status' => 0,
         ]);

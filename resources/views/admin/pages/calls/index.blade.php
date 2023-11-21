@@ -1,4 +1,4 @@
-@extends('admin.templates.pages')
+@extends('admin.templates.pages2')
 @section('title')
 @push('plugins')
   @include('admin.templates.plugins.datatable')
@@ -6,7 +6,7 @@
 @endpush
 @section('content')
 <div class="container-xxl flex-grow-1 container-p-y">
-  <h4 class="fw-bold py-3 mb-4"><span class="text-muted fw-light">Ticket Call/</span> Call</h4>
+  <h4 class="fw-bold py-3 mb-4">Call Management</h4>
 
   @if(Session::get('success'))
     <div class="alert alert-primary" role="alert">
@@ -34,6 +34,13 @@
           </tr>
         </thead>
         <tbody id="incomingCalls">
+          <tr>
+            <td>1</td>
+            <td>081290573256</td>
+            <td>21 11 2023</td>
+            <td>Ringing</td>
+            <td><a href="{{ route('admin.ticket.create', ['ticket_type' => 'call', 'phone_number' => '081290573256']) }}" class="btn btn-success">Accept</button></td>
+          </tr>
         </tbody>
       </table>
     </div>
@@ -128,7 +135,7 @@
                 </div>
               </div>
               <div class="col-md-4">
-                <div class="card h-100 shadow-none bg-transparent border border-primary mb-3" data-bs-toggle="modal" data-bs-target="#avgTalkTime">
+                <div class="card h-100 shadow-none bg-transparent border border-primary mb-3">
                   <div class="card-body p-3">
                     <div class="avatar flex-shrink-0 mb-1">
                       <span class="avatar-initial rounded" style="background-color: #696CFF;"><i class="fa-regular fa-clock"></i></span>
@@ -139,7 +146,7 @@
                 </div>
               </div>
               <div class="col-md-4">
-                <div class="card h-100 shadow-none bg-transparent border border-primary mb-3" data-bs-toggle="modal" data-bs-target="#waitingTime">
+                <div class="card h-100 shadow-none bg-transparent border border-primary mb-3">
                   <div class="card-body p-3">
                     <div class="avatar flex-shrink-0 mb-1">
                       <span class="avatar-initial bg-warning rounded"><i class="fa-solid fa-clock-rotate-left"></i></span>
@@ -156,7 +163,7 @@
     </div>
     <div class="col-md-6">
       <div class="card h-100">
-        <h5 class="card-header">Call History</h5>
+        <h5 class="card-header">Call Histories</h5>
         <div class="card-body p-3 pt-0">
           <div class="table-responsive text-nowrap">
             <table class="table">
@@ -172,6 +179,216 @@
             </table>
           </div>
         </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{{-- waiting --}}
+<div class="modal fade" id="waiting" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="exampleModalLabel">Waiting</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="table-responsive text-nowrap">
+          <table class="table">
+            <thead>
+              <tr class="text-center">
+                <th>Caller</th>
+                <th>Operator ID</th>
+                <th>Created At</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyWaiting">
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+{{-- answered --}}
+<div class="modal fade" id="answered" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="exampleModalLabel">Answered</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="table-responsive text-nowrap">
+          <table class="table">
+            <thead>
+              <tr class="text-center">
+                <th>Caller</th>
+                <th>Operator ID</th>
+                <th>Created At</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyAnswered">
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+{{-- abandoned --}}
+<div class="modal fade" id="abandoned" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="exampleModalLabel">Abandoned</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="table-responsive text-nowrap">
+          <table class="table">
+            <thead>
+              <tr class="text-center">
+                <th>Caller</th>
+                <th>Operator ID</th>
+                <th>Created At</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyAbandoned">
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+{{-- total --}}
+<div class="modal fade" id="total" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="exampleModalLabel">Total</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="table-responsive text-nowrap">
+          <table class="table">
+            <thead>
+              <tr class="text-center">
+                <th>Caller</th>
+                <th>Operator ID</th>
+                <th>Created At</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyTotal">
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+{{-- callback --}}
+<div class="modal fade" id="callback" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="exampleModalLabel">Callback</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="table-responsive text-nowrap">
+          <table class="table">
+            <thead>
+              <tr class="text-center">
+                <th>Caller</th>
+                <th>Operator ID</th>
+                <th>Created At</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyCallback">
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+{{-- agents busy --}}
+<div class="modal fade" id="agentsBusy" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="exampleModalLabel">Agents Busy</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="table-responsive text-nowrap">
+          <table class="table">
+            <thead>
+              <tr class="text-center">
+                <th>Caller</th>
+                <th>Operator ID</th>
+                <th>Created At</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyAgentBusy">
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+{{-- outbound call --}}
+<div class="modal fade" id="outboundCall" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="exampleModalLabel">Outbound Call</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="table-responsive text-nowrap">
+          <table class="table">
+            <thead>
+              <tr class="text-center">
+                <th>Caller</th>
+                <th>Operator ID</th>
+                <th>Created At</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyOutboundCall">
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
       </div>
     </div>
   </div>
@@ -204,7 +421,7 @@
                           <td>${moment().format('d MMM Y H:m:s')}</td>
                           <td><label class="badge badge-xs bg-danger"><i class="fas fa-refresh"></i> Waiting</label></td>
                           <td>
-                            <a href="call/create/${val.from_number}" class="btn btn-sm btn-success"><i class="fa-solid fa-phone"></i> Accept</a>
+                            <a href="ticket/create/?ticket_type=call&phone_number=${val.from_number}" class="btn btn-sm btn-success"><i class="fa-solid fa-phone"></i> Accept</a>
                           </td>
                           </tr>
                         `);
@@ -216,7 +433,7 @@
                           <td>${moment().format('d MMM Y H:m:s')}</td>
                           <td><label class="badge badge-xs bg-danger"><i class="fas fa-refresh"></i> Waiting</label></td>
                           <td>
-                            <a href="call/create/${val.from_number}" class="btn btn-sm btn-success"><i class="fa-solid fa-phone"></i> Accept</a>
+                            <a href="ticket/create/?ticket_type=call&phone_number=${val.from_number}" class="btn btn-sm btn-success"><i class="fa-solid fa-phone"></i> Accept</a>
                           </td>
                           </tr>
                         `);
@@ -249,5 +466,191 @@
       });
     }
     setInterval(deleteCall, 1000);
+</script>
+@endpush
+@push('scripts')
+<script>
+  var pusher = new Pusher("f0f69c0d22ba85c93f21", {
+    cluster: "ap1",
+  });
+
+  $(document).ready(function() {
+      $.ajax({
+          url: "{{ env("APP_URL_PATRA") }}/api/v2/dashboard",
+          type: 'GET',
+          success: function(response) {
+            console.log(response);
+            $('#totalTicket').text(response.data.total_ticket);
+            $('#ticketActive').text(response.data.ticket.total);
+            $('#callActive').text(response.data.ticket_call.total);
+            $('#omniActive').text(response.data.ticket_omni.total);
+            $('#open').text(response.data.ticket.status.open);
+            $('#forwarding').text(response.data.ticket.status.forwarding);
+            $('#process').text(response.data.ticket.status.process);
+            $('#done').text(response.data.ticket.status.done);
+            $('#closed').text(response.data.ticket.status.closed);
+            $('#reopen').text(response.data.ticket.status.reopen);
+            $('#waitingCall').text(response.data.call.status.waiting);
+            $('#answeredCall').text(response.data.call.status.answered);
+            $('#abandonedCall').text(response.data.call.status.abandoned);
+            $('#totalCall').text(response.data.call.total);
+            $('#callBlocksCall').text(response.data.call.status.call_back);
+            $('#agentBusyCall').text(response.data.call.status.agent_busy);
+            $('#avgTalkTimeCall').text(response.data.call.status.avg_talk_time);
+            $('#waitingTimeCall').text(response.data.call.status.waiting_time);
+            $('#outboundCallCall').text(response.data.call.status.outbound_call);
+
+            /* -------------------------------------------------------------------------- */
+            /*                               call histories                               */
+            /* -------------------------------------------------------------------------- */
+            $('#listCall').empty();
+            var maxDisplayedItems = 10;
+
+            response.data.call.data.slice(0, maxDisplayedItems).forEach(function(call) {
+                var createdAtDate = new Date(call.created_at);
+                var formattedDate = formatDate(createdAtDate);
+
+                var row = '<tr class="text-center">' +
+                    '<td>' + call.from_number + '</td>' +
+                    '<td>' + call.to_number + '</td>' +
+                    '<td>' + formattedDate + '</td>' +
+                    '</tr>';
+
+                $('#listCall').append(row);
+            });
+
+            /* -------------------------------------------------------------------------- */
+            /*                                   waiting                                  */
+            /* -------------------------------------------------------------------------- */
+            $('#tbodyWaiting').empty();
+            var maxDisplayedItems = 10;
+
+            response.data.call.status.data_waitings.slice(0, maxDisplayedItems).forEach(function(call) {
+                var createdAtDate = new Date(call.created_at);
+                var formattedDate = formatDate(createdAtDate);
+
+                var row = '<tr class="text-center">' +
+                    '<td>' + call.from_number + '</td>' +
+                    '<td>' + call.to_number + '</td>' +
+                    '<td>' + formattedDate + '</td>' +
+                    '</tr>';
+
+                $('#tbodyWaiting').append(row);
+            });
+
+            /* -------------------------------------------------------------------------- */
+            /*                                  answered                                  */
+            /* -------------------------------------------------------------------------- */
+            $('#tbodyAnswered').empty();
+            var maxDisplayedItems = 10;
+
+            response.data.call.status.data_answered.slice(0, maxDisplayedItems).forEach(function(call) {
+                var createdAtDate = new Date(call.created_at);
+                var formattedDate = formatDate(createdAtDate);
+
+                var row = '<tr class="text-center">' +
+                    '<td>' + call.from_number + '</td>' +
+                    '<td>' + call.to_number + '</td>' +
+                    '<td>' + formattedDate + '</td>' +
+                    '</tr>';
+
+                $('#tbodyAswered').append(row);
+            });
+
+            /* -------------------------------------------------------------------------- */
+            /*                                  abandoned                                 */
+            /* -------------------------------------------------------------------------- */
+            $('#tbodyAbandoned').empty();
+            var maxDisplayedItems = 10;
+
+            response.data.call.status.data_abandoned.slice(0, maxDisplayedItems).forEach(function(call) {
+                var createdAtDate = new Date(call.created_at);
+                var formattedDate = formatDate(createdAtDate);
+
+                var row = '<tr class="text-center">' +
+                    '<td>' + call.from_number + '</td>' +
+                    '<td>' + call.to_number + '</td>' +
+                    '<td>' + formattedDate + '</td>' +
+                    '</tr>';
+
+                $('#tbodyAbandoned').append(row);
+            });
+
+            /* -------------------------------------------------------------------------- */
+            /*                                  callback                                  */
+            /* -------------------------------------------------------------------------- */
+            $('#tbodyCallback').empty();
+            var maxDisplayedItems = 10;
+
+            response.data.call.status.data_call_back.slice(0, maxDisplayedItems).forEach(function(call) {
+                var createdAtDate = new Date(call.created_at);
+                var formattedDate = formatDate(createdAtDate);
+
+                var row = '<tr class="text-center">' +
+                    '<td>' + call.from_number + '</td>' +
+                    '<td>' + call.to_number + '</td>' +
+                    '<td>' + formattedDate + '</td>' +
+                    '</tr>';
+
+                $('#tbodyCallback').append(row);
+            });
+
+            /* -------------------------------------------------------------------------- */
+            /*                                 agent busy                                 */
+            /* -------------------------------------------------------------------------- */
+            $('#tbodyAgentBusy').empty();
+            var maxDisplayedItems = 10;
+
+            response.data.call.status.data_agent_busy.slice(0, maxDisplayedItems).forEach(function(call) {
+                var createdAtDate = new Date(call.created_at);
+                var formattedDate = formatDate(createdAtDate);
+
+                var row = '<tr class="text-center">' +
+                    '<td>' + call.from_number + '</td>' +
+                    '<td>' + call.to_number + '</td>' +
+                    '<td>' + formattedDate + '</td>' +
+                    '</tr>';
+
+                $('#tbodyAgentBusy').append(row);
+            });
+
+            /* -------------------------------------------------------------------------- */
+            /*                                outbound call                               */
+            /* -------------------------------------------------------------------------- */
+            $('#tbodyOutbondCall').empty();
+            var maxDisplayedItems = 10;
+
+            response.data.call.status.data_outbound_call.slice(0, maxDisplayedItems).forEach(function(call) {
+                var createdAtDate = new Date(call.created_at);
+                var formattedDate = formatDate(createdAtDate);
+
+                var row = '<tr class="text-center">' +
+                    '<td>' + call.from_number + '</td>' +
+                    '<td>' + call.to_number + '</td>' +
+                    '<td>' + formattedDate + '</td>' +
+                    '</tr>';
+
+                $('#tbodyOutbondCall').append(row);
+            });
+
+            function formatDate(date) {
+                var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+                var day = date.getDate();
+                var month = months[date.getMonth()];
+                var year = date.getFullYear();
+                var hours = ('0' + date.getHours()).slice(-2);
+                var minutes = ('0' + date.getMinutes()).slice(-2);
+                var seconds = ('0' + date.getSeconds()).slice(-2);
+
+                var formattedDate = day + ' ' + month + ' ' + year + ' ' + hours + ':' + minutes + ':' + seconds;
+
+                return formattedDate;
+            }
+          },
+          error: function(error) {
+            console.log(error);
+          }
+      });
+  });
 </script>
 @endpush

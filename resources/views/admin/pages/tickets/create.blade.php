@@ -21,6 +21,30 @@
     </div>
   @endif
 
+  @if(request()->input('ticket_type') == 'call')
+    <div class="row mb-3">
+      <div class="col-md-4 d-flex justify-content-start align-items-center">
+        <div class="mt-auto">
+          <button type="button" class="btn btn-danger" id="hang-up-button"><i class="fa-solid fa-phone-slash"></i> Hang Up</button>
+          <button type="button" class="btn btn-warning" id="hold"><i class="fa-solid fa-phone-volume"></i> Hold</button>
+        </div>
+      </div>
+      <div class="col-md-4 d-flex justify-content-center align-items-center">
+        <div class="d-block text-center">
+          <div class="">Time:</div>
+          <h4 class="mb-0 fw-bold text-danger" id="countdown">00:00:00</h4>
+        </div>
+      </div>
+      <div class="col-md-4 d-flex justify-content-end align-items-center gap-1">
+        <div id="redial" class="btn btn-info mt-auto"><i class="fa-solid fa-phone"></i> Redial</div>
+        <div class="d-block text-center">
+          <div class="mb-0">Status :</div>
+          <div id="status" class="btn btn-success">Active</div>
+        </div>
+      </div>
+    </div>
+  @endif
+
   {{-- /* ---------------------------------- form ---------------------------------- */ --}}
   <form id="draftTicket" action="{{ route('admin.ticket.store') }}" method="POST" enctype="multipart/form-data">
     @csrf
@@ -70,7 +94,7 @@
             {{-- /* ------------------------------ phone number ------------------------------ */ --}}
             <div class="mb-3">
               <label class="form-label" for="">Phone Number <span class="text-danger">*</span></label>
-              <input type="number" class="form-control" name="phone_number" id="phoneNumber" placeholder="Phone Number" required>
+              <input type="number" class="form-control" name="phone_number" id="phoneNumber" placeholder="Phone Number" @if(request()->input('ticket_type') == 'call') readonly value="{{ request()->input('phone_number') }}" @endif required>
               @error('phone_number')<div class="form-text text-danger">{{ $message }}</div>@enderror
             </div>
 
@@ -115,6 +139,27 @@
           <div class="card-body">
             {{-- /* --------------------------------- user id -------------------------------- */ --}}
             <input type="hidden" class="form-control" name="user_id" id="user_id" value="{{ auth()->user()->id }}">
+            
+            {{-- /* ---------------------------------- omni ---------------------------------- */ --}}
+            @if(request()->input('ticket_type') == 'omni')
+              <input type="hidden" class="form-control" name="ticket_type" value="omni">
+              <div class="mb-3">
+                <label class="form-label" for="">Source (Channel) <span class="text-danger">*</span></label>
+                <select class="form-select select3" name="source_id" id="source_id" @if(request()->input('ticket_type') == 'omni') required @endif>
+                  <option disabled selected value="">Open this select menu</option>
+                  @foreach ($sources as $source)
+                    <option value="{{ $source->id }}">{{ $source->name }}</option>
+                  @endforeach
+                </select>
+                @error('source_id')<div class="form-text text-danger">{{ $message }}</div>@enderror
+              </div>
+
+            {{-- /* ---------------------------------- call ---------------------------------- */ --}}
+            @elseif(request()->input('ticket_type') == 'call')
+              <input type="hidden" class="form-control" name="ticket_type" value="call">
+            @else
+              <input type="hidden" class="form-control" name="ticket_type" value="ticket">
+            @endif
 
             {{-- /* -------------------------------- category -------------------------------- */ --}}
             <div class="mb-3">
@@ -255,7 +300,7 @@
   </form>
 </div>
 
-{{-- /* ---------------------------- modal detail log ---------------------------- */ --}}
+{{-- /* ---------------------------- modal follow up ---------------------------- */ --}}
 <div class="modal fade" id="followUp" tabindex="-1" style="padding-left: 0px;" aria-modal="true" role="dialog">
   <div class="modal-dialog modal-lg" role="document">
     <div class="modal-content">
@@ -278,77 +323,7 @@
               <th>Actions</th>
             </tr>
           </thead>
-          <tbody>
-            @foreach($tickets as $ticket)
-              @if($ticket->detailTicket->phone_number == '')
-                @php
-                  $latestHistory = $ticket->ticketHistories->where('status', 1)->last();
-                  $activityId = $latestHistory ? $latestHistory->activity_id : null;
-                @endphp
-                <tr class="
-                  @if (in_array(auth()->user()->role_id, [1, 2, 3]))
-                    @if ($ticket->ticketHistories->last() && 
-                      $ticket->ticketHistories->last()->status == 1 && 
-                      is_null($ticket->ticketHistories->last()->read_by)) table-active
-                    @endif
-                  @elseif (auth()->user()->division_id == $ticket->ticketHistories->last()->division_id &&
-                    is_null($ticket->ticketHistories->last()->read_by) &&
-                    $ticket->ticketHistories->last()->status == 1 && 
-                    $ticket->ticketHistories->last()->activity_id == 2) table-active
-                  @endif
-                ">
-                  <td class="text-truncate" style="max-width: 200px;">{{ $loop->iteration }}</td>
-                  <td>
-                    @if($activityId === 1)
-                      <span class="badge bg-primary">Open</span>
-                    @elseif($activityId === 2)
-                    <div class="text-center">
-                      <span class="badge bg-info">
-                        <span>Forwarding</span>
-                        <br>
-                        <small>
-                          @if ($ticket->ticketHistories->last()->user_id !== null)
-                            to {{ $ticket->ticketHistories->last()->user->name }}
-                          @elseif ($ticket->ticketHistories->last()->division_id !== null)
-                            to {{ $ticket->ticketHistories->last()->division->name }}
-                          @endif
-                        </small>
-                      </span>
-                    </div>
-                    @elseif($activityId === 3)
-                      <span class="badge bg-warning">Process</span>
-                    @elseif($activityId === 4)
-                      <span class="badge bg-success">Done</span>
-                    @elseif($activityId === 5)
-                      <span class="badge bg-secondary">Closed</span>
-                    @elseif($activityId === 6)
-                      <span class="badge bg-danger">Re-Open</span>
-                    @endif
-                  </td>
-                  <td>
-                    @if($ticket->category->priority_id == 1)
-                      <span class="badge bg-success">Low</span>
-                    @elseif($ticket->category->priority_id == 2)
-                      <span class="badge bg-warning">Medium</span>
-                    @elseif($ticket->category->priority_id == 3)
-                      <span class="badge bg-danger">High</span>
-                    @endif
-                  </td>
-                  <td class="text-truncate" style="max-width: 200px;">{{ $ticket->detailTicket->source->name ?? '-' }}</td>
-                  <td class="text-truncate" style="max-width: 200px;">{{ $ticket->Category->name ?? '-' }}</td>
-                  <td class="text-truncate" style="max-width: 200px;">{{ $ticket->ticket_code ?? '-' }}</td>
-                  <td class="text-truncate" style="max-width: 200px;">{{ $ticket->detailTicket->subject ?? '-' }}</td>
-                  <td class="text-truncate" style="max-width: 200px;">
-                    <span class="badge bg-danger">{{ \Carbon\Carbon::parse($ticket->range_time)->diffForHumans() }}</span>
-                  </td>
-                  <td>
-                    @if(auth()->user()->hasPermission('ticket-show'))
-                      <a href="{{ route('admin.ticket.show', $ticket->id) }}" class="btn btn-sm btn-icon btn-primary"><i class="fa-solid fa-eye"></i></a>
-                    @endif
-                  </td>
-                </tr>
-              @endif
-            @endforeach
+          <tbody id="tbodyFollowUp">
           </tbody>
         </table>
       </div>
@@ -357,6 +332,114 @@
 </div>
 @endsection
 @push('scripts')
+<script>
+  $(document).ready(function () {
+      $('#phoneNumber').on('keyup', function () {
+          var phoneNumber = $(this).val();
+
+          $.ajax({
+              url: "{{ env("APP_URL") }}/follow-up-by-phone-number",
+              method: 'GET',
+              data: { phone_number: phoneNumber },
+              success: function (data) {
+                  $('#tbodyFollowUp').empty();
+
+                  data.tickets.forEach(function (ticket, index) {
+                      var rowClass = '';
+                      var activityId = ticket.latestHistory ? ticket.latestHistory.activity_id : null;
+
+                      var row = `
+                          <tr class="${rowClass}">
+                              <td class="text-truncate" style="max-width: 200px;">${index + 1}</td>
+                              <td>${getStatusBadge(activityId)}</td>
+                              <td>${getPriorityBadge(ticket.category.priority_id)}</td>
+                              <td class="text-truncate" style="max-width: 200px;">${ticket.detailTicket.source.name || '-'}</td>
+                              <td class="text-truncate" style="max-width: 200px;">${ticket.category.name || '-'}</td>
+                              <td class="text-truncate" style="max-width: 200px;">${ticket.ticket_code || '-'}</td>
+                              <td class="text-truncate" style="max-width: 200px;">${ticket.detailTicket.subject || '-'}</td>
+                              <td class="text-truncate" style="max-width: 200px;">
+                                  <span class="badge bg-danger">${moment(ticket.range_time).fromNow()}</span>
+                              </td>
+                              <td>
+                                  ${getActionButton(ticket)}
+                              </td>
+                          </tr>
+                      `;
+
+                      $('#followUp tbody').append(row);
+                  });
+              },
+              error: function (error) {
+                  console.error(error);
+              }
+          });
+      });
+
+      function getStatusBadge(activityId) {
+        switch (activityId) {
+          case 1:
+              return '<span class="badge bg-primary">Open</span>';
+          case 2:
+              return `
+                  <div class="text-center">
+                      <span class="badge bg-info">
+                          <span>Forwarding</span>
+                          <br>
+                          <small>
+                              ${getForwardingDetails(ticket)}
+                          </small>
+                      </span>
+                  </div>`;
+          case 3:
+              return '<span class="badge bg-warning">Process</span>';
+          case 4:
+              return '<span class="badge bg-success">Done</span>';
+          case 5:
+              return '<span class="badge bg-secondary">Closed</span>';
+          case 6:
+              return '<span class="badge bg-danger">Re-Open</span>';
+          default:
+              return '';
+        }
+      }
+
+    function getForwardingDetails(ticket) {
+      if (ticket.ticketHistories.last().user_id !== null) {
+          return `to ${ticket.ticketHistories.last().user.name}`;
+      } else if (ticket.ticketHistories.last().division_id !== null) {
+          return `to ${ticket.ticketHistories.last().division.name}`;
+      } else {
+          return '';
+      }
+    }
+
+    function getPriorityBadge(priorityId) {
+      switch (priorityId) {
+          case 1:
+              return '<span class="badge bg-success">Low</span>';
+          case 2:
+              return '<span class="badge bg-warning">Medium</span>';
+          case 3:
+              return '<span class="badge bg-danger">High</span>';
+          default:
+              return '';
+      }
+    }
+
+    function getActionButton(ticket) {
+      if (authUserHasPermission('ticket-show')) {
+          return `<a href="${route('admin.ticket.show', ticket.id)}" class="btn btn-sm btn-icon btn-primary"><i class="fa-solid fa-eye"></i></a>`;
+      } else {
+          return '';
+      }
+    }
+
+    function authUserHasPermission(permission) {
+      return true;
+    }
+  });
+</script>
+
   <script>
     $(document).ready(function () {
       $('#category').change(function () {
@@ -501,99 +584,92 @@
     });
   </script>
 
+<script>
+  function checkInputs() {
+    const phoneNumber = document.querySelector('input[name="phone_number"]').value;
+    const email = document.querySelector('input[name="email"]').value;
+    const name = document.querySelector('input[name="name"]').value;
+    const gender = document.querySelector('select[name="gender"]').value;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-  {{-- <script>
-    $(document).ready(function() {
-      $('#category_id').change(function() {
-          var categoryID = $(this).val();
-          if (categoryID) {
-              $.ajax({
-                  type: "GET",
-                  url: "{{ route('admin.get-subcategories', ':categoryID') }}".replace(':categoryID', categoryID),
-                  success: function(subcategories) {
-                      if (subcategories.length > 0) {
-                          $('#subcategory').show();
-                          $('#subcategory_id').empty();
-                          $.each(subcategories, function(key, value) {
-                              $('#subcategory_id').append('<option value="' + value.id + '">' + value.name + '</option>');
-                          });
-                          $('#subcategory_id').trigger('change'); // Trigger subcategory change to handle associated data
-                      } else {
-                          displayCategoryData(categoryID);
-                      }
-                  }
-              });
-          } else {
-              $('#subcategory').hide();
-              $('#subcategory_id').empty();
-          }
-      });
-
-      // Handle displaying data attributes for the selected category
-      $('#subcategory_id').change(function() {
-          var selectedSubCategoryID = $(this).val();
-          if (!selectedSubCategoryID) {
-              var categoryID = $('#category_id').val();
-              displayCategoryData(categoryID);
-          }
-      });
-
-      function displayCategoryData(categoryID) {
-          // Replace this section with your logic to display the category data attributes
-          // You can access category attributes based on the selected categoryID
-          // For instance:
-          var selectedCategory = $('option[value="' + categoryID + '"]', '#category_id');
-          var input_file = selectedCategory.data('input-file');
-          var input_location = selectedCategory.data('input-location');
-          var input_number_plate = selectedCategory.data('input-number-plate');
-          var input_driver_code = selectedCategory.data('input-driver-code');
-          var range_time = selectedCategory.data('sla');
-
-          // Display or use these variables as needed (e.g., update HTML elements or perform other actions)
-          // Example: $('#someElement').text(input_file);
-      }
-    });
-  </script> --}}
-
-  <script>
-    function checkInputs() {
-      const phoneNumber = document.querySelector('[name="phone_number"]').value;
-      const email = document.querySelector('[name="email"]').value;
-      const name = document.querySelector('[name="name"]').value;
-      // const gender = document.querySelector('[name="gender"]').value;
-
-      if (phoneNumber && email && name) {
-        document.getElementById('divFollowUp').style.display = 'block';
-      } else {
-        document.getElementById('divFollowUp').style.display = 'none';
-      }
+    if (phoneNumber && email && name) {
+      document.getElementById('divFollowUp').style.display = 'block';
+    } else {
+      document.getElementById('divFollowUp').style.display = 'none';
     }
+  }
 
-    const inputElements = document.querySelectorAll('input, select');
-    inputElements.forEach(function (element) {
-      element.addEventListener('input', checkInputs);
+  const inputElements = document.querySelectorAll('input, select');
+  inputElements.forEach(function (element) {
+    element.addEventListener('input', checkInputs);
+  });
+</script>
+
+{{-- /* ---------------------------- get user by email --------------------------- */ --}}
+<script>
+  $(document).ready(function () {
+    $("#email").autocomplete({
+        source: function (request, response) {
+            $.get('/admin/get-user-emails', { term: request.term }, function (data) {
+                response(data);
+            });
+        },
+        minLength: 2,
+        select: function (event, ui) {
+            var selectedEmail = ui.item.value;
+            $.get('/admin/get-user-by-email', { email: selectedEmail }, function (data) {
+                if (data) {
+                    $('#name').val(data.name);
+                    $('#phoneNumber').val(data.phone_number);
+                    $('#gender').val(data.gender).trigger('change');
+                    checkInputs();
+                }
+            });
+        }
     });
-  </script>
+  });
+</script>
+
+{{-- /* ---------------------------- get user by phone number --------------------------- */ --}}
+<script>
+  $(document).ready(function () {
+    $("#phoneNumber").autocomplete({
+        source: function (request, response) {
+            $.get('/admin/get-user-phone-numbers', { term: request.term }, function (data) {
+                response(data);
+            });
+        },
+        minLength: 5,
+        select: function (event, ui) {
+            var selectedPhoneNumber = ui.item.value;
+            $.get('/admin/get-user-by-phone-number', { phone_number: selectedPhoneNumber }, function (data) {
+                if (data) {
+                    $('#name').val(data.name);
+                    $('#email').val(data.email);
+                    $('#gender').val(data.gender).trigger('change');
+                    checkInputs();
+                }
+            });
+        }
+    });
+  });
+</script>
+
+{{-- /* ---------------------------- get user by driver code --------------------------- */ --}}
+<script>
+  $('#driver_code2').on('change', function () {
+    var selectedDriverCode = $(this).val();
+
+    $.get('/admin/get-user-by-driver-code', { id: selectedDriverCode }, function (data) {
+        if (data) {
+          $('#name').val(data.name);
+          $('#email').val(data.email);
+          $('#phoneNumber').val(data.phone_number);
+          $('#gender').val(data.gender);
+          checkInputs();
+        }
+    });
+});
+</script>
 
   {{-- driver code --}}
   <script>
@@ -617,76 +693,6 @@
     });
   </script>
 
-  {{-- /* ---------------------------------- draft --------------------------------- */
-  <script>
-    $(document).ready(function () {
-      var countdown = 7;
-        
-        function updateCountdown() {
-            $('#countdown-timer').text(countdown);
-        }
-
-        function decrementCountdown() {
-            countdown--;
-            if (countdown <= 0) {
-                countdown = 7;
-                saveDraft();
-            }
-            updateCountdown();
-        }
-
-        updateCountdown();
-
-        var countdownInterval = setInterval(function () {
-            decrementCountdown();
-        }, 1000);
-
-        function saveDraft() {
-            $.ajax({
-                type: 'POST',
-                url: "{{ route('admin.ticket.save-draft') }}",
-                data: {
-                  _token: $('meta[name="csrf-token"]').attr('content'),
-                  user_id: $('#user_id').val(),
-                  category_id: $('#category_id').val(),
-                  number_plate: $('#number_plate').val(),
-                  driver_code: $('#driver_code').val(),
-                  subject: $('#subject').val(),
-                  content: $('#content').val(),
-                  location: $('#location').val(),
-                  lat: $('#lat').val(),
-                  long: $('#long').val(),
-                  province: $('#province').val(),
-                  city: $('#city').val(),
-                  district: $('#district').val(),
-                  subdistrict: $('#subdistrict').val(),
-                  location_details: $('#location_details').val(),
-                  pemohonSelectEmailOrDriverCode: $('#pemohonSelectEmailOrDriverCode').val(),
-                  email: $('#email').val(),
-                  email: $('#email2').val(),
-                  driver_id: $('#driver_code2').val(),
-                  name: $('#name').val(),
-                  phone_number: $('#phoneNumber').val(),
-                  gender: $('#gender').val(),
-                },
-                headers: {
-                  'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-                },
-                success: function (response) {
-                    console.log('Ini adalah pesan panjang yang ditampilkan di konsol JavaScript. Anda dapat menggunakan console.log untuk menampilkan informasi, meng-debug kode, atau mengidentifikasi masalah dalam aplikasi Anda.');
-                },
-                error: function (error) {
-                    console.error("error");
-                }
-            });
-        }
-
-        $('#save-draft').click(function () {
-            saveDraft();
-        });
-    });
-  </script> --}}
-
   {{-- /* ---------------------- div show if selected category --------------------- */ --}}
   <script>
     function addDate(h) {
@@ -700,49 +706,6 @@
       $("#placeDeadline").html(deadline);
       $("#rangetime2").html(deadline);
     });
-
-    // $('.category').on('change', function() {
-    //   var selectedOption = $(this).find('option:selected');
-    //   let deadline = addDate(parseInt(selectedOption.attr('data-sla')))
-    //   $('#rangetime').val(selectedOption.attr('data-sla'));
-    //   $("#placeDeadline").html(deadline)
-    //   if (selectedOption.data('input-location') === 1) {
-    //     $('.input-location').show();
-    //     $('.input-location input').attr('required', 'required');
-    //     $('.input-location .required').prop('required', true);
-    //   } else {
-    //     $('.input-location').hide();
-    //     $('.input-location input').val('');
-    //     $('.input-location textarea').val('');
-    //   }
-
-    //   if (selectedOption.data('input-file') === 1) {
-    //     $('.input-file').show();
-    //     $(document).find('.drag-drop-image-uploader').html('')
-    //     $('.drag-drop-image-uploader').imageUploader({
-    //       imagesInputName: 'attachment',
-    //     });
-    //   } else {
-    //     $('.input-file').hide();
-    //     $(document).find('.drag-drop-image-uploader').html('')
-    //   }
-
-    //   if (selectedOption.data('input-number-plate') === 1) {
-    //     $('.input-number-plate').show();
-    //     $('.input-number-plate .required').prop('required', true);
-    //   } else {
-    //     $('.input-number-plate').hide();
-    //     $('.input-number-plate select').val('');
-    //   }
-
-    //   if (selectedOption.data('input-driver-code') === 1) {
-    //     $('.input-driver-code').show();
-    //     $('.input-driver-code .required').prop('required', true);
-    //   } else {
-    //     $('.input-driver-code').hide();
-    //     $('.input-driver-code select').val('');
-    //   }
-    // });
   </script>
 
   {{-- /* ---------------- provinces, cities, district, subdistrict ---------------- */ --}}
@@ -883,70 +846,6 @@
     window.initMap = initMap;
   </script>
 
-  {{-- /* ---------------------------- get user by email --------------------------- */ --}}
-  <script>
-    $(document).ready(function () {
-      $("#email").autocomplete({
-          source: function (request, response) {
-              $.get('/admin/get-user-emails', { term: request.term }, function (data) {
-                  response(data);
-              });
-          },
-          minLength: 2,
-          select: function (event, ui) {
-              var selectedEmail = ui.item.value;
-              $.get('/admin/get-user-by-email', { email: selectedEmail }, function (data) {
-                  if (data) {
-                      $('#name').val(data.name);
-                      $('#phoneNumber').val(data.phone_number);
-                      $('#gender').val(data.gender).trigger('change');
-                  }
-              });
-          }
-      });
-    });
-  </script>
-
-  {{-- /* ---------------------------- get user by phone number --------------------------- */ --}}
-  <script>
-    $(document).ready(function () {
-      $("#phoneNumber").autocomplete({
-          source: function (request, response) {
-              $.get('/admin/get-user-phone-numbers', { term: request.term }, function (data) {
-                  response(data);
-              });
-          },
-          minLength: 5,
-          select: function (event, ui) {
-              var selectedPhoneNumber = ui.item.value;
-              $.get('/admin/get-user-by-phone-number', { phone_number: selectedPhoneNumber }, function (data) {
-                  if (data) {
-                      $('#name').val(data.name);
-                      $('#email').val(data.email);
-                      $('#gender').val(data.gender).trigger('change');
-                  }
-              });
-          }
-      });
-    });
-  </script>
-
-  {{-- /* ---------------------------- get user by driver code --------------------------- */ --}}
-  <script>
-    $('#driver_code2').on('change', function () {
-      var selectedDriverCode = $(this).val();
-
-      $.get('/admin/get-user-by-driver-code', { id: selectedDriverCode }, function (data) {
-          if (data) {
-            $('#name').val(data.name);
-            $('#email').val(data.email);
-            $('#phoneNumber').val(data.phone_number);
-            $('#gender').val(data.gender);
-          }
-      });
-  });
-  </script>
-
   {{-- /* --------------------------------- pemohon -------------------------------- */ --}}
   <script>
     $(document).ready(function() {
@@ -1021,6 +920,108 @@
       if (form.checkValidity()) {
         form.submit();
       }
+    });
+  </script>
+
+  <script>
+    const extNow = "{{auth()->user()->extension ?? ''}}"
+    $(document).ready(function() {
+      var timerValue = 0;
+      var timerIsRunning = true;
+      var timerInterval;
+
+      function startTimer() {
+        timerIsRunning = true;
+        timerInterval = setInterval(function() {
+          timerValue++;
+          updateTimerDisplay(timerValue);
+        }, 1000);
+        // Update the status text to "Active" and change the class to "btn-success"
+        $("#status").text("Active").removeClass("btn-danger").addClass("btn-success");
+      }
+
+      function stopTimer() {
+        clearInterval(timerInterval);
+        timerIsRunning = false;
+        // Update the status text to "Stopped" and change the class to "btn-danger"
+        $("#status").text("Stopped").removeClass("btn-success").addClass("btn-danger");
+      }
+
+      function updateTimerDisplay(timeInSeconds) {
+        var hours = Math.floor(timeInSeconds / 3600);
+        var minutes = Math.floor((timeInSeconds % 3600) / 60);
+        var seconds = timeInSeconds % 60;
+
+        var formattedTime = pad(hours, 2) + ":" + pad(minutes, 2) + ":" + pad(seconds, 2);
+
+        $("#countdown").text(formattedTime);
+      }
+
+      function pad(number, width) {
+        var str = number + "";
+        while (str.length < width) {
+          str = "0" + str;
+        }
+        return str;
+      }
+
+      startTimer();
+
+      $("#redial").hide();
+      $("#hang-up-button").click(function(event) {
+        event.preventDefault();
+        if (timerIsRunning) {
+          stopTimer();
+          // $("#redial").show();
+          $("#hang-up-button").prop('disabled', true);
+          $("#hold").prop('disabled', true);
+          $.ajax({
+            url: '/dropping-call/'+ extNow,
+            type: 'GET',
+            data: {},
+            success: function (response) {
+                console.log('status berubah', status)
+            },
+            error: function (error) {
+            }
+        });
+        } else {
+          startTimer();
+          // $("#redial").hide();
+          $("#hang-up-button").prop('disabled', false);
+        }
+      });
+
+      // Add click event handler for the "Hold" button
+      $("#hold").click(function() {
+        if ($("#status").text() === "Active") {
+          $("#status").text("Hold").removeClass("btn-success").addClass("btn-warning");
+          $("#hold").html('<i class="fa-solid fa-phone-volume"></i> Unhold').removeClass("btn-warning").addClass("btn-success");
+          $.ajax({
+            url: '/pause/'+ extNow,
+            type: 'GET',
+            data: {},
+            success: function (response) {
+                
+            },
+            error: function (error) {
+            }
+          });
+        } else if ($("#status").text() === "Hold") {
+          $("#status").text("Active").removeClass("btn-warning").addClass("btn-success");
+          $("#hold").html('<i class="fa-solid fa-phone-volume"></i> Hold').removeClass("btn-success").addClass("btn-warning");
+          $.ajax({
+            url: '/unpause/'+ extNow,
+            type: 'GET',
+            data: {},
+            success: function (response) {
+                
+            },
+            error: function (error) {
+            }
+          });
+        }
+      });
     });
   </script>
 @endpush

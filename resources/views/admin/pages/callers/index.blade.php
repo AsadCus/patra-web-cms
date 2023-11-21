@@ -1,4 +1,4 @@
-@extends('admin.templates.pages')
+@extends('admin.templates.pages2')
 @section('title')
 @push('plugins')
   @include('admin.templates.plugins.datatable')
