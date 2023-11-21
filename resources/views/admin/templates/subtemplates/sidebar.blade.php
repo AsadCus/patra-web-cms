@@ -102,8 +102,8 @@
         </ul>
       </li>
     @endif
-    @if(auth()->user()->hasPermission('ticket-index') || auth()->user()->hasPermission('call-index') || auth()->user()->hasPermission('omni-index') || auth()->user()->hasPermission('ticket-open') || auth()->user()->hasPermission('ticket-forwarding') || auth()->user()->hasPermission('ticket-process') || auth()->user()->hasPermission('ticket-done') || auth()->user()->hasPermission('ticket-closed') || auth()->user()->hasPermission('ticket-reopen'))
-    <li class="menu-item {{ str_contains(Route::currentRouteName(), 'admin.ticket') || str_contains(Route::currentRouteName(), 'admin.omni') ? 'active open' : '' }}">
+    @if(auth()->user()->hasPermission('ticket-index') || auth()->user()->hasPermission('ticket-call-index') || auth()->user()->hasPermission('ticket-omni-index') || auth()->user()->hasPermission('ticket-open') || auth()->user()->hasPermission('ticket-forwarding') || auth()->user()->hasPermission('ticket-process') || auth()->user()->hasPermission('ticket-done') || auth()->user()->hasPermission('ticket-closed') || auth()->user()->hasPermission('ticket-reopen'))
+    <li class="menu-item {{ str_contains(Route::currentRouteName(), 'admin.ticket') ? 'active open' : '' }}">
       <a href="javascript:void(0);" class="menu-link menu-toggle">
         <i class="menu-icon fa-solid fa-tags"></i>
         <div data-i18n="Layouts">Ticket</div>
@@ -116,78 +116,36 @@
           </a>
         </li>
         @endif
-        {{-- @if(auth()->user()->hasPermission('call-index'))
-        <li class="menu-item {{ in_array(Route::currentRouteName(), ['admin.call.index', 'admin.call.create']) ? 'active' : '' }}">
-          <a href="{{ route('admin.call.index') }}" class="menu-link">
+        @if(auth()->user()->hasPermission('ticket-call-index'))
+        <li class="menu-item {{ in_array(Route::currentRouteName(), ['admin.ticket.call.index']) && request()->ticket_type == 'call' ? 'active' : '' }}">
+          <a href="{{ route('admin.ticket.call.index', ['ticket_type' => 'call']) }}" class="menu-link">
             <div data-i18n="Without navbar">Ticket Call</div>
           </a>
         </li>
-        @endif --}}
-        @if(auth()->user()->hasPermission('omni-index'))
-        <li class="menu-item {{ in_array(Route::currentRouteName(), ['admin.omni.index', 'admin.omni.create']) ? 'active' : '' }}">
-          <a href="{{ route('admin.omni.index') }}" class="menu-link">
+        @endif
+        @if(auth()->user()->hasPermission('ticket-omni-index'))
+        <li class="menu-item {{ in_array(Route::currentRouteName(), ['admin.ticket.omni.index']) && request()->ticket_type == 'omni' ? 'active' : '' }}">
+          <a href="{{ route('admin.ticket.omni.index', ['ticket_type' => 'omni']) }}" class="menu-link">
             <div data-i18n="Without navbar">Ticket Omni</div>
           </a>
         </li>
         @endif
-        {{-- @if(auth()->user()->hasPermission('ticket-open'))
-        <li class="menu-item {{ in_array(Route::currentRouteName(), ['admin.ticket.open']) ? 'active' : '' }}">
-          <a href="{{ route('admin.ticket.open') }}" class="menu-link">
-            <div data-i18n="Without navbar">Ticket Open</div>
-          </a>
-        </li>
-        @endif
-        @if(auth()->user()->hasPermission('ticket-forwarding'))
-        <li class="menu-item {{ in_array(Route::currentRouteName(), ['admin.ticket.forwarding']) ? 'active' : '' }}">
-          <a href="{{ route('admin.ticket.forwarding') }}" class="menu-link">
-            <div data-i18n="Without navbar">Ticket Forwarding</div>
-          </a>
-        </li>
-        @endif
-        @if(auth()->user()->hasPermission('ticket-process'))
-        <li class="menu-item {{ in_array(Route::currentRouteName(), ['admin.ticket.process']) ? 'active' : '' }}">
-          <a href="{{ route('admin.ticket.process') }}" class="menu-link">
-            <div data-i18n="Without navbar">Ticket Process</div>
-          </a>
-        </li>
-        @endif
-        @if(auth()->user()->hasPermission('ticket-done'))
-        <li class="menu-item {{ in_array(Route::currentRouteName(), ['admin.ticket.done']) ? 'active' : '' }}">
-          <a href="{{ route('admin.ticket.done') }}" class="menu-link">
-            <div data-i18n="Without navbar">Ticket Done</div>
-          </a>
-        </li>
-        @endif
-        @if(auth()->user()->hasPermission('ticket-closed'))
-        <li class="menu-item {{ in_array(Route::currentRouteName(), ['admin.ticket.closed']) ? 'active' : '' }}">
-          <a href="{{ route('admin.ticket.closed') }}" class="menu-link">
-            <div data-i18n="Without navbar">Ticket Closed</div>
-          </a>
-        </li>
-        @endif
-        @if(auth()->user()->hasPermission('ticket-reopen'))
-        <li class="menu-item {{ in_array(Route::currentRouteName(), ['admin.ticket.reopen']) ? 'active' : '' }}">
-          <a href="{{ route('admin.ticket.reopen') }}" class="menu-link">
-            <div data-i18n="Without navbar">Ticket Re-Open</div>
-          </a>
-        </li>
-        @endif --}}
       </ul>
     </li>
     @endif
     @if(auth()->user()->hasPermission('call-index'))
     <li class="menu-item {{ in_array(Route::currentRouteName(), ['admin.call.index']) ? 'active' : '' }}">
-      <a href="{{ route('admin.call.index') }}" class="menu-link">
+      <a href="{{ route('admin.call.index') }}" target="_blank" class="menu-link">
         <i class="menu-icon fa-solid fa-phone"></i>
         <div>Call Management</div>
       </a>
     </li>
     @endif
-    @if(auth()->user()->hasPermission('caller-index'))
-    <li class="menu-item {{ in_array(Route::currentRouteName(), ['admin.caller.index']) ? 'active' : '' }}">
-      <a href="{{ route('admin.caller.index') }}" class="menu-link">
-        <i class="menu-icon fa-solid fa-address-book"></i>
-        <div>Phone Book</div>
+    @if(auth()->user()->hasPermission('operator-history'))
+    <li class="menu-item {{ in_array(Route::currentRouteName(), ['admin.operator.history']) ? 'active' : '' }}">
+      <a href="{{ route('admin.operator.history') }}" class="menu-link">
+        <i class="menu-icon fa-solid fa-clock-rotate-left"></i>
+        <div>Operator History</div>
       </a>
     </li>
     @endif

@@ -5,11 +5,13 @@ namespace App\Http\Controllers;
 use Carbon\Carbon;
 use App\Models\Chat;
 use App\Models\User;
-use GuzzleHttp\Client;
 use App\Models\Driver;
 use App\Models\Source;
 use App\Models\Ticket;
+use GuzzleHttp\Client;
 use App\Mail\SendEmail;
+use App\Models\LogAuth;
+use App\Models\LogCall;
 use App\Models\Pemohon;
 use App\Models\Vehicle;
 use App\Models\Category;
@@ -22,6 +24,7 @@ use App\Models\DraftTicket;
 use App\Models\DetailTicket;
 use Illuminate\Http\Request;
 use App\Models\ActionHistory;
+use App\Models\LogStatusCall;
 use App\Models\TicketHistory;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
@@ -122,6 +125,16 @@ class TicketController extends Controller
         return response()->json($user);
     }
 
+    public function followUpByPhoneNumber(Request $request){
+        $phoneNumber = $request->input('phone_number');
+
+        $ticket = Ticket::whereHas('pemohon', function ($query) use ($phoneNumber) {
+            $query->where('phone_number', $phoneNumber);
+        })->first();
+
+        return response()->json(['ticket' => $ticket]);
+    }
+
     /* -------------------------------------------------------------------------- */
     /*                                post message                                */
     /* -------------------------------------------------------------------------- */
@@ -180,8 +193,9 @@ class TicketController extends Controller
             $newTicketHistory = TicketHistory::create($arrayTicketHistory);
 
             $client = new Client();
-            $client->get(env("APP_URL_PATRA").'/api/pusher/ticket', [
-                'query' => [
+            $client->post(env("APP_URL_PATRA").'/api/pusher/ticket', [
+                'form_params' => [
+                    'ticket_id' => $id,
                     'status' => 'process',
                 ],
             ]);
@@ -280,8 +294,9 @@ class TicketController extends Controller
             $newTicketHistory = TicketHistory::create($arrayTicketHistory);
 
             $client = new Client();
-            $client->get(env("APP_URL_PATRA").'/api/pusher/ticket', [
-                'query' => [
+            $client->post(env("APP_URL_PATRA").'/api/pusher/ticket', [
+                'form_params' => [
+                    'ticket_id' => $id,
                     'status' => 'forwarding',
                 ],
             ]);
@@ -400,8 +415,9 @@ class TicketController extends Controller
             $newTicketHistory = TicketHistory::create($arrayTicketHistory);
 
             $client = new Client();
-            $client->get(env("APP_URL_PATRA").'/api/pusher/ticket', [
-                'query' => [
+            $client->post(env("APP_URL_PATRA").'/api/pusher/ticket', [
+                'form_params' => [
+                    'ticket_id' => $id,
                     'status' => 'forwarding',
                 ],
             ]);
@@ -517,8 +533,9 @@ class TicketController extends Controller
             $newTicketHistory = TicketHistory::create($arrayTicketHistory);
 
             $client = new Client();
-            $client->get(env("APP_URL_PATRA").'/api/pusher/ticket', [
-                'query' => [
+            $client->post(env("APP_URL_PATRA").'/api/pusher/ticket', [
+                'form_params' => [
+                    'ticket_id' => $id,
                     'status' => 'done',
                 ],
             ]);
@@ -632,8 +649,9 @@ class TicketController extends Controller
             $newTicketHistory = TicketHistory::create($arrayTicketHistory);
 
             $client = new Client();
-            $client->get(env("APP_URL_PATRA").'/api/pusher/ticket', [
-                'query' => [
+            $client->post(env("APP_URL_PATRA").'/api/pusher/ticket', [
+                'form_params' => [
+                    'ticket_id' => $id,
                     'status' => 'reopen',
                 ],
             ]);
@@ -747,8 +765,9 @@ class TicketController extends Controller
             $newTicketHistory = TicketHistory::create($arrayTicketHistory);
 
             $client = new Client();
-            $client->get(env("APP_URL_PATRA").'/api/pusher/ticket', [
-                'query' => [
+            $client->post(env("APP_URL_PATRA").'/api/pusher/ticket', [
+                'form_params' => [
+                    'ticket_id' => $id,
                     'status' => 'closed',
                 ],
             ]);
@@ -1043,7 +1062,7 @@ class TicketController extends Controller
     /* -------------------------------------------------------------------------- */
     /*                                   create                                   */
     /* -------------------------------------------------------------------------- */
-    public function create(){
+    public function create(Request $request){
         $categories = Category::whereNull('ref_id')->where('status', 1)->get();
         $user = auth()->user();
         $tickets = Ticket::whereHas('ticketHistories', function ($query) use ($user) {
@@ -1052,7 +1071,6 @@ class TicketController extends Controller
             }
             $query->where('status', 1);
         })->latest()->get();
-        
         $vehicles = Vehicle::where('status', 1)->get();
         $drivers = Driver::where('status', 1)->get();
         $phoneNumbers = Pemohon::select('phone_number')
@@ -1067,6 +1085,29 @@ class TicketController extends Controller
             ->get();
         $sources = Source::where('status', 1)->get();
         $provinces = Province::all();
+
+        if($request['ticket_type'] == 'call'){
+            $logCalls = LogCall::create([
+                'from_number' => $request['phone_number'],
+            ]);
+
+            $logAuth = LogAuth::create([
+                'user_id' => Auth::id(),
+                'label_id' => 1,
+                'status' => 1,
+            ]);
+
+            if($logAuth){
+                $logStatusCall = LogStatusCall::create([
+                    'user_id' => Auth::id(),
+                    'log_auth_id' => $logAuth->id,
+                    'from_number' => $request['phone_number'],
+                    'to_number' => auth()->user()->extension,
+                    'status' => 1,
+                ]);
+            }
+        }
+        
         return view('admin.pages.tickets.create', compact(
             'tickets',
             'categories',
@@ -1087,6 +1128,7 @@ class TicketController extends Controller
             DB::beginTransaction();
 
             $request->validate([
+                'ticket_type' => 'required',
                 'category_id' => 'required',
                 'subject' => 'required',
                 'content' => 'required',
@@ -1112,6 +1154,7 @@ class TicketController extends Controller
                 'pemohon_id' => $pemohon->id,
                 'range_time' => $deadline,
                 'start_time' => now(),
+                'type' => ($request['ticket_type'] == 'ticket') ? 1 : (($request['ticket_type'] == 'call') ? 2 : (($request['ticket_type'] == 'omni') ? 3 : null)),
             ];
 
             $ticket = Ticket::create($array);
@@ -1145,6 +1188,7 @@ class TicketController extends Controller
 
             $array2 = [
                 'ticket_id' => $ticket->id,
+                'source_id' => $request['ticket_type'] == 'omni' ? $request['source_id'] : null,
                 'subject' => $request['subject'],
                 'content' => $request['content'],
                 'location' => $request['location'],
@@ -1186,12 +1230,26 @@ class TicketController extends Controller
                 $newTicketHistory = TicketHistory::create($array3);
             }
 
-            $client = new Client();
-            $client->get(env("APP_URL_PATRA").'/api/pusher/ticket', [
-                'query' => [
-                    'status' => 'open',
-                ],
-            ]);
+            if (env('APP_PUSHER') == true) {
+                $client = new Client();
+                $client->post(env("APP_URL_PATRA").'/api/pusher/ticket', [
+                    'form_params' => [
+                        'ticket_id' => $ticket->id,
+                        'status' => 'open',
+                        'type' => $ticket->type,
+                    ],
+                ]);
+            }
+
+            if (env('APP_3CX') == true) {
+                $client = new Client();
+                $client->get(env("APP_PATRA_3CX").'/answer/'.(Auth::user()->extension ?? ''), [
+                ]);
+
+                $client = new Client();
+                $client->get(env("APP_PATRA_3CX").'/record/'.(Auth::user()->extension ?? '').'/0', [
+                ]);
+            }
 
             if ($newTicketHistory) {
                 if (auth()->user()->email) {
@@ -1233,7 +1291,13 @@ class TicketController extends Controller
 
             DB::commit();
 
-            return redirect()->route('admin.ticket.index')->with('success', 'The data has been successfully created. This action was completed at ' . now());
+            if($request['ticket_type'] == 'call'){
+                return redirect()->route('admin.ticket.call.index')->with('success', 'The data has been successfully created. This action was completed at ' . now());
+            }elseif($request['ticket_type'] == 'omni'){
+                return redirect()->route('admin.ticket.omni.index')->with('success', 'The data has been successfully created. This action was completed at ' . now());
+            }else{
+                return redirect()->route('admin.ticket.index')->with('success', 'The data has been successfully created. This action was completed at ' . now());
+            }
         } catch (ValidationException $e) {
             DB::rollBack();
             return back()->withErrors($e->validator)->withInput();

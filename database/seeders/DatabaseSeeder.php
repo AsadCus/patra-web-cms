@@ -113,21 +113,15 @@ class DatabaseSeeder extends Seeder
             'ticket-done',
             'ticket-closed',
             'ticket-reopen',
+            'ticket-call-index',
+            'ticket-omni-index',
             'activity-index',
             'activity-create',
             'activity-show',
             'activity-edit',
             'activity-delete',
             'call-index',
-            'call-create',
-            'call-show',
-            'call-edit',
-            'call-delete',
             'omni-index',
-            'omni-create',
-            'omni-show',
-            'omni-edit',
-            'omni-delete',
             'caller-index',
         ];
 
@@ -142,7 +136,7 @@ class DatabaseSeeder extends Seeder
         $superadmin->permissions()->attach($permissionsToAttach);
 
         $admin = Role::where('id', 2)->first();
-        $permissionsToAttach = Permission::whereNotIn('name', ['dashboard-ticket', 'dashboard-call', 'dashboard-omni', 'division-index', 'division-create', 'division-show', 'division-edit', 'division-delete', 'vehicle-index', 'vehicle-create', 'vehicle-show', 'vehicle-edit', 'vehicle-delete', 'source-index', 'source-create', 'source-show', 'source-edit', 'source-delete', 'category-index', 'category-create', 'category-show', 'category-edit', 'category-delete', 'ticket-index', 'ticket-create', 'ticket-show', 'ticket-edit', 'ticket-delete', 'ticket-open', 'ticket-forwarding', 'ticket-process', 'ticket-done', 'ticket-closed', 'ticket-reopen', 'activity-index', 'activity-create', 'activity-show', 'activity-edit', 'activity-delete', 'call-index', 'call-create', 'call-show', 'call-edit', 'call-delete', 'omni-index', 'omni-create', 'omni-show', 'omni-edit', 'omni-delete', 'caller-index'])->get();
+        $permissionsToAttach = Permission::whereNotIn('name', ['dashboard-ticket', 'dashboard-call', 'dashboard-omni', 'division-index', 'division-create', 'division-show', 'division-edit', 'division-delete', 'vehicle-index', 'vehicle-create', 'vehicle-show', 'vehicle-edit', 'vehicle-delete', 'source-index', 'source-create', 'source-show', 'source-edit', 'source-delete', 'category-index', 'category-create', 'category-show', 'category-edit', 'category-delete', 'ticket-index', 'ticket-create', 'ticket-show', 'ticket-edit', 'ticket-delete', 'ticket-open', 'ticket-forwarding', 'ticket-process', 'ticket-done', 'ticket-closed', 'ticket-reopen', 'ticket-call-index', 'ticket-omni-index', 'activity-index', 'activity-create', 'activity-show', 'activity-edit', 'activity-delete', 'call-index', 'omni-index', 'caller-index'])->get();
         $admin->permissions()->attach($permissionsToAttach);
 
         $admin = Role::where('id', 3)->first();
@@ -155,24 +149,24 @@ class DatabaseSeeder extends Seeder
 
         /* ------------------------------- superadmin ------------------------------- */
         User::create([
-            'name' => 'Superadmin',
-            'email' => 'superadmin@par.com',
+            'name' => 'Mulyono Najmudin',
+            'email' => 'superadmin@prima.com',
             'password' => bcrypt('Prima@123456'),
             'role_id' => 1,
         ]);
 
         /* ---------------------------------- admin --------------------------------- */
         User::create([
-            'name' => 'Admin',
-            'email' => 'admin@par.com',
+            'name' => 'Mahesa Wacana',
+            'email' => 'admin@prima.com',
             'password' => bcrypt('Prima@123456'),
             'role_id' => 2,
         ]);
 
         /* -------------------------------- operator 1 -------------------------------- */
         User::create([
-            'name' => 'Operator 1',
-            'email' => 'eanggawahyu@gmail.com',
+            'name' => 'Zulaikha Purnawati',
+            'email' => 'operator1@prima.com',
             'password' => bcrypt('Prima@123456'),
             'role_id' => 3,
             'extension' => '2000'
@@ -180,8 +174,8 @@ class DatabaseSeeder extends Seeder
 
         /* -------------------------------- operator 2 -------------------------------- */
         User::create([
-            'name' => 'Operator 2',
-            'email' => 'demotestmail099@gmail.com',
+            'name' => 'Cemeti Megantara',
+            'email' => 'operator2@prima.com',
             'password' => bcrypt('Prima@123456'),
             'role_id' => 3,
             'extension' => '2001'
@@ -189,8 +183,8 @@ class DatabaseSeeder extends Seeder
 
         /* -------------------------------- operator 3 -------------------------------- */
         User::create([
-            'name' => 'Operator 3',
-            'email' => 'icbpunvr2019@gmail.com',
+            'name' => 'Salman Sitorus',
+            'email' => 'operator3@prima.com',
             'password' => bcrypt('Prima@123456'),
             'role_id' => 3,
             'extension' => '2002'
@@ -198,8 +192,8 @@ class DatabaseSeeder extends Seeder
 
         /* ----------------------------- process owner 1 ---------------------------- */
         User::create([
-            'name' => 'Process Owner 1',
-            'email' => 'processowner1@par.com',
+            'name' => 'Kusuma Maheswara',
+            'email' => 'processowner1@prima.com',
             'password' => bcrypt('Prima@123456'),
             'role_id' => 4,
             'division_id' => 1,
@@ -207,8 +201,8 @@ class DatabaseSeeder extends Seeder
 
         /* ----------------------------- process owner 2 ---------------------------- */
         User::create([
-            'name' => 'Process Owner 2',
-            'email' => 'processowner2@par.com',
+            'name' => 'Gandewa Napitupulu',
+            'email' => 'processowner2@prima.com',
             'password' => bcrypt('Prima@123456'),
             'role_id' => 4,
             'division_id' => 2,
@@ -216,22 +210,18 @@ class DatabaseSeeder extends Seeder
 
         /* --------------------------------- manager -------------------------------- */
         User::create([
-            'name' => 'Manager',
-            'email' => 'manager@par.com',
+            'name' => 'Oskar Thamrin',
+            'email' => 'manager1@prima.com',
             'password' => bcrypt('Prima@123456'),
             'role_id' => 6,
-
         ]);
 
-        /* --------------------------------- category -------------------------------- */
-        Category::create([
-            'name' => 'Category 1',
-            'acronym' => 'C',
-            'icon_url' => 1,
-            'priority_id' => 1,
-            'range_time' => 1,
-            'input_location' => 1,
-            'status' => 1,
+        /* --------------------------------- manager -------------------------------- */
+        User::create([
+            'name' => 'Candra Saputra',
+            'email' => 'manager2@prima.com',
+            'password' => bcrypt('Prima@123456'),
+            'role_id' => 6,
         ]);
 
         /* -------------------------------- priority -------------------------------- */

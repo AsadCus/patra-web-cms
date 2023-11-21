@@ -6,9 +6,10 @@
 @endpush
 @section('content')
 <div class="container-xxl flex-grow-1 container-p-y">
-  <h4 class="fw-bold py-3 mb-4">Ticket Omni
+  <h4 class="fw-bold py-3 mb-4">Ticket Omni 
     @if(auth()->user()->hasPermission('ticket-create'))
-    <a href="{{ route('admin.omni.create') }}" class="btn btn-primary float-end"><i class="fa-solid fa-plus"></i> Add Ticket</a>
+    <a href="{{ route('admin.ticket.create', ['ticket_type' => 'omni']) }}" class="btn btn-primary float-end"><i class="fa-solid fa-plus"></i> Add Ticket</a>
+    {{-- <a href="{{ route('admin.ticket.create', ['ticket_type' => 'call', 'phone_number' => '081290573256']) }}" class="btn btn-primary float-end"><i class="fa-solid fa-plus"></i> Add Ticket</a> --}}
     @endif
   </h4>
 
@@ -32,7 +33,6 @@
             <th>No.</th>
             <th>Status</th>
             <th>Priority</th>
-            <th>Channel</th>
             <th>Category</th>
             <th>Ticket Code</th>
             <th>Subject</th>
@@ -47,7 +47,7 @@
               $activityId = $latestHistory ? $latestHistory->activity_id : null;
             @endphp
             <tr class="
-              @if (in_array(auth()->user()->role_id, [1, 2, 3]))
+              @if (in_array(auth()->user()->role_id, [1, 2, 3, 4]))
                 @if ($ticket->ticketHistories->last() && 
                   $ticket->ticketHistories->last()->status == 1 && 
                   is_null($ticket->ticketHistories->last()->read_by)) table-active
@@ -95,7 +95,6 @@
                   <span class="badge bg-danger">High</span>
                 @endif
               </td>
-              <td class="text-truncate" style="max-width: 200px;">{{ $ticket->detailTicket->source->name ?? '-' }}</td>
               <td class="text-truncate" style="max-width: 200px;">{{ $ticket->Category->name ?? '-' }}</td>
               <td class="text-truncate" style="max-width: 200px;">{{ $ticket->ticket_code ?? '-' }}</td>
               <td class="text-truncate" style="max-width: 200px;">{{ $ticket->detailTicket->subject ?? '-' }}</td>
@@ -103,15 +102,15 @@
                 <span class="badge bg-danger">{{ \Carbon\Carbon::parse($ticket->range_time)->diffForHumans() }}</span>
               </td>
               <td>
-                <form action="{{ route('admin.omni.destroy', $ticket->id) }}" method="POST">
+                <form action="{{ route('admin.ticket.destroy', $ticket->id) }}" method="POST">
                   @csrf
                   @method('DELETE')
                   @if(auth()->user()->hasPermission('ticket-show'))
-                    <a href="{{ route('admin.omni.show', $ticket->id) }}" class="btn btn-sm btn-icon btn-primary"><i class="fa-solid fa-eye"></i></a>
+                    <a href="{{ route('admin.ticket.show', $ticket->id) }}" class="btn btn-sm btn-icon btn-primary"><i class="fa-solid fa-eye"></i></a>
                   @endif
                   @if ($activityId === 1)
                     @if(auth()->user()->hasPermission('ticket-edit'))
-                    <a href="{{ route('admin.omni.edit', $ticket->id) }}" class="btn btn-sm btn-icon btn-warning"><i class="fa-solid fa-pen"></i></a>
+                    <a href="{{ route('admin.ticket.edit', $ticket->id) }}" class="btn btn-sm btn-icon btn-warning"><i class="fa-solid fa-pen"></i></a>
                     @endif
                   @endif
                   @if ($activityId === 1)
