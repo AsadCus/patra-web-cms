@@ -39,12 +39,39 @@
   </head>
   <body>
     <!-- Layout wrapper -->
-    @yield('content')
+    <div class="layout-wrapper layout-content-navbar">
+      <div class="layout-container">
+        <!-- Menu -->
+        @include('admin.templates.subtemplates.sidebar2')
+        <!-- / Menu -->
+        <!-- Layout container -->
+        <div class="layout-page">
+          <!-- Navbar -->
+          @include('admin.templates.subtemplates.navbar2')
+          <!-- / Navbar -->
+          <!-- Content wrapper -->
+          <div class="content-wrapper">
+            <!-- Content -->
+            @yield('content')
+            <!-- / Content -->
+            <!-- Footer -->
+            @include('admin.templates.subtemplates.footer2')
+            <!-- / Footer -->
+            <div class="content-backdrop fade"></div>
+          </div>
+          <!-- Content wrapper -->
+        </div>
+        <!-- / Layout page -->
+      </div>
+      <!-- Overlay -->
+      <div class="layout-overlay layout-menu-toggle"></div>
+    </div>
+    <!-- / Layout wrapper -->
     <!-- Core JS -->
     <!-- build:js assets/vendor/js/core.js -->
-    <script src="{{ asset('admin/assets/vendor/libs/jquery/jquery.js').'?v='.rand() }}"></script>
+    <script src="{{ asset('admin/assets/vendor/libs/jquery/jquery.min.js').'?v='.rand() }}"></script>
     {{-- <script src="{{ asset('admin/assets/vendor/libs/popper/popper.js').'?v='.rand() }}"></script> --}}
-    <script src="{{ asset('admin/assets/vendor/js/bootstrap.js').'?v='.rand() }}"></script>
+    <script src="{{ asset('admin/assets/vendor/js/bootstrap.min.js').'?v='.rand() }}"></script>
     <script src="{{ asset('admin/assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.js').'?v='.rand() }}"></script>
     <script src="{{ asset('admin/assets/vendor/js/menu.js').'?v='.rand() }}"></script>
 
@@ -56,11 +83,27 @@
     <script src="{{ asset('admin/assets/js/main.js').'?v='.rand() }}"></script>
 
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://js.pusher.com/7.0/pusher.min.js"></script>
     <!-- Page JS -->
     <!-- Place this tag in your head or just before your close body tag. -->
     {{-- <script async src="https://buttons.github.io/buttons.js"></script> --}}
 
     {{-- <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.0/jquery.min.js" integrity="sha512-3gJwYpMe3QewGELv8k/BX9vcqhryRdzRMxVfq6ngyWXwo03GFEzjsUm8Q7RZcHPHksttq7/GFoxjCVUjkjvPdw==" crossorigin="anonymous" referrerpolicy="no-referrer"></script> --}}
+    <script>
+      function updateClock() {
+          const now = new Date();
+          const hours = String(now.getHours()).padStart(2, '0');
+          const minutes = String(now.getMinutes()).padStart(2, '0');
+          const seconds = String(now.getSeconds()).padStart(2, '0');
+          const timeString = `${hours}:${minutes}:${seconds}`;
+          document.getElementById('timeClock').innerText = timeString;
+      }
+
+      setInterval(updateClock, 1000);
+
+      updateClock();
+    </script>
+
     @stack('scripts')
     @stack('plugins')
   </body>

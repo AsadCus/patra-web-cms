@@ -21,6 +21,7 @@ use App\Http\Controllers\OperatorController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\TicketCallController;
 use App\Http\Controllers\TicketOmniController;
+use App\Http\Controllers\CallHistoryController;
 use App\Http\Controllers\ProcessOwnerController;
 use App\Http\Controllers\AuthenticationController;
 
@@ -117,6 +118,7 @@ Route::prefix('admin')->name('admin.')->group(function(){
 
 
 
+        Route::get('/call/history', [CallHistoryController::class, 'index'])->name('call.history.index');
         Route::get('/call', [CallController::class, 'index'])->name('call.index');
         Route::get('/ticket/call/', [TicketCallController::class, 'index'])->name('ticket.call.index');
         Route::get('/ticket/omni/', [TicketOmniController::class, 'index'])->name('ticket.omni.index');
