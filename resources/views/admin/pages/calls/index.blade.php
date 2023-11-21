@@ -34,6 +34,13 @@
           </tr>
         </thead>
         <tbody id="incomingCalls">
+          <tr>
+            <td>1</td>
+            <td>081290573256</td>
+            <td>21 11 2023</td>
+            <td>Ringing</td>
+            <td><a href="{{ route('admin.ticket.create', ['ticket_type' => 'call', 'phone_number' => '081290573256']) }}" class="btn btn-success">Accept</button></td>
+          </tr>
         </tbody>
       </table>
     </div>
@@ -414,7 +421,7 @@
                           <td>${moment().format('d MMM Y H:m:s')}</td>
                           <td><label class="badge badge-xs bg-danger"><i class="fas fa-refresh"></i> Waiting</label></td>
                           <td>
-                            <a href="call/create/${val.from_number}" class="btn btn-sm btn-success"><i class="fa-solid fa-phone"></i> Accept</a>
+                            <a href="ticket/create/?ticket_type=call&phone_number=${val.from_number}" class="btn btn-sm btn-success"><i class="fa-solid fa-phone"></i> Accept</a>
                           </td>
                           </tr>
                         `);
@@ -426,7 +433,7 @@
                           <td>${moment().format('d MMM Y H:m:s')}</td>
                           <td><label class="badge badge-xs bg-danger"><i class="fas fa-refresh"></i> Waiting</label></td>
                           <td>
-                            <a href="call/create/${val.from_number}" class="btn btn-sm btn-success"><i class="fa-solid fa-phone"></i> Accept</a>
+                            <a href="ticket/create/?ticket_type=call&phone_number=${val.from_number}" class="btn btn-sm btn-success"><i class="fa-solid fa-phone"></i> Accept</a>
                           </td>
                           </tr>
                         `);

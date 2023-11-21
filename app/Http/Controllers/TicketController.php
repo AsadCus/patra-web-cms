@@ -5,11 +5,13 @@ namespace App\Http\Controllers;
 use Carbon\Carbon;
 use App\Models\Chat;
 use App\Models\User;
-use GuzzleHttp\Client;
 use App\Models\Driver;
 use App\Models\Source;
 use App\Models\Ticket;
+use GuzzleHttp\Client;
 use App\Mail\SendEmail;
+use App\Models\LogAuth;
+use App\Models\LogCall;
 use App\Models\Pemohon;
 use App\Models\Vehicle;
 use App\Models\Category;
@@ -22,6 +24,7 @@ use App\Models\DraftTicket;
 use App\Models\DetailTicket;
 use Illuminate\Http\Request;
 use App\Models\ActionHistory;
+use App\Models\LogStatusCall;
 use App\Models\TicketHistory;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
@@ -123,11 +126,13 @@ class TicketController extends Controller
     }
 
     public function followUpByPhoneNumber(Request $request){
-        $tickets = Ticket::whereHas('pemohon', function ($query) use ($request) {
-            $query->where('phone_number', $request->input('phone_number'))->where('status', 1);
-        })->latest()->get();
+        $phoneNumber = $request->input('phone_number');
 
-        return response()->json($tickets);
+        $ticket = Ticket::whereHas('pemohon', function ($query) use ($phoneNumber) {
+            $query->where('phone_number', $phoneNumber);
+        })->first();
+
+        return response()->json(['ticket' => $ticket]);
     }
 
     /* -------------------------------------------------------------------------- */
@@ -1057,9 +1062,15 @@ class TicketController extends Controller
     /* -------------------------------------------------------------------------- */
     /*                                   create                                   */
     /* -------------------------------------------------------------------------- */
-    public function create(){
+    public function create(Request $request){
         $categories = Category::whereNull('ref_id')->where('status', 1)->get();
-        
+        $user = auth()->user();
+        $tickets = Ticket::whereHas('ticketHistories', function ($query) use ($user) {
+            if ($user->division_id !== null) {
+                $query->where('division_id', $user->division_id);
+            }
+            $query->where('status', 1);
+        })->latest()->get();
         $vehicles = Vehicle::where('status', 1)->get();
         $drivers = Driver::where('status', 1)->get();
         $phoneNumbers = Pemohon::select('phone_number')
@@ -1074,8 +1085,31 @@ class TicketController extends Controller
             ->get();
         $sources = Source::where('status', 1)->get();
         $provinces = Province::all();
+
+        if($request['ticket_type'] == 'call'){
+            $logCalls = LogCall::create([
+                'from_number' => $request['phone_number'],
+            ]);
+
+            $logAuth = LogAuth::create([
+                'user_id' => Auth::id(),
+                'label_id' => 1,
+                'status' => 1,
+            ]);
+
+            if($logAuth){
+                $logStatusCall = LogStatusCall::create([
+                    'user_id' => Auth::id(),
+                    'log_auth_id' => $logAuth->id,
+                    'from_number' => $request['phone_number'],
+                    'to_number' => auth()->user()->extension,
+                    'status' => 1,
+                ]);
+            }
+        }
         
         return view('admin.pages.tickets.create', compact(
+            'tickets',
             'categories',
             'vehicles',
             'drivers',
@@ -1258,9 +1292,9 @@ class TicketController extends Controller
             DB::commit();
 
             if($request['ticket_type'] == 'call'){
-                return redirect()->route('admin.call.index')->with('success', 'The data has been successfully created. This action was completed at ' . now());
+                return redirect()->route('admin.ticket.call.index')->with('success', 'The data has been successfully created. This action was completed at ' . now());
             }elseif($request['ticket_type'] == 'omni'){
-                return redirect()->route('admin.omni.index')->with('success', 'The data has been successfully created. This action was completed at ' . now());
+                return redirect()->route('admin.ticket.omni.index')->with('success', 'The data has been successfully created. This action was completed at ' . now());
             }else{
                 return redirect()->route('admin.ticket.index')->with('success', 'The data has been successfully created. This action was completed at ' . now());
             }

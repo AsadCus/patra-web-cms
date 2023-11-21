@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Helpers\Email;
 use App\Models\Attachment;
 use App\Models\FileUpload;
+use App\Models\LogAuth;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -20,6 +21,13 @@ class OperatorController extends Controller
         $this->middleware('permission:operator-delete')->only('delete');
     }
 
+    public function history(){
+        $operators = LogAuth::latest()->get();
+        return view('admin.pages.operators.history', compact(
+            'operators',
+        ));
+    }
+    
     public function index(){
         $operators = User::where('role_id', 3)->where('status', 1)->latest()->get();
         return view('admin.pages.operators.index', compact(

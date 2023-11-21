@@ -24,8 +24,8 @@ class TicketCallController extends Controller
             if ($user->division_id !== null) {
                 $query->where('division_id', $user->division_id);
             }
-            $query->where('status', 2);
-        })->latest()->get();
+            $query->where('status', 1);
+        })->where('type', 2)->latest()->get();
 
         return view('admin.pages.ticket-calls.index', compact(
             'tickets',

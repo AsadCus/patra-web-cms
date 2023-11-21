@@ -115,8 +115,7 @@ Route::prefix('admin')->name('admin.')->group(function(){
         Route::get('/get-user-by-driver-code', [TicketController::class, 'getUserByDriverCode']);
         Route::get('/follow-up-by-phone-number', [TicketController::class, 'followUpByPhoneNumber']);
 
-
-
+        Route::get('/operator/history', [OperatorController::class, 'history'])->name('operator.history');
 
         Route::get('/call/history', [CallHistoryController::class, 'index'])->name('call.history.index');
         Route::get('/call', [CallController::class, 'index'])->name('call.index');

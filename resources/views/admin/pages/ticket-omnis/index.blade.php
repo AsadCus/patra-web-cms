@@ -9,7 +9,7 @@
   <h4 class="fw-bold py-3 mb-4">Ticket Omni 
     @if(auth()->user()->hasPermission('ticket-create'))
     <a href="{{ route('admin.ticket.create', ['ticket_type' => 'omni']) }}" class="btn btn-primary float-end"><i class="fa-solid fa-plus"></i> Add Ticket</a>
-    {{-- <a href="{{ route('admin.ticket.create', ['ticket_type' => 'call', 'phone_number' => '081290573256']]) }}" class="btn btn-primary float-end"><i class="fa-solid fa-plus"></i> Add Ticket</a> --}}
+    {{-- <a href="{{ route('admin.ticket.create', ['ticket_type' => 'call', 'phone_number' => '081290573256']) }}" class="btn btn-primary float-end"><i class="fa-solid fa-plus"></i> Add Ticket</a> --}}
     @endif
   </h4>
 

@@ -323,77 +323,7 @@
               <th>Actions</th>
             </tr>
           </thead>
-          <tbody>
-            @foreach($tickets as $ticket)
-              @if($ticket->detailTicket->phone_number == '')
-                @php
-                  $latestHistory = $ticket->ticketHistories->where('status', 1)->last();
-                  $activityId = $latestHistory ? $latestHistory->activity_id : null;
-                @endphp
-                <tr class="
-                  @if (in_array(auth()->user()->role_id, [1, 2, 3]))
-                    @if ($ticket->ticketHistories->last() && 
-                      $ticket->ticketHistories->last()->status == 1 && 
-                      is_null($ticket->ticketHistories->last()->read_by)) table-active
-                    @endif
-                  @elseif (auth()->user()->division_id == $ticket->ticketHistories->last()->division_id &&
-                    is_null($ticket->ticketHistories->last()->read_by) &&
-                    $ticket->ticketHistories->last()->status == 1 && 
-                    $ticket->ticketHistories->last()->activity_id == 2) table-active
-                  @endif
-                ">
-                  <td class="text-truncate" style="max-width: 200px;">{{ $loop->iteration }}</td>
-                  <td>
-                    @if($activityId === 1)
-                      <span class="badge bg-primary">Open</span>
-                    @elseif($activityId === 2)
-                    <div class="text-center">
-                      <span class="badge bg-info">
-                        <span>Forwarding</span>
-                        <br>
-                        <small>
-                          @if ($ticket->ticketHistories->last()->user_id !== null)
-                            to {{ $ticket->ticketHistories->last()->user->name }}
-                          @elseif ($ticket->ticketHistories->last()->division_id !== null)
-                            to {{ $ticket->ticketHistories->last()->division->name }}
-                          @endif
-                        </small>
-                      </span>
-                    </div>
-                    @elseif($activityId === 3)
-                      <span class="badge bg-warning">Process</span>
-                    @elseif($activityId === 4)
-                      <span class="badge bg-success">Done</span>
-                    @elseif($activityId === 5)
-                      <span class="badge bg-secondary">Closed</span>
-                    @elseif($activityId === 6)
-                      <span class="badge bg-danger">Re-Open</span>
-                    @endif
-                  </td>
-                  <td>
-                    @if($ticket->category->priority_id == 1)
-                      <span class="badge bg-success">Low</span>
-                    @elseif($ticket->category->priority_id == 2)
-                      <span class="badge bg-warning">Medium</span>
-                    @elseif($ticket->category->priority_id == 3)
-                      <span class="badge bg-danger">High</span>
-                    @endif
-                  </td>
-                  <td class="text-truncate" style="max-width: 200px;">{{ $ticket->detailTicket->source->name ?? '-' }}</td>
-                  <td class="text-truncate" style="max-width: 200px;">{{ $ticket->Category->name ?? '-' }}</td>
-                  <td class="text-truncate" style="max-width: 200px;">{{ $ticket->ticket_code ?? '-' }}</td>
-                  <td class="text-truncate" style="max-width: 200px;">{{ $ticket->detailTicket->subject ?? '-' }}</td>
-                  <td class="text-truncate" style="max-width: 200px;">
-                    <span class="badge bg-danger">{{ \Carbon\Carbon::parse($ticket->range_time)->diffForHumans() }}</span>
-                  </td>
-                  <td>
-                    @if(auth()->user()->hasPermission('ticket-show'))
-                      <a href="{{ route('admin.ticket.show', $ticket->id) }}" class="btn btn-sm btn-icon btn-primary"><i class="fa-solid fa-eye"></i></a>
-                    @endif
-                  </td>
-                </tr>
-              @endif
-            @endforeach
+          <tbody id="tbodyFollowUp">
           </tbody>
         </table>
       </div>
@@ -403,39 +333,113 @@
 @endsection
 @push('scripts')
 <script>
-  $(document).ready(function() {
-    $('#phoneNumber').on('blur', function() {
-      var phoneNumber = $(this).val();
+  $(document).ready(function () {
+      $('#phoneNumber').on('keyup', function () {
+          var phoneNumber = $(this).val();
 
-      $.ajax({
-          url: '/follow-up-by-phone-number',
-          type: 'POST',
-          data: { phone_number: phoneNumber },
-          success: function(response) {
-            var tickets = response;
+          $.ajax({
+              url: "{{ env("APP_URL") }}/follow-up-by-phone-number",
+              method: 'GET',
+              data: { phone_number: phoneNumber },
+              success: function (data) {
+                  $('#tbodyFollowUp').empty();
 
-            $('#followUp tbody').empty();
+                  data.tickets.forEach(function (ticket, index) {
+                      var rowClass = '';
+                      var activityId = ticket.latestHistory ? ticket.latestHistory.activity_id : null;
 
-            $.each(tickets, function(index, ticket) {
-                var row = '<tr>' +
-                    '<td>' + (index + 1) + '</td>' +
-                    '<td>' + ticket.status + '</td>' +
-                    '<td>' + ticket.priority + '</td>' +
-                    '<td>Actions</td>' +
-                    '</tr>';
-                $('#followUp tbody').append(row);
-            });
+                      var row = `
+                          <tr class="${rowClass}">
+                              <td class="text-truncate" style="max-width: 200px;">${index + 1}</td>
+                              <td>${getStatusBadge(activityId)}</td>
+                              <td>${getPriorityBadge(ticket.category.priority_id)}</td>
+                              <td class="text-truncate" style="max-width: 200px;">${ticket.detailTicket.source.name || '-'}</td>
+                              <td class="text-truncate" style="max-width: 200px;">${ticket.category.name || '-'}</td>
+                              <td class="text-truncate" style="max-width: 200px;">${ticket.ticket_code || '-'}</td>
+                              <td class="text-truncate" style="max-width: 200px;">${ticket.detailTicket.subject || '-'}</td>
+                              <td class="text-truncate" style="max-width: 200px;">
+                                  <span class="badge bg-danger">${moment(ticket.range_time).fromNow()}</span>
+                              </td>
+                              <td>
+                                  ${getActionButton(ticket)}
+                              </td>
+                          </tr>
+                      `;
 
-            // Show the modal
-            $('#followUp').modal('show');
-          },
-          error: function(error) {
-              console.error(error);
-          }
+                      $('#followUp tbody').append(row);
+                  });
+              },
+              error: function (error) {
+                  console.error(error);
+              }
+          });
       });
-    });
+
+      function getStatusBadge(activityId) {
+        switch (activityId) {
+          case 1:
+              return '<span class="badge bg-primary">Open</span>';
+          case 2:
+              return `
+                  <div class="text-center">
+                      <span class="badge bg-info">
+                          <span>Forwarding</span>
+                          <br>
+                          <small>
+                              ${getForwardingDetails(ticket)}
+                          </small>
+                      </span>
+                  </div>`;
+          case 3:
+              return '<span class="badge bg-warning">Process</span>';
+          case 4:
+              return '<span class="badge bg-success">Done</span>';
+          case 5:
+              return '<span class="badge bg-secondary">Closed</span>';
+          case 6:
+              return '<span class="badge bg-danger">Re-Open</span>';
+          default:
+              return '';
+        }
+      }
+
+    function getForwardingDetails(ticket) {
+      if (ticket.ticketHistories.last().user_id !== null) {
+          return `to ${ticket.ticketHistories.last().user.name}`;
+      } else if (ticket.ticketHistories.last().division_id !== null) {
+          return `to ${ticket.ticketHistories.last().division.name}`;
+      } else {
+          return '';
+      }
+    }
+
+    function getPriorityBadge(priorityId) {
+      switch (priorityId) {
+          case 1:
+              return '<span class="badge bg-success">Low</span>';
+          case 2:
+              return '<span class="badge bg-warning">Medium</span>';
+          case 3:
+              return '<span class="badge bg-danger">High</span>';
+          default:
+              return '';
+      }
+    }
+
+    function getActionButton(ticket) {
+      if (authUserHasPermission('ticket-show')) {
+          return `<a href="${route('admin.ticket.show', ticket.id)}" class="btn btn-sm btn-icon btn-primary"><i class="fa-solid fa-eye"></i></a>`;
+      } else {
+          return '';
+      }
+    }
+
+    function authUserHasPermission(permission) {
+      return true;
+    }
   });
 </script>
+
   <script>
     $(document).ready(function () {
       $('#category').change(function () {

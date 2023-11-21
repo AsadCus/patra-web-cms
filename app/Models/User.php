@@ -32,6 +32,11 @@ class User extends Authenticatable
         'password' => 'hashed',
     ];
 
+    public function logAuths()
+    {
+        return $this->hasMany(logAuth::class);
+    }
+
     public function division(){
         return $this->belongsTo(Division::class, 'division_id');
     }

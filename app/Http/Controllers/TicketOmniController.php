@@ -12,8 +12,8 @@ class TicketOmniController extends Controller
             if ($user->division_id !== null) {
                 $query->where('division_id', $user->division_id);
             }
-            $query->where('status', 3);
-        })->latest()->get();
+            $query->where('status', 1);
+        })->where('type', 3)->latest()->get();
 
         return view('admin.pages.ticket-omnis.index', compact(
             'tickets',

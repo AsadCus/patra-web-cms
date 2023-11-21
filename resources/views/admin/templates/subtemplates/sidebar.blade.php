@@ -103,7 +103,7 @@
       </li>
     @endif
     @if(auth()->user()->hasPermission('ticket-index') || auth()->user()->hasPermission('ticket-call-index') || auth()->user()->hasPermission('ticket-omni-index') || auth()->user()->hasPermission('ticket-open') || auth()->user()->hasPermission('ticket-forwarding') || auth()->user()->hasPermission('ticket-process') || auth()->user()->hasPermission('ticket-done') || auth()->user()->hasPermission('ticket-closed') || auth()->user()->hasPermission('ticket-reopen'))
-    <li class="menu-item {{ str_contains(Route::currentRouteName(), 'admin.ticket') || str_contains(Route::currentRouteName(), 'admin.omni') ? 'active open' : '' }}">
+    <li class="menu-item {{ str_contains(Route::currentRouteName(), 'admin.ticket') ? 'active open' : '' }}">
       <a href="javascript:void(0);" class="menu-link menu-toggle">
         <i class="menu-icon fa-solid fa-tags"></i>
         <div data-i18n="Layouts">Ticket</div>
@@ -138,6 +138,14 @@
       <a href="{{ route('admin.call.index') }}" target="_blank" class="menu-link">
         <i class="menu-icon fa-solid fa-phone"></i>
         <div>Call Management</div>
+      </a>
+    </li>
+    @endif
+    @if(auth()->user()->hasPermission('operator-history'))
+    <li class="menu-item {{ in_array(Route::currentRouteName(), ['admin.operator.history']) ? 'active' : '' }}">
+      <a href="{{ route('admin.operator.history') }}" class="menu-link">
+        <i class="menu-icon fa-solid fa-clock-rotate-left"></i>
+        <div>Operator History</div>
       </a>
     </li>
     @endif
