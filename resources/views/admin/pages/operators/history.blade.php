@@ -40,7 +40,7 @@
               <td class="text-truncate" style="max-width: 300px;">{{ $operator->user->name ?? '-' }}</td>
               <td class="text-truncate" style="max-width: 300px;">{{ $operator->user->email ?? '-' }}</td>
               <td class="text-truncate" style="max-width: 300px;">
-                <span class="badge bg-{{ $operator->label->color }}">{{ $operator->label->label }}</span>
+                <span class="badge bg-{{ $operator->label->color ?? 'secondary' }}">{{ $operator->label->label ?? 'Offline' }}</span>
               </td>
               <td class="text-truncate" style="max-width: 300px;">
                 @if($operator->status == 1)
