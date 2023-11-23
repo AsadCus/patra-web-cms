@@ -105,15 +105,6 @@
       updateClock();
     </script>
 
-<script>
-  window.addEventListener('message', function (event) {
-      if (event.data === 'navigateToDashboardTab') {
-          // Navigasi ke tab
-          window.location.href = 'http://127.0.0.1:8000/admin/dashboard';
-      }
-  });
-</script>
-
     @stack('scripts')
     @stack('plugins')
   </body>

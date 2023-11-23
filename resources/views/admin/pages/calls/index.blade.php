@@ -435,14 +435,11 @@
       <div class="modal-body">
         <div class="h-100 d-flex flex-column justify-content-between gap-3">
           <img src="{{ asset('admin/assets/img/avatars/default.png') }}" alt="" class="d-block rounded-circle mx-auto" height="100" width="100" id="uploadedAvatar">
-          <div>
-            <h4 class="mb-0 text-center callingNumber"></h4>
-            <div class="mb-0 text-center">{{ auth()->user()->extension }}</div>
-          </div>
+          <h4 class="mb-0 text-center callingNumber"></h4>
           <div class="mb-0 text-center text-danger callingTime">00:00:00</div>
           <div class="text-center">
-            <a href="{{ url('/')}}/admin/ticket/create/" class="btn btn-primary"><i class="fa-solid fa-share"></i></a>
-            <a href="{{ url('/')}}/admin/ticket/create/" class="btn btn-danger"><i class="fa-solid fa-phone"></i></a>
+            <a href="" class="btn btn-primary" onclick="transferCalling();"><i class="fa-solid fa-share"></i></a>
+            <a href="" class="btn btn-danger" onclick="hangupCalling();"><i class="fa-solid fa-phone"></i></a>
           </div>
         </div>
       </div>
@@ -467,13 +464,43 @@
 
   function makePhoneCall() {
     var phoneNumber = document.getElementById('inputPhoneNumber').value;
-
+    var userExtension = '{{ auth()->user()->extension }}';
+    
     if (phoneNumber.trim() !== '') {
       $('#dialPadNumberModal').modal('hide');
       startTime = new Date();
       $('#callingModal').modal('show');
       document.getElementById('callingModal').querySelector('.callingNumber').innerText = phoneNumber;
       updateCallingTime();
+
+      $.ajax({
+        url: '{{ env('APP_URL_PATRA') }}/api/v2/makecall/' + userExtension + '/' + phoneNumber + '/soft',
+        type: 'GET',
+        success: function (data) {
+            console.log(data);
+        },
+        error: function (error) {
+            console.error(error);
+        }
+      });
+
+      $.ajax({
+        url: '/admin/call/make',
+        type: 'POST',
+        headers: {
+          'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+        },
+        data: {
+            phoneNumber: phoneNumber,
+            userExtension: userExtension
+        },
+        success: function (data) {
+            console.log(data);
+        },
+        error: function (error) {
+            console.error(error);
+        }
+      });
     } else {
       alert('Lorem ipsum dolor sit amet consectetur adipiscing elit dapibus neque')      
     }
@@ -492,6 +519,24 @@
     document.getElementById('callingModal').querySelector('.callingTime').innerText = formattedTime;
 
     setTimeout(updateCallingTime, 1000);
+  }
+
+  function transferCalling(){
+  }
+
+  function hangupCalling(){
+    $.ajax({
+      url: '{{ env('APP_URL_PATRA') }}/api/v2/drop/' + userExtension,
+      type: 'GET',
+      success: function (data) {
+          console.log(data);
+      },
+      error: function (error) {
+          console.error(error);
+      }
+    });
+    
+    $('#callingModal').modal('hide');
   }
 </script>
 

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Ticket;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 
 class CallController extends Controller
 {
@@ -22,7 +23,13 @@ class CallController extends Controller
     }
 
     public function make(Request $request){
-        dd($request);
-        return view('admin.pages.calls.make');
+        try {
+            dd($request->all());
+            $phoneNumber = $request->input('phoneNumber');
+            $userExtension = $request->input('userExtension');
+        } catch (\Exception $e) {
+            Log::error($e->getMessage());
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
     }
 }

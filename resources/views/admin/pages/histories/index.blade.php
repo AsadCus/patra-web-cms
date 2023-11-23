@@ -29,9 +29,10 @@
       <table class="table row-border hover compact datatable" style="width: 100%;">
         <thead>
           <tr>
-            <th>No.</th>
-            <th>Status</th>
-            <th>Priority</th>
+            <th>Operator</th>
+            <th>Phone Number</th>
+            <th>Action</th>
+            <th>Tanggal Jam Masuk Telepon</th>
           </tr>
         </thead>
         <tbody id="listCall">
@@ -79,18 +80,35 @@
             $('#listCall').empty();
             var maxDisplayedItems = 10;
 
-            response.data.call.data.slice(0, maxDisplayedItems).forEach(function(call) {
-                var createdAtDate = new Date(call.created_at);
-                var formattedDate = formatDate(createdAtDate);
+            $(document).ready(function() {
+              response.data.call.data.slice(0, maxDisplayedItems).forEach(function(call) {
+                  var createdAtDate = new Date(call.created_at);
+                  var formattedDate = formatDate(createdAtDate);
+                  var userExtension = '{{ auth()->user()->extension }}';
 
-                var row = '<tr>' +
-                    '<td>' + call.from_number + '</td>' +
-                    '<td>' + call.to_number + '</td>' +
-                    '<td>' + formattedDate + '</td>' +
-                    '</tr>';
+                  var row = `<tr>
+                      <td>${call.to_dn}</td>
+                      <td>${call.from_dn}</td>
+                      <td><button type="button" class="btn btn-danger" onclick="makePhoneCall('${userExtension}', '${call.to_dn}');"><i class="fa-solid fa-phone"></i></button></td>
+                      <td>${formattedDate}</td>
+                  </tr>`;
 
-                $('#listCall').append(row);
-            });
+                  $('#listCall').append(row);
+              });
+
+              window.makePhoneCall = function(userExtension, toNumber) {
+                  $.ajax({
+                      url: '{{ env('APP_URL_PATRA') }}/api/v2/makecall/' + userExtension + '/' + toNumber + '/soft',
+                      type: 'GET',
+                      success: function(data) {
+                          console.log(data);
+                      },
+                      error: function(error) {
+                          console.error(error);
+                      }
+                  });
+              };
+          });
 
             function formatDate(date) {
                 var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
