@@ -4,6 +4,14 @@
     </div>
     <div class="menu-inner-shadow"></div>
     <ul class="menu-inner py-1">
+      @if(auth()->user()->hasPermission('dashboard'))
+      <li class="menu-item {{ in_array(Route::currentRouteName(), ['admin.dashboard']) ? 'active' : '' }}">
+        <a href="{{ route('admin.dashboard') }}" class="menu-link">
+          <i class="menu-icon fa-solid fa-dashboard"></i>
+          <div>Dashboard</div>
+        </a>
+      </li>
+      @endif
       @if(auth()->user()->hasPermission('call-index'))
       <li class="menu-item {{ in_array(Route::currentRouteName(), ['admin.call.index']) ? 'active' : '' }}">
         <a href="{{ route('admin.call.index') }}" class="menu-link">

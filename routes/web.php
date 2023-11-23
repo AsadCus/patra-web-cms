@@ -117,6 +117,8 @@ Route::prefix('admin')->name('admin.')->group(function(){
 
         Route::get('/operator/history', [OperatorController::class, 'history'])->name('operator.history');
 
+        Route::post('/call/make', [CallController::class, 'make'])->name('call.make');
+
         Route::get('/call/history', [CallHistoryController::class, 'index'])->name('call.history.index');
         Route::get('/call', [CallController::class, 'index'])->name('call.index');
         Route::get('/ticket/call/', [TicketCallController::class, 'index'])->name('ticket.call.index');

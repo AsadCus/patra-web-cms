@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Ticket;
+use Illuminate\Http\Request;
 
 class CallController extends Controller
 {
@@ -18,5 +19,10 @@ class CallController extends Controller
         return view('admin.pages.calls.index', compact(
             'tickets',
         ));
+    }
+
+    public function make(Request $request){
+        dd($request);
+        return view('admin.pages.calls.make');
     }
 }

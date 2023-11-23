@@ -4,9 +4,29 @@
   @include('admin.templates.plugins.datatable')
   @include('admin.templates.plugins.sweetalert')
 @endpush
+@push('styles')
+  <style>
+    .dial-pad {
+      text-align: center;
+    }
+    .input-display {
+      width: 100%;
+      margin-bottom: 10px;
+      padding: 10px;
+      font-size: 18px;
+    }
+    .number-btn {
+      width: 33.33%;
+      padding: 10px;
+      font-size: 18px;
+    }
+  </style>
+@endpush
 @section('content')
 <div class="container-xxl flex-grow-1 container-p-y">
-  <h4 class="fw-bold py-3 mb-4">Call Management</h4>
+  <h4 class="fw-bold py-3 mb-4">Call Management
+    <button type="button" class="btn btn-primary float-end" data-bs-toggle="modal" data-bs-target="#dialPadNumberModal"><i class="fa-solid fa-phone"></i> Make Call</button>
+  </h4>
 
   @if(Session::get('success'))
     <div class="alert alert-primary" role="alert">
@@ -393,82 +413,117 @@
     </div>
   </div>
 </div>
+
+<div class="modal fade" id="dialPadNumberModal" data-bs-backdrop="static" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-sm">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="exampleModalLabel">Dial Pad Number</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" onclick="clearAllInput();"></button>
+      </div>
+      <div class="modal-body">
+        <div class="d-flex justify-content-center" style="width: 100%;">
+          <div class="btn-group-vertical" role="group" style="width: 100%;" aria-label="Basic example">
+            <div class="btn-group">
+                <input class="text-center form-control-lg mb-3" style="width: 100%;" id="inputPhoneNumber">
+            </div>
+            <div class="btn-group">
+              <button type="button" class="btn btn-outline-secondary" style="width: 30%; height: 50px;" onclick="appendToInput('1');">1</button>
+              <button type="button" class="btn btn-outline-secondary" style="width: 30%; height: 50px;" onclick="appendToInput('2');">2</button>
+              <button type="button" class="btn btn-outline-secondary" style="width: 30%; height: 50px;" onclick="appendToInput('3');">3</button>
+            </div>
+            <div class="btn-group">
+              <button type="button" class="btn btn-outline-secondary" style="width: 30%; height: 50px;" onclick="appendToInput('4');">4</button>
+              <button type="button" class="btn btn-outline-secondary" style="width: 30%; height: 50px;" onclick="appendToInput('5');">5</button>
+              <button type="button" class="btn btn-outline-secondary" style="width: 30%; height: 50px;" onclick="appendToInput('6');">6</button>
+            </div>
+            <div class="btn-group">
+              <button type="button" class="btn btn-outline-secondary" style="width: 30%; height: 50px;" onclick="appendToInput('7');">7</button>
+              <button type="button" class="btn btn-outline-secondary" style="width: 30%; height: 50px;" onclick="appendToInput('8');">8</button>
+              <button type="button" class="btn btn-outline-secondary" style="width: 30%; height: 50px;" onclick="appendToInput('9');">9</button>
+            </div>
+            <div class="btn-group">
+              <button type="button" class="btn btn-outline-secondary" style="width: 30%; height: 50px;" onclick="appendToInput('*');">*</button>
+              <button type="button" class="btn btn-outline-secondary" style="width: 30%; height: 50px;" onclick="appendToInput('0');">0</button>
+              <button type="button" class="btn btn-outline-secondary" style="width: 30%; height: 50px;" onclick="appendToInput('#');">#</button>
+            </div>
+            <div class="btn-group">
+              <button type="button" class="btn btn-outline-secondary" style="width: 30%; height: 50px;" onclick="clearAllInput();"><i class="fa-solid fa-rotate"></i></button>
+              <button type="button" class="btn btn-outline-secondary" style="width: 30%; height: 50px;" onclick="removeLastDigit();"><i class="fa-solid fa-xmark"></i></button>
+              <button type="button" class="btn btn-success" style="width: 30%; height: 50px;" onclick="makePhoneCall();"><i class="fa-solid fa-phone"></i></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="callingModal" data-bs-backdrop="static" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-sm">
+    <div class="modal-content">
+      <div class="modal-body">
+        <div class="h-100 d-flex flex-column justify-content-between gap-3">
+          <img src="{{ asset('admin/assets/img/avatars/default.png') }}" alt="" class="d-block rounded-circle mx-auto" height="100" width="100" id="uploadedAvatar">
+          <div>
+            <h4 class="mb-0 text-center callingNumber"></h4>
+            <div class="mb-0 text-center">{{ auth()->user()->extension }}</div>
+          </div>
+          <div class="mb-0 text-center text-danger callingTime">00:00:00</div>
+          <div class="text-center">
+            <a href="{{ url('/')}}/admin/ticket/create/" class="btn btn-primary"><i class="fa-solid fa-share"></i></a>
+            <a href="{{ url('/')}}/admin/ticket/create/" class="btn btn-danger"><i class="fa-solid fa-phone"></i></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
 @endsection
 @push('scripts')
 <script>
-    const extN = "{{auth()->user()->extension ?? ''}}"
-    $(document).ready(function() {
-      var pusher = new Pusher('{{env("PUSHER_APP_KEY")}}', {
-          cluster: '{{env("PUSHER_APP_CLUSTER")}}'
-      });
-      let arr = [];
-      let x = 0
+  function appendToInput(value) {
+    document.getElementById('inputPhoneNumber').value += value;
+  }
 
-      var channel = pusher.subscribe('incoming-call');
-      console.log(channel);
-      channel.bind('incoming-call-event', function (data) {
-        console.log(data);
-          $.each(data.message, function (i, val) {
-              if ($.inArray(val.from_number, arr) == -1 && val.from_number != extN) {
-                  arr[x] = val.from_number;
-                  x++;
+  function clearAllInput() {
+    document.getElementById('inputPhoneNumber').value = '';
+  }
 
-                  if (val.call_type_text == 'Connected') {
-                      $('#incomingCalls').append(
-                        `<tr data-time="${moment().format('d MMM Y H:m:s')}">
-                          <td>${x}</td>
-                          <td>${val.from_number}</td>
-                          <td>${moment().format('d MMM Y H:m:s')}</td>
-                          <td><label class="badge badge-xs bg-danger"><i class="fas fa-refresh"></i> Waiting</label></td>
-                          <td>
-                            <a href="ticket/create/?ticket_type=call&phone_number=${val.from_number}" class="btn btn-sm btn-success"><i class="fa-solid fa-phone"></i> Accept</a>
-                          </td>
-                          </tr>
-                        `);
-                  }else if(val.call_type_text == 'Dialing'){
-                    $('#incomingCalls').append(
-                        `<tr data-time="${moment().format('d MMM Y H:m:s')}">
-                          <td>${x}</td>
-                          <td>${val.from_number}</td>
-                          <td>${moment().format('d MMM Y H:m:s')}</td>
-                          <td><label class="badge badge-xs bg-danger"><i class="fas fa-refresh"></i> Waiting</label></td>
-                          <td>
-                            <a href="ticket/create/?ticket_type=call&phone_number=${val.from_number}" class="btn btn-sm btn-success"><i class="fa-solid fa-phone"></i> Accept</a>
-                          </td>
-                          </tr>
-                        `);
-                  }else{
-                    $('#incomingCalls').append(
-                        `<tr data-time="${moment().format('d MMM Y H:m:s')}">
-                          <td>${x}</td>
-                          <td>${val.from_number}</td>
-                          <td>${moment().format('d MMM Y H:m:s')}</td>
-                          <td></td>
-                          <td>
-                          </td>
-                          </tr>
-                        `);
-                  }
-              }
-          });
-      });
+  function removeLastDigit() {
+    var currentInput = document.getElementById('inputPhoneNumber').value;
+    document.getElementById('inputPhoneNumber').value = currentInput.slice(0, -1);
+  }
 
-    });
-    function deleteCall() {
+  function makePhoneCall() {
+    var phoneNumber = document.getElementById('inputPhoneNumber').value;
 
-        console.log(moment().add(5, 'seconds').format('d MMM Y H:m:s'))
-        $(document).find("#incomingCalls tr").each(function() {
-            let nowtime = $(this).attr('data-time')
-            console.log('testing' + nowtime)
-
-        if (nowtime == moment().subtract(35, 'seconds').format('d MMM Y H:m:s'))
-          $(this).remove()
-      });
+    if (phoneNumber.trim() !== '') {
+      $('#dialPadNumberModal').modal('hide');
+      startTime = new Date();
+      $('#callingModal').modal('show');
+      document.getElementById('callingModal').querySelector('.callingNumber').innerText = phoneNumber;
+      updateCallingTime();
+    } else {
+      alert('Lorem ipsum dolor sit amet consectetur adipiscing elit dapibus neque')
     }
-    setInterval(deleteCall, 1000);
+  }
+
+  function updateCallingTime() {
+    var currentTime = new Date();
+
+    var elapsedTime = new Date(currentTime - startTime);
+
+    var formattedTime =
+      ('0' + elapsedTime.getUTCHours()).slice(-2) + ':' +
+      ('0' + elapsedTime.getUTCMinutes()).slice(-2) + ':' +
+      ('0' + elapsedTime.getUTCSeconds()).slice(-2);
+
+    document.getElementById('callingModal').querySelector('.callingTime').innerText = formattedTime;
+
+    setTimeout(updateCallingTime, 1000);
+  }
 </script>
-@endpush
-@push('scripts')
 <script>
   var pusher = new Pusher("f0f69c0d22ba85c93f21", {
     cluster: "ap1",
