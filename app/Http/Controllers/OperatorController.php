@@ -24,6 +24,7 @@ class OperatorController extends Controller
     public function history(){
         $operators = LogAuth::whereHas('user', function ($query){
             $query->where('role_id', 3)->where('status', 1);
+
         })->where('label_id', '!=', null)->latest()->get();
         return view('admin.pages.operators.history', compact(
             'operators',
