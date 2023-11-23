@@ -22,12 +22,14 @@ class OperatorController extends Controller
     }
 
     public function history(){
-        $operators = LogAuth::latest()->get();
+        $operators = LogAuth::whereHas('user', function ($query){
+            $query->where('role_id', 3)->where('status', 1);
+        })->where('label_id', '!=', null)->latest()->get();
         return view('admin.pages.operators.history', compact(
             'operators',
         ));
     }
-    
+
     public function index(){
         $operators = User::where('role_id', 3)->where('status', 1)->latest()->get();
         return view('admin.pages.operators.index', compact(
@@ -42,7 +44,7 @@ class OperatorController extends Controller
     public function store(Request $request){
         try {
             DB::beginTransaction();
-            
+
             $request->validate([
                 'name' => 'required',
                 'email' => 'required|email|unique:users,email',
@@ -105,9 +107,9 @@ class OperatorController extends Controller
 
             // if ($request->has('preloaded')) {
             //     $preloadedArray = $request->input('preloaded');
-            
+
             //     $operatorPreloadedArray = $operator->fileUpload->attachments->pluck('id')->toArray();
-            
+
             //     $divArrays = array_diff($operatorPreloadedArray, $preloadedArray);
             //     foreach($divArrays as $divArray){
             //         Attachment::find($divArray)->update([
@@ -119,13 +121,13 @@ class OperatorController extends Controller
             // if($request->has('attachment')){
             //     foreach ($request->file('attachment') as $attachment) {
             //         $originalFileName = $attachment->getClientOriginalName();
-                    
+
             //         $fileNameWithoutExtension = pathinfo($originalFileName, PATHINFO_FILENAME);
-                    
+
             //         $fileName = date('YmdHis') . '-' . $originalFileName;
             //         $publicPath = public_path('attachments/operators/');
             //         $filePath = url('/attachments/operators/');
-                    
+
             //         $fileHash = hash('sha256', $fileNameWithoutExtension);
             //         $fileExtension = $attachment->getClientOriginalExtension();
             //         $attachment->move($publicPath, $fileHash . '.' . $fileExtension);
@@ -158,13 +160,13 @@ class OperatorController extends Controller
             DB::beginTransaction();
 
             $operator = User::find($id);
-    
+
             $operator->update([
                 'status' => 0,
             ]);
 
             DB::commit();
-    
+
             return redirect()->route('admin.operator.index')->with('success', 'The data has been successfully deleted. This action was completed at ' . now());
         } catch (\Exception $e) {
             DB::rollBack();
