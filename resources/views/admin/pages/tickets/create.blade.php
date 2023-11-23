@@ -49,7 +49,7 @@
   <form id="draftTicket" action="{{ route('admin.ticket.store') }}" method="POST" enctype="multipart/form-data">
     @csrf
     <div class="row">
-      
+
       {{-- /* --------------------------------- pemohon -------------------------------- */ --}}
       <div class="col-md-5">
         <div class="card mb-3">
@@ -139,7 +139,7 @@
           <div class="card-body">
             {{-- /* --------------------------------- user id -------------------------------- */ --}}
             <input type="hidden" class="form-control" name="user_id" id="user_id" value="{{ auth()->user()->id }}">
-            
+
             {{-- /* ---------------------------------- omni ---------------------------------- */ --}}
             @if(request()->input('ticket_type') == 'omni')
               <input type="hidden" class="form-control" name="ticket_type" value="omni">
@@ -524,7 +524,7 @@
           var inputRangeTime = $('#subcategory').find(':selected').data('input-range-time') !== undefined ?
                 $('#subcategory').find(':selected').data('input-range-time') :
                 $('#category').find(':selected').data('input-range-time');
-              
+
           $('#inputLocationContainer input, #inputFileContainer input, #inputNumberPlateContainer input, #inputDriverCodeContainer input, #inputRangeTimeContainer input').prop('required', false);
           $('#inputLocationContainer select, #inputFileContainer select, #inputNumberPlateContainer select, #inputDriverCodeContainer select, #inputRangeTimeContainer select').prop('required', false);
           $('#inputLocationContainer textarea, #inputFileContainer textarea, #inputNumberPlateContainer textarea, #inputDriverCodeContainer textarea, #inputRangeTimeContainer textarea').prop('required', false);
@@ -676,7 +676,7 @@
     $(document).ready(function() {
       $('#driverCode').hide();
       $('#driverCode select').html('');
-    
+
       $('#showDriverCode').change(function() {
         if ($(this).is(':checked')) {
             $('#driverCode').show();
@@ -795,7 +795,7 @@
           initMap();
       });
     });
-    
+
     /* ----------------------------------- pin ---------------------------------- */
     function initMap() {
       let myLatlng ;
@@ -803,13 +803,13 @@
         zoom: 15,
         center: myLatlng,
       });
-      
+
       let requestQuery = subdistrictName + ', ' + districtName + ', ' + cityName + ', ' + provinceName
       let request = {
         query: requestQuery,
         fields: ["name", "geometry"],
       };
-    
+
       service = new google.maps.places.PlacesService(map);
       service.findPlaceFromQuery(request, (results, status) => {
         console.log(results);
@@ -821,7 +821,7 @@
         content: "",
         position: myLatlng,
       });
-    
+
       infoWindow.open(map);
       map.addListener("click", (mapsMouseEvent) => {
         infoWindow.close();
@@ -842,7 +842,7 @@
         longInput.value = mapsMouseEvent.latLng.lng();
       });
     }
-    
+
     window.initMap = initMap;
   </script>
 
@@ -852,7 +852,7 @@
       $("#pemohonDriverCode").hide();
       $("input[name='pemohonSelectEmailOrDriverCode']").change(function() {
         var selectedValue = $(this).val();
-        
+
         if (selectedValue === "email") {
             $(document).find('#pemohonEmail').find('input').each(function (idxsel, itemsel){
               $(itemsel).attr('name', $(itemsel).attr('data-name'))
@@ -1002,7 +1002,7 @@
             type: 'GET',
             data: {},
             success: function (response) {
-                
+
             },
             error: function (error) {
             }
@@ -1015,7 +1015,7 @@
             type: 'GET',
             data: {},
             success: function (response) {
-                
+
             },
             error: function (error) {
             }

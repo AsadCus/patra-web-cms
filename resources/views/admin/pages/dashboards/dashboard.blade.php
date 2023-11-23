@@ -148,7 +148,7 @@
                   </div>
                 </div>
                 <div class="col-md-4">
-                  <div class="card h-100 shadow-none bg-transparent border border-primary mb-3" data-bs-toggle="modal" data-bs-target="#total">
+                  <div class="card h-100 shadow-none bg-transparent border border-primary mb-3">
                     <div class="card-body p-3">
                       <div class="avatar flex-shrink-0 mb-1">
                         <span class="avatar-initial rounded" style="background-color: #696CFF;"><i class="fas fa-arrow-up"></i></span>
@@ -487,36 +487,6 @@
   </div>
 </div>
 
-{{-- total --}}
-<div class="modal fade" id="total" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h1 class="modal-title fs-5" id="exampleModalLabel">Total</h1>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <div class="modal-body">
-        <div class="table-responsive text-nowrap">
-          <table class="table">
-            <thead>
-              <tr class="text-center">
-                <th>Caller</th>
-                <th>Operator ID</th>
-                <th>Created At</th>
-              </tr>
-            </thead>
-            <tbody id="tbodyTotal">
-            </tbody>
-          </table>
-        </div>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-      </div>
-    </div>
-  </div>
-</div>
-
 {{-- callback --}}
 <div class="modal fade" id="callback" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
   <div class="modal-dialog">
@@ -641,8 +611,8 @@
     });
 </script>
 <script>
-  var pusher = new Pusher("f0f69c0d22ba85c93f21", {
-    cluster: "ap1",
+  var pusher = new Pusher("{{env('PUSHER_APP_KEY')}}", {
+    cluster: "{{env('PUSHER_APP_CLUSTER')}}",
   });
 
   $(document).ready(function() {
