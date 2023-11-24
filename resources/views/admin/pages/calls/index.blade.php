@@ -4,9 +4,29 @@
   @include('admin.templates.plugins.datatable')
   @include('admin.templates.plugins.sweetalert')
 @endpush
+@push('styles')
+  <style>
+    .dial-pad {
+      text-align: center;
+    }
+    .input-display {
+      width: 100%;
+      margin-bottom: 10px;
+      padding: 10px;
+      font-size: 18px;
+    }
+    .number-btn {
+      width: 33.33%;
+      padding: 10px;
+      font-size: 18px;
+    }
+  </style>
+@endpush
 @section('content')
 <div class="container-xxl flex-grow-1 container-p-y">
-  <h4 class="fw-bold py-3 mb-4">Call Management</h4>
+  <h4 class="fw-bold py-3 mb-4">Call Management
+    <button type="button" class="btn btn-primary float-end" data-bs-toggle="modal" data-bs-target="#dialPadNumberModal"><i class="fa-solid fa-phone"></i> Make Call</button>
+  </h4>
 
   @if(Session::get('success'))
     <div class="alert alert-primary" role="alert">
@@ -363,88 +383,240 @@
     </div>
   </div>
 </div>
+
+<div class="modal fade" id="dialPadNumberModal" data-bs-backdrop="static" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-sm">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="exampleModalLabel">Dial Pad Number</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" onclick="clearAllInput();"></button>
+      </div>
+      <div class="modal-body">
+        <div class="d-flex justify-content-center" style="width: 100%;">
+          <div class="btn-group-vertical" role="group" style="width: 100%;" aria-label="Basic example">
+            <div class="btn-group">
+                <input class="text-center form-control-lg mb-3" style="width: 100%;" id="inputPhoneNumber">
+            </div>
+            <div class="btn-group">
+              <button type="button" class="btn btn-outline-secondary" style="width: 30%; height: 50px;" onclick="appendToInput('1');">1</button>
+              <button type="button" class="btn btn-outline-secondary" style="width: 30%; height: 50px;" onclick="appendToInput('2');">2</button>
+              <button type="button" class="btn btn-outline-secondary" style="width: 30%; height: 50px;" onclick="appendToInput('3');">3</button>
+            </div>
+            <div class="btn-group">
+              <button type="button" class="btn btn-outline-secondary" style="width: 30%; height: 50px;" onclick="appendToInput('4');">4</button>
+              <button type="button" class="btn btn-outline-secondary" style="width: 30%; height: 50px;" onclick="appendToInput('5');">5</button>
+              <button type="button" class="btn btn-outline-secondary" style="width: 30%; height: 50px;" onclick="appendToInput('6');">6</button>
+            </div>
+            <div class="btn-group">
+              <button type="button" class="btn btn-outline-secondary" style="width: 30%; height: 50px;" onclick="appendToInput('7');">7</button>
+              <button type="button" class="btn btn-outline-secondary" style="width: 30%; height: 50px;" onclick="appendToInput('8');">8</button>
+              <button type="button" class="btn btn-outline-secondary" style="width: 30%; height: 50px;" onclick="appendToInput('9');">9</button>
+            </div>
+            <div class="btn-group">
+              <button type="button" class="btn btn-outline-secondary" style="width: 30%; height: 50px;" onclick="appendToInput('*');">*</button>
+              <button type="button" class="btn btn-outline-secondary" style="width: 30%; height: 50px;" onclick="appendToInput('0');">0</button>
+              <button type="button" class="btn btn-outline-secondary" style="width: 30%; height: 50px;" onclick="appendToInput('#');">#</button>
+            </div>
+            <div class="btn-group">
+              <button type="button" class="btn btn-outline-secondary" style="width: 30%; height: 50px;" onclick="clearAllInput();"><i class="fa-solid fa-rotate"></i></button>
+              <button type="button" class="btn btn-outline-secondary" style="width: 30%; height: 50px;" onclick="removeLastDigit();"><i class="fa-solid fa-xmark"></i></button>
+              <button type="button" class="btn btn-success" style="width: 30%; height: 50px;" onclick="makePhoneCall();"><i class="fa-solid fa-phone"></i></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="callingModal" data-bs-backdrop="static" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-sm">
+    <div class="modal-content">
+      <div class="modal-body">
+        <div class="h-100 d-flex flex-column justify-content-between gap-3">
+          <img src="{{ asset('admin/assets/img/avatars/default.png') }}" alt="" class="d-block rounded-circle mx-auto" height="100" width="100" id="uploadedAvatar">
+          <h4 class="mb-0 text-center callingNumber"></h4>
+          <div class="mb-0 text-center text-danger callingTime">00:00:00</div>
+          <div class="text-center">
+            <a href="" class="btn btn-primary" onclick="transferCalling();"><i class="fa-solid fa-share"></i></a>
+            <a href="" class="btn btn-danger" onclick="hangupCalling();"><i class="fa-solid fa-phone"></i></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
 @endsection
 @push('scripts')
 <script>
-    const extN = "{{auth()->user()->extension ?? ''}}"
-    $(document).ready(function() {
-      var pusher = new Pusher("{{env('PUSHER_APP_KEY')}}", {
-          cluster: "{{env('PUSHER_APP_CLUSTER')}}"
+  function appendToInput(value) {
+    document.getElementById('inputPhoneNumber').value += value;
+  }
+
+  function clearAllInput() {
+    document.getElementById('inputPhoneNumber').value = '';
+  }
+
+  function removeLastDigit() {
+    var currentInput = document.getElementById('inputPhoneNumber').value;
+    document.getElementById('inputPhoneNumber').value = currentInput.slice(0, -1);
+  }
+
+  function makePhoneCall() {
+    var phoneNumber = document.getElementById('inputPhoneNumber').value;
+    var userExtension = '{{ auth()->user()->extension }}';
+    let token   = $("meta[name='csrf-token']").attr("content");
+    
+    if (phoneNumber.trim() !== '') {
+      $('#dialPadNumberModal').modal('hide');
+      startTime = new Date();
+      $('#callingModal').modal('show');
+      document.getElementById('callingModal').querySelector('.callingNumber').innerText = phoneNumber;
+      updateCallingTime();
+
+      $.ajax({
+        url: '{{ env('APP_URL_PATRA') }}/api/v2/makecall/' + userExtension + '/' + phoneNumber + '/soft',
+        type: 'GET',
+        success: function (data) {
+            console.log(data);
+        },
+        error: function (error) {
+            console.error(error);
+        }
       });
 
-      var channel = pusher.subscribe('incoming-call');
-      console.log(channel);
-      channel.bind('incoming-call-event', function (data) {
+      var formData = new FormData();
+      formData.append('phoneNumber', phoneNumber);
+      formData.append('userExtension', userExtension);
+      formData.append('_token', token);
+
+      fetch('{{ route("admin.make.call") }}', {
+        method: 'POST',
+        body: formData,
+        headers: {
+          'X-CSRF-TOKEN': token,
+        },
+      })
+      .then(response => response.json())
+      .then(data => {
         console.log(data);
-          $.each(data.message, function (i, val) {
-            if ($.inArray(val.from_number, arr) == -1 && val.from_number != extN) {
-                if (val.call_type_text == 'Connected') {
-                //   $('#incomingCalls').append(
-                    // `<tr data-time="${moment().format('d MMM Y H:m:s')}" id="phone_tr_${val.from_number}">
-                    //   <td>${x}</td>
-                    //   <td>${val.from_number}</td>
-                    //   <td>${moment().format('d MMM Y H:m:s')}</td>
-                    //   <td><label class="badge badge-xs bg-danger"><i class="fas fa-refresh"></i> Waiting</label></td>
-                    //   <td>
-                    //     <a href="ticket/create/?ticket_type=call&phone_number=${val.from_number}" class="btn btn-sm btn-success"><i class="fa-solid fa-phone"></i> Accept</a>
-                    //   </td>
-                    //   </tr>
-                    // `);
-                }else if(val.call_type_text == 'Ringing'){
-                    $('#incomingCalls').append(
-                        `<tr data-time="${moment().format('d MMM Y H:m:s')}" id="phone_tr_${val.from_number}">
-                            <td>${x + 1}</td>
-                            <td>${val.from_number}</td>
-                            <td>${moment().format('d MMM Y H:m:s')}</td>
-                            <td><label class="badge badge-xs bg-danger"><i class="fas fa-refresh"></i> Waiting</label></td>
-                            <td>
-                            <!-- <a href="ticket/create/?ticket_type=call&phone_number=${val.from_number}" class="btn btn-sm btn-success"><i class="fa-solid fa-phone"></i> Accept</a>-->
-                            </td>
-                            </tr>
-                        `);
-                        arr[x] = val.from_number;
-                        x++;
-                }else{
-                // $('#incomingCalls').append(
-                //     `<tr data-time="${moment().format('d MMM Y H:m:s')}" id="phone_tr_${val.from_number}">
-                //       <td>${x}</td>
-                //       <td>${val.from_number}</td>
-                //       <td>${moment().format('d MMM Y H:m:s')}</td>
-                //       <td></td>
-                //       <td>
-                //       </td>
-                //       </tr>
-                //     `);
-                }
-            }
-          });
+      })
+      .catch(error => {
+        console.error(error);
       });
-
-    });
-    function deleteCall() {
-
-        // console.log(moment().add(5, 'seconds').format('d MMM Y H:m:s'))
-        $(document).find("#incomingCalls tr").each(function() {
-            let nowtime = $(this).attr('data-time')
-            // console.log('testing' + nowtime)
-
-            if (nowtime == moment().subtract(35, 'seconds').format('d MMM Y H:m:s'))
-                $(this).remove()
-        });
-
-        $(document).find(".incomingCalls").each(function() {
-            let nt2 = $(this).attr('data-time')
-            // console.log('testing' + nowtime)
-
-            if (nt2 == moment().subtract(35, 'seconds').format('d MMM Y H:m:s'))
-                $(this).remove()
-        });
-
+    } else {
+      alert('Lorem ipsum dolor sit amet consectetur adipiscing elit dapibus neque')      
     }
-    setInterval(deleteCall, 1000);
+  }
+
+  function updateCallingTime() {
+    var currentTime = new Date();
+
+    var elapsedTime = new Date(currentTime - startTime);
+
+    var formattedTime =
+      ('0' + elapsedTime.getUTCHours()).slice(-2) + ':' +
+      ('0' + elapsedTime.getUTCMinutes()).slice(-2) + ':' +
+      ('0' + elapsedTime.getUTCSeconds()).slice(-2);
+
+    document.getElementById('callingModal').querySelector('.callingTime').innerText = formattedTime;
+
+    setTimeout(updateCallingTime, 1000);
+  }
+
+  function transferCalling(){
+  }
+
+  function hangupCalling(){
+    $.ajax({
+      url: '{{ env('APP_URL_PATRA') }}/api/v2/drop/' + userExtension,
+      type: 'GET',
+      success: function (data) {
+          console.log(data);
+      },
+      error: function (error) {
+          console.error(error);
+      }
+    });
+    
+    $('#callingModal').modal('hide');
+  }
 </script>
-@endpush
-@push('scripts')
+
+<script>
+  const extN = "{{auth()->user()->extension ?? ''}}"
+  $(document).ready(function() {
+    var pusher = new Pusher("{{env('PUSHER_APP_KEY')}}", {
+        cluster: "{{env('PUSHER_APP_CLUSTER')}}"
+    });
+
+    var channel = pusher.subscribe('incoming-call');
+    console.log(channel);
+    channel.bind('incoming-call-event', function (data) {
+      console.log(data);
+        $.each(data.message, function (i, val) {
+          if ($.inArray(val.from_number, arr) == -1 && val.from_number != extN) {
+              if (val.call_type_text == 'Connected') {
+              //   $('#incomingCalls').append(
+                  // `<tr data-time="${moment().format('d MMM Y H:m:s')}" id="phone_tr_${val.from_number}">
+                  //   <td>${x}</td>
+                  //   <td>${val.from_number}</td>
+                  //   <td>${moment().format('d MMM Y H:m:s')}</td>
+                  //   <td><label class="badge badge-xs bg-danger"><i class="fas fa-refresh"></i> Waiting</label></td>
+                  //   <td>
+                  //     <a href="ticket/create/?ticket_type=call&phone_number=${val.from_number}" class="btn btn-sm btn-success"><i class="fa-solid fa-phone"></i> Accept</a>
+                  //   </td>
+                  //   </tr>
+                  // `);
+              }else if(val.call_type_text == 'Ringing'){
+                  $('#incomingCalls').append(
+                      `<tr data-time="${moment().format('d MMM Y H:m:s')}" id="phone_tr_${val.from_number}">
+                          <td>${x + 1}</td>
+                          <td>${val.from_number}</td>
+                          <td>${moment().format('d MMM Y H:m:s')}</td>
+                          <td><label class="badge badge-xs bg-danger"><i class="fas fa-refresh"></i> Waiting</label></td>
+                          <td>
+                          <!-- <a href="ticket/create/?ticket_type=call&phone_number=${val.from_number}" class="btn btn-sm btn-success"><i class="fa-solid fa-phone"></i> Accept</a>-->
+                          </td>
+                          </tr>
+                      `);
+                      arr[x] = val.from_number;
+                      x++;
+              }else{
+              // $('#incomingCalls').append(
+              //     `<tr data-time="${moment().format('d MMM Y H:m:s')}" id="phone_tr_${val.from_number}">
+              //       <td>${x}</td>
+              //       <td>${val.from_number}</td>
+              //       <td>${moment().format('d MMM Y H:m:s')}</td>
+              //       <td></td>
+              //       <td>
+              //       </td>
+              //       </tr>
+              //     `);
+              }
+          }
+        });
+    });
+  });
+
+  // console.log(moment().add(5, 'seconds').format('d MMM Y H:m:s'))
+  $(document).find("#incomingCalls tr").each(function() {
+      let nowtime = $(this).attr('data-time')
+      // console.log('testing' + nowtime)
+
+      if (nowtime == moment().subtract(35, 'seconds').format('d MMM Y H:m:s'))
+          $(this).remove()
+  });
+
+  $(document).find(".incomingCalls").each(function() {
+      let nt2 = $(this).attr('data-time')
+      // console.log('testing' + nowtime)
+
+      if (nt2 == moment().subtract(35, 'seconds').format('d MMM Y H:m:s'))
+          $(this).remove()
+  });
+</script>
+
 <script>
   var pusher = new Pusher("{{env('PUSHER_APP_KEY')}}", {
     cluster: "{{env('PUSHER_APP_CLUSTER')}}",

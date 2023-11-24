@@ -101,6 +101,8 @@ Route::prefix('admin')->name('admin.')->group(function(){
         Route::post('/ticket/post-closed/{id}', [TicketController::class, 'postClosed'])->name('ticket.post-closed');
 
         Route::post('/status', [StatusController::class, 'status'])->name('status');
+        Route::post('/call/make', [CallController::class, 'make'])->name('make.call');
+        Route::post('/call/history/add-new-contact', [CallHistoryController::class, 'addNewContact'])->name('call.history.add-new-contact');
 
         Route::get('/ticket/process', [TicketController::class, 'process'])->name('ticket.process');
         Route::get('/ticket/done', [TicketController::class, 'done'])->name('ticket.done');
