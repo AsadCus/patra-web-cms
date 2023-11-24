@@ -3,8 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Ticket;
+use App\Models\CallHistory;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Log;
 
 class CallController extends Controller
 {
@@ -22,14 +22,14 @@ class CallController extends Controller
         ));
     }
 
-    public function make(Request $request){
-        try {
-            dd($request->all());
-            $phoneNumber = $request->input('phoneNumber');
-            $userExtension = $request->input('userExtension');
-        } catch (\Exception $e) {
-            Log::error($e->getMessage());
-            return response()->json(['error' => $e->getMessage()], 500);
-        }
+    public function make(Request $request)
+    {
+        CallHistory::create([
+            'to_number' => $request['phoneNumber'],
+            'from_number' => $request['userExtension'],
+            'status' => 'makecall',
+        ]);
+
+        return response()->json(['message' => 'Lorem ipsum dolor sit amet consectetur adipiscing.']);
     }
 }

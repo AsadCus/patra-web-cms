@@ -6,11 +6,7 @@
 @endpush
 @section('content')
 <div class="container-xxl flex-grow-1 container-p-y">
-  <h4 class="fw-bold py-3 mb-4">Caller
-    @if(auth()->user()->hasPermission('caller-create'))
-    <a href="{{ route('admin.caller.create') }}" class="btn btn-primary float-end"><i class="fa-solid fa-plus"></i> Add</a>
-    @endif
-  </h4>
+  <h4 class="fw-bold py-3 mb-4">Call History</h4>
 
   @if(Session::get('success'))
     <div class="alert alert-primary" role="alert">
@@ -29,18 +25,74 @@
       <table class="table row-border hover compact datatable" style="width: 100%;">
         <thead>
           <tr>
-            <th>Operator</th>
-            <th>Phone Number</th>
-            <th>Action</th>
-            <th>Tanggal Jam Masuk Telepon</th>
+            <th class="text-center">No.</th>
+            <th class="text-center">To Number</th>
+            <th class="text-center">From Number</th>
+            <th class="text-center">Status</th>
+            <th class="text-center">Incoming Date</th>
+            <th class="text-center">Action</th>
           </tr>
         </thead>
-        <tbody id="listCall">
+        <tbody>
+          @foreach($callHistories as $callHistory)
+            <tr>
+              <td class="text-truncate text-center" style="max-width: 300px;">{{ $loop->iteration }}</td>
+              <td class="text-truncate text-center" style="max-width: 300px;">{{ $callHistory->to_number }}</td>
+              <td class="text-truncate text-center" style="max-width: 300px;">{{ $callHistory->from_number }}</td>
+              <td class="text-truncate text-center" style="max-width: 300px;">
+                @if($callHistory->status == 'incoming')
+                  <i class="fa-solid fa-arrow-down text-success"></i>
+                @elseif($callHistory->status == 'makecall')
+                  <i class="fa-solid fa-arrow-up text-danger"></i>
+                @elseif($callHistory->status == 'transfer')
+                  <i class="fa-solid fa-shuffle text-primary"></i>
+                @endif
+              </td>
+              <td class="text-truncate text-center" style="max-width: 300px;">{{ \Carbon\Carbon::parse($callHistory->created_at)->format('d M Y H:m:s') ?? '-' }}</td>
+              <td>
+                @php
+                    $contactPerson = \App\Models\ContactPerson::where('phone_number', $callHistory->to_number)->first();
+                @endphp
+                @if(!$contactPerson)
+                  <button type="button" class="btn btn-sm btn-icon btn-primary" data-bs-toggle="modal" data-bs-target="#addNewContactModal{{ $callHistory->id }}"><i class="fa-solid fa-user-plus"></i></button>
+                @endif
+                <a href="" class="btn btn-sm btn-icon btn-danger"><i class="fa-solid fa-phone"></i></a>
+              </td>
+            </tr>
+          @endforeach
         </tbody>
     </table>
     </div>
   </div>
 </div>
+
+@foreach($callHistories as $callHistory)
+<div class="modal fade" id="addNewContactModal{{ $callHistory->id }}" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-sm">
+    <form action="{{ route('admin.call.history.add-new-contact') }}" method="POST" class="modal-content">
+      @csrf
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="exampleModalLabel">Add New Contact</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="col mb-3">
+          <label class="form-label">Name</label>
+          <input type="text" class="form-control" name="name" placeholder="Name">
+        </div>
+        <div class="col">
+          <label class="form-label">Phone Number</label>
+          <input type="number" class="form-control" name="phone_number" value="{{ $callHistory->to_number }}" placeholder="Phone Number">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="submit" class="btn btn-primary">Submit</button>
+      </div>
+    </form>
+  </div>
+</div>
+@endforeach
 @endsection
 @push('scripts')
 <script>

@@ -465,6 +465,7 @@
   function makePhoneCall() {
     var phoneNumber = document.getElementById('inputPhoneNumber').value;
     var userExtension = '{{ auth()->user()->extension }}';
+    let token   = $("meta[name='csrf-token']").attr("content");
     
     if (phoneNumber.trim() !== '') {
       $('#dialPadNumberModal').modal('hide');
@@ -484,22 +485,24 @@
         }
       });
 
-      $.ajax({
-        url: '/admin/call/make',
-        type: 'POST',
+      var formData = new FormData();
+      formData.append('phoneNumber', phoneNumber);
+      formData.append('userExtension', userExtension);
+      formData.append('_token', token);
+
+      fetch('{{ route("admin.make.call") }}', {
+        method: 'POST',
+        body: formData,
         headers: {
-          'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+          'X-CSRF-TOKEN': token,
         },
-        data: {
-            phoneNumber: phoneNumber,
-            userExtension: userExtension
-        },
-        success: function (data) {
-            console.log(data);
-        },
-        error: function (error) {
-            console.error(error);
-        }
+      })
+      .then(response => response.json())
+      .then(data => {
+        console.log(data);
+      })
+      .catch(error => {
+        console.error(error);
       });
     } else {
       alert('Lorem ipsum dolor sit amet consectetur adipiscing elit dapibus neque')      
