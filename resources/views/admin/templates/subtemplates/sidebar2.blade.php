@@ -28,11 +28,11 @@
         </a>
       </li>
       @endif
-      @if(auth()->user()->hasPermission('caller-index'))
-      <li class="menu-item {{ in_array(Route::currentRouteName(), ['admin.caller.index']) ? 'active' : '' }}">
-        <a href="{{ route('admin.caller.index') }}" class="menu-link">
+      @if(auth()->user()->hasPermission('contact-index'))
+      <li class="menu-item {{ in_array(Route::currentRouteName(), ['admin.contact.index']) ? 'active' : '' }}">
+        <a href="{{ route('admin.contact.index') }}" class="menu-link">
           <i class="menu-icon fa-solid fa-address-book"></i>
-          <div>Phone Book</div>
+          <div>Contacts</div>
         </a>
       </li>
       @endif

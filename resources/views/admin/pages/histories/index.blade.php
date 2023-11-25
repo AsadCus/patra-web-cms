@@ -56,12 +56,12 @@
                 @if(!$contactPerson)
                   <button type="button" class="btn btn-sm btn-icon btn-primary" data-bs-toggle="modal" data-bs-target="#addNewContactModal{{ $callHistory->id }}"><i class="fa-solid fa-user-plus"></i></button>
                 @endif
-                <a href="" class="btn btn-sm btn-icon btn-danger"><i class="fa-solid fa-phone"></i></a>
+                <button type="button" class="btn btn-sm btn-icon btn-danger" id="callingButton" onclick="showCallingModal('{{ $callHistory->from_number }}')"><i class="fa-solid fa-phone"></i></button>
               </td>
             </tr>
           @endforeach
         </tbody>
-    </table>
+      </table>
     </div>
   </div>
 </div>
@@ -93,8 +93,88 @@
   </div>
 </div>
 @endforeach
+
+{{-- calling --}}
+<div class="modal fade" id="callingModal" data-bs-backdrop="static" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-sm">
+    <div class="modal-content">
+      <div class="modal-body">
+        <div class="h-100 d-flex flex-column justify-content-between gap-3">
+          <img src="{{ asset('admin/assets/img/avatars/default.png') }}" alt="" class="d-block rounded-circle mx-auto" height="100" width="100" id="uploadedAvatar">
+          <h4 class="mb-0 text-center" id="callingNumber"></h4>
+          <div class="mb-0 text-center text-danger" id="callingTime">00:00:00</div>
+          <div class="text-center">
+            <a href="" class="btn btn-primary" onclick="transferCalling();"><i class="fa-solid fa-share"></i></a>
+            <a href="" class="btn btn-danger" onclick="hangupCalling();"><i class="fa-solid fa-phone"></i></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
 @endsection
 @push('scripts')
+{{-- calling --}}
+<script>
+  function showCallingModal(callingNumber) {
+    document.getElementById('callingNumber').innerText = callingNumber;
+    var userExtension = '{{ auth()->user()->extension }}';
+    let token   = $("meta[name='csrf-token']").attr("content");
+
+    $('#callingModal').modal('show');
+
+    $.ajax({
+      url: '{{ env('APP_URL_PATRA') }}/api/v2/makecall/' + userExtension + '/' + phoneNumber + '/soft',
+      type: 'GET',
+      success: function (data) {
+          console.log(data);
+      },
+      error: function (error) {
+          console.error(error);
+      }
+    });
+
+    var formData = new FormData();
+    formData.append('phoneNumber', callingNumber);
+    formData.append('userExtension', userExtension);
+    formData.append('status', token);
+    formData.append('_token', token);
+
+    fetch('{{ route("admin.make.call") }}', {
+      method: 'POST',
+      body: formData,
+      headers: {
+        'X-CSRF-TOKEN': token,
+      },
+    })
+    .then(response => response.json())
+    .then(data => {
+      console.log(data);
+    })
+    .catch(error => {
+      console.error(error);
+    });
+
+    startTime = new Date();
+    updateCallingTime();
+  }
+
+  function updateCallingTime() {
+    var currentTime = new Date();
+
+    var elapsedTime = new Date(currentTime - startTime);
+
+    var formattedTime =
+      ('0' + elapsedTime.getUTCHours()).slice(-2) + ':' +
+      ('0' + elapsedTime.getUTCMinutes()).slice(-2) + ':' +
+      ('0' + elapsedTime.getUTCSeconds()).slice(-2);
+
+    document.getElementById('callingModal').querySelector('#callingTime').innerText = formattedTime;
+
+    setTimeout(updateCallingTime, 1000);
+  }
+</script>
+
 <script>
   var pusher = new Pusher("f0f69c0d22ba85c93f21", {
     cluster: "ap1",

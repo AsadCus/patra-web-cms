@@ -12,17 +12,24 @@
       </a>
     </li>
     @endif
-    @if(auth()->user()->hasPermission('role-index') || auth()->user()->hasPermission('admin-index') || auth()->user()->hasPermission('operator-index') || auth()->user()->hasPermission('process-owner-index') || auth()->user()->hasPermission('driver-index') || auth()->user()->hasPermission('manager-index'))
-    <li class="menu-item {{ str_contains(Route::currentRouteName(), 'admin.role') || str_contains(Route::currentRouteName(), 'admin.admin') || str_contains(Route::currentRouteName(), 'admin.operator') || str_contains(Route::currentRouteName(), 'admin.process-owner') || str_contains(Route::currentRouteName(), 'admin.driver') || str_contains(Route::currentRouteName(), 'admin.manager') ? 'active open' : '' }}">
+    @if(auth()->user()->hasPermission('permission-index') || auth()->user()->hasPermission('role-index') || auth()->user()->hasPermission('admin-index') || auth()->user()->hasPermission('operator-index') || auth()->user()->hasPermission('process-owner-index') || auth()->user()->hasPermission('driver-index') || auth()->user()->hasPermission('manager-index'))
+    <li class="menu-item {{ str_contains(Route::currentRouteName(), 'admin.permission') || str_contains(Route::currentRouteName(), 'admin.role') || str_contains(Route::currentRouteName(), 'admin.admin') || str_contains(Route::currentRouteName(), 'admin.operator') || str_contains(Route::currentRouteName(), 'admin.process-owner') || str_contains(Route::currentRouteName(), 'admin.driver') || str_contains(Route::currentRouteName(), 'admin.manager') ? 'active open' : '' }}">
       <a href="javascript:void(0);" class="menu-link menu-toggle">
         <i class="menu-icon fa-solid fa-users"></i>
         <div data-i18n="Layouts">Master User</div>
       </a>
       <ul class="menu-sub">
+        @if(auth()->user()->hasPermission('permission-index'))
+        <li class="menu-item {{ in_array(Route::currentRouteName(), ['admin.permission.index', 'admin.permission.create', 'admin.permission.show', 'admin.permission.edit', 'admin.permission.delete']) ? 'active' : '' }}">
+          <a href="{{ route('admin.permission.index') }}" class="menu-link">
+            <div data-i18n="Without navbar">Permissions</div>
+          </a>
+        </li>
+        @endif
         @if(auth()->user()->hasPermission('role-index'))
         <li class="menu-item {{ in_array(Route::currentRouteName(), ['admin.role.index', 'admin.role.create', 'admin.role.show', 'admin.role.edit', 'admin.role.delete']) ? 'active' : '' }}">
           <a href="{{ route('admin.role.index') }}" class="menu-link">
-            <div data-i18n="Without navbar">Role And Permission</div>
+            <div data-i18n="Without navbar">Role</div>
           </a>
         </li>
         @endif

@@ -12,7 +12,7 @@ class CallHistoryController extends Controller
 {
     public function index(){
         $callHistories = CallHistory::latest()->get();
-        return view('admin.pages.calls.histories.index', compact(
+        return view('admin.pages.histories.index', compact(
             'callHistories',
         ));
     }

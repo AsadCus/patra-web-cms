@@ -3,6 +3,7 @@
 @push('plugins')
   @include('admin.templates.plugins.datatable')
   @include('admin.templates.plugins.sweetalert')
+  @include('admin.templates.plugins.jquery-ui')
 @endpush
 @push('styles')
   <style>
@@ -394,9 +395,7 @@
       <div class="modal-body">
         <div class="d-flex justify-content-center" style="width: 100%;">
           <div class="btn-group-vertical" role="group" style="width: 100%;" aria-label="Basic example">
-            <div class="btn-group">
-                <input class="text-center form-control-lg mb-3" style="width: 100%;" id="inputPhoneNumber">
-            </div>
+            <input class="text-center form-control-lg mb-3" style="width: 100%;" id="inputPhoneNumber" autocomplete="off">
             <div class="btn-group">
               <button type="button" class="btn btn-outline-secondary" style="width: 30%; height: 50px;" onclick="appendToInput('1');">1</button>
               <button type="button" class="btn btn-outline-secondary" style="width: 30%; height: 50px;" onclick="appendToInput('2');">2</button>
@@ -420,7 +419,7 @@
             <div class="btn-group">
               <button type="button" class="btn btn-outline-secondary" style="width: 30%; height: 50px;" onclick="clearAllInput();"><i class="fa-solid fa-rotate"></i></button>
               <button type="button" class="btn btn-outline-secondary" style="width: 30%; height: 50px;" onclick="removeLastDigit();"><i class="fa-solid fa-xmark"></i></button>
-              <button type="button" class="btn btn-success" style="width: 30%; height: 50px;" onclick="makePhoneCall();"><i class="fa-solid fa-phone"></i></button>
+              <button type="button" class="btn btn-success" style="width: 30%; height: 50px;" onclick="makePhoneCall(document.getElementById('inputPhoneNumber').value);"><i class="fa-solid fa-phone"></i></button>
             </div>
           </div>
         </div>
@@ -436,7 +435,7 @@
         <div class="h-100 d-flex flex-column justify-content-between gap-3">
           <img src="{{ asset('admin/assets/img/avatars/default.png') }}" alt="" class="d-block rounded-circle mx-auto" height="100" width="100" id="uploadedAvatar">
           <h4 class="mb-0 text-center callingNumber"></h4>
-          <div class="mb-0 text-center text-danger callingTime">00:00:00</div>
+          <div class="mb-0 text-center text-danger" id="callingTime">00:00:00</div>
           <div class="text-center">
             <a href="" class="btn btn-primary" onclick="transferCalling();"><i class="fa-solid fa-share"></i></a>
             <a href="" class="btn btn-danger" onclick="hangupCalling();"><i class="fa-solid fa-phone"></i></a>
@@ -448,7 +447,38 @@
 </div>
 @endsection
 @push('scripts')
+<link rel="stylesheet" href="https://code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
+<script src="https://code.jquery.com/jquery-3.6.4.js"></script>
+<script src="https://code.jquery.com/ui/1.12.1/jquery-ui.js"></script>
 <script>
+  $(document).ready(function() {
+    $("#inputPhoneNumber").autocomplete({
+      source: function(request, response) {
+        $.ajax({
+          url: '/admin/contact/get-contact',
+          dataType: 'json',
+          data: {
+            term: request.term
+          },
+          success: function(data) {
+            response(data);
+            console.log(data);
+          }
+        });
+      },
+      minLength: 2,
+      appendTo: "#dialPadNumberModal",
+      zIndex: 99999999999999999999999,
+      select: function(event, ui) {
+        makePhoneCall(ui.item.value);
+      }
+    }).data("ui-autocomplete")._renderItem = function(ul, item) {
+      return $("<li>")
+        .append("<div>" + item.label + "<br>" + item.value + "</div>")
+        .appendTo(ul);
+    };
+  });
+
   function appendToInput(value) {
     document.getElementById('inputPhoneNumber').value += value;
   }
@@ -462,14 +492,15 @@
     document.getElementById('inputPhoneNumber').value = currentInput.slice(0, -1);
   }
 
-  function makePhoneCall() {
-    var phoneNumber = document.getElementById('inputPhoneNumber').value;
+  function makePhoneCall(value) {
+    // var phoneNumber = document.getElementById('inputPhoneNumber').value;
+    var phoneNumber = value;
     var userExtension = '{{ auth()->user()->extension }}';
     let token   = $("meta[name='csrf-token']").attr("content");
     
     if (phoneNumber.trim() !== '') {
-      $('#dialPadNumberModal').modal('hide');
       startTime = new Date();
+      $('#dialPadNumberModal').modal('hide');
       $('#callingModal').modal('show');
       document.getElementById('callingModal').querySelector('.callingNumber').innerText = phoneNumber;
       updateCallingTime();
@@ -519,7 +550,7 @@
       ('0' + elapsedTime.getUTCMinutes()).slice(-2) + ':' +
       ('0' + elapsedTime.getUTCSeconds()).slice(-2);
 
-    document.getElementById('callingModal').querySelector('.callingTime').innerText = formattedTime;
+    document.getElementById('callingModal').querySelector('#callingTime').innerText = formattedTime;
 
     setTimeout(updateCallingTime, 1000);
   }
