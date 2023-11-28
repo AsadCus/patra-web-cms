@@ -2,21 +2,21 @@
   let userExtension = '{{ auth()->user()->extension }}';
   let currentNumber = '';
 
-  // function updateTable() {
-  //   $.ajax({
-  //       url: '/admin/call/history/history',
-  //       method: 'GET',
-  //       dataType: 'json',
-  //       success: function(data) {
-  //           $('#callHistoryTable tbody').html(data.html);
-  //       },
-  //       error: function(error) {
-  //           console.error(error);
-  //       }
-  //   });
-  // }
+  function updateTable() {
+    $.ajax({
+        url: '/admin/call/history/history',
+        method: 'GET',
+        dataType: 'json',
+        success: function(data) {
+            $('#callHistoryTable tbody').html(data.html);
+        },
+        error: function(error) {
+            console.error(error);
+        }
+    });
+  }
 
-  // setInterval(updateTable, 1000);
+  setInterval(updateTable, 5000);
 
   function appendToInput(value) {
     document.getElementById('inputPhoneNumber').value += value;
