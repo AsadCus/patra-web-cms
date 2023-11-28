@@ -41,4 +41,11 @@ class CallHistoryController extends Controller
             return back()->withErrors($e->validator)->withInput();
         }
     }
+
+    public function history(){
+        $callHistories = CallHistory::latest()->get()->take(5);
+        $html = view('admin.pages.calls.histories', compact('callHistories'))->render();
+
+        return response()->json(['html' => $html]);
+    }
 }

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Source;
 use App\Models\Ticket;
+use App\Models\CallHistory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -91,6 +92,8 @@ class DashboardController extends Controller
             $chartData['backgroundColor'][] = $source->color;
         }
 
+        $callHistories = CallHistory::latest()->paginate(7);
+
         return view('admin.pages.dashboards.dashboard', compact(
             'activeTicket',
             'ticket',
@@ -112,6 +115,8 @@ class DashboardController extends Controller
 
             'sources',
             'chartData',
+            
+            'callHistories',
         ));
     }
 }

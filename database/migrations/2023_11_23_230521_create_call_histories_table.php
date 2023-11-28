@@ -15,6 +15,7 @@ return new class extends Migration
             $table->id();
             $table->string('to_number');
             $table->string('from_number');
+            $table->unsignedBigInteger('ref_id')->nullable();
             $table->string('status');
             $table->timestamps();
         });

@@ -2,10 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use App\Models\Ticket;
 use App\Models\CallHistory;
-use App\Models\ContactPerson;
 use Illuminate\Http\Request;
+use App\Models\ContactPerson;
 
 class CallController extends Controller
 {
@@ -17,9 +18,10 @@ class CallController extends Controller
             }
             $query->where('status', 2);
         })->latest()->get();
-
+        $callHistories = CallHistory::latest()->get();
         return view('admin.pages.calls.index', compact(
             'tickets',
+            'callHistories',
         ));
     }
 
@@ -28,7 +30,37 @@ class CallController extends Controller
         CallHistory::create([
             'to_number' => $request['phoneNumber'],
             'from_number' => $request['userExtension'],
+            'ref_id' => $request['refId'],
             'status' => $request['status'],
+        ]);
+
+        if ($request['status'] == 'makecall') {
+            $user = User::where('extension', $request['userExtension'])->first();
+            $user->update([
+                'busy' => 1,
+            ]);
+        } elseif ($request['status'] == 'transfer') {
+            $phoneNumber = User::where('extension', $request['phoneNumber'])->first();
+            if ($phoneNumber) {
+                $phoneNumber->update([
+                    'busy' => 1,
+                ]);
+            }
+
+            $userExtension = User::where('extension', $request['userExtension'])->first();
+            $userExtension->update([
+                'busy' => 0,
+            ]);
+        }
+
+        return response()->json(['message' => 'Lorem ipsum dolor sit amet consectetur adipiscing.']);
+    }
+
+    public function hangup(Request $request)
+    {
+        $user = User::where('extension', $request['userExtension'])->first();
+        $user->update([
+            'busy' => 0,
         ]);
 
         return response()->json(['message' => 'Lorem ipsum dolor sit amet consectetur adipiscing.']);
@@ -45,8 +77,12 @@ class CallController extends Controller
     
             $result = [];
             foreach ($contacts as $contact) {
+                $user = User::where('extension', $contact->phone_number)->first();
+    
+                $label = $user ? $user->name : $contact->name;
+    
                 $result[] = [
-                    'label' => $contact->name,
+                    'label' => $label,
                     'value' => $contact->phone_number
                 ];
             }
@@ -57,9 +93,23 @@ class CallController extends Controller
         }
     }
 
-    public function getContactPerson(Request $request){
-        $contactPerson = ContactPerson::where('name', $request['name'])->first();
+    public function total(){
+        $data = CallHistory::count();
+        return response()->json($data);
+    }
 
-        return response()->json($contactPerson);
+    public function callback(){
+        $data = CallHistory::whereNotNull('ref_id')->count();
+        return response()->json($data);
+    }
+
+    public function outbound(){
+        $data = CallHistory::whereNull('ref_id')->count();
+        return response()->json($data);
+    }
+
+    public function agentBusy(){
+        $data = User::where('role_id', 3)->where('busy', 1)->count();
+        return response()->json($data);
     }
 }

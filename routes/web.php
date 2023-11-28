@@ -103,8 +103,15 @@ Route::prefix('admin')->name('admin.')->group(function(){
         Route::post('/ticket/post-closed/{id}', [TicketController::class, 'postClosed'])->name('ticket.post-closed');
 
         Route::post('/status', [StatusController::class, 'status'])->name('status');
-        Route::post('/call/make', [CallController::class, 'make'])->name('make.call');
+        Route::post('/call/make', [CallController::class, 'make'])->name('call.make');
+        Route::post('/call/hangup', [CallController::class, 'hangup'])->name('call.hangup');
         Route::post('/call/history/add-new-contact', [CallHistoryController::class, 'addNewContact'])->name('call.history.add-new-contact');
+        Route::get('/call/history/history', [CallHistoryController::class, 'history'])->name('call.history.history');
+
+        Route::get('/call/total', [CallController::class, 'total'])->name('call.total');
+        Route::get('/call/callback', [CallController::class, 'callback'])->name('call.callback');
+        Route::get('/call/outbound', [CallController::class, 'outbound'])->name('call.outbound');
+        Route::get('/call/agent-busy', [CallController::class, 'agentBusy'])->name('call.agent-busy');
 
         Route::get('/ticket/process', [TicketController::class, 'process'])->name('ticket.process');
         Route::get('/ticket/done', [TicketController::class, 'done'])->name('ticket.done');
@@ -120,7 +127,6 @@ Route::prefix('admin')->name('admin.')->group(function(){
         Route::get('/follow-up-by-phone-number', [TicketController::class, 'followUpByPhoneNumber']);
 
         Route::get('/contact/get-contact', [CallController::class, 'getContact']);
-        Route::get('/contact/get-contact-person', [CallController::class, 'getContactPerson']);
 
         Route::get('/operator/history', [OperatorController::class, 'history'])->name('operator.history');
 
