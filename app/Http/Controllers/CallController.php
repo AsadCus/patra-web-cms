@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use App\Models\Ticket;
 use App\Models\CallHistory;
 use Illuminate\Http\Request;
+use App\Models\ContactPerson;
 
 class CallController extends Controller
 {
@@ -16,9 +18,10 @@ class CallController extends Controller
             }
             $query->where('status', 2);
         })->latest()->get();
-
+        $callHistories = CallHistory::latest()->get();
         return view('admin.pages.calls.index', compact(
             'tickets',
+            'callHistories',
         ));
     }
 
@@ -27,9 +30,86 @@ class CallController extends Controller
         CallHistory::create([
             'to_number' => $request['phoneNumber'],
             'from_number' => $request['userExtension'],
-            'status' => 'makecall',
+            'ref_id' => $request['refId'],
+            'status' => $request['status'],
+        ]);
+
+        if ($request['status'] == 'makecall') {
+            $user = User::where('extension', $request['userExtension'])->first();
+            $user->update([
+                'busy' => 1,
+            ]);
+        } elseif ($request['status'] == 'transfer') {
+            $phoneNumber = User::where('extension', $request['phoneNumber'])->first();
+            if ($phoneNumber) {
+                $phoneNumber->update([
+                    'busy' => 1,
+                ]);
+            }
+
+            $userExtension = User::where('extension', $request['userExtension'])->first();
+            $userExtension->update([
+                'busy' => 0,
+            ]);
+        }
+
+        return response()->json(['message' => 'Lorem ipsum dolor sit amet consectetur adipiscing.']);
+    }
+
+    public function hangup(Request $request)
+    {
+        $user = User::where('extension', $request['userExtension'])->first();
+        $user->update([
+            'busy' => 0,
         ]);
 
         return response()->json(['message' => 'Lorem ipsum dolor sit amet consectetur adipiscing.']);
+    }
+
+    public function getContact(Request $request){
+        try {
+            $term = $request->input('term');
+    
+            $contacts = ContactPerson::where('name', 'like', '%' . $term . '%')
+                ->orWhere('phone_number', 'like', '%' . $term . '%')
+                ->orderBy('id', 'DESC')
+                ->get();
+    
+            $result = [];
+            foreach ($contacts as $contact) {
+                $user = User::where('extension', $contact->phone_number)->first();
+    
+                $label = $user ? $user->name : $contact->name;
+    
+                $result[] = [
+                    'label' => $label,
+                    'value' => $contact->phone_number
+                ];
+            }
+    
+            return response()->json($result);
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
+    }
+
+    public function total(){
+        $data = CallHistory::count();
+        return response()->json($data);
+    }
+
+    public function callback(){
+        $data = CallHistory::whereNotNull('ref_id')->count();
+        return response()->json($data);
+    }
+
+    public function outbound(){
+        $data = CallHistory::whereNull('ref_id')->count();
+        return response()->json($data);
+    }
+
+    public function agentBusy(){
+        $data = User::where('role_id', 3)->where('busy', 1)->count();
+        return response()->json($data);
     }
 }

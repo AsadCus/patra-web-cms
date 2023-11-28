@@ -3,6 +3,7 @@
 @push('plugins')
   @include('admin.templates.plugins.datatable')
   @include('admin.templates.plugins.sweetalert')
+  @include('admin.templates.plugins.jquery-ui')
 @endpush
 @push('styles')
   <style>
@@ -25,7 +26,7 @@
 @section('content')
 <div class="container-xxl flex-grow-1 container-p-y">
   <h4 class="fw-bold py-3 mb-4">Call Management
-    <button type="button" class="btn btn-primary float-end" data-bs-toggle="modal" data-bs-target="#dialPadNumberModal"><i class="fa-solid fa-phone"></i> Make Call</button>
+    <button type="button" class="btn btn-primary float-end" onclick="openDialPadNumberModal(event);" data-bs-toggle="modal" data-bs-target="#dialPadNumberModal" data-status="makecall"><i class="fa-solid fa-phone"></i> Make Call</button>
   </h4>
 
   @if(Session::get('success'))
@@ -53,15 +54,7 @@
             <th>Actions</th>
           </tr>
         </thead>
-        <tbody id="incomingCalls">
-          {{-- <tr>
-            <td>1</td>
-            <td>081290573256</td>
-            <td>21 11 2023</td>
-            <td>Ringing</td>
-            <td><a href="{{ route('admin.ticket.create', ['ticket_type' => 'call', 'phone_number' => '081290573256']) }}" class="btn btn-success">Accept</button></td>
-          </tr> --}}
-        </tbody>
+        <tbody id="incomingCalls"></tbody>
       </table>
     </div>
   </div>
@@ -128,7 +121,7 @@
                       <span class="avatar-initial bg-danger rounded"><i class="fa-solid fa-share"></i></span>
                     </div>
                     <small class="fw-semibold d-block mb-1">Callback</small>
-                    <h6 class="card-title m-0 mb-1 fw-bold" id="callBlocksCall"></h6>
+                    <h6 class="card-title m-0 mb-1 fw-bold" id="callbackCall"></h6>
                   </div>
                 </div>
               </div>
@@ -144,13 +137,13 @@
                 </div>
               </div>
               <div class="col-md-4">
-                <div class="card h-100 shadow-none bg-transparent border border-primary mb-3" data-bs-toggle="modal" data-bs-target="#outboundCall">
+                <div class="card h-100 shadow-none bg-transparent border border-primary mb-3" data-bs-toggle="modal" data-bs-target="#outbound">
                   <div class="card-body p-3">
                     <div class="avatar flex-shrink-0 mb-1">
                       <span class="avatar-initial rounded" style="background-color: #696CFF;"><i class="fa-regular fa-clock"></i></span>
                     </div>
                     <small class="fw-semibold d-block mb-1">Outbound Call</small>
-                    <h6 class="card-title m-0 mb-1 fw-bold" id="outboundCallCall"></h6>
+                    <h6 class="card-title m-0 mb-1 fw-bold" id="outboundCall"></h6>
                   </div>
                 </div>
               </div>
@@ -183,18 +176,22 @@
     </div>
     <div class="col-md-6">
       <div class="card h-100">
-        <h5 class="card-header">Call Histories</h5>
+        <h5 class="card-header">Call History</h5>
         <div class="card-body p-3 pt-0">
           <div class="table-responsive text-nowrap">
-            <table class="table">
+            <table id="callHistoryTable" class="table row-border hover compact" style="width: 100%;">
               <thead>
-                <tr class="text-center">
-                  <th>Caller</th>
-                  <th>Operator</th>
-                  <th>Created At</th>
+                <tr>
+                  <th class="text-center">No.</th>
+                  <th class="text-center">To Number</th>
+                  <th class="text-center">From Number</th>
+                  <th class="text-center">Status</th>
+                  <th class="text-center">Incoming Date</th>
+                  <th class="text-center">Action</th>
                 </tr>
               </thead>
-              <tbody id="listCall">
+              <tbody>
+                
               </tbody>
             </table>
           </div>
@@ -355,7 +352,7 @@
 </div>
 
 {{-- outbound call --}}
-<div class="modal fade" id="outboundCall" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+<div class="modal fade" id="outbound" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
@@ -394,9 +391,7 @@
       <div class="modal-body">
         <div class="d-flex justify-content-center" style="width: 100%;">
           <div class="btn-group-vertical" role="group" style="width: 100%;" aria-label="Basic example">
-            <div class="btn-group">
-                <input class="text-center form-control-lg mb-3" style="width: 100%;" id="inputPhoneNumber">
-            </div>
+            <input class="text-center form-control-lg mb-3" style="width: 100%;" id="inputPhoneNumber" autocomplete="off">
             <div class="btn-group">
               <button type="button" class="btn btn-outline-secondary" style="width: 30%; height: 50px;" onclick="appendToInput('1');">1</button>
               <button type="button" class="btn btn-outline-secondary" style="width: 30%; height: 50px;" onclick="appendToInput('2');">2</button>
@@ -413,14 +408,9 @@
               <button type="button" class="btn btn-outline-secondary" style="width: 30%; height: 50px;" onclick="appendToInput('9');">9</button>
             </div>
             <div class="btn-group">
-              <button type="button" class="btn btn-outline-secondary" style="width: 30%; height: 50px;" onclick="appendToInput('*');">*</button>
-              <button type="button" class="btn btn-outline-secondary" style="width: 30%; height: 50px;" onclick="appendToInput('0');">0</button>
-              <button type="button" class="btn btn-outline-secondary" style="width: 30%; height: 50px;" onclick="appendToInput('#');">#</button>
-            </div>
-            <div class="btn-group">
-              <button type="button" class="btn btn-outline-secondary" style="width: 30%; height: 50px;" onclick="clearAllInput();"><i class="fa-solid fa-rotate"></i></button>
               <button type="button" class="btn btn-outline-secondary" style="width: 30%; height: 50px;" onclick="removeLastDigit();"><i class="fa-solid fa-xmark"></i></button>
-              <button type="button" class="btn btn-success" style="width: 30%; height: 50px;" onclick="makePhoneCall();"><i class="fa-solid fa-phone"></i></button>
+              <button type="button" class="btn btn-outline-secondary" style="width: 30%; height: 50px;" onclick="appendToInput('0');">0</button>
+              <button type="button" class="btn btn-success" id="dialPhoneButton" style="width: 30%; height: 50px;"><i class="fa-solid fa-phone"></i></button>
             </div>
           </div>
         </div>
@@ -435,114 +425,49 @@
       <div class="modal-body">
         <div class="h-100 d-flex flex-column justify-content-between gap-3">
           <img src="{{ asset('admin/assets/img/avatars/default.png') }}" alt="" class="d-block rounded-circle mx-auto" height="100" width="100" id="uploadedAvatar">
-          <h4 class="mb-0 text-center callingNumber"></h4>
-          <div class="mb-0 text-center text-danger callingTime">00:00:00</div>
+          <h4 class="mb-0 text-center" id="callingNumber"></h4>
+          <div class="mb-0 text-center text-danger" id="callingTime">00:00:00</div>
           <div class="text-center">
-            <a href="" class="btn btn-primary" onclick="transferCalling();"><i class="fa-solid fa-share"></i></a>
-            <a href="" class="btn btn-danger" onclick="hangupCalling();"><i class="fa-solid fa-phone"></i></a>
+            <button type="button" class="btn btn-primary" onclick="openDialPadNumberModal(event);" data-status="transfer" data-current-number=""><i class="fa-solid fa-share"></i></button>
+            <button type="button" class="btn btn-danger" onclick="hangupCalling();"><i class="fa-solid fa-phone"></i></button>
           </div>
         </div>
       </div>
     </div>
   </div>
 </div>
+
+@foreach($callHistories as $callHistory)
+<div class="modal fade" id="addNewContactModal{{ $callHistory->id }}" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-sm">
+    <form action="{{ route('admin.call.history.add-new-contact') }}" method="POST" class="modal-content">
+      @csrf
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="exampleModalLabel">Add New Contact</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="col mb-3">
+          <label class="form-label">Name</label>
+          <input type="text" class="form-control" name="name" placeholder="Name">
+        </div>
+        <div class="col">
+          <label class="form-label">Phone Number</label>
+          <input type="number" class="form-control" name="phone_number" value="{{ $callHistory->to_number }}" placeholder="Phone Number">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="submit" class="btn btn-primary">Submit</button>
+      </div>
+    </form>
+  </div>
+</div>
+@endforeach
 @endsection
 @push('scripts')
-<script>
-  function appendToInput(value) {
-    document.getElementById('inputPhoneNumber').value += value;
-  }
-
-  function clearAllInput() {
-    document.getElementById('inputPhoneNumber').value = '';
-  }
-
-  function removeLastDigit() {
-    var currentInput = document.getElementById('inputPhoneNumber').value;
-    document.getElementById('inputPhoneNumber').value = currentInput.slice(0, -1);
-  }
-
-  function makePhoneCall() {
-    var phoneNumber = document.getElementById('inputPhoneNumber').value;
-    var userExtension = '{{ auth()->user()->extension }}';
-    let token   = $("meta[name='csrf-token']").attr("content");
-    
-    if (phoneNumber.trim() !== '') {
-      $('#dialPadNumberModal').modal('hide');
-      startTime = new Date();
-      $('#callingModal').modal('show');
-      document.getElementById('callingModal').querySelector('.callingNumber').innerText = phoneNumber;
-      updateCallingTime();
-
-      $.ajax({
-        url: '{{ env('APP_URL_PATRA') }}/api/v2/makecall/' + userExtension + '/' + phoneNumber + '/soft',
-        type: 'GET',
-        success: function (data) {
-            console.log(data);
-        },
-        error: function (error) {
-            console.error(error);
-        }
-      });
-
-      var formData = new FormData();
-      formData.append('phoneNumber', phoneNumber);
-      formData.append('userExtension', userExtension);
-      formData.append('_token', token);
-
-      fetch('{{ route("admin.make.call") }}', {
-        method: 'POST',
-        body: formData,
-        headers: {
-          'X-CSRF-TOKEN': token,
-        },
-      })
-      .then(response => response.json())
-      .then(data => {
-        console.log(data);
-      })
-      .catch(error => {
-        console.error(error);
-      });
-    } else {
-      alert('Lorem ipsum dolor sit amet consectetur adipiscing elit dapibus neque')      
-    }
-  }
-
-  function updateCallingTime() {
-    var currentTime = new Date();
-
-    var elapsedTime = new Date(currentTime - startTime);
-
-    var formattedTime =
-      ('0' + elapsedTime.getUTCHours()).slice(-2) + ':' +
-      ('0' + elapsedTime.getUTCMinutes()).slice(-2) + ':' +
-      ('0' + elapsedTime.getUTCSeconds()).slice(-2);
-
-    document.getElementById('callingModal').querySelector('.callingTime').innerText = formattedTime;
-
-    setTimeout(updateCallingTime, 1000);
-  }
-
-  function transferCalling(){
-  }
-
-  function hangupCalling(){
-    $.ajax({
-      url: '{{ env('APP_URL_PATRA') }}/api/v2/drop/' + userExtension,
-      type: 'GET',
-      success: function (data) {
-          console.log(data);
-      },
-      error: function (error) {
-          console.error(error);
-      }
-    });
-    
-    $('#callingModal').modal('hide');
-  }
-</script>
-
+@include('admin.scripts.calls')
+@include('admin.scripts.components')
 <script>
   const extN = "{{auth()->user()->extension ?? ''}}"
   $(document).ready(function() {
@@ -610,7 +535,6 @@
 
   $(document).find(".incomingCalls").each(function() {
       let nt2 = $(this).attr('data-time')
-      // console.log('testing' + nowtime)
 
       if (nt2 == moment().subtract(35, 'seconds').format('d MMM Y H:m:s'))
           $(this).remove()
@@ -641,12 +565,8 @@
             $('#waitingCall').text(response.data.call.status.waiting);
             $('#answeredCall').text(response.data.call.status.answered);
             $('#abandonedCall').text(response.data.call.status.abandoned);
-            $('#totalCall').text(response.data.call.total);
-            $('#callBlocksCall').text(response.data.call.status.call_back);
-            $('#agentBusyCall').text(response.data.call.status.agent_busy);
             $('#avgTalkTimeCall').text(response.data.call.status.avg_talk_time);
             $('#waitingTimeCall').text(response.data.call.status.waiting_time);
-            $('#outboundCallCall').text(response.data.call.status.outbound_call);
 
             /* -------------------------------------------------------------------------- */
             /*                               call histories                               */

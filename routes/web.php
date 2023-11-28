@@ -12,6 +12,7 @@ use App\Http\Controllers\DriverController;
 use App\Http\Controllers\SourceController;
 use App\Http\Controllers\StatusController;
 use App\Http\Controllers\TicketController;
+use App\Http\Controllers\ContactController;
 use App\Http\Controllers\ManagerController;
 use App\Http\Controllers\VehicleController;
 use App\Http\Controllers\CategoryController;
@@ -19,6 +20,7 @@ use App\Http\Controllers\DivisionController;
 use App\Http\Controllers\LocationController;
 use App\Http\Controllers\OperatorController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\PermissionController;
 use App\Http\Controllers\TicketCallController;
 use App\Http\Controllers\TicketOmniController;
 use App\Http\Controllers\CallHistoryController;
@@ -101,8 +103,15 @@ Route::prefix('admin')->name('admin.')->group(function(){
         Route::post('/ticket/post-closed/{id}', [TicketController::class, 'postClosed'])->name('ticket.post-closed');
 
         Route::post('/status', [StatusController::class, 'status'])->name('status');
-        Route::post('/call/make', [CallController::class, 'make'])->name('make.call');
+        Route::post('/call/make', [CallController::class, 'make'])->name('call.make');
+        Route::post('/call/hangup', [CallController::class, 'hangup'])->name('call.hangup');
         Route::post('/call/history/add-new-contact', [CallHistoryController::class, 'addNewContact'])->name('call.history.add-new-contact');
+        Route::get('/call/history/history', [CallHistoryController::class, 'history'])->name('call.history.history');
+
+        Route::get('/call/total', [CallController::class, 'total'])->name('call.total');
+        Route::get('/call/callback', [CallController::class, 'callback'])->name('call.callback');
+        Route::get('/call/outbound', [CallController::class, 'outbound'])->name('call.outbound');
+        Route::get('/call/agent-busy', [CallController::class, 'agentBusy'])->name('call.agent-busy');
 
         Route::get('/ticket/process', [TicketController::class, 'process'])->name('ticket.process');
         Route::get('/ticket/done', [TicketController::class, 'done'])->name('ticket.done');
@@ -117,6 +126,8 @@ Route::prefix('admin')->name('admin.')->group(function(){
         Route::get('/get-user-by-driver-code', [TicketController::class, 'getUserByDriverCode']);
         Route::get('/follow-up-by-phone-number', [TicketController::class, 'followUpByPhoneNumber']);
 
+        Route::get('/contact/get-contact', [CallController::class, 'getContact']);
+
         Route::get('/operator/history', [OperatorController::class, 'history'])->name('operator.history');
 
         Route::get('/call/history', [CallHistoryController::class, 'index'])->name('call.history.index');
@@ -124,7 +135,11 @@ Route::prefix('admin')->name('admin.')->group(function(){
         Route::get('/ticket/call/', [TicketCallController::class, 'index'])->name('ticket.call.index');
         Route::get('/ticket/omni/', [TicketOmniController::class, 'index'])->name('ticket.omni.index');
 
+        Route::get('/contact', [ContactController::class, 'index'])->name('contact.index');
+        Route::resource('/permission', PermissionController::class);
+
         Route::resource('/ticket', TicketController::class);
+
         Route::resource('/caller', CallerController::class);
         Route::resource('/admin', AdminController::class);
         Route::resource('/operator', OperatorController::class);

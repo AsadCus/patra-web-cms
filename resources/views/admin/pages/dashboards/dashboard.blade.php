@@ -220,18 +220,56 @@
       </div>
       <div class="col-md-6">
         <div class="card h-100">
-          <h5 class="card-header">Call Histories</h5>
+          <h5 class="card-header">Call History</h5>
           <div class="card-body p-3 pt-0">
             <div class="table-responsive text-nowrap">
-              <table class="table">
+              <table class="table row-border hover compact" style="width: 100%;">
                 <thead>
-                  <tr class="text-center">
-                    <th>Caller</th>
-                    <th>Operator ID</th>
-                    <th>Created At</th>
+                  <tr>
+                    <th class="text-center">To Number</th>
+                    <th class="text-center">From Number</th>
+                    <th class="text-center">Status</th>
+                    <th class="text-center">Incoming Date</th>
                   </tr>
                 </thead>
-                <tbody id="listCall">
+                <tbody>
+                  @foreach($callHistories as $callHistory)
+                    @php
+                      $contactPerson = \App\Models\ContactPerson::where('phone_number', $callHistory->to_number)->first();
+                    @endphp
+                    <tr>
+                      <td class="text-truncate text-center" style="max-width: 300px;">
+                        @if(!$contactPerson)
+                          {{ $callHistory->to_number }}
+                        @else
+                        <div class="lh-sm">
+                          <div>{{ $contactPerson->name }}</div>
+                          <div>{{ $callHistory->to_number }}</div>
+                        </div>
+                        @endif
+                      </td>
+                      <td class="text-truncate text-center" style="max-width: 300px;">
+                        @if(!$contactPerson)
+                          {{ $callHistory->from_number }}
+                        @else
+                        <div class="lh-sm">
+                          <div>{{ $contactPerson->name }}</div>
+                          <div>{{ $callHistory->from_number }}</div>
+                        </div>
+                        @endif
+                      </td>
+                      <td class="text-truncate text-center" style="max-width: 300px;">
+                        @if($callHistory->status == 'incoming')
+                          <i class="fa-solid fa-arrow-down text-success"></i>
+                        @elseif($callHistory->status == 'makecall')
+                          <i class="fa-solid fa-arrow-up text-danger"></i>
+                        @elseif($callHistory->status == 'transfer')
+                          <i class="fa-solid fa-shuffle text-primary"></i>
+                        @endif
+                      </td>
+                      <td class="text-truncate text-center" style="max-width: 300px;">{{ \Carbon\Carbon::parse($callHistory->created_at)->format('d M Y H:m:s') ?? '-' }}</td>
+                    </tr>
+                  @endforeach
                 </tbody>
               </table>
             </div>
