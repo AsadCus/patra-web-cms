@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use App\Models\Ticket;
+use App\Models\Pemohon;
 use App\Models\CallHistory;
 use Illuminate\Http\Request;
 use App\Models\ContactPerson;

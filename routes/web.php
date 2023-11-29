@@ -106,11 +106,11 @@ Route::prefix('admin')->name('admin.')->group(function(){
         Route::post('/call/make', [CallController::class, 'make'])->name('call.make');
         Route::post('/call/hangup', [CallController::class, 'hangup'])->name('call.hangup');
         Route::post('/call/history/add-new-contact', [CallHistoryController::class, 'addNewContact'])->name('call.history.add-new-contact');
-        Route::get('/call/history/history', [CallHistoryController::class, 'history'])->name('call.history.history');
         Route::get('/call/callback', [CallHistoryController::class, 'callback'])->name('call.callback');
         Route::get('/call/outbound', [CallHistoryController::class, 'outbound'])->name('call.outbound');
         Route::get('/call/agent-busy', [CallHistoryController::class, 'agentBusy'])->name('call.agent-busy');
-
+        
+        Route::get('/call/history/history', [CallHistoryController::class, 'history'])->name('call.history.history');
         Route::get('/call/count/total', [CallController::class, 'total'])->name('call.count.total');
         Route::get('/call/count/callback', [CallController::class, 'callback'])->name('call.count.callback');
         Route::get('/call/count/outbound', [CallController::class, 'outbound'])->name('call.count.outbound');

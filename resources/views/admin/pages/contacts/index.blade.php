@@ -276,13 +276,8 @@
               <button type="button" class="btn btn-outline-secondary" style="width: 30%; height: 50px;" onclick="appendToInput('9');">9</button>
             </div>
             <div class="btn-group">
-              <button type="button" class="btn btn-outline-secondary" style="width: 30%; height: 50px;" onclick="appendToInput('*');">*</button>
-              <button type="button" class="btn btn-outline-secondary" style="width: 30%; height: 50px;" onclick="appendToInput('0');">0</button>
-              <button type="button" class="btn btn-outline-secondary" style="width: 30%; height: 50px;" onclick="appendToInput('#');">#</button>
-            </div>
-            <div class="btn-group">
-              <button type="button" class="btn btn-outline-secondary" style="width: 30%; height: 50px;" onclick="clearAllInput();"><i class="fa-solid fa-rotate"></i></button>
               <button type="button" class="btn btn-outline-secondary" style="width: 30%; height: 50px;" onclick="removeLastDigit();"><i class="fa-solid fa-xmark"></i></button>
+              <button type="button" class="btn btn-outline-secondary" style="width: 30%; height: 50px;" onclick="appendToInput('0');">0</button>
               <button type="button" class="btn btn-success" id="dialPhoneButton" style="width: 30%; height: 50px;"><i class="fa-solid fa-phone"></i></button>
             </div>
           </div>
@@ -299,9 +294,9 @@
         <div class="h-100 d-flex flex-column justify-content-between gap-3">
           <img src="{{ asset('admin/assets/img/avatars/default.png') }}" alt="" class="d-block rounded-circle mx-auto" height="100" width="100" id="uploadedAvatar">
           <h4 class="mb-0 text-center" id="callingNumber"></h4>
-          <div class="mb-0 text-center text-danger" id="callingTime">00:00:00</div>
+          <div class="mb-0 text-center text-danger" id="callingTime">Waiting...</div>
           <div class="text-center">
-            <button type="button" class="btn btn-primary" onclick="openDialPadNumberModal(event);" data-status="transfer" data-current-number=""><i class="fa-solid fa-share"></i></button>
+            <button type="button" class="btn btn-primary" onclick="openDialPadNumberModal(event);" data-status="transfer"><i class="fa-solid fa-share"></i></button>
             <button type="button" class="btn btn-danger" onclick="hangupCalling();"><i class="fa-solid fa-phone"></i></button>
           </div>
         </div>
