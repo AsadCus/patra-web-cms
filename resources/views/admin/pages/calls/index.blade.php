@@ -106,9 +106,11 @@
               <div class="col-md-4">
                 <div class="card h-100 shadow-none bg-transparent border border-primary mb-3">
                   <div class="card-body p-3">
-                    <div class="avatar flex-shrink-0 mb-1">
-                      <span class="avatar-initial rounded" style="background-color: #696CFF;"><i class="fas fa-arrow-up"></i></span>
-                    </div>
+                    <a href="{{ route('admin.call.history.index') }}">
+                      <div class="avatar flex-shrink-0 mb-1">
+                        <span class="avatar-initial rounded" style="background-color: #696CFF;"><i class="fas fa-arrow-up"></i></span>
+                      </div>
+                    </a>
                     <small class="fw-semibold d-block mb-1">Total</small>
                     <h6 class="card-title m-0 mb-1 fw-bold" id="totalCall"></h6>
                   </div>
@@ -179,7 +181,7 @@
         <h5 class="card-header">Call History</h5>
         <div class="card-body p-3 pt-0">
           <div class="table-responsive text-nowrap">
-            <table id="callHistoryTable" class="table row-border hover compact" style="width: 100%;">
+            <table class="table row-border hover compact" style="width: 100%;">
               <thead>
                 <tr>
                   <th class="text-center">No.</th>
@@ -190,9 +192,7 @@
                   <th class="text-center">Action</th>
                 </tr>
               </thead>
-              <tbody>
-                
-              </tbody>
+              <tbody id="callHistoryTable"></tbody>
             </table>
           </div>
         </div>
@@ -293,7 +293,7 @@
 
 {{-- callback --}}
 <div class="modal fade" id="callback" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
-  <div class="modal-dialog">
+  <div class="modal-dialog modal-lg">
     <div class="modal-content">
       <div class="modal-header">
         <h1 class="modal-title fs-5" id="exampleModalLabel">Callback</h1>
@@ -301,16 +301,18 @@
       </div>
       <div class="modal-body">
         <div class="table-responsive text-nowrap">
-          <table class="table">
+          <table class="table datatable">
             <thead>
-              <tr class="text-center">
-                <th>Caller</th>
-                <th>Operator ID</th>
-                <th>Created At</th>
+              <tr>
+                <th class="text-center">No.</th>
+                <th class="text-center">To Number</th>
+                <th class="text-center">From Number</th>
+                <th class="text-center">Status</th>
+                <th class="text-center">Incoming Date</th>
+                <th class="text-center">Action</th>
               </tr>
             </thead>
-            <tbody id="tbodyCallback">
-            </tbody>
+            <tbody id="callbackHistoryTable"></tbody>
           </table>
         </div>
       </div>
@@ -323,7 +325,7 @@
 
 {{-- agents busy --}}
 <div class="modal fade" id="agentsBusy" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
-  <div class="modal-dialog">
+  <div class="modal-dialog modal-lg">
     <div class="modal-content">
       <div class="modal-header">
         <h1 class="modal-title fs-5" id="exampleModalLabel">Agents Busy</h1>
@@ -331,16 +333,16 @@
       </div>
       <div class="modal-body">
         <div class="table-responsive text-nowrap">
-          <table class="table">
+          <table class="table datatable">
             <thead>
-              <tr class="text-center">
-                <th>Caller</th>
-                <th>Operator ID</th>
-                <th>Created At</th>
+              <tr>
+                <th class="text-center">No.</th>
+                <th class="text-center">Name</th>
+                <th class="text-center">Email</th>
+                <th class="text-center">Extension</th>
               </tr>
             </thead>
-            <tbody id="tbodyAgentBusy">
-            </tbody>
+            <tbody id="agentBusyTable"></tbody>
           </table>
         </div>
       </div>
@@ -353,7 +355,7 @@
 
 {{-- outbound call --}}
 <div class="modal fade" id="outbound" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
-  <div class="modal-dialog">
+  <div class="modal-dialog modal-lg">
     <div class="modal-content">
       <div class="modal-header">
         <h1 class="modal-title fs-5" id="exampleModalLabel">Outbound Call</h1>
@@ -361,16 +363,18 @@
       </div>
       <div class="modal-body">
         <div class="table-responsive text-nowrap">
-          <table class="table">
+          <table class="table datatable">
             <thead>
-              <tr class="text-center">
-                <th>Caller</th>
-                <th>Operator ID</th>
-                <th>Created At</th>
+              <tr>
+                <th class="text-center">No.</th>
+                <th class="text-center">To Number</th>
+                <th class="text-center">From Number</th>
+                <th class="text-center">Status</th>
+                <th class="text-center">Incoming Date</th>
+                <th class="text-center">Action</th>
               </tr>
             </thead>
-            <tbody id="tbodyOutboundCall">
-            </tbody>
+            <tbody id="outboundTable"></tbody>
           </table>
         </div>
       </div>
@@ -426,9 +430,9 @@
         <div class="h-100 d-flex flex-column justify-content-between gap-3">
           <img src="{{ asset('admin/assets/img/avatars/default.png') }}" alt="" class="d-block rounded-circle mx-auto" height="100" width="100" id="uploadedAvatar">
           <h4 class="mb-0 text-center" id="callingNumber"></h4>
-          <div class="mb-0 text-center text-danger" id="callingTime">00:00:00</div>
+          <div class="mb-0 text-center text-danger" id="callingTime">Waiting...</div>
           <div class="text-center">
-            <button type="button" class="btn btn-primary" onclick="openDialPadNumberModal(event);" data-status="transfer" data-current-number=""><i class="fa-solid fa-share"></i></button>
+            <button type="button" class="btn btn-primary" onclick="openDialPadNumberModal(event);" data-status="transfer"><i class="fa-solid fa-share"></i></button>
             <button type="button" class="btn btn-danger" onclick="hangupCalling();"><i class="fa-solid fa-phone"></i></button>
           </div>
         </div>
@@ -437,8 +441,7 @@
   </div>
 </div>
 
-@foreach($callHistories as $callHistory)
-<div class="modal fade" id="addNewContactModal{{ $callHistory->id }}" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+<div class="modal fade" id="addNewContactModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
   <div class="modal-dialog modal-sm">
     <form action="{{ route('admin.call.history.add-new-contact') }}" method="POST" class="modal-content">
       @csrf
@@ -453,7 +456,7 @@
         </div>
         <div class="col">
           <label class="form-label">Phone Number</label>
-          <input type="number" class="form-control" name="phone_number" value="{{ $callHistory->to_number }}" placeholder="Phone Number">
+          <input type="number" class="form-control" name="phone_number" id="modalPhoneNumber" placeholder="Phone Number">
         </div>
       </div>
       <div class="modal-footer">
@@ -463,7 +466,6 @@
     </form>
   </div>
 </div>
-@endforeach
 @endsection
 @push('scripts')
 @include('admin.scripts.calls')
