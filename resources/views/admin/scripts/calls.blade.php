@@ -122,47 +122,50 @@
   function makePhoneCall(value) {
     let phoneNumber = value;
     let token   = $("meta[name='csrf-token']").attr("content");
-    $('#dialPadNumberModal').modal('hide');
-    $('#callingModal').modal('show');
-    
-    if (phoneNumber.trim() !== '') {
-      document.getElementById('callingModal').querySelector('#callingNumber').innerText = phoneNumber;
+
+    if (userExtension === {{ auth()->user()->extension }}) {
+      $('#dialPadNumberModal').modal('hide');
+      $('#callingModal').modal('show');
       
+      if (phoneNumber.trim() !== '') {
+        document.getElementById('callingModal').querySelector('#callingNumber').innerText = phoneNumber;
+        
 
-      $.ajax({
-        url: '{{ env('APP_URL_PATRA') }}/api/v2/makecall/' + userExtension + '/' + phoneNumber + '/soft',
-        type: 'GET',
-        success: function (data) {
-          let formData = new FormData();
-          formData.append('phoneNumber', phoneNumber);
-          formData.append('userExtension', userExtension);
-          formData.append('status', 'makecall');
-          formData.append('_token', token);
+        $.ajax({
+          url: '{{ env('APP_URL_PATRA') }}/api/v2/makecall/' + userExtension + '/' + phoneNumber + '/soft',
+          type: 'GET',
+          success: function (data) {
+            let formData = new FormData();
+            formData.append('phoneNumber', phoneNumber);
+            formData.append('userExtension', userExtension);
+            formData.append('status', 'makecall');
+            formData.append('_token', token);
 
-          fetch('{{ route("admin.call.make") }}', {
-            method: 'POST',
-            body: formData,
-            headers: {
-              'X-CSRF-TOKEN': token,
-            },
-          })
-          .then(response => response.json())
-          .then(data => {
-            console.log(data);
-          })
-          .catch(error => {
-            console.error(error);
-          });
+            fetch('{{ route("admin.call.make") }}', {
+              method: 'POST',
+              body: formData,
+              headers: {
+                'X-CSRF-TOKEN': token,
+              },
+            })
+            .then(response => response.json())
+            .then(data => {
+              console.log(data);
+            })
+            .catch(error => {
+              console.error(error);
+            });
 
-          startTime = new Date();
-          updateCallingTime();
-        },
-        error: function (error) {
-          $('#callingModal').modal('hide');
-        }
-      });
-    } else {
-      $('#callingModal').modal('hide');
+            startTime = new Date();
+            updateCallingTime();
+          },
+          error: function (error) {
+            $('#callingModal').modal('hide');
+          }
+        });
+      } else {
+        $('#callingModal').modal('hide');
+      }
     }
   }
 
