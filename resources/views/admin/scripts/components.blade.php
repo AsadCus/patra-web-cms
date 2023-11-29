@@ -1,8 +1,62 @@
 <script>
-    $(document).ready(function () {
+$(document).ready(function () {
+    function updateTable() {
+        $.ajax({
+            url: '/admin/call/history/history',
+            method: 'GET',
+            dataType: 'json',
+            success: function(data) {
+                $('#callHistoryTable').html(data.html);
+            },
+            error: function(error) {
+                console.error(error);
+            }
+        });
+        
+        $.ajax({
+            url: '/admin/call/callback',
+            method: 'GET',
+            dataType: 'json',
+            success: function(data) {
+                $('#callbackHistoryTable').html(data.html);
+            },
+            error: function(error) {
+                console.error(error);
+            }
+        });
+
+        $.ajax({
+            url: '/admin/call/outbound',
+            method: 'GET',
+            dataType: 'json',
+            success: function(data) {
+                $('#outboundTable').html(data.html);
+            },
+            error: function(error) {
+                console.error(error);
+            }
+        });
+
+        $.ajax({
+            url: '/admin/call/agent-busy',
+            method: 'GET',
+            dataType: 'json',
+            success: function(data) {
+                $('#agentBusyTable').html(data.html);
+            },
+            error: function(error) {
+                console.error(error);
+            }
+        });
+    }
+
+    setInterval(updateTable, 5000);
+
+    updateTable();
+
     function updateCall() {
         $.ajax({
-            url: '/admin/call/total',
+            url: '/admin/call/count/total',
             method: 'GET',
             success: function(data) {
                 console.error(data);
@@ -14,7 +68,7 @@
         });
 
         $.ajax({
-            url: '/admin/call/callback',
+            url: '/admin/call/count/callback',
             method: 'GET',
             success: function(data) {
                 console.error(data);
@@ -26,7 +80,7 @@
         });
 
         $.ajax({
-            url: '/admin/call/outbound',
+            url: '/admin/call/count/outbound',
             method: 'GET',
             success: function(data) {
                 console.error(data);
@@ -38,7 +92,7 @@
         });
 
         $.ajax({
-            url: '/admin/call/agent-busy',
+            url: '/admin/call/count/agent-busy',
             method: 'GET',
             success: function(data) {
                 console.error(data);
