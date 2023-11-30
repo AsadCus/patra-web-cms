@@ -27,6 +27,7 @@
     document.getElementById('inputPhoneNumber').value = '';
     
     let status = event.target.getAttribute('data-status');
+    let historyId = $('#callingModal').data('historyId');
     
     if (status === 'makecall') {
       $('#dialPadNumberModal').modal('show');
@@ -76,7 +77,11 @@
       $('#dialPadNumberModal').css('z-index', 999999);
       $('#callingModal').css('z-index', 99999);
       
-      document.getElementById('dialPhoneButton').setAttribute('onclick', 'transferCalling(document.getElementById(\'inputPhoneNumber\').value);');
+      if (historyId) {
+        document.getElementById('dialPhoneButton').setAttribute('onclick', 'transferCalling(document.getElementById(\'inputPhoneNumber\').value, ' + historyId + ');');
+      } else {
+          document.getElementById('dialPhoneButton').setAttribute('onclick', 'transferCalling(document.getElementById(\'inputPhoneNumber\').value);');
+      }
 
       $(document).ready(function() {
         $("#inputPhoneNumber").autocomplete({
@@ -165,7 +170,7 @@
     }
   }
 
-  function transferCalling(value){
+  function transferCalling(value, historyId){
     document.getElementById('inputPhoneNumber').value = '';
     let token   = $("meta[name='csrf-token']").attr("content");
     let phoneNumber = value;
@@ -183,6 +188,7 @@
           formData.append('currentNumber', currentNumber);
           formData.append('phoneNumber', phoneNumber);
           formData.append('userExtension', userExtension);
+          formData.append('refId', historyId);
           formData.append('status', 'transfer');
           formData.append('_token', token);
 
@@ -217,6 +223,7 @@
     document.getElementById('callingNumber').innerText = callingNumber;
     let token = $("meta[name='csrf-token']").attr("content");
     $('#callingModal').modal('show');
+    $('#callingModal').data('historyId', historyId);
 
     $.ajax({
       url: '{{ env('APP_URL_PATRA') }}/api/v2/makecall/' + userExtension + '/' + callingNumber + '/soft',
