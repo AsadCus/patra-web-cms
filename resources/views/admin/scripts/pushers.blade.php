@@ -9,9 +9,12 @@
       if (data.message.status == 'show') {
         $('#callingModal').data('historyId', data.message.historyId);
         $('#callingModal').modal('show');
-      } (data.message.status == 'close') {
+      } else if (data.message.status == 'close') {
         $('#callingModal').modal('hide');
       }
+    } else {
+      $('#callingModal').modal('hide');
+      $('#dialPadNumberModal').modal('hide');
     }
   });
 

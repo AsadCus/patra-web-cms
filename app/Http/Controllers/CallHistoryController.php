@@ -44,7 +44,7 @@ class CallHistoryController extends Controller
     }
 
     public function history(){
-        $callHistories = CallHistory::latest()->get();
+        $callHistories = CallHistory::latest()->get()->take(5);
         $html = view('admin.pages.calls.history', compact('callHistories'))->render();
 
         return response()->json(['html' => $html]);
