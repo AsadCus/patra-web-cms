@@ -175,13 +175,14 @@
     let token   = $("meta[name='csrf-token']").attr("content");
     let phoneNumber = value;
     $('#dialPadNumberModal').modal('hide');
-    $('#callingModal').modal('hide');
     
     if (phoneNumber.trim() !== '') {
       currentNumber = document.getElementById('callingModal').querySelector('#callingNumber').innerText;
 
       var formDataPusher = {
         ext: phoneNumber,
+        historyId: historyId,
+        status: 'show',
       };
 
       $.ajax({
@@ -224,7 +225,24 @@
               updateCallingTime();
             },
             error: function (error) {
-              $('#callingModal').modal('hide');
+              var formDataPusher = {
+                ext: userExtension,
+                status: 'close',
+              };
+
+              $.ajax({
+                url: '{{ env('APP_URL_PATRA') }}/api/pusher/call-modal',
+                type: 'POST',
+                data: formDataPusher,
+                success: function (data) {
+                  channel.trigger('call-modal-event', {
+                      message: 'Lorem ipsum dolor sit amet consectetur adipiscing elit praesent, nibh ante sociis rhoncus cursus'
+                  });
+                },
+                error: function (error) {
+                  console.log(error);
+                }
+              });
             }
           });
         },
@@ -233,7 +251,24 @@
         }
       });
     } else {
-      $('#callingModal').modal('hide');
+      var formDataPusher = {
+        ext: userExtension,
+        status: 'close',
+      };
+
+      $.ajax({
+        url: '{{ env('APP_URL_PATRA') }}/api/pusher/call-modal',
+        type: 'POST',
+        data: formDataPusher,
+        success: function (data) {
+          channel.trigger('call-modal-event', {
+              message: 'Lorem ipsum dolor sit amet consectetur adipiscing elit praesent, nibh ante sociis rhoncus cursus'
+          });
+        },
+        error: function (error) {
+          console.log(error);
+        }
+      });
     }
   }
 
@@ -315,55 +350,53 @@
 
   function hangupCalling(){
     let token = $("meta[name='csrf-token']").attr("content");
-
-    var formDataPusher = {
-      ext: userExtension,
-      status: 'close',
-    };
-
+    
     $.ajax({
-      url: '{{ env('APP_URL_PATRA') }}/api/pusher/call-modal',
-      type: 'POST',
-      data: formDataPusher,
+      url: '{{ env('APP_URL_PATRA') }}/api/v2/drop/' + userExtension,
+      type: 'GET',
       success: function (data) {
-        channel.trigger('call-modal-event', {
-            message: 'Lorem ipsum dolor sit amet consectetur adipiscing elit praesent, nibh ante sociis rhoncus cursus'
+        let formData = new FormData();
+        formData.append('userExtension', userExtension);
+        formData.append('_token', token);
+    
+        fetch('{{ route("admin.call.hangup") }}', {
+          method: 'POST',
+          body: formData,
+          headers: {
+            'X-CSRF-TOKEN': token,
+          },
+        })
+        .then(response => response.json())
+        .then(data => {
+          console.log(data);
+        })
+        .catch(error => {
+          console.error(error);
         });
+    
+        var formDataPusher = {
+          ext: userExtension,
+          status: 'close',
+        };
 
         $.ajax({
-          url: '{{ env('APP_URL_PATRA') }}/api/v2/drop/' + userExtension,
-          type: 'GET',
+          url: '{{ env('APP_URL_PATRA') }}/api/pusher/call-modal',
+          type: 'POST',
+          data: formDataPusher,
           success: function (data) {
-            let formData = new FormData();
-            formData.append('userExtension', userExtension);
-            formData.append('_token', token);
-        
-            fetch('{{ route("admin.call.hangup") }}', {
-              method: 'POST',
-              body: formData,
-              headers: {
-                'X-CSRF-TOKEN': token,
-              },
-            })
-            .then(response => response.json())
-            .then(data => {
-              console.log(data);
-            })
-            .catch(error => {
-              console.error(error);
+            channel.trigger('call-modal-event', {
+                message: 'Lorem ipsum dolor sit amet consectetur adipiscing elit praesent, nibh ante sociis rhoncus cursus'
             });
           },
           error: function (error) {
-              console.error(error);
+            console.log(error);
           }
         });
       },
       error: function (error) {
-        console.log(error);
+          console.error(error);
       }
     });
-    
-    
   }
 
   function updateCallingTime() {
