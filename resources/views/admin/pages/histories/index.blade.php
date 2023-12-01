@@ -6,7 +6,7 @@
 @endpush
 @section('content')
 <div class="container-xxl flex-grow-1 container-p-y">
-  <h4 class="fw-bold py-3 mb-4">Call History</h4>
+  <h4 class="fw-bold py-3 mb-4"><span class="text-muted fw-light"><a href="{{ route('admin.call.index') }}" class="text-muted">Call</a></span> / History</h4>
 
   @if(Session::get('success'))
     <div class="alert alert-primary" role="alert">
@@ -44,6 +44,19 @@
             <tr>
               <td class="text-truncate text-center" style="max-width: 300px;">{{ $loop->iteration }}</td>
               <td class="text-truncate text-center" style="max-width: 300px;">
+                @if($callHistory->status == 'incoming')
+                  <span class="badge bg-success"><i class="fa-solid fa-arrow-down"></i></span>
+                @elseif($callHistory->status == 'makecall')
+                  @if($callHistory->ref_id)
+                    <span class="badge bg-info"><i class="fa-solid fa-rotate-left"></i></span>
+                  @else
+                    <span class="badge bg-danger"><i class="fa-solid fa-arrow-up"></i></span>
+                  @endif
+                @elseif($callHistory->status == 'transfer')
+                    <span class="badge bg-primary"><i class="fa-solid fa-shuffle"></i></span>
+                @endif
+              </td>
+              <td class="text-truncate text-center" style="max-width: 300px;">
                 @if(!$contactPersonTo)
                   {{ $callHistory->to_number }}
                 @else
@@ -55,7 +68,7 @@
                         {{ $contactPersonTo->name }}
                     @endif
                   </div>
-                  <div>{{ $callHistory->to_number }}</div>
+                  <div class="small text-muted">{{ $callHistory->to_number }}</div>
                 </div>
                 @endif
               </td>
@@ -71,25 +84,16 @@
                         {{ $contactPersonFrom->name }}
                     @endif
                   </div>
-                  <div>{{ $callHistory->from_number }}</div>
+                  <div class="small text-muted">{{ $callHistory->from_number }}</div>
                 </div>
                 @endif
               </td>
-              <td class="text-truncate text-center" style="max-width: 300px;">
-                @if($callHistory->status == 'incoming')
-                  <i class="fa-solid fa-arrow-down text-success"></i>
-                @elseif($callHistory->status == 'makecall')
-                  <i class="fa-solid fa-arrow-up text-danger"></i>
-                @elseif($callHistory->status == 'transfer')
-                  <i class="fa-solid fa-shuffle text-primary"></i>
-                @endif
-              </td>
               <td class="text-truncate text-center" style="max-width: 300px;">{{ \Carbon\Carbon::parse($callHistory->created_at)->format('d M Y H:m:s') ?? '-' }}</td>
-              <td>
+              <td class="text-truncate text-center" style="max-width: 300px;">
                 @if(!$contactPersonTo)
                   <button type="button" class="btn btn-sm btn-icon btn-primary" id="addContactButton" data-bs-toggle="modal" data-bs-target="#addNewContactModal" data-phone-number="{{ $callHistory->to_number }}"><i class="fa-solid fa-user-plus"></i></button>
                 @endif
-                <button type="button" class="btn btn-sm btn-icon btn-danger" id="callingButton" onclick="showCallingModal('{{ $callHistory->from_number }}')"><i class="fa-solid fa-phone"></i></button>
+                <button type="button" class="btn btn-sm btn-icon btn-danger" id="callingButton" onclick="showCallingModal('{{ $callHistory->from_number }}', {{ $callHistory->id }})"><i class="fa-solid fa-phone"></i></button>
               </td>
             </tr>
           @endforeach
@@ -109,26 +113,26 @@
       <div class="modal-body">
         <div class="d-flex justify-content-center" style="width: 100%;">
           <div class="btn-group-vertical" role="group" style="width: 100%;" aria-label="Basic example">
-            <input class="text-center form-control-lg mb-3" style="width: 100%;" id="inputPhoneNumber" autocomplete="off">
+            <input class="text-center form-control-lg mb-3 border-1" style="width: 100%;" id="inputPhoneNumber" placeholder="Enter the phone number or contact name" autocomplete="off">
             <div class="btn-group">
-              <button type="button" class="btn btn-outline-secondary" style="width: 30%; height: 50px;" onclick="appendToInput('1');">1</button>
-              <button type="button" class="btn btn-outline-secondary" style="width: 30%; height: 50px;" onclick="appendToInput('2');">2</button>
-              <button type="button" class="btn btn-outline-secondary" style="width: 30%; height: 50px;" onclick="appendToInput('3');">3</button>
+              <button type="button" class="btn btn-outline-dark" style="width: 30%; height: 50px;" onclick="appendToInput('1');">1</button>
+              <button type="button" class="btn btn-outline-dark" style="width: 30%; height: 50px;" onclick="appendToInput('2');">2</button>
+              <button type="button" class="btn btn-outline-dark" style="width: 30%; height: 50px;" onclick="appendToInput('3');">3</button>
             </div>
             <div class="btn-group">
-              <button type="button" class="btn btn-outline-secondary" style="width: 30%; height: 50px;" onclick="appendToInput('4');">4</button>
-              <button type="button" class="btn btn-outline-secondary" style="width: 30%; height: 50px;" onclick="appendToInput('5');">5</button>
-              <button type="button" class="btn btn-outline-secondary" style="width: 30%; height: 50px;" onclick="appendToInput('6');">6</button>
+              <button type="button" class="btn btn-outline-dark" style="width: 30%; height: 50px;" onclick="appendToInput('4');">4</button>
+              <button type="button" class="btn btn-outline-dark" style="width: 30%; height: 50px;" onclick="appendToInput('5');">5</button>
+              <button type="button" class="btn btn-outline-dark" style="width: 30%; height: 50px;" onclick="appendToInput('6');">6</button>
             </div>
             <div class="btn-group">
-              <button type="button" class="btn btn-outline-secondary" style="width: 30%; height: 50px;" onclick="appendToInput('7');">7</button>
-              <button type="button" class="btn btn-outline-secondary" style="width: 30%; height: 50px;" onclick="appendToInput('8');">8</button>
-              <button type="button" class="btn btn-outline-secondary" style="width: 30%; height: 50px;" onclick="appendToInput('9');">9</button>
+              <button type="button" class="btn btn-outline-dark" style="width: 30%; height: 50px;" onclick="appendToInput('7');">7</button>
+              <button type="button" class="btn btn-outline-dark" style="width: 30%; height: 50px;" onclick="appendToInput('8');">8</button>
+              <button type="button" class="btn btn-outline-dark" style="width: 30%; height: 50px;" onclick="appendToInput('9');">9</button>
             </div>
             <div class="btn-group">
-              <button type="button" class="btn btn-outline-secondary" style="width: 30%; height: 50px;" onclick="removeLastDigit();"><i class="fa-solid fa-xmark"></i></button>
-              <button type="button" class="btn btn-outline-secondary" style="width: 30%; height: 50px;" onclick="appendToInput('0');">0</button>
-              <button type="button" class="btn btn-success" id="dialPhoneButton" style="width: 30%; height: 50px;"><i class="fa-solid fa-phone"></i></button>
+              <button type="button" class="btn btn-outline-dark" style="width: 30%; height: 50px;" onclick="removeLastDigit();"><i class="fa-solid fa-xmark"></i></button>
+              <button type="button" class="btn btn-outline-dark" style="width: 30%; height: 50px;" onclick="appendToInput('0');">0</button>
+              <button type="button" class="btn btn-outline-dark" id="dialPhoneButton" style="width: 30%; height: 50px;"><i class="fa-solid fa-phone"></i></button>
             </div>
           </div>
         </div>
