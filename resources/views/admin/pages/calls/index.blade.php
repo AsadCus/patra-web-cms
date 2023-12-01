@@ -1,7 +1,6 @@
 @extends('admin.templates.pages2')
 @section('title')
 @push('plugins')
-  @include('admin.templates.plugins.datatable')
   @include('admin.templates.plugins.sweetalert')
   @include('admin.templates.plugins.jquery-ui')
 @endpush
@@ -166,7 +165,7 @@
         </div>
         <div class="card-body p-3 pt-0">
           <div class="table-responsive text-nowrap">
-            <table class="table row-border hover compact" style="width: 100%;">
+            <table class="table row-border datatable" style="width: 100%;">
               <thead>
                 <tr>
                   <th class="text-center">No.</th>
@@ -456,4 +455,5 @@
   @include('admin.scripts.calls')
   @include('admin.scripts.components')
   @include('admin.scripts.pushers')
+  @include('admin.templates.plugins.datatable')
 @endpush

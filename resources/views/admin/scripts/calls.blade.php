@@ -180,38 +180,56 @@
     if (phoneNumber.trim() !== '') {
       currentNumber = document.getElementById('callingModal').querySelector('#callingNumber').innerText;
 
-      $.ajax({
-        url: '{{ env('APP_URL_PATRA') }}/api/v2/transfer/' + userExtension + '/' + phoneNumber,
-        type: 'GET',
-        success: function (data) {
-          let formData = new FormData();
-          formData.append('currentNumber', currentNumber);
-          formData.append('phoneNumber', phoneNumber);
-          formData.append('userExtension', userExtension);
-          formData.append('refId', historyId);
-          formData.append('status', 'transfer');
-          formData.append('_token', token);
+      var formDataPusher = {
+        ext: phoneNumber,
+      };
 
-          fetch('{{ route("admin.call.make") }}', {
-            method: 'POST',
-            body: formData,
-            headers: {
-              'X-CSRF-TOKEN': token,
-            },
-          })
-          .then(response => response.json())
-          .then(data => {
-            console.log(data);
-          })
-          .catch(error => {
-            console.error(error);
+      $.ajax({
+        url: '{{ env('APP_URL_PATRA') }}/api/pusher/call-modal',
+        type: 'POST',
+        data: formDataPusher,
+        success: function (data) {
+          channel.trigger('call-modal-event', {
+              message: 'Lorem ipsum dolor sit amet consectetur adipiscing elit praesent, nibh ante sociis rhoncus cursus'
           });
 
-          startTime = new Date();
-          updateCallingTime();
+          $.ajax({
+            url: '{{ env('APP_URL_PATRA') }}/api/v2/transfer/' + userExtension + '/' + phoneNumber,
+            type: 'GET',
+            success: function (data) {
+              let formData = new FormData();
+              formData.append('currentNumber', currentNumber);
+              formData.append('phoneNumber', phoneNumber);
+              formData.append('userExtension', userExtension);
+              formData.append('refId', historyId);
+              formData.append('status', 'transfer');
+              formData.append('_token', token);
+
+              fetch('{{ route("admin.call.make") }}', {
+                method: 'POST',
+                body: formData,
+                headers: {
+                  'X-CSRF-TOKEN': token,
+                },
+              })
+              .then(response => response.json())
+              .then(data => {
+                console.log(data);
+              })
+              .catch(error => {
+                console.error(error);
+              });
+
+              startTime = new Date();
+              updateCallingTime();
+            },
+            error: function (error) {
+              $('#callingModal').modal('hide');
+            }
+          });
         },
         error: function (error) {
-          $('#callingModal').modal('hide');
+          console.log(error);
         }
       });
     } else {
@@ -222,76 +240,130 @@
   function showCallingModal(callingNumber, historyId) {
     document.getElementById('callingNumber').innerText = callingNumber;
     let token = $("meta[name='csrf-token']").attr("content");
-    $('#callingModal').modal('show');
-    $('#callingModal').data('historyId', historyId);
+
+    var formDataPusher = {
+      ext: userExtension,
+      historyId: historyId,
+      status: 'show',
+    };
 
     $.ajax({
-      url: '{{ env('APP_URL_PATRA') }}/api/v2/makecall/' + userExtension + '/' + callingNumber + '/soft',
-      type: 'GET',
+      url: '{{ env('APP_URL_PATRA') }}/api/pusher/call-modal',
+      type: 'POST',
+      data: formDataPusher,
       success: function (data) {
-        let formData = new FormData();
-        formData.append('phoneNumber', callingNumber);
-        formData.append('userExtension', userExtension);
-        formData.append('refId', historyId);
-        formData.append('status', 'makecall');
-        formData.append('_token', token);
-
-        fetch('{{ route("admin.call.make") }}', {
-          method: 'POST',
-          body: formData,
-          headers: {
-            'X-CSRF-TOKEN': token,
-          },
-        })
-        .then(response => response.json())
-        .then(data => {
-          console.log(data);
-        })
-        .catch(error => {
-          console.error(error);
+        channel.trigger('call-modal-event', {
+            message: 'Lorem ipsum dolor sit amet consectetur adipiscing elit praesent, nibh ante sociis rhoncus cursus'
         });
 
-        startTime = new Date();
-        updateCallingTime();
+        $.ajax({
+          url: '{{ env('APP_URL_PATRA') }}/api/v2/makecall/' + userExtension + '/' + callingNumber + '/soft',
+          type: 'GET',
+          success: function (data) {
+            let formData = new FormData();
+            formData.append('phoneNumber', callingNumber);
+            formData.append('userExtension', userExtension);
+            formData.append('refId', historyId);
+            formData.append('status', 'makecall');
+            formData.append('_token', token);
+
+            fetch('{{ route("admin.call.make") }}', {
+              method: 'POST',
+              body: formData,
+              headers: {
+                'X-CSRF-TOKEN': token,
+              },
+            })
+            .then(response => response.json())
+            .then(data => {
+              console.log(data);
+            })
+            .catch(error => {
+              console.error(error);
+            });
+
+            startTime = new Date();
+            updateCallingTime();
+          },
+          error: function (error) {
+            var formDataPusher = {
+              ext: userExtension,
+              status: 'close',
+            };
+
+            $.ajax({
+              url: '{{ env('APP_URL_PATRA') }}/api/pusher/call-modal',
+              type: 'POST',
+              data: formDataPusher,
+              success: function (data) {
+                channel.trigger('call-modal-event', {
+                    message: 'Lorem ipsum dolor sit amet consectetur adipiscing elit praesent, nibh ante sociis rhoncus cursus'
+                });
+              },
+              error: function (error) {
+                console.log(error);
+              }
+            });
+          }
+        });
       },
       error: function (error) {
-        $('#callingModal').modal('hide');
+        console.log(error);
       }
     });
   }
 
   function hangupCalling(){
     let token = $("meta[name='csrf-token']").attr("content");
-    
+
+    var formDataPusher = {
+      ext: userExtension,
+      status: 'close',
+    };
+
     $.ajax({
-      url: '{{ env('APP_URL_PATRA') }}/api/v2/drop/' + userExtension,
-      type: 'GET',
+      url: '{{ env('APP_URL_PATRA') }}/api/pusher/call-modal',
+      type: 'POST',
+      data: formDataPusher,
       success: function (data) {
-        let formData = new FormData();
-        formData.append('userExtension', userExtension);
-        formData.append('_token', token);
-    
-        fetch('{{ route("admin.call.hangup") }}', {
-          method: 'POST',
-          body: formData,
-          headers: {
-            'X-CSRF-TOKEN': token,
-          },
-        })
-        .then(response => response.json())
-        .then(data => {
-          console.log(data);
-        })
-        .catch(error => {
-          console.error(error);
+        channel.trigger('call-modal-event', {
+            message: 'Lorem ipsum dolor sit amet consectetur adipiscing elit praesent, nibh ante sociis rhoncus cursus'
         });
-    
-        $('#callingModal').modal('hide');
+
+        $.ajax({
+          url: '{{ env('APP_URL_PATRA') }}/api/v2/drop/' + userExtension,
+          type: 'GET',
+          success: function (data) {
+            let formData = new FormData();
+            formData.append('userExtension', userExtension);
+            formData.append('_token', token);
+        
+            fetch('{{ route("admin.call.hangup") }}', {
+              method: 'POST',
+              body: formData,
+              headers: {
+                'X-CSRF-TOKEN': token,
+              },
+            })
+            .then(response => response.json())
+            .then(data => {
+              console.log(data);
+            })
+            .catch(error => {
+              console.error(error);
+            });
+          },
+          error: function (error) {
+              console.error(error);
+          }
+        });
       },
       error: function (error) {
-          console.error(error);
+        console.log(error);
       }
     });
+    
+    
   }
 
   function updateCallingTime() {
