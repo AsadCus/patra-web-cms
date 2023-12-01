@@ -106,7 +106,7 @@
               <div class="col-md-4">
                 <div class="card h-100 shadow-none bg-transparent border border-primary mb-3">
                   <div class="card-body p-3">
-                    <a href="{{ route('admin.call.history.index') }}">
+                    <a target="_blank" href="{{ route('admin.call.history.index') }}">
                       <div class="avatar flex-shrink-0 mb-1">
                         <span class="avatar-initial rounded" style="background-color: #696CFF;"><i class="fas fa-arrow-up"></i></span>
                       </div>
