@@ -11,9 +11,9 @@
     document.getElementById('inputPhoneNumber').value = currentInput.slice(0, -1);
   }
 
-  document.addEventListener('DOMContentLoaded', function() {
+  $(document).ready(function () {
     var modalPhoneNumberInput = document.getElementById('modalPhoneNumber');
-    var addContactButtons = document.querySelectorAll('#addContactButton');
+    var addContactButtons = document.getElementById('addContactButton');
 
     addContactButtons.forEach(function(button) {
       button.addEventListener('click', function() {
