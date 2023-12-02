@@ -28,19 +28,33 @@ class CallController extends Controller
 
     public function make(Request $request)
     {
-        CallHistory::create([
-            'to_number' => $request['phoneNumber'],
-            'from_number' => $request['userExtension'],
-            'ref_id' => $request['refId'],
-            'status' => $request['status'],
-        ]);
-
         if ($request['status'] == 'makecall') {
+            CallHistory::create([
+                'to_number' => $request['phoneNumber'],
+                'from_number' => $request['userExtension'],
+                'ref_id' => $request['refId'],
+                'status' => $request['status'],
+            ]);
+
             $user = User::where('extension', $request['userExtension'])->first();
             $user->update([
                 'busy' => 1,
             ]);
         } elseif ($request['status'] == 'transfer') {
+            CallHistory::create([
+                'to_number' => $request['phoneNumber'],
+                'from_number' => $request['userExtension'],
+                'ref_id' => $request['refId'],
+                'status' => $request['status'],
+            ]);
+
+            CallHistory::create([
+                'to_number' => $request['currentNumber'],
+                'from_number' => $request['phoneNumber'],
+                'ref_id' => $request['refId'],
+                'status' => 'makecall',
+            ]);
+
             $phoneNumber = User::where('extension', $request['phoneNumber'])->first();
             if ($phoneNumber) {
                 $phoneNumber->update([
