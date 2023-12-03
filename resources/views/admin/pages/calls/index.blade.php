@@ -398,7 +398,7 @@
             <div class="btn-group">
               <button type="button" class="btn btn-outline-dark" style="width: 30%; height: 50px;" onclick="removeLastDigit();"><i class="fa-solid fa-xmark"></i></button>
               <button type="button" class="btn btn-outline-dark" style="width: 30%; height: 50px;" onclick="appendToInput('0');">0</button>
-              <button type="button" class="btn btn-outline-dark" id="dialPhoneButton" style="width: 30%; height: 50px;"><i class="fa-solid fa-phone"></i></button>
+              <button type="button" class="btn btn-outline-dark" id="dialPhoneButton" data-id="" style="width: 30%; height: 50px;"><i class="fa-solid fa-phone"></i></button>
             </div>
           </div>
         </div>

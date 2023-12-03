@@ -29,11 +29,11 @@ class CallController extends Controller
     public function make(Request $request)
     {
         if ($request['status'] == 'makecall') {
-            CallHistory::create([
+            $callHistory = CallHistory::create([
                 'to_number' => $request['phoneNumber'],
                 'from_number' => $request['userExtension'],
-                'ref_id' => $request['refId'],
-                'status' => $request['status'],
+                'ref_id' => $request['historyId'],
+                'status' => 'makecall',
             ]);
 
             $user = User::where('extension', $request['userExtension'])->first();
@@ -44,16 +44,11 @@ class CallController extends Controller
             CallHistory::create([
                 'to_number' => $request['phoneNumber'],
                 'from_number' => $request['userExtension'],
-                'ref_id' => $request['refId'],
-                'status' => $request['status'],
+                'ref_id' => $request['historyId'],
+                'status' => 'transfer',
             ]);
 
-            CallHistory::create([
-                'to_number' => $request['currentNumber'],
-                'from_number' => $request['phoneNumber'],
-                'ref_id' => $request['refId'],
-                'status' => 'makecall',
-            ]);
+            
 
             $phoneNumber = User::where('extension', $request['phoneNumber'])->first();
             if ($phoneNumber) {
@@ -68,7 +63,7 @@ class CallController extends Controller
             ]);
         }
 
-        return response()->json(['message' => 'Lorem ipsum dolor sit amet consectetur adipiscing.']);
+        return response()->json(['id' => $callHistory['id']]);
     }
 
     public function hangup(Request $request)
