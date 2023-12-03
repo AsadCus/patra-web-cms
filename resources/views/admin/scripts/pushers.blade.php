@@ -7,15 +7,18 @@
   channel.bind('call-modal-event', function (data) {
     if (data.message.userExtension == '{{ auth()->user()->extension }}') {
       if (data.message.status == 'makecall') {
+        callAjax(data.message.phoneNumber, data.message.userExtension, data.message.historyId, data.message.token);
+        
         $('#callingModal').modal('show');
-        makeCallAjax(data.message.phoneNumber, data.message.userExtension, data.message.token);
-        console.log('success');
       } else if (data.message.status == 'transfer') {
-        $('#callingModal').data('historyId', data.message.historyId);
+        console.log(data.message);
+        transferCallAjax(data.message.phoneNumber, data.message.userExtension, data.message.currentNumber, data.message.historyId, data.message.token);
+
         $('#callingModal').modal('show');
-        transferCallAjax(data.message.phoneNumber, data.message.userExtension, data.message.historyId, data.message.currentNumber, data.message.token);
+        console.log(data);
       } else if (data.message.status == 'close') {
         $('#callingModal').modal('hide');
+        $('#dialPadNumberModal').modal('hide');
       }
     } else {
       $('#callingModal').modal('hide');
@@ -40,4 +43,119 @@
           }
       });
   });
+
+  function callAjax(phoneNumber, userExtension, historyId, token) {
+    $.ajax({
+      url: '{{ env('APP_URL_PATRA') }}/api/v2/makecall/' + userExtension + '/' + phoneNumber + '/soft',
+      type: 'GET',
+      success: function (data) {
+        let formData = new FormData();
+        formData.append('phoneNumber', phoneNumber);
+        formData.append('userExtension', userExtension);
+        formData.append('historyId', historyId);
+        formData.append('status', 'makecall');
+        formData.append('_token', token);
+
+        fetch('{{ route("admin.call.make") }}', {
+          method: 'POST',
+          body: formData,
+          headers: {
+            'X-CSRF-TOKEN': token,
+          },
+        })
+          .then(response => response.json())
+          .then(data => {
+            console.log(data.id);
+            $(document).find('#callingModal').attr('data-historyId', data.id);
+          })
+          .catch(error => {
+            console.error(error);
+          });
+
+        startTime = new Date();
+        updateCallingTime();
+      },
+      error: function (error) {
+        var formDataPusher = {
+          ext: userExtension,
+          status: 'close',
+        };
+
+        $.ajax({
+          url: '{{ env('APP_URL_PATRA') }}/api/pusher/call-modal',
+          type: 'POST',
+          data: formDataPusher,
+          success: function (data) {
+            channel.trigger('call-modal-event');
+          },
+          error: function (error) {
+            console.log(error);
+          },
+        });
+      },
+    });
+  }
+
+  function transferCallAjax(phoneNumber, userExtension, currentNumber, historyId, token) {
+    console.log(phoneNumber);
+    console.log(userExtension);
+    console.log(currentNumber);
+    console.log(historyId);
+    console.log(token);
+    $.ajax({
+      url: '{{ env('APP_URL_PATRA') }}/api/v2/transfer/' + userExtension + '/' + phoneNumber,
+      type: 'GET',
+      success: function (data) {
+        console.log(phoneNumber);
+        console.log(userExtension);
+        console.log(currentNumber);
+        console.log(historyId);
+        console.log(token);
+        
+        let formData = new FormData();
+        formData.append('phoneNumber', phoneNumber);
+        formData.append('userExtension', userExtension);
+        formData.append('currentNumber', currentNumber);
+        formData.append('historyId', historyId);
+        formData.append('status', 'makecall');
+        formData.append('_token', token);
+
+        fetch('{{ route("admin.call.make") }}', {
+          method: 'POST',
+          body: formData,
+          headers: {
+            'X-CSRF-TOKEN': token,
+          },
+        })
+          .then(response => response.json())
+          .then(data => {
+            console.log(data);
+          })
+          .catch(error => {
+            console.error(error);
+          });
+
+        startTime = new Date();
+        updateCallingTime();
+      },
+      error: function (error) {
+        var formDataPusher = {
+          ext: userExtension,
+          status: 'close',
+        };
+
+        $.ajax({
+          url: '{{ env('APP_URL_PATRA') }}/api/pusher/call-modal',
+          type: 'POST',
+          data: formDataPusher,
+          success: function (data) {
+            channel.trigger('call-modal-event');
+          },
+          error: function (error) {
+            console.log(error);
+          },
+        });
+      },
+    });
+  }
 </script>

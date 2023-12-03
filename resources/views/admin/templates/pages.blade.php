@@ -103,7 +103,7 @@
     @include('admin.templates.plugins.loading-overlay')
     @include('admin.templates.plugins.map')
     @include('admin.templates.plugins.quill')
-    <script>
+    {{-- <script>
       function updateClock() {
           const now = new Date();
           const hours = String(now.getHours()).padStart(2, '0');
@@ -116,7 +116,7 @@
       setInterval(updateClock, 1000);
 
       updateClock();
-    </script>
+    </script> --}}
 
     @stack('scripts')
     @stack('plugins')
