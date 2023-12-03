@@ -14,7 +14,7 @@
       @endif
       @if(auth()->user()->hasPermission('call-index'))
       <li class="menu-item {{ in_array(Route::currentRouteName(), ['admin.call.index']) ? 'active' : '' }}">
-        <a href="{{ route('admin.call.index') }}" class="menu-link">
+        <a href="{{ route('admin.call.index') }}"  class="menu-link">
           <i class="menu-icon fa-solid fa-phone"></i>
           <div>Call Management</div>
         </a>
@@ -38,4 +38,3 @@
       @endif
     </ul>
   </aside>
-  

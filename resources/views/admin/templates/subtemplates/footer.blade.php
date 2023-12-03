@@ -1,14 +1,16 @@
 {{-- /* -------------------------------------------------------------------------- */
 /*                        kotak ketika panggilan masuk                        */
 /* -------------------------------------------------------------------------- */ --}}
-<div id="placeCall" class="position-fixed" style="right: 0%; z-index: 999999999999999999999999999;">
-  <div class="card bg-white border p-4 incomingCalls" id="forCopy" style="width: 200px; height: 250px; top: 30%; display: none;">
-    <div class="h-100 d-flex flex-column justify-content-between">
-      <h5 class="mb-0 text-center fromNumber" >085960221889</h5>
-      <img src="{{ asset('admin/assets/img/avatars/default.png') }}" alt="" class="d-block rounded-circle mx-auto" height="100" width="100" id="uploadedAvatar">
-      <div class="text-center">
-          <a href="{{ url('/')}}/admin/ticket/create" class="btn btn-success callBtn" fdprocessedid="0qb71c"><i class="fa-solid fa-phone"></i></a>
-          {{-- <a href="{{ ''}}" class="btn btn-danger" fdprocessedid="j19fk"><i class="fa-solid fa-phone-slash"></i></a> --}}
+<div id="placeCall" class="position-fixed" style="right: 1%; z-index: 999999999999999999999999999;">
+  <div class="card bg-white border pt-4 incomingCalls" id="forCopy" style="width: 200px; height: 260px; top: 30%; display: none;">
+    <label style="position: absolute; left:0px; top:0; border-radius:0; text-transform: none; border-top-left-radius:0.5rem; border-bottom-right-radius:0.5rem" class="badge badge-xs bg-danger"><i class="fa fa-phone trin-trin"></i> Incoming Call</label>
+    <p style="position: absolute; right:0px; top:0px;text-transform: none; border-radius:0;border-bottom-left-radius:0.5rem;" class="badge badge-xs bg-info placeStatusCard"><i class="fa fa-tag"></i></p>
+    <img src="{{ asset('admin/assets/img/avatars/default.png') }}" alt="" class="d-block rounded-circle mx-auto mt-2" height="95" width="95" id="uploadedAvatar">
+    <div class="text-center mt-3">
+        <span class="badge badge-xs bg-secondary placeNameCard" style="text-transform: capitalize"><i class="fa fa-user"></i> Fulan</span><br>
+        <small class="placePhoneCard">03892839289</small>
+        <hr style="margin:0.7rem" />
+        <a href="{{ url('/')}}/admin/ticket/create" class="btn btn-sm btn-success callBtn m-b" fdprocessedid="0qb71c"><i class="fa-solid fa-phone"></i> Answer</a>
       </div>
     </div>
   </div>
@@ -20,88 +22,94 @@
     {{-- <div><a href="" target="_blank" class="footer-link me-4">Documentation</a></div> --}}
   </div>
 </footer>
+<style>@keyframes trin{20%,26%,32%,38%,44%,50%,56%,62%,68%,74%,80%,from{transform:rotate3d(0,0,1,0deg)}23%,35%,47%,59%,71%{transform:rotate3d(0,0,1,15deg)}29%,41%,53%,65%,77%{transform:rotate3d(0,0,1,-15deg)}}.trin-trin{animation-name:trin;animation-duration:1.5s;animation-iteration-count:infinite;animation-timing-function:linear}</style>
 @push('scripts')
 <script>
-  const ext = "{{auth()->user()->extension ?? ''}}"
-  $(document).ready(function() {
-    // Make an AJAX request to the API endpoint
-    var pusher = new Pusher("{{env('PUSHER_APP_KEY')}}", {
-        cluster: "{{env('PUSHER_APP_CLUSTER')}}"
-    });
-    let x = 0
+    const ext = "{{auth()->user()->extension ?? ''}}"
+    let arr = [];
+    $(document).ready(function() {
+        var pusher = new Pusher("{{env('PUSHER_APP_KEY')}}", {
+            cluster: "{{env('PUSHER_APP_CLUSTER')}}"
+        });
+        var channel = pusher.subscribe('incoming-call');
+        channel.bind('incoming-call-event', function (data) {
+            let x = 0
+            $.each( data.message, function( i, val ) {
+                if ($.inArray(val.from_number, arr) == -1 && (val.from_number != ext || val.to_number != ext)) {
+                    if (val.call_type_text == 'Ringing') {
+                        arr[x] = val.from_number
+                        x++
+                        if ($(document).find('#placeCall').find('#phone-'+val.from_number).length == 0 && ext != '') {
+                            let matches = val.queue_name.match(/\b(\w)/g);
+                            let acronym = matches.join('');
+                            let forClone = $('#forCopy').clone()
+                            forClone.attr('id', 'phone-' + val.from_number)
+                            forClone.attr('data-phone', val.from_number)
+                            forClone.attr('data-time', moment().format('d MMM Y H:m:s'))
+                            forClone.find('.placePhoneCard').text(val.from_number)
+                            forClone.find('.place').text(val.from_number)
+                            forClone.find('.placeStatusCard').html(`${forClone.find('.placeStatusCard').html()} ${acronym}`)
+                            forClone.find('.callBtn').attr('href', (forClone.find('.callBtn').attr('href') + '?ticket_type=call&phone_number=' + val.from_number))
+                            forClone.attr('style', 'width: 200px; height: 250px; top: 30%; margin-top: 10px; margin-right: 10px')
+                            $('#placeCall').append(forClone)
+                        }
+                    }
+                    else if (val.call_type_text == 'Connected') {
 
-      var channel = pusher.subscribe('incoming-call');
-      channel.bind('incoming-call-event', function (data) {
-        // let caller = (data.message);
-        $.each( data.message, function( i, val ) {
-          console.log(val.from_number)
-          // console.log($.inArray(val.from_number, arr));
-          if ($.inArray(val.from_number, arr) == -1 && (val.from_number != ext || val.to_number != ext)) {
-                if (val.call_type_text == 'Ringing') {
-                    arr[x] = val.from_number
-                    x++
+                    }
                 }
-        }
-            else{
+                else{
+                }
+            });
+            if ($(document).find('#waitingCall').length > 0) {
+                $('#waitingCall').text(arr.length);
             }
         });
 
-        console.log(arr)
 
-        $.each( arr, function( ix, valx ){
-          // console.log($(document).find('#placeCall').find('#'+valx).length);
-          let forClone = $('#forCopy').clone()
-          forClone.attr('id', 'phone-' + valx)
-          forClone.attr('data-time', moment().format('d MMM Y H:m:s'))
-          forClone.find('.fromNumber').text(valx)
-          forClone.find('.callBtn').attr('href', (forClone.find('.callBtn').attr('href') + '?ticket_type=call&phone_number=' + valx))
-          forClone.attr('style', 'width: 200px; height: 250px; top: 30%; margin-top: 10px; margin-right: 10px')
-
-          if ($(document).find('#placeCall').find('#phone-'+valx).length == 0) {
-            $('#placeCall').append(forClone)
-          }
-        })
-
-      });
-
-
-    var secondPusher = new Pusher("{{env('PUSHER_APP_KEY')}}", {
-        cluster: "{{env('PUSHER_APP_CLUSTER')}}"
-    });
-
-    var second_channel = secondPusher.subscribe('post-call');
-      second_channel.bind('post-call-event', function (data) {
-        let from = (data.message.from_number);
-        console.log('runn-close')
-        let caller = from.replace('Ext.', '')
-        // $(document).find("#incomingCalls tr").each(function() {
-        //     let idTr = $(this).attr('id')
-        //     if (idTr == caller) {
-        //         $(this).remove()
-        //     }
-        // });
-
-        $(document).find(".incomingCalls").each(function() {
-            let idInc = $(this).attr('id')
-            if (idInc == ('phone-' + caller)) {
-                $(this).remove()
-            }
+        var secondPusher = new Pusher("{{env('PUSHER_APP_KEY')}}", {
+            cluster: "{{env('PUSHER_APP_CLUSTER')}}"
         });
 
-      });
-  });
+        var second_channel = secondPusher.subscribe('post-call');
+        console.log(second_channel);
+        second_channel.bind('post-call-event', function (data) {
+            let from = (data.message.from_number);
+            let caller = from.replace('Ext.', '')
 
-  function deleteCall() {
-
-    $(document).find(".incomingCalls").each(function() {
-        let nt2 = $(this).attr('data-time')
-        // console.log('testing' + nowtime)
-
-        if (nt2 == moment().subtract(35, 'seconds').format('d MMM Y H:m:s'))
-            $(this).remove()
+            $(document).find(".incomingCalls").each(function() {
+                let idInc = $(this).attr('id')
+                if (idInc == ('phone-' + caller)) {
+                    $(this).remove()
+                    rmvarray(caller)
+                }
+            });
+            if ($(document).find('#waitingCall').length > 0) {
+                $('#waitingCall').text(arr.length);
+            }
+        });
     });
 
+        // function deleteCall() {
+        //     $(document).find(".incomingCalls").each(function() {
+        //         let nt2 = $(this).attr('data-time')
+        //         if (nt2 == moment().subtract(35, 'seconds').format('d MMM Y H:m:s'))
+        //             $(this).remove()
+        //             rmvarray($(this).attr('data-phone'))
+        //     });
+
+        // }
+        // setInterval(deleteCall, 1000);
+
+    function rmvarray(removeItem){
+        arr = jQuery.grep(arr, function(value) {
+            return value != removeItem;
+        });
     }
-    setInterval(deleteCall, 1000);
+
+    $(document).on( "click", ".callBtn", function() {
+        const numAnsw = $(this).closest('#forCopy').attr('data-phone')
+        rmvarray(numAnsw);
+    })
 </script>
 @endpush

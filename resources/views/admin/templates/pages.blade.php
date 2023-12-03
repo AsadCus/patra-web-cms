@@ -103,19 +103,22 @@
     @include('admin.templates.plugins.loading-overlay')
     @include('admin.templates.plugins.map')
     @include('admin.templates.plugins.quill')
+    @include('admin.templates.global_script')
     <script>
-      function updateClock() {
-          const now = new Date();
-          const hours = String(now.getHours()).padStart(2, '0');
-          const minutes = String(now.getMinutes()).padStart(2, '0');
-          const seconds = String(now.getSeconds()).padStart(2, '0');
-          const timeString = `${hours}:${minutes}:${seconds}`;
-          document.getElementById('timeClock').innerText = timeString;
-      }
+        if (($(document).find('#timeClock')).length > 0) {
+            function updateClock() {
+                const now = new Date();
+                const hours = String(now.getHours()).padStart(2, '0');
+                const minutes = String(now.getMinutes()).padStart(2, '0');
+                const seconds = String(now.getSeconds()).padStart(2, '0');
+                const timeString = `${hours}:${minutes}:${seconds}`;
+                document.getElementById('timeClock').innerText = timeString;
+            }
 
-      setInterval(updateClock, 1000);
+            setInterval(updateClock, 1000);
 
-      updateClock();
+            updateClock();
+        }
     </script>
 
     @stack('scripts')

@@ -1096,7 +1096,7 @@ class TicketController extends Controller
         if($request['ticket_type'] == 'call'){
             if (env('APP_3CX') == true) {
                 $client = new Client();
-                $client->get(env("APP_PATRA_3CX").'/answer/'.(Auth::user()->extension ?? ''), [
+                $client->get(env("APP_PATRA_3CX").'/api/v2/answer/'.(Auth::user()->extension ?? ''), [
                 ]);
             }
 
@@ -1257,7 +1257,7 @@ class TicketController extends Controller
 
             if (env('APP_3CX') == true) {
                 $client = new Client();
-                $client->get(env("APP_PATRA_3CX").'/answer/'.(Auth::user()->extension ?? ''), [
+                $client->get(env("APP_PATRA_3CX").'/api/v2/answer/'.(Auth::user()->extension ?? ''), [
                 ]);
 
                 // $client = new Client();

@@ -47,7 +47,7 @@ Route::get('/getFromNumber', function () {
 })->name('getFromNumber');
 
 Route::get('/get/dashboard/call', function () {
-    $response = Http::get('https://apipatra.spero-lab.id/api/v2/dashboard');
+    $response = Http::get(env('APP_URL_PATRA').'/api/v2/dashboard');
     return $response->json();
 })->name('get.dashboard.call');
 
@@ -109,7 +109,7 @@ Route::prefix('admin')->name('admin.')->group(function(){
         Route::get('/call/callback', [CallHistoryController::class, 'callback'])->name('call.callback');
         Route::get('/call/outbound', [CallHistoryController::class, 'outbound'])->name('call.outbound');
         Route::get('/call/agent-busy', [CallHistoryController::class, 'agentBusy'])->name('call.agent-busy');
-        
+
         Route::get('/call/history/history', [CallHistoryController::class, 'history'])->name('call.history.history');
         Route::get('/call/count/total', [CallController::class, 'total'])->name('call.count.total');
         Route::get('/call/count/callback', [CallController::class, 'callback'])->name('call.count.callback');

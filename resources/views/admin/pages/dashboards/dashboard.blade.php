@@ -115,7 +115,7 @@
             <div class="row">
               <div class="row g-3">
                 <div class="col-md-4">
-                  <div class="card h-100 shadow-none bg-transparent border border-primary mb-3" data-bs-toggle="modal" data-bs-target="#waiting">
+                  <div class="card h-100 shadow-none bg-transparent border border- mb-3" data-bs-toggle="modal" data-bs-target="#waiting">
                     <div class="card-body p-3">
                       <div class="avatar flex-shrink-0 mb-1">
                         <span class="avatar-initial bg-warning rounded"><i class="fa-solid fa-phone-volume"></i></span>
@@ -126,7 +126,7 @@
                   </div>
                 </div>
                 <div class="col-md-4">
-                  <div class="card h-100 shadow-none bg-transparent border border-primary mb-3" data-bs-toggle="modal" data-bs-target="#answered">
+                  <div class="card h-100 shadow-none bg-transparent border border- mb-3" data-bs-toggle="modal" data-bs-target="#answered">
                     <div class="card-body p-3">
                       <div class="avatar flex-shrink-0 mb-1">
                         <span class="avatar-initial bg-success rounded"><i class="fa-solid fa-phone"></i></span>
@@ -137,7 +137,7 @@
                   </div>
                 </div>
                 <div class="col-md-4">
-                  <div class="card h-100 shadow-none bg-transparent border border-primary mb-3" data-bs-toggle="modal" data-bs-target="#abandoned">
+                  <div class="card h-100 shadow-none bg-transparent border border- mb-3" data-bs-toggle="modal" data-bs-target="#abandoned">
                     <div class="card-body p-3">
                       <div class="avatar flex-shrink-0 mb-1">
                         <span class="avatar-initial bg-danger rounded"><i class="fa-solid fa-volume-xmark"></i></span>
@@ -148,7 +148,7 @@
                   </div>
                 </div>
                 <div class="col-md-4">
-                  <div class="card h-100 shadow-none bg-transparent border border-primary mb-3">
+                  <div class="card h-100 shadow-none bg-transparent border border- mb-3">
                     <div class="card-body p-3">
                       <div class="avatar flex-shrink-0 mb-1">
                         <span class="avatar-initial rounded" style="background-color: #696CFF;"><i class="fas fa-arrow-up"></i></span>
@@ -159,7 +159,7 @@
                   </div>
                 </div>
                 <div class="col-md-4">
-                  <div class="card h-100 shadow-none bg-transparent border border-primary mb-3" data-bs-toggle="modal" data-bs-target="#callback">
+                  <div class="card h-100 shadow-none bg-transparent border border- mb-3" data-bs-toggle="modal" data-bs-target="#callback">
                     <div class="card-body p-3">
                       <div class="avatar flex-shrink-0 mb-1">
                         <span class="avatar-initial bg-danger rounded"><i class="fa-solid fa-share"></i></span>
@@ -170,7 +170,7 @@
                   </div>
                 </div>
                 <div class="col-md-4">
-                  <div class="card h-100 shadow-none bg-transparent border border-primary mb-3" data-bs-toggle="modal" data-bs-target="#agentsBusy">
+                  <div class="card h-100 shadow-none bg-transparent border border- mb-3" data-bs-toggle="modal" data-bs-target="#agentsBusy">
                     <div class="card-body p-3">
                       <div class="avatar flex-shrink-0 mb-1">
                         <span class="avatar-initial bg-info rounded"><i class="fas fa-user"></i></span>
@@ -181,7 +181,7 @@
                   </div>
                 </div>
                 <div class="col-md-4">
-                  <div class="card h-100 shadow-none bg-transparent border border-primary mb-3" data-bs-toggle="modal" data-bs-target="#outboundCall">
+                  <div class="card h-100 shadow-none bg-transparent border border- mb-3" data-bs-toggle="modal" data-bs-target="#outboundCall">
                     <div class="card-body p-3">
                       <div class="avatar flex-shrink-0 mb-1">
                         <span class="avatar-initial rounded" style="background-color: #696CFF;"><i class="fa-regular fa-clock"></i></span>
@@ -192,7 +192,7 @@
                   </div>
                 </div>
                 <div class="col-md-4">
-                  <div class="card h-100 shadow-none bg-transparent border border-primary mb-3" data-bs-toggle="modal" data-bs-target="#avgTalkTime">
+                  <div class="card h-100 shadow-none bg-transparent border border- mb-3" data-bs-toggle="modal" data-bs-target="#avgTalkTime">
                     <div class="card-body p-3">
                       <div class="avatar flex-shrink-0 mb-1">
                         <span class="avatar-initial rounded" style="background-color: #696CFF;"><i class="fa-regular fa-clock"></i></span>
@@ -203,7 +203,7 @@
                   </div>
                 </div>
                 <div class="col-md-4">
-                  <div class="card h-100 shadow-none bg-transparent border border-primary mb-3" data-bs-toggle="modal" data-bs-target="#waitingTime">
+                  <div class="card h-100 shadow-none bg-transparent border border- mb-3" data-bs-toggle="modal" data-bs-target="#waitingTime">
                     <div class="card-body p-3">
                       <div class="avatar flex-shrink-0 mb-1">
                         <span class="avatar-initial bg-warning rounded"><i class="fa-solid fa-clock-rotate-left"></i></span>
@@ -643,10 +643,10 @@
     });
 
 
-    var channel = pusher.subscribe("chat");
-    channel.bind("chat-event", (data) => {
+    // var channel = pusher.subscribe("chat");
+    // channel.bind("chat-event", (data) => {
 
-    });
+    // });
 </script>
 <script>
   var pusher = new Pusher("{{env('PUSHER_APP_KEY')}}", {
@@ -684,6 +684,8 @@
             /* -------------------------------------------------------------------------- */
             $('#listCall').empty();
             var maxDisplayedItems = 10;
+
+            console.log(response.data);
 
             response.data.call.data.slice(0, maxDisplayedItems).forEach(function(call) {
                 var createdAtDate = new Date(call.created_at);

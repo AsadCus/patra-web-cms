@@ -95,18 +95,20 @@
     {{-- <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.0/jquery.min.js" integrity="sha512-3gJwYpMe3QewGELv8k/BX9vcqhryRdzRMxVfq6ngyWXwo03GFEzjsUm8Q7RZcHPHksttq7/GFoxjCVUjkjvPdw==" crossorigin="anonymous" referrerpolicy="no-referrer"></script> --}}
     @include('admin.templates.global_script')
     <script>
-      function updateClock() {
-          const now = new Date();
-          const hours = String(now.getHours()).padStart(2, '0');
-          const minutes = String(now.getMinutes()).padStart(2, '0');
-          const seconds = String(now.getSeconds()).padStart(2, '0');
-          const timeString = `${hours}:${minutes}:${seconds}`;
-          document.getElementById('timeClock').innerText = timeString;
-      }
+        if (($(document).find('#timeClock')).length > 0) {
+            function updateClock() {
+                const now = new Date();
+                const hours = String(now.getHours()).padStart(2, '0');
+                const minutes = String(now.getMinutes()).padStart(2, '0');
+                const seconds = String(now.getSeconds()).padStart(2, '0');
+                const timeString = `${hours}:${minutes}:${seconds}`;
+                document.getElementById('timeClock').innerText = timeString;
+            }
 
-      setInterval(updateClock, 1000);
+            setInterval(updateClock, 1000);
 
-      updateClock();
+            updateClock();
+        }
     </script>
 
     @stack('scripts')

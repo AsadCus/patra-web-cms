@@ -84,24 +84,24 @@ class CallController extends Controller
     public function getContact(Request $request){
         try {
             $term = $request->input('term');
-    
+
             $contacts = ContactPerson::where('name', 'like', '%' . $term . '%')
                 ->orWhere('phone_number', 'like', '%' . $term . '%')
                 ->orderBy('id', 'DESC')
                 ->get();
-    
+
             $result = [];
             foreach ($contacts as $contact) {
                 $user = User::where('extension', $contact->phone_number)->first();
-    
+
                 $label = $user ? $user->name : $contact->name;
-    
+
                 $result[] = [
                     'label' => $label,
                     'value' => $contact->phone_number
                 ];
             }
-    
+
             return response()->json($result);
         } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
@@ -127,4 +127,12 @@ class CallController extends Controller
         $data = User::where('role_id', 3)->where('busy', 1)->count();
         return response()->json($data);
     }
+
+    // public function getNamefromNum($number) {
+    //     $contacts = ContactPerson::where('name', 'like', '%' . $term . '%')
+    //             ->orWhere('phone_number', 'like', '%' . $term . '%')
+    //             ->orderBy('id', 'DESC')
+    //             ->get();
+    // }
+
 }
