@@ -455,5 +455,4 @@
   @include('admin.scripts.calls')
   @include('admin.scripts.components')
   @include('admin.scripts.pushers')
-  @include('admin.templates.plugins.datatable')
 @endpush
