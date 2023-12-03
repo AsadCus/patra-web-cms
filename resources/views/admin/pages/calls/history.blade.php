@@ -55,7 +55,7 @@
       <td class="text-truncate text-center" style="max-width: 300px;">{{ \Carbon\Carbon::parse($callHistory->created_at)->format('d M Y H:m:s') ?? '-' }}</td>
       <td class="text-truncate text-center" style="max-width: 300px;">
         @if(!$contactPersonTo)
-          <button type="button" class="btn btn-sm btn-icon btn-primary" data-bs-toggle="modal" data-bs-target="#addNewContactModal{{ $callHistory->id }}"><i class="fa-solid fa-user-plus"></i></button>
+          <button type="button" class="btn btn-sm btn-icon btn-primary" id="addContactButton" data-bs-toggle="modal" data-bs-target="#addNewContactModal" data-phone-number="{{ $callHistory->to_number }}"><i class="fa-solid fa-user-plus"></i></button>
         @endif
         <button type="button" class="btn btn-sm btn-icon btn-danger" id="callingButton" onclick="showCallingModal('{{ $callHistory->from_number }}', {{ $callHistory->id }})"><i class="fa-solid fa-phone"></i></button>
       </td>
