@@ -1,12 +1,8 @@
 @extends('admin.templates.pages')
 @section('title')
-@push('plugins')
-  @include('admin.templates.plugins.datatable')
-  @include('admin.templates.plugins.sweetalert')
-@endpush
 @section('content')
 <div class="container-xxl flex-grow-1 container-p-y">
-  <h4 class="fw-bold py-3 mb-4">Ticket 
+  <h4 class="fw-bold py-3 mb-4">Ticket
     @if(auth()->user()->hasPermission('ticket-create'))
     <a href="{{ route('admin.ticket.create') }}" class="btn btn-primary float-end"><i class="fa-solid fa-plus"></i> Add Ticket</a>
     @endif
@@ -47,43 +43,45 @@
               $activityId = $latestHistory ? $latestHistory->activity_id : null;
             @endphp
             <tr class="
-              @if (in_array(auth()->user()->role_id, [1, 2, 3, 4]))
-                @if ($ticket->ticketHistories->last() && 
-                  $ticket->ticketHistories->last()->status == 1 && 
-                  is_null($ticket->ticketHistories->last()->read_by)) table-active
+              @if($ticket->status == 1)
+                @if (in_array(auth()->user()->role_id, [1, 2, 3, 4]))
+                  @if ($ticket->ticketHistories->last() && $ticket->ticketHistories->last()->status == 1 && is_null($ticket->ticketHistories->last()->read_by)) table-active @endif
+                @elseif (auth()->user()->division_id == $ticket->ticketHistories->last()->division_id &&
+                  is_null($ticket->ticketHistories->last()->read_by) && $ticket->ticketHistories->last()->status == 1 && $ticket->ticketHistories->last()->activity_id == 2) table-active
                 @endif
-              @elseif (auth()->user()->division_id == $ticket->ticketHistories->last()->division_id &&
-                is_null($ticket->ticketHistories->last()->read_by) &&
-                $ticket->ticketHistories->last()->status == 1 && 
-                $ticket->ticketHistories->last()->activity_id == 2) table-active
+              @else
               @endif
             ">
               <td class="text-truncate" style="max-width: 200px;">{{ $loop->iteration }}</td>
               <td>
-                @if($activityId === 1)
-                  <span class="badge bg-primary">Open</span>
-                @elseif($activityId === 2)
-                <div class="text-center">
-                  <span class="badge bg-info">
-                    <span>Forwarding</span>
-                    <br>
-                    <small>
-                      @if ($ticket->ticketHistories->last()->user_id !== null)
-                        to {{ $ticket->ticketHistories->last()->user->name }}
-                      @elseif ($ticket->ticketHistories->last()->division_id !== null)
-                        to {{ $ticket->ticketHistories->last()->division->name }}
-                      @endif
-                    </small>
-                  </span>
-                </div>
-                @elseif($activityId === 3)
-                  <span class="badge bg-warning">Process</span>
-                @elseif($activityId === 4)
-                  <span class="badge bg-success">Done</span>
-                @elseif($activityId === 5)
-                  <span class="badge bg-secondary">Closed</span>
-                @elseif($activityId === 6)
-                  <span class="badge bg-danger">Re-Open</span>
+                @if($ticket->status == 1)
+                  @if($activityId === 1)
+                    <span class="badge bg-primary">Open</span>
+                  @elseif($activityId === 2)
+                    <div class="text-center">
+                      <span class="badge bg-info">
+                          <span>Forwarding</span>
+                          <br>
+                          <small>
+                          @if ($ticket->ticketHistories->last()->user_id !== null)
+                              to {{ $ticket->ticketHistories->last()->user->name }}
+                          @elseif ($ticket->ticketHistories->last()->division_id !== null)
+                              to {{ $ticket->ticketHistories->last()->division->name }}
+                          @endif
+                          </small>
+                      </span>
+                    </div>
+                  @elseif($activityId === 3)
+                    <span class="badge bg-warning">Process</span>
+                  @elseif($activityId === 4)
+                    <span class="badge bg-success">Done</span>
+                  @elseif($activityId === 5)
+                    <span class="badge bg-secondary">Closed</span>
+                  @elseif($activityId === 6)
+                    <span class="badge bg-danger">Re-Open</span>
+                  @endif
+                @else
+                  <span class="badge bg-secondary">Inactive</span>
                 @endif
               </td>
               <td>
@@ -110,21 +108,23 @@
               <td class="text-truncate" style="max-width: 200px;">
                 <span class="badge bg-danger">{{ \Carbon\Carbon::parse($ticket->range_time)->diffForHumans() }}</span>
               </td>
-              <td>
+              <td class="text-truncate" style="max-width: 200px;">
                 <form action="{{ route('admin.ticket.destroy', $ticket->id) }}" method="POST">
                   @csrf
                   @method('DELETE')
                   @if(auth()->user()->hasPermission('ticket-show'))
-                    <a href="{{ route('admin.ticket.show', $ticket->id) }}" class="btn btn-sm btn-icon btn-primary"><i class="fa-solid fa-eye"></i></a>
+                  <a href="{{ route('admin.ticket.show', $ticket->id) }}" class="btn btn-sm btn-icon btn-primary"><i class="fa-solid fa-eye"></i></a>
                   @endif
-                  @if ($activityId === 1)
-                    @if(auth()->user()->hasPermission('ticket-edit'))
-                    <a href="{{ route('admin.ticket.edit', $ticket->id) }}" class="btn btn-sm btn-icon btn-warning"><i class="fa-solid fa-pen"></i></a>
+                  @if($ticket->status == 1)
+                    @if ($activityId === 1)
+                      @if(auth()->user()->hasPermission('ticket-edit'))
+                      <a href="{{ route('admin.ticket.edit', $ticket->id) }}" class="btn btn-sm btn-icon btn-warning"><i class="fa-solid fa-pen"></i></a>
+                      @endif
                     @endif
-                  @endif
-                  @if ($activityId === 1)
-                    @if(auth()->user()->hasPermission('ticket-delete'))
-                      <button type="button" class="btn btn-sm btn-icon btn-danger delete"><i class="fa-solid fa-trash"></i></button>
+                    @if (auth()->user()->role_id === 1)
+                      @if(auth()->user()->hasPermission('ticket-delete'))
+                        <button type="button" class="btn btn-sm btn-icon btn-danger delete"><i class="fa-solid fa-trash"></i></button>
+                      @endif
                     @endif
                   @endif
                 </form>

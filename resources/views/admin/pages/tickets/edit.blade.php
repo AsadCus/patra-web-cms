@@ -10,7 +10,7 @@
     </div>
   @endif
 
-  <form action="{{ route('admin.omni.update', $ticket->id) }}" method="POST" enctype="multipart/form-data">
+  <form action="{{ route('admin.ticket.update', $ticket->id) }}" method="POST" enctype="multipart/form-data">
     @csrf
     @method('PUT')
     <div class="row">
@@ -60,8 +60,8 @@
                 @foreach($categories as $category)
                   <option
                   value="{{ $category->id }}"
-                  data-input-file="{{ $category->input_file }}" 
-                  data-input-location="{{ $category->input_location }}" 
+                  data-input-file="{{ $category->input_file }}"
+                  data-input-location="{{ $category->input_location }}"
                   data-input-number-plate="{{ $category->input_number_plate }}"
                   data-input-driver-code="{{ $category->input_driver_code }}"
                   @if($ticket->category_id == $category->id)@selected(true)@endif
@@ -110,7 +110,7 @@
               </select>
               @error('driver_code')<div class="form-text text-danger">{{ $message }}</div>@enderror
             </div>
-            <a href="{{ route('admin.omni.index') }}" class="btn btn-secondary">Cancel</a>
+            <a href="{{ route('admin.ticket.index') }}" class="btn btn-secondary">Cancel</a>
             <button type="submit" class="btn btn-primary">Submit</button>
           </div>
         </div>
@@ -132,7 +132,7 @@
 <script>
   $('.category').on('change', function() {
     var selectedOption = $(this).find('option:selected');
-    
+
     if (selectedOption.data('input-location') === 1) {
       $('.input-location').show();
     } else {

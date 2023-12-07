@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Models\Ticket;
 use App\Models\Pemohon;
 use App\Models\CallHistory;
+use App\Models\LogCall;
 use Illuminate\Http\Request;
 use App\Models\ContactPerson;
 
@@ -47,8 +48,6 @@ class CallController extends Controller
                 'ref_id' => $request['historyId'],
                 'status' => 'transfer',
             ]);
-
-            
 
             $phoneNumber = User::where('extension', $request['phoneNumber'])->first();
             if ($phoneNumber) {
@@ -104,12 +103,21 @@ class CallController extends Controller
     }
 
     public function total(){
-        $data = CallHistory::count();
+        $data = LogCall::whereNot('start_time', null)->count();
         return response()->json($data);
     }
 
     public function callback(){
-        $data = CallHistory::whereNotNull('ref_id')->count();
+        $data = LogCall::where('from_dn', 'QCB')->count();
+        return response()->json($data);
+    }
+
+    public function abandoned(){
+        $data = LogCall::where('reason', 'TerminatedBySrc')->whereNot('final_dn', null)->orWhere(function ($query) {
+            $query->where('reason', 'TerminatedBySrc')
+                ->where('reason_change', 'ReplacedDst')
+                ->whereIn('final_dn', ["7001". "7002"]);
+        })->count();
         return response()->json($data);
     }
 
@@ -121,6 +129,15 @@ class CallController extends Controller
     public function agentBusy(){
         $data = User::where('role_id', 3)->where('busy', 1)->count();
         return response()->json($data);
+    }
+
+    public function getContactName(Request $request)
+    {
+        $term = $request->input('term');
+
+        $contacts = ContactPerson::where('name', $term)->first();
+
+        return response()->json($result);
     }
 
     // public function getNamefromNum($number) {

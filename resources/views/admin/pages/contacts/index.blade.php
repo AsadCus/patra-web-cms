@@ -1,9 +1,5 @@
 @extends('admin.templates.pages2')
 @section('title')
-@push('plugins')
-  @include('admin.templates.plugins.datatable')
-  @include('admin.templates.plugins.sweetalert')
-@endpush
 @section('content')
 <div class="container-xxl flex-grow-1 container-p-y">
   <h4 class="fw-bold py-3 mb-4">Contacts</h4>
@@ -49,13 +45,13 @@
               <td class="text-truncate" style="max-width: 300px;">{{ $contact->phone_number }}</td>
               <td class="text-truncate" style="max-width: 300px;">{{ \Carbon\Carbon::parse($contact->created_at)->format('d M Y H:m:s') ?? '-' }}</td>
               <td class="text-truncate" style="max-width: 300px;">
-                <button type="button" class="btn btn-sm btn-icon btn-primary" data-bs-toggle="modal" data-bs-target="#callHistoriesModal{{ $contact->id }}"><i class="fa-solid fa-clock-rotate-left"></i></button>
-                <button type="button" class="btn btn-sm btn-icon btn-primary" data-bs-toggle="modal" data-bs-target="#ticketHistoriesModal{{ $contact->id }}"><i class="fa-solid fa-tag"></i></button>
+                <button type="button" class="btn btn-sm btn-icon btn-primary" data-bs-toggle="modal" data-bs-target="#callHistoriesModal{{ $contact->id }}" data-phone-number="{{ $contact->phone_number }}"><i class="fa-solid fa-clock-rotate-left"></i></button>
+                <button type="button" class="btn btn-sm btn-icon btn-primary" data-bs-toggle="modal" data-bs-target="#ticketHistoriesModal{{ $contact->id }}" data-phone-number="{{ $contact->phone_number }}"><i class="fa-solid fa-tag"></i></button>
               </td>
             </tr>
           @endforeach
         </tbody>
-    </table>
+      </table>
     </div>
   </div>
 </div>
@@ -81,67 +77,71 @@
             </tr>
           </thead>
           <tbody>
-            @foreach($callHistories as $callHistory)
-              @if($contact->phone_number == $callHistory->to_number || $contact->phone_number == $callHistory->from_number)
-                @php
-                  $contactPersonTo = \App\Models\ContactPerson::where('phone_number', $callHistory->to_number)->first();
-                  $contactPersonFrom = \App\Models\ContactPerson::where('phone_number', $callHistory->from_number)->first();
-                  $userTo = \App\Models\User::where('extension', $callHistory->to_number)->first();
-                  $userFrom = \App\Models\User::where('extension', $callHistory->from_number)->first();
-                @endphp
-                <tr>
-                  <td class="text-truncate text-center" style="max-width: 300px;">{{ $loop->iteration }}</td>
-                  <td class="text-truncate text-center" style="max-width: 300px;">
-                    @if($callHistory->status == 'incoming')
-                      <span class="badge bg-success"><i class="fa-solid fa-arrow-down"></i></span>
-                    @elseif($callHistory->status == 'makecall')
-                      @if($callHistory->ref_id)
-                        <span class="badge bg-info"><i class="fa-solid fa-rotate-left"></i></span>
+            @php
+              $phoneNumber = $contact->phone_number;
+              $filteredCallHistories = $callHistoriesModalData->filter(function ($callHistory) use ($phoneNumber) {
+                  return $callHistory->to_number === $phoneNumber || $callHistory->from_number === $phoneNumber;
+              });
+            @endphp
+            @foreach($filteredCallHistories as $callHistory)
+              @php
+                $contactPersonTo = \App\Models\ContactPerson::where('phone_number', $callHistory->to_number)->first();
+                $contactPersonFrom = \App\Models\ContactPerson::where('phone_number', $callHistory->from_number)->first();
+                $userTo = \App\Models\User::where('extension', $callHistory->to_number)->first();
+                $userFrom = \App\Models\User::where('extension', $callHistory->from_number)->first();
+              @endphp
+              <tr>
+                <td class="text-truncate text-center" style="max-width: 300px;">{{ $loop->iteration }}</td>
+                <td class="text-truncate text-center" style="max-width: 300px;">
+                  @if($callHistory->status == 'incoming')
+                    <span class="badge bg-success"><i class="fa-solid fa-arrow-down"></i></span>
+                  @elseif($callHistory->status == 'makecall')
+                    @if($callHistory->ref_id)
+                      <span class="badge bg-info"><i class="fa-solid fa-rotate-left"></i></span>
+                    @else
+                      <span class="badge bg-danger"><i class="fa-solid fa-arrow-up"></i></span>
+                    @endif
+                  @elseif($callHistory->status == 'transfer')
+                      <span class="badge bg-primary"><i class="fa-solid fa-shuffle"></i></span>
+                  @endif
+                </td>
+                <td class="text-truncate text-center" style="max-width: 300px;">
+                  @if(!$contactPersonTo)
+                    {{ $callHistory->to_number }}
+                  @else
+                  <div class="lh-sm">
+                    <div>
+                      @if ($userTo)
+                          {{ $userTo->name }}
                       @else
-                        <span class="badge bg-danger"><i class="fa-solid fa-arrow-up"></i></span>
+                          {{ $contactPersonTo->name }}
                       @endif
-                    @elseif($callHistory->status == 'transfer')
-                        <span class="badge bg-primary"><i class="fa-solid fa-shuffle"></i></span>
-                    @endif
-                  </td>
-                  <td class="text-truncate text-center" style="max-width: 300px;">
-                    @if(!$contactPersonTo)
-                      {{ $callHistory->to_number }}
-                    @else
-                    <div class="lh-sm">
-                      <div>
-                        @if ($userTo)
-                            {{ $userTo->name }}
-                        @else
-                            {{ $contactPersonTo->name }}
-                        @endif
-                      </div>
-                      <div class="small text-muted">{{ $callHistory->to_number }}</div>
                     </div>
-                    @endif
-                  </td>
-                  <td class="text-truncate text-center" style="max-width: 300px;">
-                    @if(!$contactPersonFrom)
-                      {{ $callHistory->from_number }}
-                    @else
-                    <div class="lh-sm">
-                      <div>
-                        @if ($userFrom)
-                            {{ $userFrom->name }}
-                        @else
-                            {{ $contactPersonFrom->name }}
-                        @endif
-                      </div>
-                      <div class="small text-muted">{{ $callHistory->from_number }}</div>
+                    <div class="small text-muted">{{ $callHistory->to_number }}</div>
+                  </div>
+                  @endif
+                </td>
+                <td class="text-truncate text-center" style="max-width: 300px;">
+                  @if(!$contactPersonFrom)
+                    {{ $callHistory->from_number }}
+                  @else
+                  <div class="lh-sm">
+                    <div>
+                      @if ($userFrom)
+                          {{ $userFrom->name }}
+                      @else
+                          {{ $contactPersonFrom->name }}
+                      @endif
                     </div>
-                    @endif
-                  </td>
-                  <td class="text-truncate text-center" style="max-width: 300px;">{{ \Carbon\Carbon::parse($callHistory->created_at)->format('d M Y H:m:s') ?? '-' }}</td>
-                  <td class="text-truncate text-center" style="max-width: 300px;">
-                    <button type="button" class="btn btn-sm btn-icon btn-danger" id="callingButton" onclick="showCallingModal('{{ $callHistory->from_number }}')"><i class="fa-solid fa-phone"></i></button>
-                  </td>
-                </tr>
-              @endif
+                    <div class="small text-muted">{{ $callHistory->from_number }}</div>
+                  </div>
+                  @endif
+                </td>
+                <td class="text-truncate text-center" style="max-width: 300px;">{{ \Carbon\Carbon::parse($callHistory->created_at)->format('d M Y H:m:s') ?? '-' }}</td>
+                <td class="text-truncate text-center" style="max-width: 300px;">
+                  <button type="button" class="btn btn-sm btn-icon btn-danger" id="callingButton" onclick="showCallingModal('{{ $callHistory->from_number }}')"><i class="fa-solid fa-phone"></i></button>
+                </td>
+              </tr>
             @endforeach
           </tbody>
         </table>
@@ -175,21 +175,26 @@
             </tr>
           </thead>
           <tbody>
-            @foreach($tickets as $ticket)
-              @if($caller->phone_number == $ticket->pemohon->phone_number)
-                @php
-                  $latestHistory = $ticket->ticketHistories->where('status', 1)->last();
-                  $activityId = $latestHistory ? $latestHistory->activity_id : null;
-                @endphp
+            @php
+                $phoneNumber = $contact->phone_number;
+                $filteredTicketHistories = $ticketHistoriesModalData->filter(function ($ticket) use ($phoneNumber) {
+                    return $ticket->pemohon && $ticket->pemohon->phone_number === $phoneNumber;
+                });
+            @endphp
+            @foreach($filteredTicketHistories  as $ticket)
+              @php
+                $latestHistory = $ticket->ticketHistories->where('status', 1)->last();
+                $activityId = $latestHistory ? $latestHistory->activity_id : null;
+              @endphp
                 <tr class="
                   @if (in_array(auth()->user()->role_id, [1, 2, 3]))
-                    @if ($ticket->ticketHistories->last() && 
-                      $ticket->ticketHistories->last()->status == 1 && 
+                    @if ($ticket->ticketHistories->last() &&
+                      $ticket->ticketHistories->last()->status == 1 &&
                       is_null($ticket->ticketHistories->last()->read_by)) table-active
                     @endif
                   @elseif (auth()->user()->division_id == $ticket->ticketHistories->last()->division_id &&
                     is_null($ticket->ticketHistories->last()->read_by) &&
-                    $ticket->ticketHistories->last()->status == 1 && 
+                    $ticket->ticketHistories->last()->status == 1 &&
                     $ticket->ticketHistories->last()->activity_id == 2) table-active
                   @endif
                 ">
@@ -243,7 +248,6 @@
                     @endif
                   </td>
                 </tr>
-              @endif
             @endforeach
           </tbody>
         </table>
@@ -301,7 +305,7 @@
           <div class="mb-0 text-center text-danger" id="callingTime">Waiting...</div>
           <div class="text-center">
             <button type="button" class="btn btn-primary" onclick="openDialPadNumberModal(event);" data-status="transfer"><i class="fa-solid fa-share"></i></button>
-            <button type="button" class="btn btn-danger" onclick="hangupCalling();"><i class="fa-solid fa-phone"></i></button>
+            <button type="button" class="btn btn-danger hangupCalling" onclick="hangupCalling();"><i class="fa-solid fa-phone"></i></button>
           </div>
         </div>
       </div>
@@ -310,7 +314,9 @@
 </div>
 @endsection
 @push('scripts')
-@include('admin.scripts.calls')
+@include('admin.templates.scripts.calls')
+@include('admin.templates.scripts.components')
+@include('admin.templates.scripts.pushers')
 <script>
   var pusher = new Pusher("f0f69c0d22ba85c93f21", {
     cluster: "ap1",

@@ -1,9 +1,5 @@
 @extends('admin.templates.pages')
 @section('title')
-@push('plugins')
-  @include('admin.templates.plugins.datatable')
-  @include('admin.templates.plugins.sweetalert')
-@endpush
 @section('content')
 <div class="container-xxl flex-grow-1 container-p-y">
   <h4 class="fw-bold py-3 mb-4"><span class="text-muted fw-light">Ticket /</span> Done</h4>
@@ -43,13 +39,13 @@
             @endphp
             <tr class="
               @if (in_array(auth()->user()->role_id, [1, 2, 3]))
-                @if ($ticket->ticketHistories->last() && 
-                  $ticket->ticketHistories->last()->status == 1 && 
+                @if ($ticket->ticketHistories->last() &&
+                  $ticket->ticketHistories->last()->status == 1 &&
                   is_null($ticket->ticketHistories->last()->read_by)) table-active
                 @endif
               @elseif (auth()->user()->division_id == $ticket->ticketHistories->last()->division_id &&
                 is_null($ticket->ticketHistories->last()->read_by) &&
-                $ticket->ticketHistories->last()->status == 1 && 
+                $ticket->ticketHistories->last()->status == 1 &&
                 $ticket->ticketHistories->last()->activity_id == 2) table-active
               @endif
             ">

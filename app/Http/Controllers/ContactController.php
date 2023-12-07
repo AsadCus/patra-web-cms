@@ -12,30 +12,36 @@ class ContactController extends Controller
 {
     public function index(){
         $contacts = ContactPerson::where('status', 1)->latest()->get();
-
-        $user = auth()->user();
-        $callers = Pemohon::where('status', 1)->latest()->get();
-        $callersGroupByPhoneNumbers = Pemohon::where('status', 1)->latest()->get()->groupBy('phone_number')->map(function ($group) {
-            return $group->first();
-        });
+        $callHistories = CallHistory::latest()->get();
         $user = auth()->user();
 
-        $tickets = Ticket::with('pemohon')
+        $callHistoriesModalData = CallHistory::where(function ($query) use ($contacts) {
+            foreach ($contacts as $contact) {
+                $query->orWhere('to_number', $contact->phone_number)
+                      ->orWhere('from_number', $contact->phone_number);
+            }
+        })->latest()->get();
+
+        $ticketHistoriesModalData = Ticket::with('pemohon')
         ->whereHas('ticketHistories', function ($query) use ($user) {
             if ($user->division_id !== null) {
                 $query->where('division_id', $user->division_id);
             }
             $query->where('status', 1);
         })
-        ->latest()->get();
+        ->whereHas('pemohon', function ($query) use ($contacts) {
+            foreach ($contacts as $contact) {
+                $query->orWhere('phone_number', $contact->phone_number);
+            }
+        })
+        ->latest()
+        ->get();
 
 
-        $callHistories = CallHistory::latest()->get();
         return view('admin.pages.contacts.index', compact(
             'contacts',
-            'callers',
-            'callersGroupByPhoneNumbers',
-            'tickets',
+            'callHistoriesModalData',
+            'ticketHistoriesModalData',
             'callHistories',
         ));
     }

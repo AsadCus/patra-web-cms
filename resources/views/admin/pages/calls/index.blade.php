@@ -1,9 +1,5 @@
 @extends('admin.templates.pages2')
 @section('title')
-@push('plugins')
-  @include('admin.templates.plugins.sweetalert')
-  @include('admin.templates.plugins.jquery-ui')
-@endpush
 @section('content')
 <div class="container-xxl flex-grow-1 container-p-y">
   <h4 class="fw-bold py-3 mb-4">
@@ -58,7 +54,7 @@
                       <span class="avatar-initial bg-warning rounded"><i class="fa-solid fa-phone-volume"></i></span>
                     </div>
                     <small class="fw-semibold d-block mb-1">Waiting</small>
-                    <h6 class="card-title m-0 mb-1 fw-bold" id="waitingCall"></h6>
+                    <h6 class="card-title m-0 mb-1 fw-bold" id="waitingCallStatistics">0</h6>
                   </div>
                 </div>
               </div>
@@ -69,7 +65,7 @@
                       <span class="avatar-initial bg-success rounded"><i class="fa-solid fa-phone"></i></span>
                     </div>
                     <small class="fw-semibold d-block mb-1">Answered</small>
-                    <h6 class="card-title m-0 mb-1 fw-bold" id="answeredCall"></h6>
+                    <h6 class="card-title m-0 mb-1 fw-bold" id="answeredCallStatistics"></h6>
                   </div>
                 </div>
               </div>
@@ -80,20 +76,20 @@
                       <span class="avatar-initial bg-danger rounded"><i class="fa-solid fa-volume-xmark"></i></span>
                     </div>
                     <small class="fw-semibold d-block mb-1">Abandoned</small>
-                    <h6 class="card-title m-0 mb-1 fw-bold" id="abandonedCall"></h6>
+                    <h6 class="card-title m-0 mb-1 fw-bold" id="abandonedCallStatistics"></h6>
                   </div>
                 </div>
               </div>
               <div class="col-md-4">
                 <div class="card h-100 shadow-none bg-transparent border border-primary mb-3">
                   <div class="card-body p-3">
-                    <a target="_blank" href="{{ route('admin.call.history.index') }}">
+                    <a href="{{ route('admin.call.history.index') }}">
                       <div class="avatar flex-shrink-0 mb-1">
                         <span class="avatar-initial rounded" style="background-color: #696CFF;"><i class="fa-solid fa-tag"></i></span>
                       </div>
                     </a>
                     <small class="fw-semibold d-block mb-1">Total</small>
-                    <h6 class="card-title m-0 mb-1 fw-bold" id="totalCall"></h6>
+                    <h6 class="card-title m-0 mb-1 fw-bold" id="totalCallStatistics"></h6>
                   </div>
                 </div>
               </div>
@@ -104,7 +100,7 @@
                       <span class="avatar-initial bg-info rounded"><i class="fa-solid fa-rotate-left"></i></span>
                     </div>
                     <small class="fw-semibold d-block mb-1">Callback</small>
-                    <h6 class="card-title m-0 mb-1 fw-bold" id="callbackCall"></h6>
+                    <h6 class="card-title m-0 mb-1 fw-bold" id="callbackCallStatistics"></h6>
                   </div>
                 </div>
               </div>
@@ -115,7 +111,7 @@
                       <span class="avatar-initial bg-info rounded"><i class="fas fa-user"></i></span>
                     </div>
                     <small class="fw-semibold d-block mb-1">Agents Busy</small>
-                    <h6 class="card-title m-0 mb-1 fw-bold" id="agentBusyCall"></h6>
+                    <h6 class="card-title m-0 mb-1 fw-bold" id="agentBusyCallStatistics"></h6>
                   </div>
                 </div>
               </div>
@@ -126,7 +122,7 @@
                       <span class="avatar-initial bg-danger rounded"><i class="fa-solid fa-arrow-up"></i></span>
                     </div>
                     <small class="fw-semibold d-block mb-1">Outbound Call</small>
-                    <h6 class="card-title m-0 mb-1 fw-bold" id="outboundCall"></h6>
+                    <h6 class="card-title m-0 mb-1 fw-bold" id="outboundCallStatistics"></h6>
                   </div>
                 </div>
               </div>
@@ -137,7 +133,7 @@
                       <span class="avatar-initial rounded" style="background-color: #696CFF;"><i class="fa-regular fa-clock"></i></span>
                     </div>
                     <small class="fw-semibold d-block mb-1">AVG Talk Time</small>
-                    <h6 class="card-title m-0 mb-1 fw-bold" id="avgTalkTimeCall"></h6>
+                    <h6 class="card-title m-0 mb-1 fw-bold" id="avgTalkTimeCallStatistics"></h6>
                   </div>
                 </div>
               </div>
@@ -147,8 +143,8 @@
                     <div class="avatar flex-shrink-0 mb-1">
                       <span class="avatar-initial bg-warning rounded"><i class="fa-solid fa-clock-rotate-left"></i></span>
                     </div>
-                    <small class="fw-semibold d-block mb-1">Waiting Time</small>
-                    <h6 class="card-title m-0 mb-1 fw-bold" id="waitingTimeCall"></h6>
+                    <small class="fw-semibold d-block mb-1">AVG Waiting Time</small>
+                    <h6 class="card-title m-0 mb-1 fw-bold" id="waitingTimeCallStatistics"></h6>
                   </div>
                 </div>
               </div>
@@ -160,23 +156,25 @@
     <div class="col-md-6">
       <div class="card h-100">
         <div class="card-header pb-0">
-          <h5 class="mb-2 me-2">Call Histories</h5>
+          <div class="d-flex justify-content-between mb-4">
+            <h5 class="mb-2 me-2">Call Histories</h5>
+            <a href="{{ route('admin.call.history.index') }}" class="btn btn-sm btn-primary">All History</a>
+          </div>
           <p class="small text-muted">This includes details such as the date, time, and duration of calls, along with contact information for the parties involved.</p>
         </div>
         <div class="card-body p-3 pt-0">
           <div class="table-responsive text-nowrap">
-            <table class="table row-border datatable" style="width: 100%;">
+            <table class="table row-border" style="width: 100%;">
               <thead>
                 <tr>
-                  <th class="text-center">No.</th>
                   <th class="text-center">Status</th>
-                  <th class="text-center">To Number</th>
                   <th class="text-center">From Number</th>
+                  <th class="text-center">To Number</th>
                   <th class="text-center">Entry Time</th>
                   <th class="text-center">Actions</th>
                 </tr>
               </thead>
-              <tbody id="callHistoryTable"></tbody>
+              <tbody id="callHistory"></tbody>
             </table>
           </div>
         </div>
@@ -186,7 +184,7 @@
 </div>
 
 {{-- waiting --}}
-<div class="modal fade" id="waiting" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+<div class="modal fade" id="waiting" data-bs-backdrop="static" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
@@ -197,13 +195,14 @@
         <div class="table-responsive text-nowrap">
           <table class="table">
             <thead>
-              <tr class="text-center">
-                <th>Caller</th>
-                <th>Operator ID</th>
-                <th>Created At</th>
+              <tr>
+                <th class="text-center">Status</th>
+                <th class="text-center">To Number</th>
+                <th class="text-center">From Number</th>
+                <th class="text-center">Incoming Date</th>
               </tr>
             </thead>
-            <tbody id="tbodyWaiting">
+            <tbody id="waitingCallStatisticHistories">
             </tbody>
           </table>
         </div>
@@ -216,7 +215,7 @@
 </div>
 
 {{-- answered --}}
-<div class="modal fade" id="answered" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+<div class="modal fade" id="answered" data-bs-backdrop="static" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
@@ -227,13 +226,14 @@
         <div class="table-responsive text-nowrap">
           <table class="table">
             <thead>
-              <tr class="text-center">
-                <th>Caller</th>
-                <th>Operator ID</th>
-                <th>Created At</th>
+              <tr>
+                <th class="text-center">Status</th>
+                <th class="text-center">To Number</th>
+                <th class="text-center">From Number</th>
+                <th class="text-center">Incoming Date</th>
               </tr>
             </thead>
-            <tbody id="tbodyAnswered">
+            <tbody id="answeredCallStatisticHistories">
             </tbody>
           </table>
         </div>
@@ -246,7 +246,7 @@
 </div>
 
 {{-- abandoned --}}
-<div class="modal fade" id="abandoned" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+<div class="modal fade" id="abandoned" data-bs-backdrop="static" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
@@ -257,13 +257,14 @@
         <div class="table-responsive text-nowrap">
           <table class="table">
             <thead>
-              <tr class="text-center">
-                <th>Caller</th>
-                <th>Operator ID</th>
-                <th>Created At</th>
+              <tr>
+                <th class="text-center">Status</th>
+                <th class="text-center">To Number</th>
+                <th class="text-center">From Number</th>
+                <th class="text-center">Incoming Date</th>
               </tr>
             </thead>
-            <tbody id="tbodyAbandoned">
+            <tbody id="abandonedCallStatisticHistories">
             </tbody>
           </table>
         </div>
@@ -276,7 +277,7 @@
 </div>
 
 {{-- callback --}}
-<div class="modal fade" id="callback" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+<div class="modal fade" id="callback" data-bs-backdrop="static" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
   <div class="modal-dialog modal-lg">
     <div class="modal-content">
       <div class="modal-header">
@@ -285,18 +286,16 @@
       </div>
       <div class="modal-body">
         <div class="table-responsive text-nowrap">
-          <table class="table datatable">
+          <table class="table">
             <thead>
               <tr>
-                <th class="text-center">No.</th>
                 <th class="text-center">Status</th>
                 <th class="text-center">To Number</th>
                 <th class="text-center">From Number</th>
                 <th class="text-center">Incoming Date</th>
-                <th class="text-center">Action</th>
               </tr>
             </thead>
-            <tbody id="callbackHistoryTable"></tbody>
+            <tbody id="callbackCallStatisticHistories"></tbody>
           </table>
         </div>
       </div>
@@ -308,7 +307,7 @@
 </div>
 
 {{-- agents busy --}}
-<div class="modal fade" id="agentsBusy" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+<div class="modal fade" id="agentsBusy" data-bs-backdrop="static" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
   <div class="modal-dialog modal-lg">
     <div class="modal-content">
       <div class="modal-header">
@@ -317,7 +316,7 @@
       </div>
       <div class="modal-body">
         <div class="table-responsive text-nowrap">
-          <table class="table datatable">
+          <table class="table">
             <thead>
               <tr>
                 <th class="text-center">No.</th>
@@ -326,7 +325,7 @@
                 <th class="text-center">Extension</th>
               </tr>
             </thead>
-            <tbody id="agentBusyTable"></tbody>
+            <tbody id="agentBusyCallStatisticHistories"></tbody>
           </table>
         </div>
       </div>
@@ -338,7 +337,7 @@
 </div>
 
 {{-- outbound call --}}
-<div class="modal fade" id="outbound" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+<div class="modal fade" id="outbound" data-bs-backdrop="static" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
   <div class="modal-dialog modal-lg">
     <div class="modal-content">
       <div class="modal-header">
@@ -347,18 +346,16 @@
       </div>
       <div class="modal-body">
         <div class="table-responsive text-nowrap">
-          <table class="table datatable">
+          <table class="table">
             <thead>
               <tr>
-                <th class="text-center">No.</th>
                 <th class="text-center">Status</th>
                 <th class="text-center">To Number</th>
                 <th class="text-center">From Number</th>
                 <th class="text-center">Incoming Date</th>
-                <th class="text-center">Action</th>
               </tr>
             </thead>
-            <tbody id="outboundTable"></tbody>
+            <tbody id="outboundCallStatisticHistories"></tbody>
           </table>
         </div>
       </div>
@@ -417,7 +414,7 @@
           <div class="mb-0 text-center text-danger" id="callingTime">Waiting...</div>
           <div class="text-center">
             <button type="button" class="btn btn-primary" onclick="openDialPadNumberModal(event);" data-status="transfer"><i class="fa-solid fa-share"></i></button>
-            <button type="button" class="btn btn-danger" onclick="hangupCalling();"><i class="fa-solid fa-phone"></i></button>
+            <button type="button" class="btn btn-danger hangupCalling" onclick="hangupCalling();"><i class="fa-solid fa-phone"></i></button>
           </div>
         </div>
       </div>
@@ -452,7 +449,7 @@
 </div>
 @endsection
 @push('scripts')
-  @include('admin.scripts.calls')
-  @include('admin.scripts.components')
-  @include('admin.scripts.pushers')
+  @include('admin.templates.scripts.calls')
+  @include('admin.templates.scripts.components')
+  @include('admin.templates.scripts.pushers')
 @endpush

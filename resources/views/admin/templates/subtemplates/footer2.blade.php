@@ -23,24 +23,25 @@
 @push('scripts')
 <script>
   const ext = "{{auth()->user()->extension ?? ''}}"
-  if(ext != ''){
     let arr = [];
     $(document).ready(function() {
-        let today = moment().format('d MMM Y H:m:s');
+        var pusher = new Pusher("{{env('PUSHER_APP_KEY')}}", {
+            cluster: "{{env('PUSHER_APP_CLUSTER')}}"
+        });
+        let today = new Date();
         var channel = pusher.subscribe('incoming-call');
+        console.log(channel)
+
         channel.bind('incoming-call-event', function (data) {
             let caller = (data.message);
-            console.log(arr);
             $.each( data.message, function( i, val ) {
-                console.log(val.from_number)
-                // console.log($.inArray(val.from_number, arr));
                 if ($.inArray(val.from_number, arr) == -1 && (val.from_number != ext || val.to_number != ext)) {
                     let x = 0
                     if (val.call_type_text == 'Ringing') {
                         arr[x] = val.from_number
                         x++
                         if ($(document).find('#incomingCalls').find('#phone_tr_'+val.from_number).length == 0) {
-                            $('#incomingCalls').append(`<tr id="phone_tr_${val.from_number}">
+                            $('#incomingCalls').append(`<tr id="phone_tr_${val.from_number}" data-status="waiting">
                                 <td></td>
                                 <td>${val.from_number}</td>
                                 <td>${today}</td>
@@ -51,10 +52,49 @@
                     }
                 }
                 else{}
+                if (val.call_type_text == 'Connected' && val.queue_nummer == null) {
+                    if ($(document).find("#phone_tr_"+ val.from_number).attr('data-status') == 'waiting') {
+                        $(document).find("#phone_tr_"+ val.from_number).remove()
+                        rmvarray(val.from_number)
+                    }
+                    if ($(document).find('#incomingCalls').find('#phone_tr_'+val.from_number).length == 0) {
+                    $('#incomingCalls').append(`<tr id="phone_tr_${val.from_number}">
+                        <td></td>
+                        <td>${val.from_number} - ${val.to_number}</td>
+                        <td>${today}</td>
+                        <td><label class="badge badge-xs bg-success"><i class="fas fa-phone"></i> Connected</label></td>
+                        <td>-</td>
+                    </tr>`)
+                    }
+                }
+                if (val.call_type_text == 'Connected' && val.queue_nummer != null) {
+                    if ($(document).find("#phone_tr_"+ val.from_number).attr('data-status') == 'waiting') {
+                        $(document).find("#phone_tr_"+ val.from_number).remove()
+                        rmvarray(val.from_number)
+                    }
+                    if ($(document).find('#incomingCalls').find('#phone_tr_'+val.from_number).length == 0) {
+                    $('#incomingCalls').append(`<tr id="phone_tr_${val.from_number}">
+                        <td></td>
+                        <td>${val.from_number} - ${val.to_number}</td>
+                        <td>${today}</td>
+                        <td><label class="badge badge-xs bg-success"><i class="fas fa-phone"></i> Connected</label></td>
+                        <td>-</td>
+                    </tr>`)
+                    }
+                }
             });
+            if ($(document).find('#waitingCallStatistics').length > 0) {
+                $('#waitingCallStatistics').text(arr.length);
+            }
         })
 
+        var secondPusher = new Pusher("{{env('PUSHER_APP_KEY')}}", {
+            cluster: "{{env('PUSHER_APP_CLUSTER')}}"
+        });
+
         var second_channel = secondPusher.subscribe('post-call');
+        console.log(second_channel)
+
         second_channel.bind('post-call-event', function (data) {
             console.log('POST=-call')
             console.log(data)
@@ -66,8 +106,15 @@
                 if (idTr == ('phone_tr_' + caller)) {
                     $(this).remove()
                     rmvarray(caller)
+                }else if (idTr == ('phone_tr_' + data.message.dial_number)){
+                    $(this).remove()
+                    rmvarray(caller)
                 }
             });
+
+            if($(document).find('#callingModal').find('#callingNumber').text() == data.message.dial_number){
+                $(document).find('#callingModal').find('.hangupCalling').trigger('click')
+            }
 
             $(document).find(".incomingCalls").each(function() {
                 let idInc = $(this).attr('id')
@@ -76,7 +123,9 @@
                     rmvarray($(this).attr('data-phone'))
                 }
             });
-
+            if ($(document).find('#waitingCallStatistics').length > 0) {
+                $('#waitingCallStatistics').text(arr.length);
+            }
           });
 
           function rmvarray(removeItem){
@@ -85,6 +134,5 @@
                 });
           }
     });
-  }
 </script>
 @endpush

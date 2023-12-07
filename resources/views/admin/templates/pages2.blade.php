@@ -93,25 +93,20 @@
     {{-- <script async src="https://buttons.github.io/buttons.js"></script> --}}
 
     {{-- <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.0/jquery.min.js" integrity="sha512-3gJwYpMe3QewGELv8k/BX9vcqhryRdzRMxVfq6ngyWXwo03GFEzjsUm8Q7RZcHPHksttq7/GFoxjCVUjkjvPdw==" crossorigin="anonymous" referrerpolicy="no-referrer"></script> --}}
-    @include('admin.templates.global_script')
-    <script>
-        if (($(document).find('#timeClock')).length > 0) {
-            function updateClock() {
-                const now = new Date();
-                const hours = String(now.getHours()).padStart(2, '0');
-                const minutes = String(now.getMinutes()).padStart(2, '0');
-                const seconds = String(now.getSeconds()).padStart(2, '0');
-                const timeString = `${hours}:${minutes}:${seconds}`;
-                document.getElementById('timeClock').innerText = timeString;
-            }
-
-            setInterval(updateClock, 1000);
-
-            updateClock();
-        }
-    </script>
-
+    @include('admin.templates.scripts.staticLoadMore')
+    @include('admin.templates.scripts.clock')
+    @include('admin.templates.scripts.datatable')
+    @include('admin.templates.scripts.global-scripts')
+    @include('admin.templates.scripts.image-uploader')
+    @include('admin.templates.scripts.jquery-ui')
+    @include('admin.templates.scripts.lightbox')
+    @include('admin.templates.scripts.loading-overlay')
+    @include('admin.templates.scripts.map')
+    @include('admin.templates.scripts.quill')
+    @include('admin.templates.scripts.select2')
+    @include('admin.templates.scripts.sweetalert')
+    @include('admin.templates.scripts.timeline')
+    @include('admin.templates.scripts.year-selector')
     @stack('scripts')
-    @stack('plugins')
   </body>
 </html>

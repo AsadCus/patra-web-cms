@@ -8,21 +8,6 @@ use Illuminate\Support\Facades\Mail;
 
 class EmailController extends Controller
 {
-    // public static function send($mail)
-    // {
-        // $data = [
-        //     'recipient' => $mail,
-        //     'email' => env('MAIL_USERNAME'),
-        //     'from' => env('APP_NAME'),
-        //     'subject' => 'Please confirm your email address',
-        //     'body' => 'Your email body goes here.',
-        // ];
-
-        // Mail::send('mail.send-mail', $data, function($message) use ($data) {
-        //     $message->to($data['recipient'])->from($data['email'], $data['from'])->subject($data['subject']);
-        // });
-    // }
-
     public function sendEmail()
     {
         try {

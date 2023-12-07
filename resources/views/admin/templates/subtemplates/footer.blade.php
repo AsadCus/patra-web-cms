@@ -4,10 +4,10 @@
 <div id="placeCall" class="position-fixed" style="right: 1%; z-index: 999999999999999999999999999;">
   <div class="card bg-white border pt-4 incomingCalls" id="forCopy" style="width: 200px; height: 260px; top: 30%; display: none;">
     <label style="position: absolute; left:0px; top:0; border-radius:0; text-transform: none; border-top-left-radius:0.5rem; border-bottom-right-radius:0.5rem" class="badge badge-xs bg-danger"><i class="fa fa-phone trin-trin"></i> Incoming Call</label>
-    <p style="position: absolute; right:0px; top:0px;text-transform: none; border-radius:0;border-bottom-left-radius:0.5rem;" class="badge badge-xs bg-info placeStatusCard"><i class="fa fa-tag"></i></p>
+    <p style="position: absolute; right:0px; top:0px;text-transform: none; border-radius:0;border-bottom-left-radius:0.5rem;" class="badge badge-xs bg-dark placeStatusCard"><i class="fa fa-tag"></i></p>
     <img src="{{ asset('admin/assets/img/avatars/default.png') }}" alt="" class="d-block rounded-circle mx-auto mt-2" height="95" width="95" id="uploadedAvatar">
     <div class="text-center mt-3">
-        <span class="badge badge-xs bg-secondary placeNameCard" style="text-transform: capitalize"><i class="fa fa-user"></i> Fulan</span><br>
+        {{-- <span class="badge badge-xs bg-secondary placeNameCard" style="text-transform: capitalize"><i class="fa fa-user"></i> Fulan</span><br> --}}
         <small class="placePhoneCard">03892839289</small>
         <hr style="margin:0.7rem" />
         <a href="{{ url('/')}}/admin/ticket/create" class="btn btn-sm btn-success callBtn m-b" fdprocessedid="0qb71c"><i class="fa-solid fa-phone"></i> Answer</a>
@@ -28,10 +28,14 @@
     const ext = "{{auth()->user()->extension ?? ''}}"
     let arr = [];
     $(document).ready(function() {
+
+        let searchParams = new URLSearchParams(window.location.search)
+
         var pusher = new Pusher("{{env('PUSHER_APP_KEY')}}", {
             cluster: "{{env('PUSHER_APP_CLUSTER')}}"
         });
         var channel = pusher.subscribe('incoming-call');
+        console.log(channel)
         channel.bind('incoming-call-event', function (data) {
             let x = 0
             $.each( data.message, function( i, val ) {
@@ -54,15 +58,16 @@
                             $('#placeCall').append(forClone)
                         }
                     }
-                    else if (val.call_type_text == 'Connected') {
-
-                    }
+                }
+                if (val.call_type_text == 'Connected' && val.rec == 'Start') {
+                    $(document).find("#phone-"+ val.from_number).remove()
+                    rmvarray(val.from_number)
                 }
                 else{
                 }
             });
-            if ($(document).find('#waitingCall').length > 0) {
-                $('#waitingCall').text(arr.length);
+            if ($(document).find('#waitingCallStatistics').length > 0) {
+                $('#waitingCallStatistics').text(arr.length);
             }
         });
 
@@ -84,8 +89,15 @@
                     rmvarray(caller)
                 }
             });
-            if ($(document).find('#waitingCall').length > 0) {
-                $('#waitingCall').text(arr.length);
+
+            if (searchParams.has('phone_number')) {
+                if ($(document).find('#hang-up-button').length > 0 && searchParams.get('phone_number') == caller) {
+                    $(document).find('#hang-up-button').trigger('click')
+                }
+            }
+
+            if ($(document).find('#waitingCallStatistics').length > 0) {
+                $('#waitingCallStatistics').text(arr.length);
             }
         });
     });

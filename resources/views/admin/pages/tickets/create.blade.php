@@ -1,14 +1,5 @@
 @extends('admin.templates.pages')
 @section('title')
-@push('plugins')
-  @include('admin.templates.plugins.image-uploader')
-  @include('admin.templates.plugins.jquery-ui')
-  @include('admin.templates.plugins.loading-overlay')
-  @include('admin.templates.plugins.map')
-  @include('admin.templates.plugins.quill')
-  @include('admin.templates.plugins.select2')
-  @include('admin.templates.plugins.datatable')
-@endpush
 @section('content')
 <div class="container-xxl flex-grow-1 container-p-y">
   <div class="d-flex justify-content-between">
@@ -26,7 +17,7 @@
       <div class="col-md-4 d-flex justify-content-start align-items-center">
         <div class="mt-auto">
           <button type="button" class="btn btn-danger" id="hang-up-button"><i class="fa-solid fa-phone-slash"></i> Hang Up</button>
-          <button type="button" class="btn btn-warning" id="hold"><i class="fa-solid fa-phone-volume"></i> Hold</button>
+          {{-- <button type="button" class="btn btn-warning" id="hold"><i class="fa-solid fa-phone-volume"></i> Hold</button> --}}
         </div>
       </div>
       <div class="col-md-4 d-flex justify-content-center align-items-center">
@@ -973,7 +964,7 @@
         if (timerIsRunning) {
           stopTimer();
           // $("#redial").show();
-          $("#hang-up-button").prop('disabled', true);
+          $("#hang-up-button").attr('disabled', true);
           $("#hold").prop('disabled', true);
           $.ajax({
             url: '/dropping-call/'+ extNow,
@@ -986,9 +977,9 @@
             }
         });
         } else {
-          startTimer();
+        //   startTimer();
           // $("#redial").hide();
-          $("#hang-up-button").prop('disabled', false);
+        //   $("#hang-up-button").attr('disabled', false);
         }
       });
 

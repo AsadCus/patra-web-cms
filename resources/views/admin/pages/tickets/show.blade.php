@@ -1,13 +1,5 @@
 @extends('admin.templates.pages')
 @section('title')
-@push('plugins')
-  @include('admin.templates.plugins.map')
-  @include('admin.templates.plugins.timeline')
-  @include('admin.templates.plugins.lightbox')
-  @include('admin.templates.plugins.sweetalert')
-  @include('admin.templates.plugins.loading-overlay')
-  @include('admin.templates.plugins.select2')
-@endpush
 @section('content')
 <div class="container-xxl flex-grow-1 container-p-y">
   <h4 class="fw-bold py-3 mb-4"><span class="text-muted fw-light"><a href="{{ route('admin.ticket.index') }}" class="text-muted">Ticket</a></span> / Show
@@ -160,311 +152,213 @@
         </div>
       </div>
 
-      @if(!$checkIfHasClosed)
-        @if(auth()->user()->role_id == 3 || !$checkIfHasDone)
-          {{-- /* --------------------------------- action --------------------------------- */ --}}
+      @if(in_array(auth()->user()->role_id, [3, 4]))
+        @if(!$checkIfHasClosed)
           <div class="card">
             <h5 class="card-header">Action</h5>
             <div class="card-body">
               <div class="row">
-                <div class="demo-inline-spacing">
+                  <div class="demo-inline-spacing">
                   <div class="list-group list-group-horizontal-md text-md-center">
 
-                    {{-- /* --------------------------------- process -------------------------------- */ --}}
-                    <a class="list-group-item list-group-item-action
+                      {{-- /* --------------------------------- process -------------------------------- */ --}}
+                      <a class="list-group-item list-group-item-action
                       @if($checkIfHasDone || $checkIfHasClosed) list-group-item-secondary @else active @endif
-                    "
+                      "
                       @if($checkIfHasDone || $checkIfHasClosed) @disabled(true) @endif
-                    id="process-list-item" data-bs-toggle="list" href="#horizontal-process">Process</a>
+                      id="process-list-item" data-bs-toggle="list" href="#horizontal-process">Process</a>
 
-                    {{-- /* ------------------------------- forwarding ------------------------------- */ --}}
-                    <a class="list-group-item list-group-item-action
+                      {{-- /* ------------------------------- forwarding ------------------------------- */ --}}
+                      <a class="list-group-item list-group-item-action
                       @if($checkIfHasDone || $checkIfHasClosed) list-group-item-secondary @endif
-                    "
+                      "
                       @if($checkIfHasDone || $checkIfHasClosed) @disabled(true) @endif
-                    id="process-list-item" data-bs-toggle="list" href="#horizontal-forwarding">Forwarding</a>
+                      id="process-list-item" data-bs-toggle="list" href="#horizontal-forwarding">Forwarding</a>
 
-                    {{-- /* -------------------------------- assign to ------------------------------- */ --}}
-                    <a class="list-group-item list-group-item-action
+                      {{-- /* -------------------------------- assign to ------------------------------- */ --}}
+                      <a class="list-group-item list-group-item-action
                       @if($checkIfHasDone || $checkIfHasClosed || auth()->user()->role_id != 4) list-group-item-secondary @endif
-                    "
+                      "
                       @if($checkIfHasDone || $checkIfHasClosed || auth()->user()->role_id != 4) @disabled(true) @endif
-                    id="process-list-item" data-bs-toggle="list" href="#horizontal-assign-to">Assign To</a>
+                      id="process-list-item" data-bs-toggle="list" href="#horizontal-assign-to">Assign To</a>
 
-                    {{-- /* ---------------------------------- done ---------------------------------- */ --}}
-                    <a class="list-group-item list-group-item-action
-                      @if(!($checkIfHasProcess && auth()->user()->role_id == 3)) list-group-item-secondary @endif
-                    "
-                      @if(!($checkIfHasProcess && auth()->user()->role_id == 3)) @disabled(true) @endif
-                    id="process-list-item" data-bs-toggle="list" href="#horizontal-done">Done</a>
+                      {{-- /* ---------------------------------- done ---------------------------------- */ --}}
+                      <a class="list-group-item list-group-item-action
+                      @if(!($checkIfHasProcess && auth()->user()->role_id == 4)) list-group-item-secondary @endif
+                      "
+                      @if(!($checkIfHasProcess && auth()->user()->role_id == 4)) @disabled(true) @endif
+                      id="process-list-item" data-bs-toggle="list" href="#horizontal-done">Done</a>
 
-                    {{-- /* --------------------------------- reopen --------------------------------- */ --}}
-                    <a class="list-group-item list-group-item-action
+                      {{-- /* --------------------------------- reopen --------------------------------- */ --}}
+                      <a class="list-group-item list-group-item-action
                       @if(!($checkIfHasDone && auth()->user()->role_id == 3)) list-group-item-secondary @endif
-                    "
+                      "
                       @if(!($checkIfHasDone && auth()->user()->role_id == 3)) @disabled(true) @endif
-                    id="process-list-item" data-bs-toggle="list" href="#horizontal-reopen">Reopen</a>
+                      id="process-list-item" data-bs-toggle="list" href="#horizontal-reopen">Reopen</a>
 
-                    {{-- /* --------------------------------- closed --------------------------------- */ --}}
-                    <a class="list-group-item list-group-item-action
-                      @if(!($checkIfHasDone && auth()->user()->role_id == 3)) list-group-item-secondary @endif
-                    "
-                      @if(!($checkIfHasDone && auth()->user()->role_id == 3)) @disabled(true) @endif
-                    id="process-list-item" data-bs-toggle="list" href="#horizontal-closed">Closed</a>
+                      {{-- /* --------------------------------- closed --------------------------------- */ --}}
+                      <a class="list-group-item list-group-item-action
+                      @if(auth()->user()->role_id != 3) list-group-item-secondary @elseif($checkIfHasProcess && auth()->user()->role_id == 3) @endif
+                      "
+                      @if(auth()->user()->role_id != 3) @disabled(true) @elseif($checkIfHasProcess && auth()->user()->role_id == 3) @endif
+                      id="process-list-item" data-bs-toggle="list" href="#horizontal-closed">Closed</a>
 
                   </div>
                   <div class="tab-content p-0 mt-0">
 
-                    {{-- /* --------------------------------- process -------------------------------- */ --}}
-                    <div class="tab-pane fade active show" id="horizontal-process">
+                      {{-- /* --------------------------------- process -------------------------------- */ --}}
+                      <div class="tab-pane fade active show" id="horizontal-process">
                       <form id="process" action="{{ route('admin.ticket.post-process', $ticket->id) }}" method="POST" enctype="multipart/form-data">
-                        @csrf
-                        <div class="mb-3">
-                          <label class="form-label" for="">The person who will receive the email (Optional)</label>
+                          @csrf
+                          <div class="mb-3">
+                          <label class="form-label" for="">CC (Optional)</label>
                           <select class="form-select select3" name="emails[]" multiple style="width: 100%;">
-                            @foreach($userEmails as $userEmail)
+                              @foreach($userEmails as $userEmail)
                               <option value="{{ $userEmail->email }}">{{ $userEmail->email }} - {{ $userEmail->name }} @if($userEmail->division_id != null) ({{ $userEmail->division->name }}) @endif</option>
-                            @endforeach
+                              @endforeach
                           </select>
                           @error('emails')<div class="form-text text-danger">{{ $message }}</div>@enderror
-                        </div>
-                        <div class="mb-3">
+                          </div>
+                          <div class="mb-3">
                           <label class="form-label" for="">Message <span class="text-danger">*</span></label>
                           <textarea class="form-control" name="notes" rows="3"></textarea>
                           @error('notes')<div class="form-text text-danger">{{ $message }}</div>@enderror
-                        </div>
-                        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i> Submit</button>
+                          </div>
+                          <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i> Submit</button>
                       </form>
-                    </div>
+                      </div>
 
-                    {{-- /* --------------------------------- forwarding -------------------------------- */ --}}
-                    <div class="tab-pane fade" id="horizontal-forwarding">
+                      {{-- /* --------------------------------- forwarding -------------------------------- */ --}}
+                      <div class="tab-pane fade" id="horizontal-forwarding">
                       <form id="forwarding" action="{{ route('admin.ticket.post-forwarding', $ticket->id) }}" method="POST" enctype="multipart/form-data">
-                        @csrf
-                        <div class="mb-3">
-                          <label class="form-label" for="">The person who will receive the email (Optional)</label>
+                          @csrf
+                          <div class="mb-3">
+                          <label class="form-label" for="">CC (Optional)</label>
                           <select class="form-select select3" name="emails[]" multiple style="width: 100%;">
-                            @foreach($userEmails as $userEmail)
+                              @foreach($userEmails as $userEmail)
                               <option value="{{ $userEmail->email }}">{{ $userEmail->email }} - {{ $userEmail->name }} @if($userEmail->division_id != null) ({{ $userEmail->division->name }}) @endif</option>
-                            @endforeach
+                              @endforeach
                           </select>
                           @error('emails')<div class="form-text text-danger">{{ $message }}</div>@enderror
-                        </div>
-                        <div class="mb-3">
+                          </div>
+                          <div class="mb-3">
                           <label class="form-label" for="">Process Owner <span class="text-danger">*</span></label>
                           <select class="form-select" name="division_id">
-                            <option value="" selected>Open this select menu</option>
-                            @foreach($divisions as $division)
-                                <option value="{{ $division->id }}">{{ $division->name }}</option>
-                            @endforeach
+                              <option value="" selected>Open this select menu</option>
+                              @foreach($divisions as $division)
+                                  <option value="{{ $division->id }}">{{ $division->name }}</option>
+                              @endforeach
                           </select>
                           @error('division_id')<div class="form-text text-danger">{{ $message }}</div>@enderror
-                        </div>
-                        <div class="mb-3">
+                          </div>
+                          <div class="mb-3">
                           <label class="form-label" for="">Message <span class="text-danger">*</span></label>
                           <textarea class="form-control" name="notes" rows="3"></textarea>
                           @error('notes')<div class="form-text text-danger">{{ $message }}</div>@enderror
-                        </div>
-                        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i> Submit</button>
+                          </div>
+                          <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i> Submit</button>
                       </form>
-                    </div>
+                      </div>
 
-                    {{-- /* --------------------------------- assign to -------------------------------- */ --}}
-                    <div class="tab-pane fade" id="horizontal-assign-to">
+                      {{-- /* --------------------------------- assign to -------------------------------- */ --}}
+                      <div class="tab-pane fade" id="horizontal-assign-to">
                       <form id="assign-to" action="{{ route('admin.ticket.post-assign-to', $ticket->id) }}" method="POST" enctype="multipart/form-data">
-                        @csrf
-                        <div class="mb-3">
-                          <label class="form-label" for="">The person who will receive the email (Optional)</label>
+                          @csrf
+                          <div class="mb-3">
+                          <label class="form-label" for="">CC (Optional)</label>
                           <select class="form-select select3" name="emails[]" multiple style="width: 100%;">
-                            @foreach($userEmails as $userEmail)
+                              @foreach($userEmails as $userEmail)
                               <option value="{{ $userEmail->email }}">{{ $userEmail->email }} - {{ $userEmail->name }} @if($userEmail->division_id != null) ({{ $userEmail->division->name }}) @endif</option>
-                            @endforeach
+                              @endforeach
                           </select>
                           @error('emails')<div class="form-text text-danger">{{ $message }}</div>@enderror
-                        </div>
-                        <div class="mb-3">
+                          </div>
+                          <div class="mb-3">
                           <label class="form-label" for="">Driver <span class="text-danger">*</span></label>
                           <select class="form-select" name="user_id">
-                            <option value="" disabled selected>Open this select menu</option>
-                            @foreach($drivers as $driver)
-                                <option value="{{ $driver->id }}">{{ $driver->driver->driver_code }} - {{ $driver->name }}</option>
-                            @endforeach
+                              <option value="" disabled selected>Open this select menu</option>
+                              @foreach($drivers as $driver)
+                                  <option value="{{ $driver->id }}">{{ $driver->driver->driver_code }} - {{ $driver->name }}</option>
+                              @endforeach
                           </select>
                           @error('user_id')<div class="form-text text-danger">{{ $message }}</div>@enderror
-                        </div>
-                        <div class="mb-3">
+                          </div>
+                          <div class="mb-3">
                           <label class="form-label" for="">Message <span class="text-danger">*</span></label>
                           <textarea class="form-control" name="notes" rows="3"></textarea>
                           @error('notes')<div class="form-text text-danger">{{ $message }}</div>@enderror
-                        </div>
-                        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i> Submit</button>
+                          </div>
+                          <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i> Submit</button>
                       </form>
-                    </div>
+                      </div>
 
-                    {{-- /* --------------------------------- done -------------------------------- */ --}}
-                    <div class="tab-pane fade" id="horizontal-done">
+                      {{-- /* --------------------------------- done -------------------------------- */ --}}
+                      <div class="tab-pane fade" id="horizontal-done">
                       <form id="done" action="{{ route('admin.ticket.post-done', $ticket->id) }}" method="POST" enctype="multipart/form-data">
-                        @csrf
-                        <div class="mb-3">
-                          <label class="form-label" for="">The person who will receive the email (Optional)</label>
+                          @csrf
+                          <div class="mb-3">
+                          <label class="form-label" for="">CC (Optional)</label>
                           <select class="form-select select3" name="emails[]" multiple style="width: 100%;">
-                            @foreach($userEmails as $userEmail)
+                              @foreach($userEmails as $userEmail)
                               <option value="{{ $userEmail->email }}">{{ $userEmail->email }} - {{ $userEmail->name }} @if($userEmail->division_id != null) ({{ $userEmail->division->name }}) @endif</option>
-                            @endforeach
+                              @endforeach
                           </select>
                           @error('emails')<div class="form-text text-danger">{{ $message }}</div>@enderror
-                        </div>
-                        <div class="mb-3">
+                          </div>
+                          <div class="mb-3">
                           <label class="form-label" for="">Message <span class="text-danger">*</span></label>
                           <textarea class="form-control" name="notes" rows="3"></textarea>
                           @error('notes')<div class="form-text text-danger">{{ $message }}</div>@enderror
-                        </div>
-                        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i> Submit</button>
+                          </div>
+                          <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i> Submit</button>
                       </form>
-                    </div>
+                      </div>
 
-                    {{-- /* --------------------------------- reopen -------------------------------- */ --}}
-                    <div class="tab-pane fade" id="horizontal-reopen">
+                      {{-- /* --------------------------------- reopen -------------------------------- */ --}}
+                      <div class="tab-pane fade" id="horizontal-reopen">
                       <form id="reopen" action="{{ route('admin.ticket.post-reopen', $ticket->id) }}" method="POST" enctype="multipart/form-data">
-                        @csrf
-                        <div class="mb-3">
-                          <label class="form-label" for="">The person who will receive the email (Optional)</label>
+                          @csrf
+                          <div class="mb-3">
+                          <label class="form-label" for="">CC (Optional)</label>
                           <select class="form-select select3" name="emails[]" multiple style="width: 100%;">
-                            @foreach($userEmails as $userEmail)
+                              @foreach($userEmails as $userEmail)
                               <option value="{{ $userEmail->email }}">{{ $userEmail->email }} - {{ $userEmail->name }} @if($userEmail->division_id != null) ({{ $userEmail->division->name }}) @endif</option>
-                            @endforeach
+                              @endforeach
                           </select>
                           @error('emails')<div class="form-text text-danger">{{ $message }}</div>@enderror
-                        </div>
-                        <div class="mb-3">
+                          </div>
+                          <div class="mb-3">
                           <label class="form-label" for="">Message <span class="text-danger">*</span></label>
                           <textarea class="form-control" name="notes" rows="3"></textarea>
                           @error('notes')<div class="form-text text-danger">{{ $message }}</div>@enderror
-                        </div>
-                        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i> Submit</button>
+                          </div>
+                          <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i> Submit</button>
                       </form>
-                    </div>
+                      </div>
 
-                    {{-- /* --------------------------------- closed -------------------------------- */ --}}
-                    <div class="tab-pane fade" id="horizontal-closed">
+                      {{-- /* --------------------------------- closed -------------------------------- */ --}}
+                      <div class="tab-pane fade" id="horizontal-closed">
                       <form id="closed" action="{{ route('admin.ticket.post-closed', $ticket->id) }}" method="POST" enctype="multipart/form-data">
-                        @csrf
-                        <div class="mb-3">
-                          <label class="form-label" for="">The person who will receive the email (Optional)</label>
+                          @csrf
+                          <div class="mb-3">
+                          <label class="form-label" for="">CC (Optional)</label>
                           <select class="form-select select3" name="emails[]" multiple style="width: 100%;">
-                            @foreach($userEmails as $userEmail)
+                              @foreach($userEmails as $userEmail)
                               <option value="{{ $userEmail->email }}">{{ $userEmail->email }} - {{ $userEmail->name }} @if($userEmail->division_id != null) ({{ $userEmail->division->name }}) @endif</option>
-                            @endforeach
+                              @endforeach
                           </select>
                           @error('emails')<div class="form-text text-danger">{{ $message }}</div>@enderror
-                        </div>
-                        <div class="mb-3">
+                          </div>
+                          <div class="mb-3">
                           <label class="form-label" for="">Message <span class="text-danger">*</span></label>
                           <textarea class="form-control" name="notes" rows="3"></textarea>
                           @error('notes')<div class="form-text text-danger">{{ $message }}</div>@enderror
-                        </div>
-                        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i> Submit</button>
+                          </div>
+                          <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i> Submit</button>
                       </form>
-                    </div>
-
-                    {{-- /* --------------------------------- process -------------------------------- */
-                    <div class="tab-pane fade active show" id="horizontal-process">
-                      <form id="forwarding" method="POST" enctype="multipart/form-data">
-                        @csrf
-                        <div class="mb-3">
-                          <textarea class="form-control" name="notes" rows="3"></textarea>
-                          @error('notes')<div class="form-text text-danger">{{ $message }}</div>@enderror
-                        </div>
-                        @if(!$checkIfHasClosed)
-                          @if (!$checkIfHasDone)
-                            <div class="d-flex justify-content-between">
-                              <button type="button" class="btn btn-primary" data-action="forwarding" data-route="{{ route('admin.ticket.post-forwarding', $ticket->id) }}" data-name="Process"><i class="fa-solid fa-check"></i> Submit</button>
-                              @if($checkIfHasProcess)
-                                <button type="button" class="btn btn-danger" data-action="done" data-route="{{ route('admin.ticket.post-done', $ticket->id) }}" data-name="Done"><i class="fa-solid fa-paper-plane"></i> Done</button>
-                              @endif
-                            </div>
-                          @else
-                            <button type="button" class="btn btn-danger float-start" data-action="reopen" data-route="{{ route('admin.ticket.post-reopen', $ticket->id) }}" data-name="Reopen">Reopen</button>
-                            <button type="button" class="btn btn-danger float-end" data-action="closed" data-route="{{ route('admin.ticket.post-closed', $ticket->id) }}" data-name="Closed">Closed</button>
-                          @endif
-                        @else
-                        @endif
-                      </form>
-                    </div>
-
-                    /* ------------------------------- forwarding ------------------------------- */
-                    <div class="tab-pane fade" id="horizontal-forwarding">
-                      <form  method="POST" enctype="multipart/form-data">
-                        @csrf
-                        <div class="mb-3">
-                          <label class="form-label" for="">Process Owner <span class="text-danger">*</span></label>
-                          <select class="form-select" name="division_id">
-                            <option value="" selected>Open this select menu</option>
-                            @foreach($divisions as $division)
-                                <option value="{{ $division->id }}">{{ $division->name }}</option>
-                            @endforeach
-                          </select>
-                          @error('division_id')<div class="form-text text-danger">{{ $message }}</div>@enderror
-                        </div>
-                        <div class="mb-3">
-                          <label class="form-label" for="">Notes</label>
-                          <textarea class="form-control" name="notes" rows="3"></textarea>
-                          @error('notes')<div class="form-text text-danger">{{ $message }}</div>@enderror
-                        </div>
-                        @if(!$checkIfHasClosed)
-                          @if (!$checkIfHasDone)
-                            <div class="d-flex justify-content-between">
-                              <button type="button" class="btn btn-primary" data-action="forwarding" data-route="{{ route('admin.ticket.post-forwarding', $ticket->id) }}" data-name="Forwarding"><i class="fa-solid fa-check"></i> Submit</button>
-                              @if ($checkIfHasProcess)
-                                <button type="button" class="btn btn-danger" data-action="done" data-route="{{ route('admin.ticket.post-done', $ticket->id) }}" data-name="Done"><i class="fa-solid fa-paper-plane"></i> Done</button>
-                              @endif
-                            </div>
-                          @else
-                            <button type="button" class="btn btn-danger float-start" data-action="reopen" data-route="{{ route('admin.ticket.post-reopen', $ticket->id) }}" data-name="Reopen">Reopen</button>
-                            <button type="button" class="btn btn-danger float-end" data-action="closed" data-route="{{ route('admin.ticket.post-closed', $ticket->id) }}" data-name="Closed">Closed</button>
-                          @endif
-                        @else
-                        @endif
-                      </form>
-                    </div>
-
-                    /* -------------------------------- assign to ------------------------------- */
-                    <div class="tab-pane fade" id="horizontal-assign-to">
-                      <form  method="POST" enctype="multipart/form-data">
-                        @csrf
-                        <div class="mb-3">
-                          <label class="form-label" for="">Driver <span class="text-danger">*</span></label>
-                          <select class="form-select" name="user_id">
-                            <option disabled selected>Open this select menu</option>
-                            @foreach($drivers as $driver)
-                                <option value="{{ $driver->id }}">{{ $driver->driver->driver_code }} - {{ $driver->name }}</option>
-                            @endforeach
-                          </select>
-                          @error('user_id')<div class="form-text text-danger">{{ $message }}</div>@enderror
-                        </div>
-                        <div class="mb-3">
-                          <label class="form-label" for="">Notes</label>
-                          <textarea class="form-control" name="notes" rows="3"></textarea>
-                          @error('notes')<div class="form-text text-danger">{{ $message }}</div>@enderror
-                        </div>
-                        @if(!$checkIfHasClosed)
-                          @if (!$checkIfHasDone)
-                            <div class="d-flex justify-content-between">
-                              <button type="button" class="btn btn-primary" data-action="forwarding" data-route="{{ route('admin.ticket.post-forwarding', $ticket->id) }}" data-name="Assign To"><i class="fa-solid fa-check"></i> Submit</button>
-                              @if ($checkIfHasProcess)
-                                <button type="button" class="btn btn-danger" data-action="done" data-route="{{ route('admin.ticket.post-done', $ticket->id) }}" data-name="Done"><i class="fa-solid fa-paper-plane"></i> Done</button>
-                              @endif
-                            </div>
-                          @else
-                            <button type="button" class="btn btn-danger float-start" data-action="reopen" data-route="{{ route('admin.ticket.post-reopen', $ticket->id) }}" data-name="Reopen">Reopen</button>
-                            <button type="button" class="btn btn-danger float-end" data-action="closed" data-route="{{ route('admin.ticket.post-closed', $ticket->id) }}" data-name="Closed">Closed</button>
-                          @endif
-                        @else
-                        @endif
-                      </form>
-                    </div> --}}
+                      </div>
                   </div>
-                </div>
+                  </div>
               </div>
             </div>
           </div>
@@ -474,7 +368,6 @@
     <div class="col-md-4">
       <div class="sticky-top">
 
-        {{-- /* -------------------------------- log -------------------------------- */ --}}
         <div class="card">
           <h5 class="card-header">Log</h5>
           <div class="card-body">
@@ -505,7 +398,6 @@
           </div>
         </div>
 
-        {{-- /* ---------------------------------- chat ---------------------------------- */ --}}
         <div class="card">
           <h5 class="card-header">Chat</h5>
           <div class="card-body">
@@ -596,7 +488,6 @@
 </div>
 
 
-{{-- /* ---------------------------- modal detail log ---------------------------- */ --}}
 @foreach($timelines as $timeline)
 <div class="modal fade" id="basicModal{{ $timeline->id }}" tabindex="-1" style="padding-left: 0px;" aria-modal="true" role="dialog">
   <div class="modal-dialog" role="document">

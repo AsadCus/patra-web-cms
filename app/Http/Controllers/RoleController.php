@@ -20,7 +20,7 @@ class RoleController extends Controller
     }
 
     public function index(){
-        $roles = Role::where('status', 1)->where('id', '!=', 1)->latest()->paginate(10);
+        $roles = Role::where('status', 1)->latest()->paginate(10);
         return view('admin.pages.roles.index', compact(
             'roles',
         ));
@@ -42,18 +42,18 @@ class RoleController extends Controller
                 'desc' => 'required',
                 'permissions' => 'required',
             ]);
-    
+
             $array = [
                 'name' => $request['name'],
                 'desc' => $request['desc'],
             ];
-    
+
             $role = Role::create($array);
 
             $role->permissions()->attach($request['permissions']);
 
             DB::commit();
-    
+
             return redirect()->route('admin.role.index')->with('success', 'The data has been successfully created. This action was completed at ' . now());
         } catch (ValidationException $e) {
             DB::rollBack();
@@ -114,11 +114,11 @@ class RoleController extends Controller
             DB::beginTransaction();
 
             $role = Role::find($id);
-    
+
             $role->update([
                 'status' => 0,
             ]);
-    
+
             DB::commit();
             return redirect()->route('admin.role.index')->with('success', 'The data has been successfully deleted. This action was completed at ' . now());
         } catch (ValidationException $e) {

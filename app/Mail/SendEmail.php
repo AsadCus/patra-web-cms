@@ -39,7 +39,7 @@ class SendEmail extends Mailable
     public function content(): Content
     {
         return new Content(
-            view: 'mail.email',
+            view: 'admin.email.email',
             with: [
                 'data' => $this->data,
             ],

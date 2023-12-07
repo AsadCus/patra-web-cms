@@ -1,12 +1,8 @@
 @extends('admin.templates.pages')
 @section('title')
-@push('plugins')
-  @include('admin.templates.plugins.datatable')
-  @include('admin.templates.plugins.sweetalert')
-@endpush
 @section('content')
 <div class="container-xxl flex-grow-1 container-p-y">
-  <h4 class="fw-bold py-3 mb-4">Operator 
+  <h4 class="fw-bold py-3 mb-4">Operator
     @if(auth()->user()->hasPermission('operator-create'))
     <a href="{{ route('admin.operator.create') }}" class="btn btn-primary float-end"><i class="fa-solid fa-plus"></i> Add</a>
     @endif

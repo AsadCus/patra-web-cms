@@ -11,24 +11,16 @@
     document.getElementById('inputPhoneNumber').value = currentInput.slice(0, -1);
   }
 
-  $(document).ready(function () {
-    var modalPhoneNumberInput = document.getElementById('modalPhoneNumber');
-    var addContactButtons = document.getElementById('addContactButton');
-
-    addContactButtons.forEach(function(button) {
-      button.addEventListener('click', function() {
-        var phoneNumber = button.getAttribute('data-phone-number');
-        modalPhoneNumberInput.value = phoneNumber;
-      });
-    });
-  });
+  function updateModalPhoneNumber(phoneNumber) {
+    document.getElementById('modalPhoneNumber').value = phoneNumber;
+  }
 
   function openDialPadNumberModal(event) {
     document.getElementById('inputPhoneNumber').value = '';
-    
+
     let status = event.target.getAttribute('data-status');
     let historyId = $('#callingModal').attr('data-historyId');
-    
+
     if (status === 'makecall') {
       $('#dialPadNumberModal').modal('show');
 
@@ -76,7 +68,7 @@
       $('#dialPadNumberModal').modal('show');
       $('#dialPadNumberModal').css('z-index', 999999);
       $('#callingModal').css('z-index', 99999);
-      
+
       if (historyId) {
         document.getElementById('dialPhoneButton').setAttribute('onclick', 'transferCalling(document.getElementById(\'inputPhoneNumber\').value, ' + historyId + ');');
       } else {
@@ -123,21 +115,33 @@
       document.getElementById('inputPhoneNumber').value = '';
     }
   }
-  
+
   function makePhoneCall(value) {
     let phoneNumber = value;
     let token = $("meta[name='csrf-token']").attr("content");
     $('#dialPadNumberModal').modal('hide');
-    
+
     if (phoneNumber.trim() !== '') {
       document.getElementById('callingModal').querySelector('#callingNumber').innerText = phoneNumber;
+
+      $.ajax({
+        url: '/admin/contact/name',
+        dataType: 'json',
+        data: {
+          term: phoneNumber,
+        },
+        success: function(data) {
+        response(data);
+        console.log(data);
+        }
+      });
 
       var formDataPusher = {
         userExtension: userExtension,
         phoneNumber: phoneNumber,
         historyId: null,
-        token: token,
         status: 'makecall',
+        token: token,
       };
 
       $.ajax({
@@ -179,14 +183,14 @@
     let token = $("meta[name='csrf-token']").attr("content");
     let phoneNumber = value;
     $('#dialPadNumberModal').modal('hide');
-    
+
     if (phoneNumber.trim() !== '') {
       currentNumber = document.getElementById('callingModal').querySelector('#callingNumber').innerText;
 
       var formDataPusher = {
         status: 'transfer',
-        userExtension: userExtension,
-        phoneNumber: phoneNumber,
+        userExtension: phoneNumber,
+        phoneNumber: userExtension,
         currentNumber: currentNumber,
         historyId: currentId ?? null,
         token: token,
@@ -227,16 +231,16 @@
     }
   }
 
-  function showCallingModal(callingNumber, historyId) {
-    document.getElementById('callingNumber').innerText = callingNumber;
+  function showCallingModal(phoneNumber, historyId) {
     let token = $("meta[name='csrf-token']").attr("content");
+    document.getElementById('callingNumber').innerText = phoneNumber;
 
     var formDataPusher = {
       userExtension: userExtension,
-      phoneNumber: callingNumber,
-      historyId: historyId ?? 'null',
-      token: token,
+      phoneNumber: phoneNumber,
+      historyId: historyId,
       status: 'makecall',
+      token: token,
     };
 
     $.ajax({
@@ -254,7 +258,7 @@
 
   function hangupCalling(){
     let token = $("meta[name='csrf-token']").attr("content");
-    
+
     $.ajax({
       url: '{{ env('APP_URL_PATRA') }}/api/v2/drop/' + userExtension,
       type: 'GET',
@@ -262,7 +266,7 @@
         let formData = new FormData();
         formData.append('userExtension', userExtension);
         formData.append('_token', token);
-    
+
         fetch('{{ route("admin.call.hangup") }}', {
           method: 'POST',
           body: formData,
@@ -277,7 +281,7 @@
         .catch(error => {
           console.error(error);
         });
-    
+
         var formDataPusher = {
           ext: userExtension,
           status: 'close',
@@ -296,7 +300,7 @@
         });
       },
       error: function (error) {
-          console.error(error);
+        console.error(error);
       }
     });
   }

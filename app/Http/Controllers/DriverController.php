@@ -60,7 +60,6 @@ class DriverController extends Controller
 
             $client = new Client();
             $URI = env("APP_URL_PATRA").'/api/pusher/driver';
-            $params['headers'] = ['Content-Type' => 'application/json'];
             $params['form_params'] = [
                 'user_id' => $user->id,
             ];

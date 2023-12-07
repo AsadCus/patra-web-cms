@@ -3,6 +3,7 @@
 use App\Models\HistoryCall;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Route;
+use App\Models\User;
 use App\Http\Controllers\CallController;
 use App\Http\Controllers\OmniController;
 use App\Http\Controllers\RoleController;
@@ -52,6 +53,12 @@ Route::get('/get/dashboard/call', function () {
 })->name('get.dashboard.call');
 
 Route::get('/dropping-call/{ext}', function ($ext) {
+    $phoneNumber = User::where('extension', $ext)->first();
+    if ($phoneNumber) {
+        $phoneNumber->update([
+            'busy' => 0,
+        ]);
+    }
     $response = Http::get(env("APP_PATRA_3CX").'/drop/'.$ext);
     // dd(env("APP_PATRA_3CX").'/drop/'.$ext);
     return $response->json();
@@ -106,15 +113,19 @@ Route::prefix('admin')->name('admin.')->group(function(){
         Route::post('/call/make', [CallController::class, 'make'])->name('call.make');
         Route::post('/call/hangup', [CallController::class, 'hangup'])->name('call.hangup');
         Route::post('/call/history/add-new-contact', [CallHistoryController::class, 'addNewContact'])->name('call.history.add-new-contact');
-        Route::get('/call/callback', [CallHistoryController::class, 'callback'])->name('call.callback');
         Route::get('/call/outbound', [CallHistoryController::class, 'outbound'])->name('call.outbound');
         Route::get('/call/agent-busy', [CallHistoryController::class, 'agentBusy'])->name('call.agent-busy');
+        Route::get('/call/abandoned', [CallHistoryController::class, 'abandoned'])->name('call.abandoned');
+        Route::get('/call/callback', [CallHistoryController::class, 'callback'])->name('call.callback');
 
         Route::get('/call/history/history', [CallHistoryController::class, 'history'])->name('call.history.history');
+        Route::get('/call/history/history-without-action', [CallHistoryController::class, 'historyWithoutAction'])->name('call.history.history-without-action');
         Route::get('/call/count/total', [CallController::class, 'total'])->name('call.count.total');
         Route::get('/call/count/callback', [CallController::class, 'callback'])->name('call.count.callback');
+        Route::get('/call/count/abandoned', [CallController::class, 'abandoned'])->name('call.count.abandoned');
         Route::get('/call/count/outbound', [CallController::class, 'outbound'])->name('call.count.outbound');
         Route::get('/call/count/agent-busy', [CallController::class, 'agentBusy'])->name('call.count.agent-busy');
+        Route::get('/call/contact/name', [CallController::class, 'getContactName'])->name('call.contact.name');
 
         Route::get('/ticket/process', [TicketController::class, 'process'])->name('ticket.process');
         Route::get('/ticket/done', [TicketController::class, 'done'])->name('ticket.done');
@@ -143,7 +154,6 @@ Route::prefix('admin')->name('admin.')->group(function(){
 
         Route::resource('/ticket', TicketController::class);
 
-        Route::resource('/caller', CallerController::class);
         Route::resource('/admin', AdminController::class);
         Route::resource('/operator', OperatorController::class);
         Route::resource('/division', DivisionController::class);

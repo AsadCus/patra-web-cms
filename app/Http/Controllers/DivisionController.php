@@ -37,19 +37,19 @@ class DivisionController extends Controller
     public function store(Request $request){
         try {
             DB::beginTransaction();
-            
+
             $request->validate([
                 'name' => 'required',
-                'acroynm' => 'required|max:5',
+                'acronym' => 'required|max:5',
             ]);
 
             $array = [
                 'name' => $request['name'],
-                'acroynm' => $request['acroynm'],
+                'acronym' => $request['acronym'],
                 'desc' => $request['desc'],
             ];
-    
-            Division::create($array);
+
+            $division = Division::create($array);
 
             DB::commit();
 
@@ -108,10 +108,10 @@ class DivisionController extends Controller
     /* --------------------------------- destroy -------------------------------- */
     public function destroy($id){
         try {
-            DB::beginTransaction();            
+            DB::beginTransaction();
 
             $division = Division::find($id);
-    
+
             $division->update([
                 'status' => 0,
             ]);

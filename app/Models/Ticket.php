@@ -31,7 +31,7 @@ class Ticket extends Model
             $model->updated_by = Auth::id();
         });
     }
-    
+
     public function pemohon(){
         return $this->belongsTo(Pemohon::class, 'pemohon_id');
     }

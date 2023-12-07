@@ -103,113 +103,115 @@
     <div class="divider">
       <div class="divider-text">Call</div>
     </div>
-    <div class="row g-3 mb-3">
-      <div class="col-md-6">
-        <div class="card h-100 mb-3">
-          <div class="card-header pb-0">
-            <div class="card-title mb-0">
-              <h5 class="m-0 me-2">Call</h5>
+    <div class="row g-3">
+        <div class="col-md-6">
+          <div class="card h-100 mb-3">
+            <div class="card-header pb-0">
+              <h5 class="mb-2 me-2">Call Statistics</h5>
+              <p class="small text-muted">This includes details such as the number of calls made or received, call duration, and frequency of communication.</p>
             </div>
-          </div>
-          <div class="card-body">
-            <div class="row">
-              <div class="row g-3">
-                <div class="col-md-4">
-                  <div class="card h-100 shadow-none bg-transparent border border- mb-3" data-bs-toggle="modal" data-bs-target="#waiting">
-                    <div class="card-body p-3">
-                      <div class="avatar flex-shrink-0 mb-1">
-                        <span class="avatar-initial bg-warning rounded"><i class="fa-solid fa-phone-volume"></i></span>
+            <div class="card-body">
+              <div class="row">
+                <div class="row g-3">
+                  <div class="col-md-4">
+                    <div class="card h-100 shadow-none bg-transparent border border-primary mb-3" data-bs-toggle="modal" data-bs-target="#waiting">
+                      <div class="card-body p-3">
+                        <div class="avatar flex-shrink-0 mb-1">
+                          <span class="avatar-initial bg-warning rounded"><i class="fa-solid fa-phone-volume"></i></span>
+                        </div>
+                        <small class="fw-semibold d-block mb-1">Waiting</small>
+                        <h6 class="card-title m-0 mb-1 fw-bold" id="waitingCallStatistics"></h6>
                       </div>
-                      <small class="fw-semibold d-block mb-1">Waiting</small>
-                      <h6 class="card-title m-0 mb-1 fw-bold" id="waitingCall"></h6>
                     </div>
                   </div>
-                </div>
-                <div class="col-md-4">
-                  <div class="card h-100 shadow-none bg-transparent border border- mb-3" data-bs-toggle="modal" data-bs-target="#answered">
-                    <div class="card-body p-3">
-                      <div class="avatar flex-shrink-0 mb-1">
-                        <span class="avatar-initial bg-success rounded"><i class="fa-solid fa-phone"></i></span>
+                  <div class="col-md-4">
+                    <div class="card h-100 shadow-none bg-transparent border border-primary mb-3" data-bs-toggle="modal" data-bs-target="#answered">
+                      <div class="card-body p-3">
+                        <div class="avatar flex-shrink-0 mb-1">
+                          <span class="avatar-initial bg-success rounded"><i class="fa-solid fa-phone"></i></span>
+                        </div>
+                        <small class="fw-semibold d-block mb-1">Answered</small>
+                        <h6 class="card-title m-0 mb-1 fw-bold" id="answeredCallStatistics"></h6>
                       </div>
-                      <small class="fw-semibold d-block mb-1">Answered</small>
-                      <h6 class="card-title m-0 mb-1 fw-bold" id="answeredCall"></h6>
                     </div>
                   </div>
-                </div>
-                <div class="col-md-4">
-                  <div class="card h-100 shadow-none bg-transparent border border- mb-3" data-bs-toggle="modal" data-bs-target="#abandoned">
-                    <div class="card-body p-3">
-                      <div class="avatar flex-shrink-0 mb-1">
-                        <span class="avatar-initial bg-danger rounded"><i class="fa-solid fa-volume-xmark"></i></span>
+                  <div class="col-md-4">
+                    <div class="card h-100 shadow-none bg-transparent border border-primary mb-3" data-bs-toggle="modal" data-bs-target="#abandoned">
+                      <div class="card-body p-3">
+                        <div class="avatar flex-shrink-0 mb-1">
+                          <span class="avatar-initial bg-danger rounded"><i class="fa-solid fa-volume-xmark"></i></span>
+                        </div>
+                        <small class="fw-semibold d-block mb-1">Abandoned</small>
+                        <h6 class="card-title m-0 mb-1 fw-bold" id="abandonedCallStatistics"></h6>
                       </div>
-                      <small class="fw-semibold d-block mb-1">Abandoned</small>
-                      <h6 class="card-title m-0 mb-1 fw-bold" id="abandonedCall"></h6>
                     </div>
                   </div>
-                </div>
-                <div class="col-md-4">
-                  <div class="card h-100 shadow-none bg-transparent border border- mb-3">
-                    <div class="card-body p-3">
-                      <div class="avatar flex-shrink-0 mb-1">
-                        <span class="avatar-initial rounded" style="background-color: #696CFF;"><i class="fas fa-arrow-up"></i></span>
+                  <div class="col-md-4">
+                    <div class="card h-100 shadow-none bg-transparent border border-primary mb-3">
+                      <div class="card-body p-3">
+                        <a href="{{ route('admin.call.history.index') }}">
+                          <div class="avatar flex-shrink-0 mb-1">
+                            <span class="avatar-initial rounded" style="background-color: #696CFF;"><i class="fa-solid fa-tag"></i></span>
+                          </div>
+                        </a>
+                        <small class="fw-semibold d-block mb-1">Total</small>
+                        <h6 class="card-title m-0 mb-1 fw-bold" id="totalCallStatistics"></h6>
                       </div>
-                      <small class="fw-semibold d-block mb-1">Total</small>
-                      <h6 class="card-title m-0 mb-1 fw-bold" id="totalCall"></h6>
                     </div>
                   </div>
-                </div>
-                <div class="col-md-4">
-                  <div class="card h-100 shadow-none bg-transparent border border- mb-3" data-bs-toggle="modal" data-bs-target="#callback">
-                    <div class="card-body p-3">
-                      <div class="avatar flex-shrink-0 mb-1">
-                        <span class="avatar-initial bg-danger rounded"><i class="fa-solid fa-share"></i></span>
+                  <div class="col-md-4">
+                    <div class="card h-100 shadow-none bg-transparent border border-primary mb-3" data-bs-toggle="modal" data-bs-target="#callback">
+                      <div class="card-body p-3">
+                        <div class="avatar flex-shrink-0 mb-1">
+                          <span class="avatar-initial bg-info rounded"><i class="fa-solid fa-rotate-left"></i></span>
+                        </div>
+                        <small class="fw-semibold d-block mb-1">Callback</small>
+                        <h6 class="card-title m-0 mb-1 fw-bold" id="callbackCallStatistics"></h6>
                       </div>
-                      <small class="fw-semibold d-block mb-1">Callback</small>
-                      <h6 class="card-title m-0 mb-1 fw-bold" id="callBlocksCall"></h6>
                     </div>
                   </div>
-                </div>
-                <div class="col-md-4">
-                  <div class="card h-100 shadow-none bg-transparent border border- mb-3" data-bs-toggle="modal" data-bs-target="#agentsBusy">
-                    <div class="card-body p-3">
-                      <div class="avatar flex-shrink-0 mb-1">
-                        <span class="avatar-initial bg-info rounded"><i class="fas fa-user"></i></span>
+                  <div class="col-md-4">
+                    <div class="card h-100 shadow-none bg-transparent border border-primary mb-3" data-bs-toggle="modal" data-bs-target="#agentsBusy">
+                      <div class="card-body p-3">
+                        <div class="avatar flex-shrink-0 mb-1">
+                          <span class="avatar-initial bg-info rounded"><i class="fas fa-user"></i></span>
+                        </div>
+                        <small class="fw-semibold d-block mb-1">Agents Busy</small>
+                        <h6 class="card-title m-0 mb-1 fw-bold" id="agentBusyCallStatistics"></h6>
                       </div>
-                      <small class="fw-semibold d-block mb-1">Agents Busy</small>
-                      <h6 class="card-title m-0 mb-1 fw-bold" id="agentBusyCall"></h6>
                     </div>
                   </div>
-                </div>
-                <div class="col-md-4">
-                  <div class="card h-100 shadow-none bg-transparent border border- mb-3" data-bs-toggle="modal" data-bs-target="#outboundCall">
-                    <div class="card-body p-3">
-                      <div class="avatar flex-shrink-0 mb-1">
-                        <span class="avatar-initial rounded" style="background-color: #696CFF;"><i class="fa-regular fa-clock"></i></span>
+                  <div class="col-md-4">
+                    <div class="card h-100 shadow-none bg-transparent border border-primary mb-3" data-bs-toggle="modal" data-bs-target="#outbound">
+                      <div class="card-body p-3">
+                        <div class="avatar flex-shrink-0 mb-1">
+                          <span class="avatar-initial bg-danger rounded"><i class="fa-solid fa-arrow-up"></i></span>
+                        </div>
+                        <small class="fw-semibold d-block mb-1">Outbound Call</small>
+                        <h6 class="card-title m-0 mb-1 fw-bold" id="outboundCallStatistics"></h6>
                       </div>
-                      <small class="fw-semibold d-block mb-1">Outbound Call</small>
-                      <h6 class="card-title m-0 mb-1 fw-bold" id="outboundCallCall"></h6>
                     </div>
                   </div>
-                </div>
-                <div class="col-md-4">
-                  <div class="card h-100 shadow-none bg-transparent border border- mb-3" data-bs-toggle="modal" data-bs-target="#avgTalkTime">
-                    <div class="card-body p-3">
-                      <div class="avatar flex-shrink-0 mb-1">
-                        <span class="avatar-initial rounded" style="background-color: #696CFF;"><i class="fa-regular fa-clock"></i></span>
+                  <div class="col-md-4">
+                    <div class="card h-100 shadow-none bg-transparent border border-primary mb-3">
+                      <div class="card-body p-3">
+                        <div class="avatar flex-shrink-0 mb-1">
+                          <span class="avatar-initial rounded" style="background-color: #696CFF;"><i class="fa-regular fa-clock"></i></span>
+                        </div>
+                        <small class="fw-semibold d-block mb-1">AVG Talk Time</small>
+                        <h6 class="card-title m-0 mb-1 fw-bold" id="avgTalkTimeCallStatistics"></h6>
                       </div>
-                      <small class="fw-semibold d-block mb-1">AVG Talk Time</small>
-                      <h6 class="card-title m-0 mb-1 fw-bold" id="avgTalkTimeCall"></h6>
                     </div>
                   </div>
-                </div>
-                <div class="col-md-4">
-                  <div class="card h-100 shadow-none bg-transparent border border- mb-3" data-bs-toggle="modal" data-bs-target="#waitingTime">
-                    <div class="card-body p-3">
-                      <div class="avatar flex-shrink-0 mb-1">
-                        <span class="avatar-initial bg-warning rounded"><i class="fa-solid fa-clock-rotate-left"></i></span>
+                  <div class="col-md-4">
+                    <div class="card h-100 shadow-none bg-transparent border border-primary mb-3">
+                      <div class="card-body p-3">
+                        <div class="avatar flex-shrink-0 mb-1">
+                          <span class="avatar-initial bg-warning rounded"><i class="fa-solid fa-clock-rotate-left"></i></span>
+                        </div>
+                        <small class="fw-semibold d-block mb-1">AVG Waiting Time</small>
+                        <h6 class="card-title m-0 mb-1 fw-bold" id="waitingTimeCallStatistics"></h6>
                       </div>
-                      <small class="fw-semibold d-block mb-1">Waiting Time</small>
-                      <h6 class="card-title m-0 mb-1 fw-bold" id="waitingTimeCall"></h6>
                     </div>
                   </div>
                 </div>
@@ -217,66 +219,30 @@
             </div>
           </div>
         </div>
-      </div>
-      <div class="col-md-6">
-        <div class="card h-100">
-          <h5 class="card-header">Call History</h5>
-          <div class="card-body p-3 pt-0">
-            <div class="table-responsive text-nowrap">
-              <table class="table row-border hover compact" style="width: 100%;">
-                <thead>
-                  <tr>
-                    <th class="text-center">To Number</th>
-                    <th class="text-center">From Number</th>
-                    <th class="text-center">Status</th>
-                    <th class="text-center">Incoming Date</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  @foreach($callHistories as $callHistory)
-                    @php
-                      $contactPerson = \App\Models\ContactPerson::where('phone_number', $callHistory->to_number)->first();
-                    @endphp
+        <div class="col-md-6">
+          <div class="card h-100">
+            <div class="card-header pb-0">
+              <h5 class="mb-2 me-2">Call Histories</h5>
+              <p class="small text-muted">This includes details such as the date, time, and duration of calls, along with contact information for the parties involved.</p>
+            </div>
+            <div class="card-body p-3 pt-0">
+              <div class="table-responsive text-nowrap">
+                <table class="table row-border" style="width: 100%;">
+                  <thead>
                     <tr>
-                      <td class="text-truncate text-center" style="max-width: 300px;">
-                        @if(!$contactPerson)
-                          {{ $callHistory->to_number }}
-                        @else
-                        <div class="lh-sm">
-                          <div>{{ $contactPerson->name }}</div>
-                          <div>{{ $callHistory->to_number }}</div>
-                        </div>
-                        @endif
-                      </td>
-                      <td class="text-truncate text-center" style="max-width: 300px;">
-                        @if(!$contactPerson)
-                          {{ $callHistory->from_number }}
-                        @else
-                        <div class="lh-sm">
-                          <div>{{ $contactPerson->name }}</div>
-                          <div>{{ $callHistory->from_number }}</div>
-                        </div>
-                        @endif
-                      </td>
-                      <td class="text-truncate text-center" style="max-width: 300px;">
-                        @if($callHistory->status == 'incoming')
-                          <i class="fa-solid fa-arrow-down text-success"></i>
-                        @elseif($callHistory->status == 'makecall')
-                          <i class="fa-solid fa-arrow-up text-danger"></i>
-                        @elseif($callHistory->status == 'transfer')
-                          <i class="fa-solid fa-shuffle text-primary"></i>
-                        @endif
-                      </td>
-                      <td class="text-truncate text-center" style="max-width: 300px;">{{ \Carbon\Carbon::parse($callHistory->created_at)->format('d M Y H:m:s') ?? '-' }}</td>
+                      <th class="text-center">Status</th>
+                      <th class="text-center">From Number</th>
+                      <th class="text-center">To Number</th>
+                      <th class="text-center">Entry Time</th>
                     </tr>
-                  @endforeach
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody id="callHistoryWithoutAction"></tbody>
+                </table>
+              </div>
             </div>
           </div>
         </div>
       </div>
-    </div>
   @endif
   @if(auth()->user()->hasPermission('dashboard-omni'))
     <div class="divider">
@@ -616,6 +582,9 @@
 </div>
 @endsection
 @push('scripts')
+  @include('admin.templates.scripts.calls')
+  @include('admin.templates.scripts.components')
+  @include('admin.templates.scripts.pushers')
   <script>
     $(document).ready(function() {
       var ctx = document.getElementById('doughnutChart').getContext('2d');
@@ -669,7 +638,7 @@
             $('#done').text(response.data.ticket.status.done);
             $('#closed').text(response.data.ticket.status.closed);
             $('#reopen').text(response.data.ticket.status.reopen);
-            $('#waitingCall').text(response.data.call.status.waiting);
+            $('#waitingCallStatistics').text(response.data.call.status.waiting);
             $('#answeredCall').text(response.data.call.status.answered);
             $('#abandonedCall').text(response.data.call.status.abandoned);
             $('#totalCall').text(response.data.call.total);

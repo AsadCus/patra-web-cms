@@ -1,11 +1,5 @@
 @extends('admin.templates.pages')
 @section('title')
-@push('plugins')
-  @include('admin.templates.plugins.image-uploader')
-  @include('admin.templates.plugins.loading-overlay')
-  @include('admin.templates.plugins.year-selector')
-  @include('admin.templates.plugins.select2')
-@endpush
 @section('content')
 <div class="container-xxl flex-grow-1 container-p-y">
   <h4 class="fw-bold py-3 mb-4"><span class="text-muted fw-light"><a href="{{ route('admin.vehicle.index') }}" class="text-muted">Vehicle</a></span> / Edit</h4>

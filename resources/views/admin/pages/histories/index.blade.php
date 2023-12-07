@@ -1,9 +1,5 @@
 @extends('admin.templates.pages2')
 @section('title')
-@push('plugins')
-  @include('admin.templates.plugins.datatable')
-  @include('admin.templates.plugins.sweetalert')
-@endpush
 @section('content')
 <div class="container-xxl flex-grow-1 container-p-y">
   <h4 class="fw-bold py-3 mb-4"><span class="text-muted fw-light"><a href="{{ route('admin.call.index') }}" class="text-muted">Call</a></span> / History</h4>
@@ -26,9 +22,9 @@
         <thead>
           <tr>
             <th class="text-center">No.</th>
-            <th class="text-center">To Number</th>
-            <th class="text-center">From Number</th>
             <th class="text-center">Status</th>
+            <th class="text-center">From Number</th>
+            <th class="text-center">To Number</th>
             <th class="text-center">Incoming Date</th>
             <th class="text-center">Action</th>
           </tr>
@@ -36,64 +32,65 @@
         <tbody>
           @foreach($callHistories as $callHistory)
             @php
-              $contactPersonTo = \App\Models\ContactPerson::where('phone_number', $callHistory->to_number)->first();
-              $contactPersonFrom = \App\Models\ContactPerson::where('phone_number', $callHistory->from_number)->first();
-              $userTo = \App\Models\User::where('extension', $callHistory->to_number)->first();
-              $userFrom = \App\Models\User::where('extension', $callHistory->from_number)->first();
+                $contactPersonTo = \App\Models\ContactPerson::where('phone_number', str_replace('Ext.', '', ($callHistory->final_dn == null ? $callHistory->dial_number : $callHistory->final_dn)))->first();
+                $contactPersonFrom = \App\Models\ContactPerson::where('phone_number', str_replace('Ext.', '', $callHistory->from_number))->first();
+                $userTo = \App\Models\User::where('extension', str_replace('Ext.', '', ($callHistory->final_dn == null ? $callHistory->dial_number : $callHistory->final_dn)))->first();
+                $userFrom = \App\Models\User::where('extension', str_replace('Ext.', '', $callHistory->from_number))->first();
             @endphp
             <tr>
               <td class="text-truncate text-center" style="max-width: 300px;">{{ $loop->iteration }}</td>
               <td class="text-truncate text-center" style="max-width: 300px;">
-                @if($callHistory->status == 'incoming')
-                  <span class="badge bg-success"><i class="fa-solid fa-arrow-down"></i></span>
-                @elseif($callHistory->status == 'makecall')
-                  @if($callHistory->ref_id)
-                    <span class="badge bg-info"><i class="fa-solid fa-rotate-left"></i></span>
-                  @else
-                    <span class="badge bg-danger"><i class="fa-solid fa-arrow-up"></i></span>
+                  @if($callHistory->answered_time != null)
+                      <span class="badge bg-success"><i class="fa-solid fa-arrow-down"></i></span>
                   @endif
-                @elseif($callHistory->status == 'transfer')
-                    <span class="badge bg-primary"><i class="fa-solid fa-shuffle"></i></span>
-                @endif
+
+                  {{-- @if(strpos($callHistory->from_number, 'Ext.') !== false && $callHistory->answered_time == null)
+                      <span class="badge bg-danger"><i class="fa-solid fa-arrow-up"></i></span>
+                  @endif --}}
+
+                  @if($callHistory->reason == 'Failed' or $callHistory->reason == 'Failed_Cancelled' && $callHistory->answered_time == null)
+                      <span class="badge bg-warning"><i class="fa-solid fa-times"></i></span>
+                  @endif
+
               </td>
               <td class="text-truncate text-center" style="max-width: 300px;">
-                @if(!$contactPersonTo)
-                  {{ $callHistory->to_number }}
-                @else
-                <div class="lh-sm">
-                  <div>
-                    @if ($userTo)
-                        {{ $userTo->name }}
-                    @else
-                        {{ $contactPersonTo->name }}
-                    @endif
-                  </div>
-                  <div class="small text-muted">{{ $callHistory->to_number }}</div>
-                </div>
-                @endif
+                  @if(!$contactPersonFrom)
+                      {{ str_replace('Ext.', '', $callHistory->from_number) }}
+                  @else
+                      <div class="lh-sm">
+                          <div>
+                              @if ($userFrom)
+                                  {{ $userFrom->name }}
+                              @else
+                                  {{ $contactPersonFrom->name }}
+                              @endif
+                          </div>
+                          <div class="small text-muted">{{ str_replace('Ext.', '', $callHistory->from_number) }}</div>
+                      </div>
+                  @endif
               </td>
               <td class="text-truncate text-center" style="max-width: 300px;">
-                @if(!$contactPersonFrom)
-                  {{ $callHistory->from_number }}
-                @else
-                <div class="lh-sm">
-                  <div>
-                    @if ($userFrom)
-                        {{ $userFrom->name }}
-                    @else
-                        {{ $contactPersonFrom->name }}
-                    @endif
+                  @if(!$contactPersonTo)
+                  {{ str_replace('Ext.', '', $callHistory->final_dn == null ? $callHistory->dial_number : $callHistory->final_dn) }}
+                  @else
+                  <div class="lh-sm">
+                      <div>
+                          @if ($userTo)
+                              {{ $userTo->name }}
+                          @else
+                              {{ $contactPersonTo->name }}
+                          @endif
+                      </div>
+                      <div class="small text-muted">{{ str_replace('Ext.', '', $callHistory->final_dn == null ? $callHistory->dial_number : $callHistory->final_dn) }}</div>
                   </div>
-                  <div class="small text-muted">{{ $callHistory->from_number }}</div>
-                </div>
-                @endif
+                  @endif
               </td>
               <td class="text-truncate text-center" style="max-width: 300px;">{{ \Carbon\Carbon::parse($callHistory->created_at)->format('d M Y H:m:s') ?? '-' }}</td>
               <td class="text-truncate text-center" style="max-width: 300px;">
-                @if(!$contactPersonTo)
-                  <button type="button" class="btn btn-sm btn-icon btn-primary" id="addContactButton" data-bs-toggle="modal" data-bs-target="#addNewContactModal" data-phone-number="{{ $callHistory->to_number }}"><i class="fa-solid fa-user-plus"></i></button>
-                @endif
-                <button type="button" class="btn btn-sm btn-icon btn-danger" id="callingButton" onclick="showCallingModal('{{ $callHistory->from_number }}', {{ $callHistory->id }})"><i class="fa-solid fa-phone"></i></button>
+              @if(!$contactPersonFrom)
+                  <button type="button" class="btn btn-sm btn-icon btn-primary" id="addContactButton" data-bs-toggle="modal" data-bs-target="#addNewContactModal" onclick="updateModalPhoneNumber('{{ $callHistory->from_number }}')"><i class="fa-solid fa-user-plus"></i></button>
+              @endif
+                  <button type="button" class="btn btn-sm btn-icon btn-danger" id="callingButton" onclick="showCallingModal('{{ $callHistory->from_number }}', {{ $callHistory->id }})"><i class="fa-solid fa-phone"></i></button>
               </td>
             </tr>
           @endforeach
@@ -151,7 +148,7 @@
           <div class="mb-0 text-center text-danger" id="callingTime">Waiting...</div>
           <div class="text-center">
             <button type="button" class="btn btn-primary" onclick="openDialPadNumberModal(event);" data-status="transfer"><i class="fa-solid fa-share"></i></button>
-            <button type="button" class="btn btn-danger" onclick="hangupCalling();"><i class="fa-solid fa-phone"></i></button>
+            <button type="button" class="btn btn-danger hangupCalling" onclick="hangupCalling();"><i class="fa-solid fa-phone"></i></button>
           </div>
         </div>
       </div>
@@ -186,5 +183,7 @@
 </div>
 @endsection
 @push('scripts')
-@include('admin.scripts.calls')
+  @include('admin.templates.scripts.calls')
+  @include('admin.templates.scripts.components')
+  @include('admin.templates.scripts.pushers')
 @endpush

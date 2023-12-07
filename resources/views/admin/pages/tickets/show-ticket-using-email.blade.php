@@ -1,18 +1,10 @@
 @extends('admin.templates.pages3')
 @section('title')
-@push('plugins')
-  @include('admin.templates.plugins.map')
-  @include('admin.templates.plugins.timeline')
-  @include('admin.templates.plugins.lightbox')
-  @include('admin.templates.plugins.sweetalert')
-  @include('admin.templates.plugins.loading-overlay')
-  @include('admin.templates.plugins.select2')
-@endpush
 @section('content')
 <div class="container-xxl flex-grow-1 container-p-y">
   <h4 class="fw-bold py-3 mb-4"><span class="text-muted fw-light"><a href="{{ route('admin.ticket.index') }}" class="text-muted">Ticket</a></span> / {{ $ticket->ticket_code }}
   </h4>
-  
+
   @if(Session::get('success'))
     <div class="alert alert-primary" role="alert">
       {{ Session::get('success') }}
@@ -66,7 +58,7 @@
           </table>
         </div>
       </div>
-    
+
       <div class="card mb-4">
         <div class="card-header d-flex justify-content-between align-items-center">
           <h5 class="mb-0">Ticket</h5>
@@ -211,8 +203,8 @@
                   <div class="avatar avatar-sm mt-auto">
                     <img src="" class="rounded-circle placeImageChat">
                   </div>
-                </div>                
-                
+                </div>
+
                 <div class=" mb-2 d-flex gap-2 justify-content-start" id="chatDuplicate2" style="display:none !important">
                   <div class="avatar avatar-sm mt-auto">
                     <img src="" class="rounded-circle placeImageChat">
@@ -225,7 +217,7 @@
                     <div class="small lh-sm placeContentChat" style="font-size: 11px;"></div>
                   </div>
                 </div>
-                
+
                 @forelse($chats as $chat)
                   @if($chat->user_id == auth()->user()->id)
                     <div class="mb-2 d-flex gap-2 justify-content-end">
@@ -338,23 +330,23 @@
 @push('scripts')
 <script type="text/javascript">
   var map;
-  
+
   function initMap() {
     var latitude = {{ $ticket->detailTicket->lat }};
     var longitude = {{ $ticket->detailTicket->long }};
-    
+
     var myLatLng = {lat: latitude, lng: longitude};
-    
+
     map = new google.maps.Map(document.getElementById('map2'), {
       center: myLatLng,
       zoom: 14
     });
-        
+
     var marker = new google.maps.Marker({
       position: myLatLng,
       map: map,
       title: latitude + ', ' + longitude
-    });			
+    });
   }
 </script>
 

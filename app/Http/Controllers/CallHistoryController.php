@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use App\Models\CallHistory;
+use App\Models\LogCall;
 use Illuminate\Http\Request;
 use App\Models\ContactPerson;
 use Illuminate\Support\Facades\DB;
@@ -12,7 +13,7 @@ use Illuminate\Validation\ValidationException;
 class CallHistoryController extends Controller
 {
     public function index(){
-        $callHistories = CallHistory::latest()->get();
+        $callHistories = LogCall::whereNot('start_time', null)->latest()->get();
         return view('admin.pages.histories.index', compact(
             'callHistories',
         ));
@@ -21,7 +22,7 @@ class CallHistoryController extends Controller
     public function addNewContact(Request $request){
         try {
             DB::beginTransaction();
-            
+
             $request->validate([
                 'name' => 'required',
                 'phone_number' => 'required',
@@ -31,7 +32,7 @@ class CallHistoryController extends Controller
                 'name' => $request['name'],
                 'phone_number' => $request['phone_number'],
             ];
-    
+
             ContactPerson::create($array);
 
             DB::commit();
@@ -44,29 +45,52 @@ class CallHistoryController extends Controller
     }
 
     public function history(){
-        $callHistories = CallHistory::latest()->get()->take(5);
-        $html = view('admin.pages.calls.history', compact('callHistories'))->render();
+        // $callHistories = CallHistory::latest()->get()->take(5);
+        // $html = view('admin.pages.calls.recentCallHistory', compact('callHistories'))->render();
+
+        $callHistories = LogCall::whereNot('start_time', null)->latest()->get()->take(5);
+        $html = view('admin.pages.calls.recentCallHistoryv2', compact('callHistories'))->render();
+
+        return response()->json(['html' => $html]);
+    }
+
+    public function historyWithoutAction(){
+        // $callHistories = CallHistory::latest()->get()->take(5);
+        // $html = view('admin.pages.calls.recentCallHistoryWithoutAction', compact('callHistories'))->render();
+
+        $callHistories = LogCall::whereNot('start_time', null)->latest()->get()->take(5);
+        $html = view('admin.pages.calls.recentCallHistoryWithoutActionv2', compact('callHistories'))->render();
+
+        return response()->json(['html' => $html]);
+    }
+
+    public function abandoned(){
+
+        $callHistories = LogCall::whereNot('start_time', null)->whereNot('end_time'. null)->where('from_number', 'NOT LIKE', '%Ext.%' )->latest()->get()->take(5);
+        $html = view('admin.pages.calls.abandonedStatisticHistory', compact('callHistories'))->render();
 
         return response()->json(['html' => $html]);
     }
 
     public function callback(){
-        $callHistories = CallHistory::whereNotNull('ref_id')->latest()->get();
-        $html = view('admin.pages.calls.history', compact('callHistories'))->render();
+
+        // $data = LogCall::where('from_dn', 'QCB')->count();
+        $callHistories = LogCall::where('from_dn', 'QCB')->latest()->get()->take(5);
+        $html = view('admin.pages.calls.callbackStatisticHistory', compact('callHistories'))->render();
 
         return response()->json(['html' => $html]);
     }
 
     public function outbound(){
-        $callHistories = CallHistory::whereNull('ref_id')->latest()->get();
-        $html = view('admin.pages.calls.history', compact('callHistories'))->render();
+        $callHistories = CallHistory::whereIn('status', ['makecall', 'transfer'])->latest()->get()->take(10);
+        $html = view('admin.pages.calls.outboundStatisticHistory', compact('callHistories'))->render();
 
         return response()->json(['html' => $html]);
     }
-    
+
     public function agentBusy(){
-        $callHistories = User::where('role_id', 3)->where('busy', 1)->latest()->get();
-        $html = view('admin.pages.calls.agent', compact('callHistories'))->render();
+        $agents = User::where('role_id', 3)->where('busy', 1)->latest()->get()->take(10);
+        $html = view('admin.pages.calls.agentCallStatisticHistory', compact('agents'))->render();
 
         return response()->json(['html' => $html]);
     }

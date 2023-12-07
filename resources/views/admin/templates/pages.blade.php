@@ -26,6 +26,9 @@
     @stack('styles')
     <!-- Page CSS -->
     <!-- Helpers -->
+    <script src="{{ asset('admin/assets/vendor/libs/jquery/jquery.min.js').'?v='.rand() }}"></script>
+    <script src="https://code.jquery.com/jquery-3.6.4.js"></script>
+
     <script src="{{ asset('admin/assets/vendor/js/helpers.js').'?v='.rand() }}"></script>
     <!--! Template customizer & Theme config files MUST be included after core stylesheets and helpers.js in the <head> section -->
     <!--? Config:  Mandatory theme config file contain global vars & default theme options, Set your preferred theme option in this file.  -->
@@ -71,10 +74,9 @@
     <!-- / Layout wrapper -->
     <!-- Core JS -->
     <!-- build:js assets/vendor/js/core.js -->
-    <script src="{{ asset('admin/assets/vendor/libs/jquery/jquery.min.js').'?v='.rand() }}"></script>
     {{-- <script src="{{ asset('admin/assets/vendor/libs/popper/popper.js').'?v='.rand() }}"></script> --}}
     <script src="{{ asset('admin/assets/vendor/js/bootstrap.min.js').'?v='.rand() }}"></script>
-    <script src="{{ asset('admin/assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.js').'?v='.rand() }}"></script>
+    {{-- <script src="{{ asset('admin/assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.js').'?v='.rand() }}"></script> --}}
     <script src="{{ asset('admin/assets/vendor/js/menu.js').'?v='.rand() }}"></script>
 
     {{-- <script type="javascript" src="https://momentjs.com/downloads/moment.min.js"></script> --}}
@@ -86,42 +88,26 @@
 
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://js.pusher.com/7.0/pusher.min.js"></script>
-    <script src="https://code.jquery.com/jquery-3.6.4.js"></script>
     <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.js"></script>
     <!-- Page JS -->
     <!-- Place this tag in your head or just before your close body tag. -->
     {{-- <script async src="https://buttons.github.io/buttons.js"></script> --}}
 
     {{-- <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.0/jquery.min.js" integrity="sha512-3gJwYpMe3QewGELv8k/BX9vcqhryRdzRMxVfq6ngyWXwo03GFEzjsUm8Q7RZcHPHksttq7/GFoxjCVUjkjvPdw==" crossorigin="anonymous" referrerpolicy="no-referrer"></script> --}}
-    @include('admin.templates.plugins.datatable')
-    @include('admin.templates.plugins.sweetalert')
-    @include('admin.templates.plugins.loading-overlay')
-    @include('admin.templates.plugins.select2')
-    @include('admin.templates.global_script')
-    @include('admin.templates.plugins.jquery-ui')
-    @include('admin.templates.plugins.image-uploader')
-    @include('admin.templates.plugins.loading-overlay')
-    @include('admin.templates.plugins.map')
-    @include('admin.templates.plugins.quill')
-    @include('admin.templates.global_script')
-    <script>
-        if (($(document).find('#timeClock')).length > 0) {
-            function updateClock() {
-                const now = new Date();
-                const hours = String(now.getHours()).padStart(2, '0');
-                const minutes = String(now.getMinutes()).padStart(2, '0');
-                const seconds = String(now.getSeconds()).padStart(2, '0');
-                const timeString = `${hours}:${minutes}:${seconds}`;
-                document.getElementById('timeClock').innerText = timeString;
-            }
-
-            setInterval(updateClock, 1000);
-
-            updateClock();
-        }
-    </script>
-
+    @include('admin.templates.scripts.staticLoadMore')
+    @include('admin.templates.scripts.clock')
+    @include('admin.templates.scripts.datatable')
+    @include('admin.templates.scripts.global-scripts')
+    @include('admin.templates.scripts.image-uploader')
+    @include('admin.templates.scripts.jquery-ui')
+    @include('admin.templates.scripts.lightbox')
+    @include('admin.templates.scripts.loading-overlay')
+    @include('admin.templates.scripts.map')
+    @include('admin.templates.scripts.quill')
+    @include('admin.templates.scripts.select2')
+    @include('admin.templates.scripts.sweetalert')
+    @include('admin.templates.scripts.timeline')
+    @include('admin.templates.scripts.year-selector')
     @stack('scripts')
-    @stack('plugins')
   </body>
 </html>

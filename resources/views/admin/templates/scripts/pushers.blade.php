@@ -8,7 +8,7 @@
     if (data.message.userExtension == '{{ auth()->user()->extension }}') {
       if (data.message.status == 'makecall') {
         callAjax(data.message.phoneNumber, data.message.userExtension, data.message.historyId, data.message.token);
-        
+
         $('#callingModal').modal('show');
       } else if (data.message.status == 'transfer') {
         console.log(data.message);
@@ -106,18 +106,12 @@
       url: '{{ env('APP_URL_PATRA') }}/api/v2/transfer/' + userExtension + '/' + phoneNumber,
       type: 'GET',
       success: function (data) {
-        console.log(phoneNumber);
-        console.log(userExtension);
-        console.log(currentNumber);
-        console.log(historyId);
-        console.log(token);
-        
         let formData = new FormData();
-        formData.append('phoneNumber', phoneNumber);
-        formData.append('userExtension', userExtension);
+        formData.append('phoneNumber', userExtension);
+        formData.append('userExtension', phoneNumber);
         formData.append('currentNumber', currentNumber);
         formData.append('historyId', historyId);
-        formData.append('status', 'makecall');
+        formData.append('status', 'transfer');
         formData.append('_token', token);
 
         fetch('{{ route("admin.call.make") }}', {
