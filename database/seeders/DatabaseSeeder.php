@@ -190,6 +190,61 @@ class DatabaseSeeder extends Seeder
             'extension' => '2002'
         ]);
 
+        User::create([
+            'name' => 'Anindita Kristiyanthi',
+            'email' => 'anin.dita@par.co.id',
+            'password' => bcrypt('Prima@123456'),
+            'role_id' => 3,
+            'extension' => '2006'
+        ]);
+
+        User::create([
+            'name' => 'Dwiyana Oktafia',
+            'email' => 'dwiyana.oktafia@par.co.id',
+            'password' => bcrypt('Prima@123456'),
+            'role_id' => 3,
+            'extension' => '2005'
+        ]);
+
+        User::create([
+            'name' => 'Ribka Yuni Supatri',
+            'email' => 'ribka.yuni@par.co.id',
+            'password' => bcrypt('Prima@123456'),
+            'role_id' => 3,
+            'extension' => '2004'
+        ]);
+
+        User::create([
+            'name' => 'Mohhamd Fadli R',
+            'email' => 'M.fadli@par.co.id',
+            'password' => bcrypt('Prima@123456'),
+            'role_id' => 3,
+            'extension' => '2003'
+        ]);
+
+        User::create([
+            'name' => 'Sahrul',
+            'email' => 'Sah.rul@par.co.id',
+            'password' => bcrypt('Prima@123456'),
+            'role_id' => 3,
+            'extension' => '2002'
+        ]);
+
+        User::create([
+            'name' => 'Mochamad Ramdan Akbar',
+            'email' => 'm.ramdan@par.co.id',
+            'password' => bcrypt('Prima@123456'),
+            'role_id' => 3,
+            'extension' => '2001'
+        ]);
+        User::create([
+            'name' => 'Arya Akmal Firdaus',
+            'email' => 'arya.firdaus@par.co.id',
+            'password' => bcrypt('Prima@123456'),
+            'role_id' => 3,
+            'extension' => '2000'
+        ]);
+
         /* ----------------------------- process owner 1 ---------------------------- */
         User::create([
             'name' => 'Kusuma Maheswara',

@@ -7,7 +7,7 @@ $(document).ready(function () {
         success: function(response) {
             console.log(response);
         //   $('#waitingCallStatistics').text(response.data.call.status.waiting);
-        $('#answeredCallStatistics').text(response.data.call.status.answered);
+        //   $('#answeredCallStatistics').text(response.data.call.status.answered);
         //   $('#abandonedCallStatistics').text(response.data.call.status.abandoned);
         //   $('#callbackCallStatistics').text(response.data.call.status.call_back);
           $('#avgTalkTimeCallStatistics').text(response.data.call.status.avg_talk_time);
@@ -16,6 +16,18 @@ $(document).ready(function () {
         error: function(error) {
           console.log(error);
         }
+      });
+
+      $.ajax({
+          url: '/admin/call/count/answered',
+          method: 'GET',
+          success: function(data) {
+              console.error(data);
+              $('#answeredCallStatistics').html(data);
+          },
+          error: function(error) {
+              console.error(error);
+          }
       });
 
       $.ajax({
@@ -155,7 +167,7 @@ $(document).ready(function () {
         }
       });
     }
-    setInterval(callHistories, 5000);
+    setInterval(callHistories, 7000);
     callHistories();
   });
 </script>

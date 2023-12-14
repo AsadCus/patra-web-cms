@@ -18,7 +18,7 @@ class DashboardController extends Controller
     public function dashboard(){
         $ticketCall = Ticket::where('type', 2)->where('status', 1)->count();
         $ticketOmni = Ticket::where('type', 3)->where('status', 1)->count();
-        
+
         if(auth()->user()->division_id == null){
             $ticket = Ticket::where('type', 1)->where('status', 1)->whereHas('ticketHistories', function ($query) { $query->where('status', 1)->whereNot('activity_id', 5); })->count();
             $totalTicket = Ticket::where('type', 1)->where('status', 1)->whereHas('ticketHistories', function ($query) { $query->where('status', 1); })->count();
@@ -115,8 +115,12 @@ class DashboardController extends Controller
 
             'sources',
             'chartData',
-            
+
             'callHistories',
         ));
+    }
+
+    public function angga(){
+        return view('admin.pages.dashboards.angga');
     }
 }

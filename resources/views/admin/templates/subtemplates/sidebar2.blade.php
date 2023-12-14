@@ -28,13 +28,11 @@
         </a>
       </li>
       @endif
-      @if(auth()->user()->hasPermission('contact-index'))
       <li class="menu-item {{ in_array(Route::currentRouteName(), ['admin.contact.index']) ? 'active' : '' }}">
         <a href="{{ route('admin.contact.index') }}" class="menu-link">
           <i class="menu-icon fa-solid fa-address-book"></i>
           <div>Contacts</div>
         </a>
       </li>
-      @endif
     </ul>
   </aside>

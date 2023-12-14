@@ -46,7 +46,6 @@
         <div class="card mb-3">
           <div class="card-header d-flex justify-content-between align-items-center">
             <h5 class="mb-0">Caller</h5>
-
             <div>
               <div class="form-check">
                 <input class="form-check-input" type="checkbox" value="" id="showDriverCode">
@@ -82,6 +81,13 @@
               @error('driver_id')<div class="form-text text-danger">{{ $message }}</div>@enderror
             </div>
 
+            {{-- /* ---------------------------------- name ---------------------------------- */ --}}
+            <div class="mb-3">
+              <label class="form-label" for="">Name (Optional)</label>
+              <input type="text" class="form-control" name="name" id="name" placeholder="Name">
+              @error('name')<div class="form-text text-danger">{{ $message }}</div>@enderror
+            </div>
+
             {{-- /* ------------------------------ phone number ------------------------------ */ --}}
             <div class="mb-3">
               <label class="form-label" for="">Phone Number <span class="text-danger">*</span></label>
@@ -91,16 +97,9 @@
 
             {{-- /* ---------------------------------- email --------------------------------- */ --}}
             <div class="mb-3">
-              <label class="form-label" for="">Email (Optional)</label>
-              <input type="email" class="form-control" name="email" id="email" placeholder="Email">
+              <label class="form-label" for="">Email <span class="text-danger">*</span></label>
+              <input type="email" class="form-control" name="email" id="email" placeholder="Email" required>
               @error('email')<div class="form-text text-danger">{{ $message }}</div>@enderror
-            </div>
-
-            {{-- /* ---------------------------------- name ---------------------------------- */ --}}
-            <div class="mb-3">
-              <label class="form-label" for="">Name (Optional)</label>
-              <input type="text" class="form-control" name="name" id="name" placeholder="Name">
-              @error('name')<div class="form-text text-danger">{{ $message }}</div>@enderror
             </div>
 
             {{-- /* --------------------------------- gender --------------------------------- */ --}}
@@ -114,7 +113,7 @@
               @error('gender')<div class="form-text text-danger">{{ $message }}</div>@enderror
             </div>
 
-            <div id="divFollowUp" style="display: none;">
+            <div>
               <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#followUp">Follow Up</button>
             </div>
           </div>
@@ -144,8 +143,6 @@
                 </select>
                 @error('source_id')<div class="form-text text-danger">{{ $message }}</div>@enderror
               </div>
-
-            {{-- /* ---------------------------------- call ---------------------------------- */ --}}
             @elseif(request()->input('ticket_type') == 'call')
               <input type="hidden" class="form-control" name="ticket_type" value="call">
             @else
@@ -207,8 +204,8 @@
 
             {{-- /* --------------------------- input range time --------------------------- */ --}}
             <div class="mb-3" id="inputRangeTimeContainer" style="display: none;">
-              <label class="form-label" for="">Range Time</label>
-              <input type="number" class="form-control" name="range_time" id="rangetime">
+              <label class="form-label" for="">Range Time (Hour)</label>
+              <input readonly type="number" class="form-control" name="range_time" id="rangetime">
               @error('range_time')<div class="form-text text-danger">{{ $message }}</div>@enderror
             </div>
 
@@ -223,7 +220,7 @@
             {{-- /* --------------------------------- content -------------------------------- */ --}}
             <div class="mb-3">
               <label class="form-label" for="">Content <span class="text-danger">*</span></label>
-              <textarea class="form-control rounded-0 rounded-bottom quill" name="content" id="content" rows="3" placeholder="Content" required></textarea>
+              <textarea class="form-control rounded-0 rounded-bottom" name="content" id="content" rows="3" placeholder="Content" required></textarea>
               @error('content')<div class="form-text text-danger">{{ $message }}</div>@enderror
             </div>
 
@@ -264,10 +261,8 @@
                 </div>
               </div>
 
-              {{-- /* ----------------------------------- map ---------------------------------- */ --}}
               <div id="map" class="mb-3" style="height: 400px; width: 100%;"></div>
 
-              {{-- /* ---------------------------- location details ---------------------------- */ --}}
               <div class="mb-3">
                 <label class="form-label" for="">Location Details (Optional)</label>
                 <textarea class="form-control" name="location_details" id="location_details" rows="3"></textarea>
@@ -275,7 +270,6 @@
               </div>
             </div>
 
-            {{-- /* ------------------------------- input file ------------------------------- */ --}}
             <div class="mb-3" id="inputFileContainer" style="display: none;">
               <label class="form-label" for="">Attachment (Optional)</label>
               <div class="drag-drop-image-uploader"></div>
@@ -314,7 +308,101 @@
               <th>Actions</th>
             </tr>
           </thead>
-          <tbody id="tbodyFollowUp">
+          <tbody>
+            @foreach($tickets as $ticket)
+            @php
+              $latestHistory = $ticket->ticketHistories->where('status', 1)->last();
+              $activityId = $latestHistory ? $latestHistory->activity_id : null;
+            @endphp
+            <tr class="
+              @if($ticket->status == 1)
+                @if (in_array(auth()->user()->role_id, [1, 2, 3, 4]))
+                  @if ($ticket->ticketHistories->last() && $ticket->ticketHistories->last()->status == 1 && is_null($ticket->ticketHistories->last()->read_by)) table-active @endif
+                @elseif (auth()->user()->division_id == $ticket->ticketHistories->last()->division_id &&
+                  is_null($ticket->ticketHistories->last()->read_by) && $ticket->ticketHistories->last()->status == 1 && $ticket->ticketHistories->last()->activity_id == 2) table-active
+                @endif
+              @else
+              @endif
+            ">
+              <td class="text-truncate" style="max-width: 200px;">{{ $loop->iteration }}</td>
+              <td>
+                @if($ticket->status == 1)
+                  @if($activityId === 1)
+                    <span class="badge bg-primary">Open</span>
+                  @elseif($activityId === 2)
+                    <div class="text-center">
+                      <span class="badge bg-info">
+                          <span>Forwarding</span>
+                          <br>
+                          <small>
+                          @if ($ticket->ticketHistories->last()->user_id !== null)
+                              to {{ $ticket->ticketHistories->last()->user->name }}
+                          @elseif ($ticket->ticketHistories->last()->division_id !== null)
+                              to {{ $ticket->ticketHistories->last()->division->name }}
+                          @endif
+                          </small>
+                      </span>
+                    </div>
+                  @elseif($activityId === 3)
+                    <span class="badge bg-warning">Process</span>
+                  @elseif($activityId === 4)
+                    <span class="badge bg-success">Done</span>
+                  @elseif($activityId === 5)
+                    <span class="badge bg-secondary">Closed</span>
+                  @elseif($activityId === 6)
+                    <span class="badge bg-danger">Re-Open</span>
+                  @endif
+                @else
+                  <span class="badge bg-secondary">Inactive</span>
+                @endif
+              </td>
+              <td>
+                @if($ticket->category->priority_id == 1)
+                  <span class="badge bg-success">Low</span>
+                @elseif($ticket->category->priority_id == 2)
+                  <span class="badge bg-warning">Medium</span>
+                @elseif($ticket->category->priority_id == 3)
+                  <span class="badge bg-danger">High</span>
+                @endif
+              </td>
+              <td>
+                @if($ticket->type == 1)
+                  <span class="badge bg-primary">Ticket</span>
+                @elseif($ticket->type == 2)
+                  <span class="badge bg-warning">Call</span>
+                @elseif($ticket->type == 3)
+                  <span class="badge bg-danger">Omni</span>
+                @endif
+              </td>
+              <td class="text-truncate" style="max-width: 200px;">{{ $ticket->Category->name ?? '-' }}</td>
+              <td class="text-truncate" style="max-width: 200px;">{{ $ticket->ticket_code ?? '-' }}</td>
+              <td class="text-truncate" style="max-width: 200px;">{{ $ticket->detailTicket->subject ?? '-' }}</td>
+              <td class="text-truncate" style="max-width: 200px;">
+                <span class="badge bg-danger">{{ \Carbon\Carbon::parse($ticket->start_time)->addHours($ticket->Category->range_time)->diffForHumans() }}</span>
+              </td>
+              <td class="text-truncate" style="max-width: 200px;">
+                <form action="{{ route('admin.ticket.destroy', $ticket->id) }}" method="POST">
+                  @csrf
+                  @method('DELETE')
+                  @if(auth()->user()->hasPermission('ticket-show'))
+                  <a href="{{ route('admin.ticket.show', $ticket->id) }}" class="btn btn-sm btn-icon btn-primary"><i class="fa-solid fa-eye"></i></a>
+                  @endif
+                  @if($ticket->status == 1)
+                    @if ($activityId === 1)
+                      @if(auth()->user()->hasPermission('ticket-edit'))
+                      <a href="{{ route('admin.ticket.edit', $ticket->id) }}" class="btn btn-sm btn-icon btn-warning"><i class="fa-solid fa-pen"></i></a>
+                      @endif
+                    @endif
+                    @if (auth()->user()->role_id === 1)
+                      @if(auth()->user()->hasPermission('ticket-delete'))
+                        <button type="button" class="btn btn-sm btn-icon btn-danger delete"><i class="fa-solid fa-trash"></i></button>
+                      @endif
+                    @endif
+                  @endif
+                </form>
+              </td>
+            </tr>
+          @endforeach
           </tbody>
         </table>
       </div>
@@ -496,25 +584,25 @@
         });
 
         function showInputContainers() {
-          var inputLocation = $('#subcategory').find(':selected').data('input-location') !== undefined ?
-              $('#subcategory').find(':selected').data('input-location') :
-              $('#category').find(':selected').data('input-location');
+          var inputLocation = $('#subcategory').find(':selected').attr('data-input-location') !== undefined ?
+              $('#subcategory').find(':selected').attr('data-input-location') :
+              $('#category').find(':selected').attr('data-input-location');
 
-          var inputFile = $('#subcategory').find(':selected').data('input-file') !== undefined ?
-              $('#subcategory').find(':selected').data('input-file') :
-              $('#category').find(':selected').data('input-file');
+          var inputFile = $('#subcategory').find(':selected').attr('data-input-file') !== undefined ?
+              $('#subcategory').find(':selected').attr('data-input-file') :
+              $('#category').find(':selected').attr('data-input-file');
 
-          var inputNumberPlate = $('#subcategory').find(':selected').data('input-number-plate') !== undefined ?
-              $('#subcategory').find(':selected').data('input-number-plate') :
-              $('#category').find(':selected').data('input-number-plate');
+          var inputNumberPlate = $('#subcategory').find(':selected').attr('data-input-number-plate') !== undefined ?
+              $('#subcategory').find(':selected').attr('data-input-number-plate') :
+              $('#category').find(':selected').attr('data-input-number-plate');
 
-          var inputDriverCode = $('#subcategory').find(':selected').data('input-driver-code') !== undefined ?
-              $('#subcategory').find(':selected').data('input-driver-code') :
-              $('#category').find(':selected').data('input-driver-code');
+          var inputDriverCode = $('#subcategory').find(':selected').attr('data-input-driver-code') !== undefined ?
+              $('#subcategory').find(':selected').attr('data-input-driver-code') :
+              $('#category').find(':selected').attr('data-input-driver-code');
 
-          var inputRangeTime = $('#subcategory').find(':selected').data('input-range-time') !== undefined ?
-                $('#subcategory').find(':selected').data('input-range-time') :
-                $('#category').find(':selected').data('input-range-time');
+          var inputRangeTime = $('#subcategory').find(':selected').attr('data-input-range-time') !== undefined ?
+                $('#subcategory').find(':selected').attr('data-input-range-time') :
+                $('#category').find(':selected').attr('data-input-range-time');
 
           $('#inputLocationContainer input, #inputFileContainer input, #inputNumberPlateContainer input, #inputDriverCodeContainer input, #inputRangeTimeContainer input').prop('required', false);
           $('#inputLocationContainer select, #inputFileContainer select, #inputNumberPlateContainer select, #inputDriverCodeContainer select, #inputRangeTimeContainer select').prop('required', false);
@@ -701,7 +789,7 @@
 
   {{-- /* ---------------- provinces, cities, district, subdistrict ---------------- */ --}}
   <script type="text/javascript">
-  let provinceName, cityName, districtName, subdistrictName
+    let provinceName, cityName, districtName, subdistrictName
     $(document).ready(function () {
 
       /* -------------------------------- provinces ------------------------------- */

@@ -30,3 +30,143 @@
     });
   });
 </script>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    var form = document.getElementById('process');
+    var submitButton = document.getElementById('processConfirmation');
+
+    form.addEventListener('submit', function(event) {
+      event.preventDefault();
+
+      Swal.fire({
+        title: 'Are you sure?',
+        text: 'You are about to submit the form.',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#3085d6',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'Process'
+      }).then((result) => {
+        if (result.isConfirmed) {
+          form.submit();
+        }
+      });
+    });
+  });
+
+  document.addEventListener('DOMContentLoaded', function() {
+    var form = document.getElementById('forwarding');
+    var submitButton = document.getElementById('processConfirmation');
+
+    form.addEventListener('submit', function(event) {
+      event.preventDefault();
+
+      Swal.fire({
+        title: 'Are you sure?',
+        text: 'You are about to submit the form.',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#3085d6',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'Forwarding'
+      }).then((result) => {
+        if (result.isConfirmed) {
+          form.submit();
+        }
+      });
+    });
+  });
+
+  document.addEventListener('DOMContentLoaded', function() {
+    var form = document.getElementById('assign-to');
+    var submitButton = document.getElementById('processConfirmation');
+
+    form.addEventListener('submit', function(event) {
+      event.preventDefault();
+
+      Swal.fire({
+        title: 'Are you sure?',
+        text: 'You are about to submit the form.',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#3085d6',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'Assign To'
+      }).then((result) => {
+        if (result.isConfirmed) {
+          form.submit();
+        }
+      });
+    });
+  });
+
+  document.addEventListener('DOMContentLoaded', function() {
+    var form = document.getElementById('done');
+    var submitButton = document.getElementById('processConfirmation');
+
+    form.addEventListener('submit', function(event) {
+      event.preventDefault();
+
+      Swal.fire({
+        title: 'Are you sure?',
+        text: 'You are about to submit the form.',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#3085d6',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'Done'
+      }).then((result) => {
+        if (result.isConfirmed) {
+          form.submit();
+        }
+      });
+    });
+  });
+
+  document.addEventListener('DOMContentLoaded', function() {
+    var form = document.getElementById('reopen');
+    var submitButton = document.getElementById('processConfirmation');
+
+    form.addEventListener('submit', function(event) {
+      event.preventDefault();
+
+      Swal.fire({
+        title: 'Are you sure?',
+        text: 'You are about to submit the form.',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#3085d6',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'Reopen'
+      }).then((result) => {
+        if (result.isConfirmed) {
+          form.submit();
+        }
+      });
+    });
+  });
+
+  document.addEventListener('DOMContentLoaded', function() {
+    var form = document.getElementById('closed');
+    var submitButton = document.getElementById('processConfirmation');
+
+    form.addEventListener('submit', function(event) {
+      event.preventDefault();
+
+      Swal.fire({
+        title: 'Are you sure?',
+        text: 'You are about to submit the form.',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#3085d6',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'Close'
+      }).then((result) => {
+        if (result.isConfirmed) {
+          form.submit();
+        }
+      });
+    });
+  });
+</script>

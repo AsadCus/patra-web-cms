@@ -40,17 +40,30 @@
             <tr>
               <td class="text-truncate text-center" style="max-width: 300px;">{{ $loop->iteration }}</td>
               <td class="text-truncate text-center" style="max-width: 300px;">
-                  @if($callHistory->answered_time != null)
+                  {{-- @if($callHistory->answered_time != null)
                       <span class="badge bg-success"><i class="fa-solid fa-arrow-down"></i></span>
                   @endif
 
-                  {{-- @if(strpos($callHistory->from_number, 'Ext.') !== false && $callHistory->answered_time == null)
+                  @if(strpos($callHistory->from_number, 'Ext.') !== false && $callHistory->answered_time == null)
                       <span class="badge bg-danger"><i class="fa-solid fa-arrow-up"></i></span>
-                  @endif --}}
+                  @endif
 
                   @if($callHistory->reason == 'Failed' or $callHistory->reason == 'Failed_Cancelled' && $callHistory->answered_time == null)
                       <span class="badge bg-warning"><i class="fa-solid fa-times"></i></span>
-                  @endif
+                  @endif --}}
+
+                  @if(($callHistory->final_dn == "7001" or $callHistory->final_dn == "7002" or $callHistory->final_dn == "8000") && strpos($callHistory->from_number, 'Ext.') == 0)
+                    <span class="badge bg-danger"><i class="fa-solid fa-volume-xmark"></i></span>
+
+                @elseif($callHistory->from_dn == 'QCB')
+                    <span class="badge bg-info"><i class="fa-solid fa-rotate-left"></i></span>
+
+                @elseif($callHistory->answered_time != null && ($callHistory->final_dn != "7001" or $callHistory->final_dn != "7002"))
+                    <span class="badge bg-success"><i class="fa-solid fa-arrow-down"></i></span>
+
+                @elseif(!strpos($callHistory->from_number, 'Ext.') == 1)
+                    <span class="badge bg-danger"><i class="fa-solid fa-arrow-up"></i></span>
+                @endif
 
               </td>
               <td class="text-truncate text-center" style="max-width: 300px;">
@@ -171,7 +184,7 @@
         </div>
         <div class="col">
           <label class="form-label">Phone Number</label>
-          <input type="number" class="form-control" name="phone_number" id="modalPhoneNumber" placeholder="Phone Number">
+          <input readonly type="text" class="form-control" name="phone_number" id="modalPhoneNumber" placeholder="Phone Number">
         </div>
       </div>
       <div class="modal-footer">

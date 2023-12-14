@@ -5,10 +5,8 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Route;
 use App\Models\User;
 use App\Http\Controllers\CallController;
-use App\Http\Controllers\OmniController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\AdminController;
-use App\Http\Controllers\CallerController;
 use App\Http\Controllers\DriverController;
 use App\Http\Controllers\SourceController;
 use App\Http\Controllers\StatusController;
@@ -98,10 +96,8 @@ Route::prefix('admin')->name('admin.')->group(function(){
         Route::get('/ticket/open', [TicketController::class, 'open'])->name('ticket.open');
         Route::get('/ticket/forwarding', [TicketController::class, 'forwarding'])->name('ticket.forwarding');
 
+        Route::get('/ticket/contact/{phone_number}', [CallController::class, 'contact'])->name('ticket.contact');
 
-        /* -------------------------------------------------------------------------- */
-        /*                               process ticket                               */
-        /* -------------------------------------------------------------------------- */
         Route::post('/ticket/post-process/{id}', [TicketController::class, 'postProcess'])->name('ticket.post-process');
         Route::post('/ticket/post-forwarding/{id}', [TicketController::class, 'postForwarding'])->name('ticket.post-forwarding');
         Route::post('/ticket/post-assign-to/{id}', [TicketController::class, 'postAssignTo'])->name('ticket.post-assign-to');
@@ -124,6 +120,7 @@ Route::prefix('admin')->name('admin.')->group(function(){
         Route::get('/call/count/callback', [CallController::class, 'callback'])->name('call.count.callback');
         Route::get('/call/count/abandoned', [CallController::class, 'abandoned'])->name('call.count.abandoned');
         Route::get('/call/count/outbound', [CallController::class, 'outbound'])->name('call.count.outbound');
+        Route::get('/call/count/answered', [CallController::class, 'answered'])->name('call.count.answered');
         Route::get('/call/count/agent-busy', [CallController::class, 'agentBusy'])->name('call.count.agent-busy');
         Route::get('/call/contact/name', [CallController::class, 'getContactName'])->name('call.contact.name');
 

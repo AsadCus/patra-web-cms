@@ -82,7 +82,7 @@ class CallHistoryController extends Controller
     }
 
     public function outbound(){
-        $callHistories = CallHistory::whereIn('status', ['makecall', 'transfer'])->latest()->get()->take(10);
+        $callHistories = CallHistory::whereIn('status', ['makecall'])->latest()->get()->take(10);
         $html = view('admin.pages.calls.outboundStatisticHistory', compact('callHistories'))->render();
 
         return response()->json(['html' => $html]);
@@ -91,6 +91,15 @@ class CallHistoryController extends Controller
     public function agentBusy(){
         $agents = User::where('role_id', 3)->where('busy', 1)->latest()->get()->take(10);
         $html = view('admin.pages.calls.agentCallStatisticHistory', compact('agents'))->render();
+
+        return response()->json(['html' => $html]);
+    }
+
+    public function answer(){
+
+        // $data = LogCall::where('from_dn', 'QCB')->count();
+        $callHistories = LogCall::where('from_dn', 'QCB')->latest()->get()->take(5);
+        $html = view('admin.pages.calls.callbackStatisticHistory', compact('callHistories'))->render();
 
         return response()->json(['html' => $html]);
     }

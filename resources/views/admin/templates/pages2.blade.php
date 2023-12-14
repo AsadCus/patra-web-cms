@@ -49,7 +49,6 @@
         <!-- Layout container -->
         <div class="layout-page">
           <!-- Navbar -->
-          @include('admin.templates.subtemplates.navbar2')
           <!-- / Navbar -->
           <!-- Content wrapper -->
           <div class="content-wrapper">

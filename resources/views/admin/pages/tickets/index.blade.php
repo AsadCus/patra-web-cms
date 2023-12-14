@@ -106,7 +106,7 @@
               <td class="text-truncate" style="max-width: 200px;">{{ $ticket->ticket_code ?? '-' }}</td>
               <td class="text-truncate" style="max-width: 200px;">{{ $ticket->detailTicket->subject ?? '-' }}</td>
               <td class="text-truncate" style="max-width: 200px;">
-                <span class="badge bg-danger">{{ \Carbon\Carbon::parse($ticket->range_time)->diffForHumans() }}</span>
+                <span class="badge bg-danger">{{ \Carbon\Carbon::parse($ticket->start_time)->addHours($ticket->Category->range_time)->diffForHumans() }}</span>
               </td>
               <td class="text-truncate" style="max-width: 200px;">
                 <form action="{{ route('admin.ticket.destroy', $ticket->id) }}" method="POST">

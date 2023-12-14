@@ -46,13 +46,19 @@
               <tr>
                 <td class="align-top" style="width: 25%;">Gender:</td>
                 <td>
-                  @if($ticket->pemohon->gender == 'men')
-                    Men
-                  @elseif($ticket->pemohon->gender == 'women')
-                    Women
-                  @else
+                @if (isset($ticket->pemohon->gender))
+                    @if($ticket->pemohon->gender == 'men' )
+                        Men
+                    @elseif($ticket->pemohon->gender == 'women')
+                        Women
+                    @else
+                        -
+                    @endif
+                @else
                     -
-                  @endif
+                @endif
+
+
                 </td>
               </tr>
             </tbody>
@@ -154,6 +160,7 @@
 
       @if(in_array(auth()->user()->role_id, [3, 4]))
         @if(!$checkIfHasClosed)
+          @if(!$checkIfHasDone || auth()->user()->role_id == 3)
           <div class="card">
             <h5 class="card-header">Action</h5>
             <div class="card-body">
@@ -177,31 +184,31 @@
 
                       {{-- /* -------------------------------- assign to ------------------------------- */ --}}
                       <a class="list-group-item list-group-item-action
-                      @if($checkIfHasDone || $checkIfHasClosed || auth()->user()->role_id != 4) list-group-item-secondary @endif
+                      @if($checkIfHasDone || $checkIfHasClosed || !in_array(auth()->user()->role_id, [3, 4])) list-group-item-secondary @endif
                       "
-                      @if($checkIfHasDone || $checkIfHasClosed || auth()->user()->role_id != 4) @disabled(true) @endif
+                      @if($checkIfHasDone || $checkIfHasClosed || !in_array(auth()->user()->role_id, [3, 4])) @disabled(true) @endif
                       id="process-list-item" data-bs-toggle="list" href="#horizontal-assign-to">Assign To</a>
 
                       {{-- /* ---------------------------------- done ---------------------------------- */ --}}
                       <a class="list-group-item list-group-item-action
-                      @if(!($checkIfHasProcess && auth()->user()->role_id == 4)) list-group-item-secondary @endif
+                      @if(!$checkIfHasProcessUserId || auth()->user()->role_id != 4) list-group-item-secondary @endif
                       "
-                      @if(!($checkIfHasProcess && auth()->user()->role_id == 4)) @disabled(true) @endif
+                      @if(!$checkIfHasProcessUserId || auth()->user()->role_id != 4) @disabled(true) @endif
                       id="process-list-item" data-bs-toggle="list" href="#horizontal-done">Done</a>
 
                       {{-- /* --------------------------------- reopen --------------------------------- */ --}}
                       <a class="list-group-item list-group-item-action
-                      @if(!($checkIfHasDone && auth()->user()->role_id == 3)) list-group-item-secondary @endif
+                      @if(!$checkIfHasDone || auth()->user()->role_id != 3) list-group-item-secondary @endif
                       "
-                      @if(!($checkIfHasDone && auth()->user()->role_id == 3)) @disabled(true) @endif
+                      @if(!$checkIfHasDone || auth()->user()->role_id != 3) @disabled(true) @endif
                       id="process-list-item" data-bs-toggle="list" href="#horizontal-reopen">Reopen</a>
 
                       {{-- /* --------------------------------- closed --------------------------------- */ --}}
                       <a class="list-group-item list-group-item-action
-                      @if(auth()->user()->role_id != 3) list-group-item-secondary @elseif($checkIfHasProcess && auth()->user()->role_id == 3) @endif
+                      @if($checkIfHasForwarding || auth()->user()->role_id != 3) list-group-item-secondary @elseif($checkIfHasProcess && auth()->user()->role_id == 3) @endif
                       "
-                      @if(auth()->user()->role_id != 3) @disabled(true) @elseif($checkIfHasProcess && auth()->user()->role_id == 3) @endif
-                      id="process-list-item" data-bs-toggle="list" href="#horizontal-closed">Closed</a>
+                      @if($checkIfHasForwarding || auth()->user()->role_id != 3) @disabled(true) @elseif($checkIfHasProcess && auth()->user()->role_id == 3) @endif
+                      id="process-list-item" data-bs-toggle="list" href="#horizontal-closed">Close</a>
 
                   </div>
                   <div class="tab-content p-0 mt-0">
@@ -224,7 +231,7 @@
                           <textarea class="form-control" name="notes" rows="3"></textarea>
                           @error('notes')<div class="form-text text-danger">{{ $message }}</div>@enderror
                           </div>
-                          <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i> Submit</button>
+                          <button type="submit" class="btn btn-primary" id="processConfirmation" data-process="Process"><i class="fa-solid fa-check"></i> Submit</button>
                       </form>
                       </div>
 
@@ -256,7 +263,7 @@
                           <textarea class="form-control" name="notes" rows="3"></textarea>
                           @error('notes')<div class="form-text text-danger">{{ $message }}</div>@enderror
                           </div>
-                          <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i> Submit</button>
+                          <button type="submit" class="btn btn-primary" id="processConfirmation" data-process="Forwarding"><i class="fa-solid fa-check"></i> Submit</button>
                       </form>
                       </div>
 
@@ -288,7 +295,7 @@
                           <textarea class="form-control" name="notes" rows="3"></textarea>
                           @error('notes')<div class="form-text text-danger">{{ $message }}</div>@enderror
                           </div>
-                          <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i> Submit</button>
+                          <button type="submit" class="btn btn-primary" id="processConfirmation" data-process="Assign To"><i class="fa-solid fa-check"></i> Submit</button>
                       </form>
                       </div>
 
@@ -310,7 +317,7 @@
                           <textarea class="form-control" name="notes" rows="3"></textarea>
                           @error('notes')<div class="form-text text-danger">{{ $message }}</div>@enderror
                           </div>
-                          <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i> Submit</button>
+                          <button type="submit" class="btn btn-primary" id="processConfirmation" data-process="Done"><i class="fa-solid fa-check"></i> Submit</button>
                       </form>
                       </div>
 
@@ -332,7 +339,7 @@
                           <textarea class="form-control" name="notes" rows="3"></textarea>
                           @error('notes')<div class="form-text text-danger">{{ $message }}</div>@enderror
                           </div>
-                          <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i> Submit</button>
+                          <button type="submit" class="btn btn-primary" id="processConfirmation" data-process="Reopen"><i class="fa-solid fa-check"></i> Submit</button>
                       </form>
                       </div>
 
@@ -354,7 +361,7 @@
                           <textarea class="form-control" name="notes" rows="3"></textarea>
                           @error('notes')<div class="form-text text-danger">{{ $message }}</div>@enderror
                           </div>
-                          <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i> Submit</button>
+                          <button type="submit" class="btn btn-primary" id="processConfirmation" data-process="Closed"><i class="fa-solid fa-check"></i> Submit</button>
                       </form>
                       </div>
                   </div>
@@ -362,6 +369,7 @@
               </div>
             </div>
           </div>
+          @endif
         @endif
       @endif
     </div>
@@ -658,20 +666,23 @@ $currentUserID = auth()->user()->id;
         encrypted: true
     });
 
-    var channel = pusher.subscribe('private-chat.' + '<?php echo $ticket->id; ?>');
+    var channel = pusher.subscribe('chat');
     console.log(channel);
 
     channel.bind('chat-event', function (data) {
       let newMessage = JSON.parse(data.message);
+      console.log(newMessage);
 
       let html;
       let formattedDate = moment(newMessage.created_at).format('H:mm:ss');
       let currentUserID = '<?php echo json_encode($currentUserID); ?>';
 
-      if (newMessage.user_id === currentUserID) {
-          html = $('#chatDuplicate').clone();
-      } else {
-          html = $('#chatDuplicate2').clone();
+      if(newMessage.ticket_id == '{{ $ticket->id }}'){
+          if (newMessage.user_id == currentUserID) {
+              html = $('#chatDuplicate').clone();
+          } else {
+              html = $('#chatDuplicate2').clone();
+          }
       }
 
       html.find('.placeImageChat').attr('src', newMessage.user.profile_picture);

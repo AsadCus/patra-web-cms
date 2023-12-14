@@ -20,7 +20,7 @@
   @endif
 
   <div class="card mb-4">
-    <h5 class="card-header pb-0">Incoming Calls</h5>
+    <h5 class="card-header pb-0">Calls Status</h5>
     <div class="text-nowrap p-4">
       <table class="table" style="width: 100%;">
         <thead>
@@ -158,7 +158,7 @@
         <div class="card-header pb-0">
           <div class="d-flex justify-content-between mb-4">
             <h5 class="mb-2 me-2">Call Histories</h5>
-            <a href="{{ route('admin.call.history.index') }}" class="btn btn-sm btn-primary">All History</a>
+            <a href="{{ route('admin.call.history.index') }}" class="btn btn-sm btn-dark">All History <i class="fa fa-arrow-right"></i></a>
           </div>
           <p class="small text-muted">This includes details such as the date, time, and duration of calls, along with contact information for the parties involved.</p>
         </div>
@@ -337,34 +337,34 @@
 </div>
 
 {{-- outbound call --}}
-<div class="modal fade" id="outbound" data-bs-backdrop="static" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
-  <div class="modal-dialog modal-lg">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h1 class="modal-title fs-5" id="exampleModalLabel">Outbound Call</h1>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <div class="modal-body">
-        <div class="table-responsive text-nowrap">
-          <table class="table">
-            <thead>
-              <tr>
-                <th class="text-center">Status</th>
-                <th class="text-center">To Number</th>
-                <th class="text-center">From Number</th>
-                <th class="text-center">Incoming Date</th>
-              </tr>
-            </thead>
-            <tbody id="outboundCallStatisticHistories"></tbody>
-          </table>
+<div class="modal fade" id="outbound" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h1 class="modal-title fs-5" id="exampleModalLabel">Outbound Call</h1>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <div class="modal-body">
+          <div class="table-responsive text-nowrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th class="text-center">Status</th>
+                  <th class="text-center">To Number</th>
+                  <th class="text-center">From Number</th>
+                  <th class="text-center">Incoming Date</th>
+                </tr>
+              </thead>
+              <tbody id="outboundCallStatisticHistories"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        </div>
       </div>
     </div>
   </div>
-</div>
 
 <div class="modal fade" id="dialPadNumberModal" data-bs-backdrop="static" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
   <div class="modal-dialog modal-sm">
@@ -414,7 +414,7 @@
           <div class="mb-0 text-center text-danger" id="callingTime">Waiting...</div>
           <div class="text-center">
             <button type="button" class="btn btn-primary" onclick="openDialPadNumberModal(event);" data-status="transfer"><i class="fa-solid fa-share"></i></button>
-            <button type="button" class="btn btn-danger hangupCalling" onclick="hangupCalling();"><i class="fa-solid fa-phone"></i></button>
+            <button type="button" class="btn btn-danger" onclick="hangupCalling();"><i class="fa-solid fa-phone"></i></button>
           </div>
         </div>
       </div>
@@ -437,7 +437,7 @@
         </div>
         <div class="col">
           <label class="form-label">Phone Number</label>
-          <input type="number" class="form-control" name="phone_number" id="modalPhoneNumber" placeholder="Phone Number">
+          <input readonly type="text" class="form-control" name="phone_number" id="modalPhoneNumber" placeholder="Phone Number">
         </div>
       </div>
       <div class="modal-footer">

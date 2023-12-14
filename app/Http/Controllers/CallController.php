@@ -122,7 +122,12 @@ class CallController extends Controller
     }
 
     public function outbound(){
-        $data = CallHistory::whereNull('ref_id')->count();
+        $data = LogCall::where('from_number', 'like', '%'.'Ext.'.'%')->whereNot('from_dn', 'QCB')->count();
+        return response()->json($data);
+    }
+
+    public function answered(){
+        $data = LogCall::where('final_number', 'like', '%'.'Ext.'.'%')->whereNot('from_dn', 'QCB')->count();
         return response()->json($data);
     }
 
@@ -137,14 +142,13 @@ class CallController extends Controller
 
         $contacts = ContactPerson::where('name', $term)->first();
 
-        return response()->json($result);
+        return response()->json($contacts);
     }
 
-    // public function getNamefromNum($number) {
-    //     $contacts = ContactPerson::where('name', 'like', '%' . $term . '%')
-    //             ->orWhere('phone_number', 'like', '%' . $term . '%')
-    //             ->orderBy('id', 'DESC')
-    //             ->get();
-    // }
+    public function contact($phone_number){
+        $contactPerson = ContactPerson::where('phone_number', $phone_number)->first();
+        $name = $contactPerson->name;
+        return response()->json($name);
+    }
 
 }

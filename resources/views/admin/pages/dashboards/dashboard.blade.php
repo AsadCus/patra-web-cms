@@ -413,13 +413,14 @@
         <div class="table-responsive text-nowrap">
           <table class="table">
             <thead>
-              <tr class="text-center">
-                <th>Caller</th>
-                <th>Operator ID</th>
-                <th>Created At</th>
+              <tr>
+                <th class="text-center">Status</th>
+                <th class="text-center">To Number</th>
+                <th class="text-center">From Number</th>
+                <th class="text-center">Incoming Date</th>
               </tr>
             </thead>
-            <tbody id="tbodyWaiting">
+            <tbody id="waitingCallStatisticHistories">
             </tbody>
           </table>
         </div>
@@ -443,13 +444,14 @@
         <div class="table-responsive text-nowrap">
           <table class="table">
             <thead>
-              <tr class="text-center">
-                <th>Caller</th>
-                <th>Operator ID</th>
-                <th>Created At</th>
+              <tr>
+                <th class="text-center">Status</th>
+                <th class="text-center">To Number</th>
+                <th class="text-center">From Number</th>
+                <th class="text-center">Incoming Date</th>
               </tr>
             </thead>
-            <tbody id="tbodyAnswered">
+            <tbody id="answeredCallStatisticHistories">
             </tbody>
           </table>
         </div>
@@ -473,13 +475,14 @@
         <div class="table-responsive text-nowrap">
           <table class="table">
             <thead>
-              <tr class="text-center">
-                <th>Caller</th>
-                <th>Operator ID</th>
-                <th>Created At</th>
+              <tr>
+                <th class="text-center">Status</th>
+                <th class="text-center">To Number</th>
+                <th class="text-center">From Number</th>
+                <th class="text-center">Incoming Date</th>
               </tr>
             </thead>
-            <tbody id="tbodyAbandoned">
+            <tbody id="abandonedCallStatisticHistories">
             </tbody>
           </table>
         </div>
@@ -503,14 +506,14 @@
         <div class="table-responsive text-nowrap">
           <table class="table">
             <thead>
-              <tr class="text-center">
-                <th>Caller</th>
-                <th>Operator ID</th>
-                <th>Created At</th>
+              <tr>
+                <th class="text-center">Status</th>
+                <th class="text-center">To Number</th>
+                <th class="text-center">From Number</th>
+                <th class="text-center">Incoming Date</th>
               </tr>
             </thead>
-            <tbody id="tbodyCallback">
-            </tbody>
+            <tbody id="callbackCallStatisticHistories"></tbody>
           </table>
         </div>
       </div>
@@ -533,14 +536,14 @@
         <div class="table-responsive text-nowrap">
           <table class="table">
             <thead>
-              <tr class="text-center">
-                <th>Caller</th>
-                <th>Operator ID</th>
-                <th>Created At</th>
+              <tr>
+                <th class="text-center">No.</th>
+                <th class="text-center">Name</th>
+                <th class="text-center">Email</th>
+                <th class="text-center">Extension</th>
               </tr>
             </thead>
-            <tbody id="tbodyAgentBusy">
-            </tbody>
+            <tbody id="agentBusyCallStatisticHistories"></tbody>
           </table>
         </div>
       </div>
@@ -552,7 +555,7 @@
 </div>
 
 {{-- outbound call --}}
-<div class="modal fade" id="outboundCall" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+<div class="modal fade" id="outbound" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
@@ -563,14 +566,14 @@
         <div class="table-responsive text-nowrap">
           <table class="table">
             <thead>
-              <tr class="text-center">
-                <th>Caller</th>
-                <th>Operator ID</th>
-                <th>Created At</th>
+              <tr>
+                <th class="text-center">Status</th>
+                <th class="text-center">To Number</th>
+                <th class="text-center">From Number</th>
+                <th class="text-center">Incoming Date</th>
               </tr>
             </thead>
-            <tbody id="tbodyOutboundCall">
-            </tbody>
+            <tbody id="outboundCallStatisticHistories"></tbody>
           </table>
         </div>
       </div>

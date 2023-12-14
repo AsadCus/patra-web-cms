@@ -12,7 +12,8 @@
   }
 
   function updateModalPhoneNumber(phoneNumber) {
-    document.getElementById('modalPhoneNumber').value = phoneNumber;
+    var numericPart = phoneNumber.replace(/\D/g, '');
+    document.getElementById('modalPhoneNumber').value = numericPart;
   }
 
   function openDialPadNumberModal(event) {
@@ -184,51 +185,65 @@
     let phoneNumber = value;
     $('#dialPadNumberModal').modal('hide');
 
-    if (phoneNumber.trim() !== '') {
-      currentNumber = document.getElementById('callingModal').querySelector('#callingNumber').innerText;
-
-      var formDataPusher = {
-        status: 'transfer',
-        userExtension: phoneNumber,
-        phoneNumber: userExtension,
-        currentNumber: currentNumber,
-        historyId: currentId ?? null,
-        token: token,
-      };
-
-      console.log(formDataPusher);
-
-      $.ajax({
-        url: '{{ env('APP_URL_PATRA') }}/api/pusher/call-modal',
-        type: 'POST',
-        data: formDataPusher,
-        success: function (data) {
-          channel.trigger('call-modal-event');
+    if(phoneNumber.substr(0, 2) == '08' || phoneNumber.substr(0, 2) == '+6' || phoneNumber.substr(0, 2) == '02'){
+        $.ajax({
+        url: '{{ env('APP_URL_PATRA') }}/api/v2/transfer/' + userExtension + '/' + phoneNumber,
+        type: 'GET',
+        success: function () {
+            $('#callingModal').modal('hide');
         },
         error: function (error) {
-          console.log(error);
-        }
-      });
-    } else {
-      var formDataPusher = {
-        ext: userExtension,
-        status: 'close',
-      };
+        },
 
-      $.ajax({
-        url: '{{ env('APP_URL_PATRA') }}/api/pusher/call-modal',
-        type: 'POST',
-        data: formDataPusher,
-        success: function (data) {
-          channel.trigger('call-modal-event', {
-              message: 'Lorem ipsum dolor sit amet consectetur adipiscing elit praesent, nibh ante sociis rhoncus cursus'
+        });
+    }else{
+        if (phoneNumber.trim() !== '') {
+          currentNumber = document.getElementById('callingModal').querySelector('#callingNumber').innerText;
+
+          var formDataPusher = {
+            status: 'transfer',
+            userExtension: phoneNumber,
+            phoneNumber: userExtension,
+            currentNumber: currentNumber,
+            historyId: currentId ?? null,
+            token: token,
+          };
+
+          console.log(formDataPusher);
+
+          $.ajax({
+            url: '{{ env('APP_URL_PATRA') }}/api/pusher/call-modal',
+            type: 'POST',
+            data: formDataPusher,
+            success: function (data) {
+              channel.trigger('call-modal-event');
+            },
+            error: function (error) {
+              console.log(error);
+            }
           });
-        },
-        error: function (error) {
-          console.log(error);
+        } else {
+          var formDataPusher = {
+            ext: userExtension,
+            status: 'close',
+          };
+
+          $.ajax({
+            url: '{{ env('APP_URL_PATRA') }}/api/pusher/call-modal',
+            type: 'POST',
+            data: formDataPusher,
+            success: function (data) {
+              channel.trigger('call-modal-event', {
+                  message: 'Lorem ipsum dolor sit amet consectetur adipiscing elit praesent, nibh ante sociis rhoncus cursus'
+              });
+            },
+            error: function (error) {
+              console.log(error);
+            }
+          });
         }
-      });
     }
+
   }
 
   function showCallingModal(phoneNumber, historyId) {

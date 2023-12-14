@@ -1,13 +1,10 @@
-{{-- /* -------------------------------------------------------------------------- */
-/*                        kotak ketika panggilan masuk                        */
-/* -------------------------------------------------------------------------- */ --}}
 <div id="placeCall" class="position-fixed" style="right: 1%; z-index: 999999999999999999999999999;">
   <div class="card bg-white border pt-4 incomingCalls" id="forCopy" style="width: 200px; height: 260px; top: 30%; display: none;">
     <label style="position: absolute; left:0px; top:0; border-radius:0; text-transform: none; border-top-left-radius:0.5rem; border-bottom-right-radius:0.5rem" class="badge badge-xs bg-danger"><i class="fa fa-phone trin-trin"></i> Incoming Call</label>
     <p style="position: absolute; right:0px; top:0px;text-transform: none; border-radius:0;border-bottom-left-radius:0.5rem;" class="badge badge-xs bg-dark placeStatusCard"><i class="fa fa-tag"></i></p>
     <img src="{{ asset('admin/assets/img/avatars/default.png') }}" alt="" class="d-block rounded-circle mx-auto mt-2" height="95" width="95" id="uploadedAvatar">
     <div class="text-center mt-3">
-        {{-- <span class="badge badge-xs bg-secondary placeNameCard" style="text-transform: capitalize"><i class="fa fa-user"></i> Fulan</span><br> --}}
+        <span class="badge badge-xs bg-secondary placeNameCard" style="text-transform: capitalize; display:none"><i class="fa fa-user"></i></span><br>
         <small class="placePhoneCard">03892839289</small>
         <hr style="margin:0.7rem" />
         <a href="{{ url('/')}}/admin/ticket/create" class="btn btn-sm btn-success callBtn m-b" fdprocessedid="0qb71c"><i class="fa-solid fa-phone"></i> Answer</a>
@@ -38,12 +35,14 @@
         console.log(channel)
         channel.bind('incoming-call-event', function (data) {
             let x = 0
+            console.log(data);
             $.each( data.message, function( i, val ) {
-                if ($.inArray(val.from_number, arr) == -1 && (val.from_number != ext || val.to_number != ext)) {
+                // console.log(arr);
+                // if ($.inArray(val.from_number, arr) == -1 && (val.from_number != ext || val.to_number != ext)) {
                     if (val.call_type_text == 'Ringing') {
-                        arr[x] = val.from_number
-                        x++
-                        if ($(document).find('#placeCall').find('#phone-'+val.from_number).length == 0 && ext != '') {
+                        if ($(document).find('#placeCall').find('#phone-'+val.from_number).length == 0 && ext != '' && val.to_number == ext) {
+                            arr[x] = val.from_number
+                            x++
                             let matches = val.queue_name.match(/\b(\w)/g);
                             let acronym = matches.join('');
                             let forClone = $('#forCopy').clone()
@@ -52,13 +51,19 @@
                             forClone.attr('data-time', moment().format('d MMM Y H:m:s'))
                             forClone.find('.placePhoneCard').text(val.from_number)
                             forClone.find('.place').text(val.from_number)
+                            $.get( "{{url('/')}}/admin/ticket/contact/" + val.from_number, function( data ) {
+                                // console.log('oi'+data);
+                                if (data != '') {
+                                    forClone.find('.placeNameCard').attr('style', 'text-transform: capitalize; display:').html('<i class="fa fa-user"></i> ' + data)
+                                }
+                            });
                             forClone.find('.placeStatusCard').html(`${forClone.find('.placeStatusCard').html()} ${acronym}`)
                             forClone.find('.callBtn').attr('href', (forClone.find('.callBtn').attr('href') + '?ticket_type=call&phone_number=' + val.from_number))
                             forClone.attr('style', 'width: 200px; height: 250px; top: 30%; margin-top: 10px; margin-right: 10px')
-                            $('#placeCall').append(forClone)
+                            console.log($('#placeCall').append(forClone))
                         }
                     }
-                }
+                // }
                 if (val.call_type_text == 'Connected' && val.rec == 'Start') {
                     $(document).find("#phone-"+ val.from_number).remove()
                     rmvarray(val.from_number)
