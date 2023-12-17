@@ -90,28 +90,28 @@
                 </td>
               </tr>
               <tr>
-                <td class="align-top" style="width: 25%;">Source (Channel):</td>
+                <td class="align-top" style="width: 25%;">Channel:</td>
                 <td>{{ $ticket->detailTicket->source->name ?? '-' }}</td>
               </tr>
               <tr>
                 <td class="align-top" style="width: 25%;">Category:</td>
                 <td>{{ $ticket->category->name ?? '-' }}</td>
               </tr>
-              @if($ticket->detailTicket->number_plate)
-                <tr>
-                  <td class="align-top" style="width: 25%;">Number Plate:</td>
-                  <td>{{ $ticket->detailTicket->number_plate }}</td>
-                </tr>
-              @endif
-              @if($ticket->detailTicket->driver_code)
-                <tr>
-                  <td class="align-top" style="width: 25%;">Driver Code:</td>
-                  <td>{{ $ticket->detailTicket->driver_code }}</td>
-                </tr>
-              @endif
               <tr>
-                <td class="align-top" style="width: 25%;">Target Time:</td>
-                <td>{{ \Carbon\Carbon::parse($ticket->range_time)->format('d M Y H:m:s') ?? '-' }}</td>
+                  <td class="align-top" style="width: 25%;">Subcategory:</td>
+                  <td>{{ $ticket->category->name ?? '-' }}</td>
+              </tr>
+              <tr>
+                <td class="align-top" style="width: 25%;">Number Plate:</td>
+                <td>{{ $ticket->detailTicket->number_plate ?? '-' }}</td>
+              </tr>
+              <tr>
+                <td class="align-top" style="width: 25%;">Driver Code:</td>
+                <td>{{ $ticket->detailTicket->driver_code ?? '-' }}</td>
+              </tr>
+              <tr>
+                <td class="align-top" style="width: 25%;">Range Time:</td>
+                <td><span class="badge bg-danger">{{ \Carbon\Carbon::parse($ticket->start_time)->addHours($ticket->Category->range_time)->diffForHumans() }}</span></td>
               </tr>
               <tr>
                 <td class="align-top" style="width: 25%;">Subject:</td>
@@ -121,30 +121,30 @@
                 <td class="align-top" style="width: 25%;">Content:</td>
                 <td>{{ $ticket->detailTicket->content ?? '-' }}</td>
               </tr>
-              @if($ticket->detailTicket->location)
-                <tr>
-                  <td class="align-top" style="width: 25%;">Location:</td>
-                  <td>
+              <tr>
+                <td class="align-top" style="width: 25%;">Location:</td>
+                <td>
+                  @if($ticket->detailTicket->location)
                     <div id="map2" style="height: 400px; width: 100%;"></div>
-                  </td>
-                </tr>
-                <tr>
-                  <td class="align-top" style="width: 25%;">Location Details:</td>
-                  <td>{{ $ticket->detailTicket->location_details ?? '-' }}</td>
-                </tr>
-              @endif
-              @if($ticket->detailTicket->fileUpload)
-                <tr>
-                  <td class="align-top" style="width: 25%;">Attachment:</td>
-                  <td>
-                    @forelse($ticket->detailTicket->fileUpload->attachments as $attachment)
-                      <a href="{{ $attachment->file_path . '/' . $attachment->file_hash }}" data-lightbox="attachment" data-title="{{ $attachment->file_name }}"><img src="{{ $attachment->file_path . '/' . $attachment->file_hash }}" width="100" height="100"></a>
-                    @empty
-                      -
-                    @endforelse
-                  </td>
-                </tr>
-              @endif
+                  @else
+                    -
+                  @endif
+                </td>
+              </tr>
+              <tr>
+                <td class="align-top" style="width: 25%;">Location Details:</td>
+                <td>{{ $ticket->detailTicket->location_details ?? '-' }}</td>
+              </tr>
+              <tr>
+                <td class="align-top" style="width: 25%;">Attachment:</td>
+                <td>
+                  @forelse($ticket->detailTicket->fileUpload->attachments as $attachment)
+                    <a href="{{ $attachment->file_path . '/' . $attachment->file_hash }}" data-lightbox="attachment" data-title="{{ $attachment->file_name }}"><img src="{{ $attachment->file_path . '/' . $attachment->file_hash }}" width="100" height="100"></a>
+                  @empty
+                    -
+                  @endforelse
+                </td>
+              </tr>
               <tr>
                 <td class="align-top" style="width: 25%;">Created At:</td>
                 <td>{{ \Carbon\Carbon::parse($ticket->created_at)->format('d M Y H:m:s') ?? '-' }}</td>
@@ -250,7 +250,7 @@
                           </div>
                           <div class="mb-3">
                           <label class="form-label" for="">Process Owner <span class="text-danger">*</span></label>
-                          <select class="form-select" name="division_id">
+                          <select class="form-select" name="division_id" required>
                               <option value="" selected>Open this select menu</option>
                               @foreach($divisions as $division)
                                   <option value="{{ $division->id }}">{{ $division->name }}</option>
@@ -282,7 +282,7 @@
                           </div>
                           <div class="mb-3">
                           <label class="form-label" for="">Driver <span class="text-danger">*</span></label>
-                          <select class="form-select" name="user_id">
+                          <select class="form-select" name="user_id" required>
                               <option value="" disabled selected>Open this select menu</option>
                               @foreach($drivers as $driver)
                                   <option value="{{ $driver->id }}">{{ $driver->driver->driver_code }} - {{ $driver->name }}</option>
@@ -390,11 +390,11 @@
                           <button type="button" class="btn btn-xs btn-icon btn-primary" data-bs-toggle="modal" data-bs-target="#basicModal{{ $timeline->id }}"><i class="fa-solid fa-eye" style="font-size: 9px"></i></button>
                           <div class="fw-bold" style="color: {{ $timeline->activity->color }}">{{ $timeline->activity->after_status ?? $timeline->activity->public_name  }}</div>
                         </div>
-                        <div class="text-muted" style="font-size: 11px;">{{ \Carbon\Carbon::parse($timeline->time_in)->format('d M Y H:i:s') }}</div>
+                        <div class="text-muted" style="font-size: 11px;">{{ \Carbon\Carbon::parse($timeline->time_in)->timezone('Asia/Jakarta')->format('d M Y H:i:s') }}</div>
                       </div>
                       <span class="badge @if($timeline->status == 1) bg-primary @else bg-secondary @endif small" style="font-size: 11px!important;">
-                        @if($timeline->addedBy->role_id == 4) <span>{{ $timeline->addedBy->role->name }}</span> @else <span>{{ $timeline->addedBy->role->name }}</span> @if($timeline->division_id && $timeline->activity_id == 2) - <span>{{ $timeline->division->name }}</span>@endif @endif
-                        @if(!$timeline->addedBy->role_id == 4) @if($timeline->division_id) - <span>{{ $timeline->division->name }}</span>@endif @endif
+                        @if($timeline->dibuatOleh->role_id == 4) <span>{{ $timeline->dibuatOleh->role->name }}</span> @else <span>{{ $timeline->dibuatOleh->role->name }}</span> @if($timeline->division_id && $timeline->activity_id == 2) - <span>{{ $timeline->division->name }}</span>@endif @endif
+                        @if(!$timeline->dibuatOleh->role_id == 4) @if($timeline->division_id) - <span>{{ $timeline->division->name }}</span>@endif @endif
                         @if($timeline->user_id) - <span>{{ $timeline->user->name }}</span>@endif
                       </span>
                       @if($timeline->read_by)<div style="font-size: 11px;">Read By {{ $timeline->readBy->name }} @if($timeline->read_by && $timeline->readBy->division)- {{ $timeline->readBy->division->name }}@endif</div>@endif
@@ -410,7 +410,7 @@
           <h5 class="card-header">Chat</h5>
           <div class="card-body">
             <div class="mb-2 p-2 pb-0 rounded border" style="min-height: min-content; max-height: max-content; background-color: rgba(67,89,113, 0.05);">
-              <div class="mb-2" id="scrollable-container" style="min-height: min-content; max-height: 200px; overflow-y: auto; overflow-x: hidden;">
+              <div class="@if($checkIfHasOpen || $checkIfHasDone || $checkIfHasClosed) mb-2 @endif" id="scrollable-container" style="min-height: min-content; max-height: 200px; overflow-y: auto; overflow-x: hidden;">
 
                 <div class="mb-2 d-flex gap-2 justify-content-end" id="chatDuplicate" style="display:none !important">
                   <div class="bg-primary text-white rounded-start rounded-top p-2 ms-4">
@@ -425,7 +425,7 @@
                   </div>
                 </div>
 
-                <div class=" mb-2 d-flex gap-2 justify-content-start" id="chatDuplicate2" style="display:none !important">
+                <div class="mb-2 d-flex gap-2 justify-content-start" id="chatDuplicate2" style="display:none !important">
                   <div class="avatar avatar-sm mt-auto">
                     <img src="" class="rounded-circle placeImageChat">
                   </div>
@@ -444,22 +444,30 @@
                       <div class="bg-primary text-white rounded-start rounded-top p-2 ms-4">
                         <div class="d-flex justify-content-between mb-2 gap-2">
                           <div style="font-size: 11px;">{{ \Carbon\Carbon::parse($chat->created_at)->format('H:i:s') }}</div>
-                          <div class="fw-bold small">Me</div>
+                          <div class="fw-bold small" style="font-size: 11px;">{{ $chat->user->name }}</div>
                         </div>
                         <div class="small lh-sm" style="font-size: 11px;">{{ $chat->content }}</div>
                       </div>
                       <div class="avatar avatar-sm mt-auto">
-                        <img src="{{ asset('admin/assets/img/avatars/1.png') }}" class="rounded-circle" />
+                        @if($chat->user->file_upload_id)
+                          <img src="{{ $chat->user->fileUpload->attachments->first()->file_path . '/' . $chat->user->fileUpload->attachments->first()->file_hash }}" class="rounded-circle">
+                        @else
+                          <img src="{{ asset('admin/assets/img/avatars/default.png') }}" class="rounded-circle">
+                        @endif
                       </div>
                     </div>
                   @else
                     <div class="mb-2 d-flex gap-2 justify-content-start">
                       <div class="avatar avatar-sm mt-auto">
-                        <img src="{{ asset('admin/assets/img/avatars/1.png') }}" class="rounded-circle" />
+                        @if($chat->user->file_upload_id)
+                          <img src="{{ $chat->user->fileUpload->attachments->first()->file_path . '/' . $chat->user->fileUpload->attachments->first()->file_hash }}" class="rounded-circle">
+                        @else
+                          <img src="{{ asset('admin/assets/img/avatars/default.png') }}" class="rounded-circle">
+                        @endif
                       </div>
                       <div class="bg-light border rounded-end rounded-top p-2 me-4">
                         <div class="d-flex justify-content-between mb-2 gap-2">
-                          <div class="fw-bold small">{{ $chat->user->name }}</div>
+                          <div class="fw-bold small" style="font-size: 11px;">{{ $chat->user->name }}</div>
                           <div style="font-size: 11px;">{{ \Carbon\Carbon::parse($chat->created_at)->format('H:i:s') }}</div>
                         </div>
                         <div class="small lh-sm" style="font-size: 11px;">{{ $chat->content }}</div>
@@ -467,9 +475,11 @@
                     </div>
                   @endif
                 @empty
-                  <div class="bg-light text-center rounded-start rounded-top p-2">
-                    <div>This ticket has no conversation</div>
-                  </div>
+                  @if($checkIfHasOpen || $checkIfHasDone || $checkIfHasClosed)
+                    <div class="bg-light text-center rounded-start rounded-top p-2">
+                      <div>This ticket has no conversation</div>
+                    </div>
+                  @endif
                 @endforelse
               </div>
               @if ($checkIfHasForwarding || $checkIfHasProcess)
@@ -510,22 +520,21 @@
             @if($timeline)
               <tr>
                 <td class="align-top" style="width: 25%;">Added By:</td>
-                <td><span class="badge bg-primary">{{ $timeline->addedBy->role->name ?? '-' }}</span> {{ $timeline->addedBy->name ?? '-' }}</td>
+                <td><span class="badge bg-primary">{{ $timeline->dibuatOleh->role->name ?? '-' }}</span> {{ $timeline->dibuatOleh->name ?? '-' }}</td>
               </tr>
               <tr>
                 <td class="align-top" style="width: 25%;">Forwarding To:</td>
                 <td>
-                  @if($timeline->addedBy->role_id == 4) - @elseif($timeline->division_id && $timeline->activity_id == 2) <span>{{ $timeline->division->name ?? '-' }}</span>@endif
-                  @if($timeline->user_id)- <span>{{ $timeline->user->name ?? '-' }}</span>@endif
+                  @if($timeline->division_id && $timeline->activity_id == 2) <span>{{ $timeline->division->name ?? '-' }}</span> @elseif($timeline->user_id) <span>{{ $timeline->user->name ?? '-' }}</span> @else - @endif
                 </td>
               </tr>
               <tr>
                 <td class="align-top" style="width: 25%;">Time In:</td>
-                <td>{{ \Carbon\Carbon::parse($timeline->time_in)->format('d M Y H:i:s') ?? '-' }}</td>
+                <td>{{ \Carbon\Carbon::parse($timeline->time_in)->timezone('Asia/Jakarta')->format('d M Y H:i:s') ?? '-' }}</td>
               </tr>
               <tr>
                 <td class="align-top" style="width: 25%;">Time Out:</td>
-                <td>{{ $timeline->time_out ? \Carbon\Carbon::parse($timeline->time_out)->format('d M Y H:i:s') : '-' }}</td>
+                <td>{{ $timeline->time_out ? \Carbon\Carbon::parse($timeline->time_out)->timezone('Asia/Jakarta')->format('d M Y H:i:s') : '-' }}</td>
               </tr>
               <tr>
                 <td class="align-top" style="width: 25%;">Notes:</td>
@@ -547,11 +556,11 @@
               </tr>
               <tr>
                 <td class="align-top" style="width: 25%;">Created At:</td>
-                <td>{{ \Carbon\Carbon::parse($timeline->created_at)->format('d M Y H:i:s') ?? '-' }}</td>
+                <td>{{ \Carbon\Carbon::parse($timeline->created_at)->timezone('Asia/Jakarta')->format('d M Y H:i:s') ?? '-' }}</td>
               </tr>
               <tr>
                 <td class="align-top" style="width: 25%;">Updated At:</td>
-                <td>{{ \Carbon\Carbon::parse($timeline->updated_at)->format('d M Y H:i:s') ?? '-' }}</td>
+                <td>{{ \Carbon\Carbon::parse($timeline->updated_at)->timezone('Asia/Jakarta')->format('d M Y H:i:s') ?? '-' }}</td>
               </tr>
             @endif
           </tbody>
@@ -685,7 +694,7 @@ $currentUserID = auth()->user()->id;
           }
       }
 
-      html.find('.placeImageChat').attr('src', newMessage.user.profile_picture);
+      html.find('.placeImageChat').attr('src', newMessage.user.profile_picture[0].file_path + '/' + newMessage.user.profile_picture[0].file_hash);
       html.find('.placeNameChat').text(newMessage.user.name);
       html.find('.placeTimeChat').text(formattedDate);
       html.find('.placeContentChat').html(newMessage.content);

@@ -30,7 +30,6 @@
         });
         let today = new Date();
         var channel = pusher.subscribe('incoming-call');
-        console.log(channel)
 
         channel.bind('incoming-call-event', function (data) {
             let caller = (data.message);
@@ -62,7 +61,7 @@
                         <td></td>
                         <td>${val.from_number} - ${val.to_number}</td>
                         <td>${today}</td>
-                        <td><label class="badge badge-xs bg-success"><i class="fas fa-phone"></i> Connected</label></td>
+                        <td><label class="badge badge-xs bg-success"><i class="fas fa-phone"></i> Waiting</label></td>
                         <td>-</td>
                     </tr>`)
                     }
@@ -77,7 +76,7 @@
                         <td></td>
                         <td>${val.from_number} - ${val.to_number}</td>
                         <td>${today}</td>
-                        <td><label class="badge badge-xs bg-success"><i class="fas fa-phone"></i> Connected</label></td>
+                        <td><label class="badge badge-xs bg-success"><i class="fas fa-phone"></i> Online</label></td>
                         <td>-</td>
                     </tr>`)
                     }
@@ -99,7 +98,8 @@
             console.log('POST=-call')
             console.log(data)
             let from = (data.message.from_number);
-            let caller = from.replace('Ext.', '')
+            let caller = from
+            // let caller = from.replace('Ext.', '')
             console.log('runn-close')
             $(document).find("#incomingCalls tr").each(function() {
                 let idTr = $(this).attr('id')
@@ -126,13 +126,20 @@
             if ($(document).find('#waitingCallStatistics').length > 0) {
                 $('#waitingCallStatistics').text(arr.length);
             }
-          });
 
-          function rmvarray(removeItem){
-                arr = jQuery.grep(arr, function(value) {
-                        return value != removeItem;
-                });
-          }
+            if ( $(document).find('#answered').length > 0 ) {
+                callStatistics();
+                callHistories();
+            }else{
+                console.log('no found callHistories func')
+            }
+        });
+
+        function rmvarray(removeItem){
+            arr = jQuery.grep(arr, function(value) {
+                    return value != removeItem;
+            });
+        }
     });
 </script>
 @endpush

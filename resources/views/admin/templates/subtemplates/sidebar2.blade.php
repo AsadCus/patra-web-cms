@@ -20,7 +20,7 @@
         </a>
       </li>
       @endif
-      @if(auth()->user()->hasPermission('call-index'))
+      @if(auth()->user()->hasPermission('call-history'))
       <li class="menu-item {{ in_array(Route::currentRouteName(), ['admin.call.history.index']) ? 'active' : '' }}">
         <a href="{{ route('admin.call.history.index') }}" class="menu-link">
           <i class="menu-icon fa-solid fa-clock-rotate-left"></i>
@@ -28,11 +28,13 @@
         </a>
       </li>
       @endif
+      @if(auth()->user()->hasPermission('contact-index'))
       <li class="menu-item {{ in_array(Route::currentRouteName(), ['admin.contact.index']) ? 'active' : '' }}">
         <a href="{{ route('admin.contact.index') }}" class="menu-link">
           <i class="menu-icon fa-solid fa-address-book"></i>
           <div>Contacts</div>
         </a>
       </li>
+      @endif
     </ul>
   </aside>

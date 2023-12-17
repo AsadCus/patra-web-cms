@@ -85,7 +85,8 @@
         console.log(second_channel);
         second_channel.bind('post-call-event', function (data) {
             let from = (data.message.from_number);
-            let caller = from.replace('Ext.', '')
+            // let caller = from.replace('Ext.', '')
+            let caller = from
 
             $(document).find(".incomingCalls").each(function() {
                 let idInc = $(this).attr('id')
@@ -104,20 +105,15 @@
             if ($(document).find('#waitingCallStatistics').length > 0) {
                 $('#waitingCallStatistics').text(arr.length);
             }
+
+            if ( $(document).find('#answered').length > 0 ) {
+                callStatistics();
+                callHistories();
+            }else{
+                console.log('no found callHistories func')
+            }
         });
     });
-
-        // function deleteCall() {
-        //     $(document).find(".incomingCalls").each(function() {
-        //         let nt2 = $(this).attr('data-time')
-        //         if (nt2 == moment().subtract(35, 'seconds').format('d MMM Y H:m:s'))
-        //             $(this).remove()
-        //             rmvarray($(this).attr('data-phone'))
-        //     });
-
-        // }
-        // setInterval(deleteCall, 1000);
-
     function rmvarray(removeItem){
         arr = jQuery.grep(arr, function(value) {
             return value != removeItem;

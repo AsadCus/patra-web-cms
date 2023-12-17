@@ -276,7 +276,11 @@
               @error('attachment')<div class="form-text text-danger">{{ $message }}</div>@enderror
             </div>
 
-            <a href="{{ route('admin.ticket.index') }}" class="btn btn-secondary">Cancel</a>
+            @if(request()->input('ticket_type') == 'call')
+                <a href="{{ route('admin.dashboard') }}" class="btn btn-secondary">Cancel</a>
+            @else
+                <a href="{{ route('admin.ticket.index') }}" class="btn btn-secondary">Cancel</a>
+            @endif
             <button type="submit" class="btn btn-primary" id="submitButton">Submit</button>
           </div>
         </div>

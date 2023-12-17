@@ -1,9 +1,9 @@
 @forelse($callHistories as $callHistory)
   @php
-      $contactPersonTo = \App\Models\ContactPerson::where('phone_number', $callHistory->to_number)->first();
-      $contactPersonFrom = \App\Models\ContactPerson::where('phone_number', $callHistory->from_number)->first();
-      $userTo = \App\Models\User::where('extension', $callHistory->to_number)->first();
-      $userFrom = \App\Models\User::where('extension', $callHistory->from_number)->first();
+      $contactPersonTo = \App\Models\ContactPerson::where('phone_number', $callHistory->to_dn)->first();
+      $contactPersonFrom = \App\Models\ContactPerson::where('phone_number', $callHistory->from_no)->first();
+      $userTo = \App\Models\User::where('extension', $callHistory->to_dn)->first();
+      $userFrom = \App\Models\User::where('extension', $callHistory->from_no)->first();
   @endphp
   <tr>
       <td class="text-truncate text-center" style="max-width: 300px;">
@@ -11,8 +11,8 @@
 
       </td>
       <td class="text-truncate text-center" style="max-width: 300px;">
-      @if(!$contactPersonTo)
-          {{ $callHistory->to_number }}
+      {{-- @if(!$contactPersonTo)
+          {{ $callHistory->to_dn }}
       @else
         <div class="lh-sm">
             <div>
@@ -22,13 +22,14 @@
                   {{ $contactPersonTo->name }}
               @endif
             </div>
-            <div class="small text-muted">{{ $callHistory->to_number }}</div>
+            <div class="small text-muted">{{ $callHistory->to_dn }}</div>
         </div>
-      @endif
+      @endif --}}
+      System
       </td>
       <td class="text-truncate text-center" style="max-width: 300px;">
       @if(!$contactPersonFrom)
-          {{ $callHistory->from_number }}
+          {{ $callHistory->from_no }}
       @else
         <div class="lh-sm">
             <div>
@@ -38,7 +39,7 @@
                     {{ $contactPersonFrom->name }}
                 @endif
             </div>
-            <div class="small text-muted">{{ $callHistory->from_number }}</div>
+            <div class="small text-muted">{{ $callHistory->from_no }}</div>
         </div>
       @endif
       </td>

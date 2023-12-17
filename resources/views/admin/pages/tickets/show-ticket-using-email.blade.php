@@ -190,7 +190,7 @@
           <h5 class="card-header">Chat</h5>
           <div class="card-body">
             <div class="mb-2 p-2 pb-0 rounded border" style="min-height: min-content; max-height: max-content; background-color: rgba(67,89,113, 0.05);">
-              <div class="mb-2" id="scrollable-container" style="min-height: min-content; max-height: 200px; overflow-y: auto; overflow-x: hidden;">
+              <div class="@if($checkIfHasOpen || $checkIfHasDone || $checkIfHasClosed) mb-2 @endif" id="scrollable-container" style="min-height: min-content; max-height: 200px; overflow-y: auto; overflow-x: hidden;">
 
                 <div class="mb-2 d-flex gap-2 justify-content-end" id="chatDuplicate" style="display:none !important">
                   <div class="bg-primary text-white rounded-start rounded-top p-2 ms-4">
@@ -219,37 +219,24 @@
                 </div>
 
                 @forelse($chats as $chat)
-                  @if($chat->user_id == auth()->user()->id)
-                    <div class="mb-2 d-flex gap-2 justify-content-end">
-                      <div class="bg-primary text-white rounded-start rounded-top p-2 ms-4">
-                        <div class="d-flex justify-content-between mb-2 gap-2">
-                          <div style="font-size: 11px;">{{ \Carbon\Carbon::parse($chat->created_at)->format('H:i:s') }}</div>
-                          <div class="fw-bold small">Me</div>
-                        </div>
-                        <div class="small lh-sm" style="font-size: 11px;">{{ $chat->content }}</div>
-                      </div>
-                      <div class="avatar avatar-sm mt-auto">
-                        <img src="{{ asset('admin/assets/img/avatars/1.png') }}" class="rounded-circle" />
-                      </div>
+                  <div class="mb-2 d-flex gap-2 justify-content-start">
+                    <div class="avatar avatar-sm mt-auto">
+                      <img src="{{ asset('admin/assets/img/avatars/1.png') }}" class="rounded-circle" />
                     </div>
-                  @else
-                    <div class="mb-2 d-flex gap-2 justify-content-start">
-                      <div class="avatar avatar-sm mt-auto">
-                        <img src="{{ asset('admin/assets/img/avatars/1.png') }}" class="rounded-circle" />
+                    <div class="bg-light border rounded-end rounded-top p-2 me-4">
+                      <div class="d-flex justify-content-between mb-2 gap-2">
+                        <div class="fw-bold small">{{ $chat->user->name }}</div>
+                        <div style="font-size: 11px;">{{ \Carbon\Carbon::parse($chat->created_at)->format('H:i:s') }}</div>
                       </div>
-                      <div class="bg-light border rounded-end rounded-top p-2 me-4">
-                        <div class="d-flex justify-content-between mb-2 gap-2">
-                          <div class="fw-bold small">{{ $chat->user->name }}</div>
-                          <div style="font-size: 11px;">{{ \Carbon\Carbon::parse($chat->created_at)->format('H:i:s') }}</div>
-                        </div>
-                        <div class="small lh-sm" style="font-size: 11px;">{{ $chat->content }}</div>
-                      </div>
+                      <div class="small lh-sm" style="font-size: 11px;">{{ $chat->content }}</div>
+                    </div>
+                  </div>
+                @empty
+                  @if($checkIfHasOpen || $checkIfHasDone || $checkIfHasClosed)
+                    <div class="bg-light text-center rounded-start rounded-top p-2">
+                      <div>This ticket has no conversation</div>
                     </div>
                   @endif
-                @empty
-                  <div class="bg-light text-center rounded-start rounded-top p-2">
-                    <div>This ticket has no conversation</div>
-                  </div>
                 @endforelse
               </div>
             </div>

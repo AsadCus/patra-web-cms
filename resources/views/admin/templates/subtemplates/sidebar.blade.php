@@ -109,7 +109,7 @@
         </ul>
       </li>
     @endif
-    @if(auth()->user()->hasPermission('ticket-index') || auth()->user()->hasPermission('ticket-call-index') || auth()->user()->hasPermission('ticket-omni-index') || auth()->user()->hasPermission('ticket-open') || auth()->user()->hasPermission('ticket-forwarding') || auth()->user()->hasPermission('ticket-process') || auth()->user()->hasPermission('ticket-done') || auth()->user()->hasPermission('ticket-closed') || auth()->user()->hasPermission('ticket-reopen'))
+    @if(auth()->user()->hasPermission('ticket-index') || auth()->user()->hasPermission('ticket-omni-index') || auth()->user()->hasPermission('ticket-open') || auth()->user()->hasPermission('ticket-forwarding') || auth()->user()->hasPermission('ticket-process') || auth()->user()->hasPermission('ticket-done') || auth()->user()->hasPermission('ticket-closed') || auth()->user()->hasPermission('ticket-reopen'))
     <li class="menu-item {{ str_contains(Route::currentRouteName(), 'admin.ticket') ? 'active open' : '' }}">
       <a href="javascript:void(0);" class="menu-link menu-toggle">
         <i class="menu-icon fa-solid fa-tags"></i>

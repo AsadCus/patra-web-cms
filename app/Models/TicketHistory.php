@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\User;
 use App\Models\Ticket;
 use App\Models\Activity;
 use App\Models\Division;
@@ -30,16 +31,20 @@ class TicketHistory extends Model
         return $this->belongsTo(User::class, 'user_id');
     }
 
-    public function addedBy(){
-        return $this->belongsTo(User::class, 'added_by');
-    }
-
     public function division(){
         return $this->belongsTo(Division::class, 'division_id');
     }
 
     public function readBy(){
         return $this->belongsTo(User::class, 'read_by');
+    }
+
+    public function dibuatOleh(){
+        return $this->belongsTo(User::class, 'added_by');
+    }
+
+    public function addedBy(){
+        return $this->belongsTo(User::class, 'added_by');
     }
 
     public function actionHistories(){

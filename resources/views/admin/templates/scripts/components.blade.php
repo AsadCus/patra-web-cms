@@ -1,5 +1,4 @@
 <script>
-$(document).ready(function () {
     function callStatistics() {
       $.ajax({
         url: "{{ env('APP_URL_PATRA') }}/api/v2/dashboard",
@@ -128,6 +127,18 @@ $(document).ready(function () {
       });
 
       $.ajax({
+        url: '/admin/call/answered',
+        method: 'GET',
+        dataType: 'json',
+        success: function(data) {
+          $('#answeredCallStatisticHistories').html(data.html);
+        },
+        error: function(error) {
+          console.error(error);
+        }
+      });
+
+      $.ajax({
         url: '/admin/call/callback',
         method: 'GET',
         dataType: 'json',
@@ -139,7 +150,7 @@ $(document).ready(function () {
         }
       });
     }
-    setInterval(callStatistics, 5000);
+    // setInterval(callStatistics, 5000);
     callStatistics();
 
     function callHistories() {
@@ -167,7 +178,6 @@ $(document).ready(function () {
         }
       });
     }
-    setInterval(callHistories, 7000);
+    // setInterval(callHistories, 7000);
     callHistories();
-  });
 </script>

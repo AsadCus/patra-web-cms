@@ -103,7 +103,7 @@ class CallController extends Controller
     }
 
     public function total(){
-        $data = LogCall::whereNot('start_time', null)->count();
+        $data = LogCall::whereNot('time_start', null)->count();
         return response()->json($data);
     }
 
@@ -113,21 +113,21 @@ class CallController extends Controller
     }
 
     public function abandoned(){
-        $data = LogCall::where('reason', 'TerminatedBySrc')->whereNot('final_dn', null)->orWhere(function ($query) {
-            $query->where('reason', 'TerminatedBySrc')
-                ->where('reason_change', 'ReplacedDst')
-                ->whereIn('final_dn', ["7001". "7002"]);
+        $data = LogCall::where('reason_terminated', 'TerminatedBySrc')->whereNot('final_dn', null)->whereNot('from_dn', 'QCB')->orWhere(function ($query) {
+            $query->where('reason_terminated', 'TerminatedBySrc')
+                ->where('reason_changed', 'ReplacedDst')
+                ->whereIn('final_dn', ["7001", "7002"]);
         })->count();
         return response()->json($data);
     }
 
     public function outbound(){
-        $data = LogCall::where('from_number', 'like', '%'.'Ext.'.'%')->whereNot('from_dn', 'QCB')->count();
+        $data = LogCall::where('from_no', 'like', '%'.'Ext.'.'%')->whereNot('from_dn', 'QCB')->count();
         return response()->json($data);
     }
 
     public function answered(){
-        $data = LogCall::where('final_number', 'like', '%'.'Ext.'.'%')->whereNot('from_dn', 'QCB')->count();
+        $data = LogCall::where('final_number', 'like', '%'.'Ext.'.'%')->whereNot('from_dn', 'QCB')->whereNotIn('final_dn', ["7001", "7002"])->count();
         return response()->json($data);
     }
 

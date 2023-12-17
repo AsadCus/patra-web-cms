@@ -1,6 +1,6 @@
 <?php
 
-use App\Models\HistoryCall;
+// use App\Models\HistoryCall;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Route;
 use App\Models\User;
@@ -40,10 +40,10 @@ use App\Http\Controllers\AuthenticationController;
 Route::get('/', function () { return redirect()->route('admin.login'); });
 Route::get('/show-email-using-email/{id}', [TicketController::class, 'showTicketUsingEmail'])->name('show-email-using-email');
 
-Route::get('/getFromNumber', function () {
-    $fromNumber = HistoryCall::where('call_type_text', 'Ringing')->first();
-    return response()->json($fromNumber);
-})->name('getFromNumber');
+// Route::get('/getFromNumber', function () {
+//     $fromNumber = HistoryCall::where('call_type_text', 'Ringing')->first();
+//     return response()->json($fromNumber);
+// })->name('getFromNumber');
 
 Route::get('/get/dashboard/call', function () {
     $response = Http::get(env('APP_URL_PATRA').'/api/v2/dashboard');
@@ -110,6 +110,7 @@ Route::prefix('admin')->name('admin.')->group(function(){
         Route::post('/call/hangup', [CallController::class, 'hangup'])->name('call.hangup');
         Route::post('/call/history/add-new-contact', [CallHistoryController::class, 'addNewContact'])->name('call.history.add-new-contact');
         Route::get('/call/outbound', [CallHistoryController::class, 'outbound'])->name('call.outbound');
+        Route::get('/call/answered', [CallHistoryController::class, 'answered'])->name('call.answered');
         Route::get('/call/agent-busy', [CallHistoryController::class, 'agentBusy'])->name('call.agent-busy');
         Route::get('/call/abandoned', [CallHistoryController::class, 'abandoned'])->name('call.abandoned');
         Route::get('/call/callback', [CallHistoryController::class, 'callback'])->name('call.callback');
@@ -129,7 +130,7 @@ Route::prefix('admin')->name('admin.')->group(function(){
         Route::get('/ticket/closed', [TicketController::class, 'closed'])->name('ticket.closed');
         Route::get('/ticket/reopen', [TicketController::class, 'reopen'])->name('ticket.reopen');
         Route::post('/ticket/post-message/{id}', [TicketController::class, 'postMessage'])->name('ticket.post-message');
-        Route::get('/get-subcategories{id}', [TicketController::class, 'getSubcategories'])->name('get-subcategories');
+        Route::get('/get-subcategories/{category_id}', [TicketController::class, 'getSubcategories'])->name('get-subcategories');
         Route::get('/get-user-by-email', [TicketController::class, 'getUserByEmail']);
         Route::get('/get-user-emails', [TicketController::class, 'getUserEmails']);
         Route::get('/get-user-by-phone-number', [TicketController::class, 'getUserByPhoneNumber']);

@@ -13,7 +13,7 @@ use Illuminate\Validation\ValidationException;
 class CallHistoryController extends Controller
 {
     public function index(){
-        $callHistories = LogCall::whereNot('start_time', null)->latest()->get();
+        $callHistories = LogCall::whereNot('time_start', null)->latest()->get();
         return view('admin.pages.histories.index', compact(
             'callHistories',
         ));
@@ -48,7 +48,7 @@ class CallHistoryController extends Controller
         // $callHistories = CallHistory::latest()->get()->take(5);
         // $html = view('admin.pages.calls.recentCallHistory', compact('callHistories'))->render();
 
-        $callHistories = LogCall::whereNot('start_time', null)->latest()->get()->take(5);
+        $callHistories = LogCall::whereNot('time_start', null)->latest()->get()->take(5);
         $html = view('admin.pages.calls.recentCallHistoryv2', compact('callHistories'))->render();
 
         return response()->json(['html' => $html]);
@@ -58,7 +58,7 @@ class CallHistoryController extends Controller
         // $callHistories = CallHistory::latest()->get()->take(5);
         // $html = view('admin.pages.calls.recentCallHistoryWithoutAction', compact('callHistories'))->render();
 
-        $callHistories = LogCall::whereNot('start_time', null)->latest()->get()->take(5);
+        $callHistories = LogCall::whereNot('time_start', null)->latest()->get()->take(5);
         $html = view('admin.pages.calls.recentCallHistoryWithoutActionv2', compact('callHistories'))->render();
 
         return response()->json(['html' => $html]);
@@ -66,7 +66,7 @@ class CallHistoryController extends Controller
 
     public function abandoned(){
 
-        $callHistories = LogCall::whereNot('start_time', null)->whereNot('end_time'. null)->where('from_number', 'NOT LIKE', '%Ext.%' )->latest()->get()->take(5);
+        $callHistories = LogCall::whereNot('time_start', null)->whereNot('time_end'. null)->whereNot('from_dn', 'QCB')->where('from_no', 'NOT LIKE', '%Ext.%' )->latest()->get()->take(5);
         $html = view('admin.pages.calls.abandonedStatisticHistory', compact('callHistories'))->render();
 
         return response()->json(['html' => $html]);
@@ -95,11 +95,10 @@ class CallHistoryController extends Controller
         return response()->json(['html' => $html]);
     }
 
-    public function answer(){
-
+    public function answered(){
         // $data = LogCall::where('from_dn', 'QCB')->count();
-        $callHistories = LogCall::where('from_dn', 'QCB')->latest()->get()->take(5);
-        $html = view('admin.pages.calls.callbackStatisticHistory', compact('callHistories'))->render();
+        $callHistories = LogCall::where('final_number', 'like', '%'.'Ext.'.'%')->whereNot('from_dn', 'QCB')->whereNotIn('final_dn', ["7001", "7002"])->get()->take(5);
+        $html = view('admin.pages.calls.answeredStatisticHistory', compact('callHistories'))->render();
 
         return response()->json(['html' => $html]);
     }

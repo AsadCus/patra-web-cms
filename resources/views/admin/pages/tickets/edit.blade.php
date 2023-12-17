@@ -157,8 +157,11 @@
               <label class="form-label" for="">Number Plate <span class="text-danger">*</span></label>
               <select class="form-select select3 required" name="number_plate" id="number_plate" style="width: 100%;">
                 <option disabled selected value="">Open this select menu</option>
+                @if($vehicleWithSameNumberPlate == null)
+                  <option value="{{ $ticket->detailTicket->number_plate }}" selected>{{ $ticket->detailTicket->number_plate }}</option>
+                @endif
                 @foreach($vehicles as $vehicle)
-                  <option value="{{ $vehicle->number_plate }}">{{ $vehicle->number_plate }}</option>
+                  <option value="{{ $vehicle->number_plate }}" @if($vehicleWithSameNumberPlate != null) selected @endif>{{ $vehicle->number_plate }}</option>
                 @endforeach
               </select>
               @error('number_plate')<div class="form-text text-danger">{{ $message }}</div>@enderror
@@ -168,8 +171,11 @@
               <label class="form-label" for="">Driver Code / Name <span class="text-danger">*</span></label>
               <select class="form-select select3 required" name="driver_code" id="driver_code" style="width: 100%;">
                 <option disabled selected value="">Open this select menu</option>
+                @if($vehicleWithSameNumberPlate == null)
+                  <option value="{{ $ticket->detailTicket->driver_code }}" selected>{{ $ticket->detailTicket->driver_code }}</option>
+                @endif
                 @foreach($drivers as $driver)
-                  <option value="{{ $driver->driver_code }}">{{ $driver->driver_code }}</option>
+                  <option value="{{ $driver->driver_code }}" @if($vehicleWithSameNumberPlate != null) selected @endif>{{ $driver->driver_code }}</option>
                 @endforeach
               </select>
               @error('driver_code')<div class="form-text text-danger">{{ $message }}</div>@enderror
@@ -177,7 +183,7 @@
 
             <div class="mb-3" id="inputRangeTimeContainer" style="display: none;">
               <label class="form-label" for="">Range Time (Hour)</label>
-              <input readonly type="number" class="form-control" name="range_time" id="rangetime">
+              <input readonly type="number" class="form-control" name="range_time" id="rangetime" value="{{ $ticket->detailTicket->range_time }}">
               @error('range_time')<div class="form-text text-danger">{{ $message }}</div>@enderror
             </div>
 
@@ -321,144 +327,71 @@
 @endsection
 @push('scripts')
 <script>
-  $(document).ready(function () {
-    $('#category').change(function () {
-      var categoryId = $(this).val();
-      var inputLocation = $(this).find(':selected').data('input-location');
-      var inputFile = $(this).find(':selected').data('input-file');
-      var inputNumberPlate = $(this).find(':selected').data('input-number-plate');
-      var inputDriverCode = $(this).find(':selected').data('input-driver-code');
-      var inputRangeTime = $(this).find(':selected').data('input-range-time');
+  $(document).ready(function() {
+    function showHideContainers() {
+      var selectedOption = $('#category option:selected');
+      var inputLocationContainer = $('#inputLocationContainer');
+      var inputFileContainer = $('#inputFileContainer');
+      var inputNumberPlateContainer = $('#inputNumberPlateContainer');
+      var inputDriverCodeContainer = $('#inputDriverCodeContainer');
+      var inputRangeTimeContainer = $('#inputRangeTimeContainer');
 
-      let deadline = addDate(parseInt(inputRangeTime));
-      $('#rangetime').val(inputRangeTime);
-      $("#placeDeadline").html(deadline);
+      inputLocationContainer.hide();
+      inputFileContainer.hide();
+      inputNumberPlateContainer.hide();
+      inputDriverCodeContainer.hide();
+      inputRangeTimeContainer.hide();
 
-      $('#subcategory').empty();
-      $('#subcategoryContainer').hide();
-      $('#inputLocationContainer').hide();
-      $('#inputFileContainer').hide();
-      $('#inputNumberPlateContainer').hide();
-      $('#inputDriverCodeContainer').hide();
-      $('#inputRangeTimeContainer').hide();
+      if (selectedOption.data('input-location')) {
+        inputLocationContainer.show();
+      }
+      if (selectedOption.data('input-file')) {
+        inputFileContainer.show();
+      }
+      if (selectedOption.data('input-number-plate')) {
+        inputNumberPlateContainer.show();
+      }
+      if (selectedOption.data('input-driver-code')) {
+        inputDriverCodeContainer.show();
+      }
+      if (selectedOption.data('input-range-time')) {
+        inputRangeTimeContainer.show();
+      }
+    }
 
-      if (categoryId) {
-          $.ajax({
-              url: "{{ route('admin.get-subcategories', ':categoryId') }}".replace(':categoryId', categoryId),
-              type: 'GET',
-              success: function (data) {
-                if (data.length > 0) {
-                    $('#subcategory').append('<option value="" selected>Open this select menu</option>');
-                    $.each(data, function (key, value) {
-                      $('#subcategory').append('<option value="' + value.id + '" ' + 'data-input-location="' + value.input_location + '" ' + 'data-input-file="' + value.input_file + '" ' + 'data-input-number-plate="' + value.input_number_plate + '" ' + 'data-input-driver-code="' + value.input_driver_code + '" ' + 'data-input-range-time="' + value.range_time + '">' + value.name + '</option>');
-                    });
-                    $('#subcategoryContainer').show();
+    function populateSubcategories(id) {
+      $.ajax({
+        url: '/admin/get-subcategories/' + id,
+        type: 'GET',
+        success: function(data) {
+          var subcategoryDropdown = $('#subcategory');
+          subcategoryDropdown.empty();
 
-                    showInputContainers();
-                } else {
-                  showInputContainers(
-                    inputLocation,
-                    inputFile,
-                    inputNumberPlate,
-                    inputDriverCode,
-                    inputRangeTime
-                  );
-                }
-              }
+          subcategoryDropdown.append('<option value="">Select Subcategory</option>');
+
+          $.each(data, function(index, subcategory) {
+            subcategoryDropdown.append('<option value="' + subcategory.id + '">' + subcategory.name + '</option>');
           });
-      } else {
-          hideInputContainers();
-      }
 
-      $('#subcategory').change(function () {
-          var inputLocation = $('#subcategory').find(':selected').data('input-location');
-          var inputFile = $('#subcategory').find(':selected').data('input-file');
-          var inputNumberPlate = $('#subcategory').find(':selected').data('input-number-plate');
-          var inputDriverCode = $('#subcategory').find(':selected').data('input-driver-code');
-          var inputRangeTime = $('#subcategory').find(':selected').data('input-range-time');
-
-          let deadline = addDate(parseInt(inputRangeTime));
-          $('#rangetime').val(inputRangeTime);
-          $("#placeDeadline").html(deadline);
-
-          showInputContainers();
+          $('#subcategoryContainer').show();
+        },
+        error: function(error) {
+          console.log(error);
+        }
       });
+    }
 
-      function showInputContainers() {
-        var inputLocation = $('#subcategory').find(':selected').attr('data-input-location') !== undefined ?
-            $('#subcategory').find(':selected').attr('data-input-location') :
-            $('#category').find(':selected').attr('data-input-location');
+    showHideContainers();
 
-        var inputFile = $('#subcategory').find(':selected').attr('data-input-file') !== undefined ?
-            $('#subcategory').find(':selected').attr('data-input-file') :
-            $('#category').find(':selected').attr('data-input-file');
+    $('#category').change(function() {
+      showHideContainers();
 
-        var inputNumberPlate = $('#subcategory').find(':selected').attr('data-input-number-plate') !== undefined ?
-            $('#subcategory').find(':selected').attr('data-input-number-plate') :
-            $('#category').find(':selected').attr('data-input-number-plate');
-
-        var inputDriverCode = $('#subcategory').find(':selected').attr('data-input-driver-code') !== undefined ?
-            $('#subcategory').find(':selected').attr('data-input-driver-code') :
-            $('#category').find(':selected').attr('data-input-driver-code');
-
-        var inputRangeTime = $('#subcategory').find(':selected').attr('data-input-range-time') !== undefined ?
-              $('#subcategory').find(':selected').attr('data-input-range-time') :
-              $('#category').find(':selected').attr('data-input-range-time');
-
-        $('#inputLocationContainer input, #inputFileContainer input, #inputNumberPlateContainer input, #inputDriverCodeContainer input, #inputRangeTimeContainer input').prop('required', false);
-        $('#inputLocationContainer select, #inputFileContainer select, #inputNumberPlateContainer select, #inputDriverCodeContainer select, #inputRangeTimeContainer select').prop('required', false);
-        $('#inputLocationContainer textarea, #inputFileContainer textarea, #inputNumberPlateContainer textarea, #inputDriverCodeContainer textarea, #inputRangeTimeContainer textarea').prop('required', false);
-
-        if (inputLocation == 1) {
-            $('#inputLocationContainer').show();
-            $('#inputLocationContainer input, #inputLocationContainer #province, #inputLocationContainer #city').prop('required', true);
-        } else {
-            $('#inputLocationContainer').hide();
-        }
-
-        if (inputFile == 1) {
-            $('#inputFileContainer').show();
-            $(document).find('.drag-drop-image-uploader').html('')
-            $('.drag-drop-image-uploader').imageUploader({
-              imagesInputName: 'attachment',
-            });
-        } else {
-            $('#inputFileContainer').hide();
-            $(document).find('.drag-drop-image-uploader').html('')
-        }
-
-        if (inputNumberPlate == 1) {
-            $('#inputNumberPlateContainer').show();
-            $('#inputNumberPlateContainer input, #inputNumberPlateContainer select, #inputNumberPlateContainer textarea').prop('required', true);
-        } else {
-            $('#inputNumberPlateContainer').hide();
-        }
-
-        if (inputDriverCode == 1) {
-            $('#inputDriverCodeContainer').show();
-            $('#inputDriverCodeContainer input, #inputDriverCodeContainer select, #inputDriverCodeContainer textarea').prop('required', true);
-        } else {
-            $('#inputDriverCodeContainer').hide();
-        }
-
-        if (inputRangeTime) {
-            $('#inputRangeTimeContainer').show();
-            $('#inputRangeTimeContainer input, #inputRangeTimeContainer select, #inputRangeTimeContainer textarea').prop('required', true);
-
-            let deadline = addDate(parseInt(inputRangeTime));
-            $('#rangetime').val(inputRangeTime);
-            $("#placeDeadline").html(deadline);
-        } else {
-            $('#inputRangeTimeContainer').hide();
-        }
-      }
-
-      function hideInputContainers() {
-          $('#inputLocationContainer').hide();
-          $('#inputFileContainer').hide();
-          $('#inputNumberPlateContainer').hide();
-          $('#inputDriverCodeContainer').hide();
-          $('#inputRangeTimeContainer').hide();
+      var selectedCategoryId = $(this).val();
+      console.log(selectedCategoryId);
+      if (selectedCategoryId) {
+        populateSubcategories(selectedCategoryId);
+      } else {
+        $('#subcategoryContainer').hide();
       }
     });
   });

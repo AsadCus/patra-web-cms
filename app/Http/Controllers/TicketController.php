@@ -51,8 +51,9 @@ class TicketController extends Controller
     /* -------------------------------------------------------------------------- */
     /*                              get subcategories                             */
     /* -------------------------------------------------------------------------- */
-    public function getSubcategories($id){
-        $subcategories = Category::where('ref_id', $id)->where('status', 1)->get();
+    public function getSubcategories($category_id)
+    {
+        $subcategories = Category::where('ref_id', $category_id)->get();
         return response()->json($subcategories);
     }
 
@@ -192,15 +193,14 @@ class TicketController extends Controller
 
             $newTicketHistory = TicketHistory::create($arrayTicketHistory);
 
-
-            // $client = new Client();
-            // $URI = env("APP_URL_PATRA").'/api/pusher/ticket';
-            // $params['form_params'] = [
-            //     'ticket_id' => $id,
-            //     'status' => 'process',
-            //     'type' => ($ticket->type == 1) ? 'ticket' : (($ticket->type == 2) ? 'call' : (($ticket->type == 3) ? 'omni' : null)),
-            // ];
-            // $client->post($URI, $params);
+            $client = new Client();
+            $URI = env("APP_URL_PATRA").'/api/pusher/ticket';
+            $params['form_params'] = [
+                'ticket_id' => $id,
+                'status' => 'process',
+                'type' => ($ticket->type == 1) ? 'ticket' : (($ticket->type == 2) ? 'call' : (($ticket->type == 3) ? 'omni' : null)),
+            ];
+            $client->post($URI, $params);
 
             if ($newTicketHistory) {
                 if ($request['emails']) {
@@ -215,7 +215,7 @@ class TicketController extends Controller
                             'ticketStatus' => 'Process',
                             'ticketProcessDescription' => $newTicketHistory->notes,
                             'executionBy' => $newTicketHistory->addedBy->division_id === null ? $newTicketHistory->addedBy->name : $newTicketHistory->addedBy->name . ' - ' . $newTicketHistory->addedBy->division->name,
-                            'ticketUrl' => route('admin.ticket.show', $ticket->id),
+                            'ticketUrl' => route('show-email-using-email', $ticket->id),
                         ];
 
                         if (env('APP_SEND_EMAIL') == true) {
@@ -225,7 +225,7 @@ class TicketController extends Controller
                         $arrayActionHistory = [
                             'ticket_id' => $id,
                             'ticket_history_id' => $newTicketHistory->id,
-                            'action_id' => 3,
+                            'action_id' => 2,
                             'email' => $email,
                             'message' => $newTicketHistory->notes,
                         ];
@@ -299,14 +299,14 @@ class TicketController extends Controller
 
             $newTicketHistory = TicketHistory::create($arrayTicketHistory);
 
-            // $client = new Client();
-            // $URI = env("APP_URL_PATRA").'/api/pusher/ticket';
-            // $params['form_params'] = [
-            //     'ticket_id' => $id,
-            //     'status' => 'forwarding',
-            //     'type' => ($ticket->type == 1) ? 'ticket' : (($ticket->type == 2) ? 'call' : (($ticket->type == 3) ? 'omni' : null)),
-            // ];
-            // $client->post($URI, $params);
+            $client = new Client();
+            $URI = env("APP_URL_PATRA").'/api/pusher/ticket';
+            $params['form_params'] = [
+                'ticket_id' => $id,
+                'status' => 'forwarding',
+                'type' => ($ticket->type == 1) ? 'ticket' : (($ticket->type == 2) ? 'call' : (($ticket->type == 3) ? 'omni' : null)),
+            ];
+            $client->post($URI, $params);
 
             if ($newTicketHistory) {
                 if ($request['emails']) {
@@ -331,7 +331,7 @@ class TicketController extends Controller
                         $arrayActionHistory = [
                             'ticket_id' => $id,
                             'ticket_history_id' => $newTicketHistory->id,
-                            'action_id' => 3,
+                            'action_id' => 2,
                             'email' => $email,
                             'message' => $newTicketHistory->notes,
                         ];
@@ -435,7 +435,6 @@ class TicketController extends Controller
             $arrayTicketHistory = [
                 'ticket_id' => $id,
                 'user_id' => $request['user_id'],
-                'division_id' => $oldTicketHistory ? $oldTicketHistory->division_id : null,
                 'added_by' => Auth::id(),
                 'status' => 1,
                 'activity_id' => 2,
@@ -446,14 +445,14 @@ class TicketController extends Controller
 
             $newTicketHistory = TicketHistory::create($arrayTicketHistory);
 
-            // $client = new Client();
-            // $URI = env("APP_URL_PATRA").'/api/pusher/ticket';
-            // $params['form_params'] = [
-            //     'ticket_id' => $id,
-            //     'status' => 'forwarding',
-            //     'type' => ($ticket->type == 1) ? 'ticket' : (($ticket->type == 2) ? 'call' : (($ticket->type == 3) ? 'omni' : null)),
-            // ];
-            // $client->post($URI, $params);
+            $client = new Client();
+            $URI = env("APP_URL_PATRA").'/api/pusher/ticket';
+            $params['form_params'] = [
+                'ticket_id' => $id,
+                'status' => 'forwarding',
+                'type' => ($ticket->type == 1) ? 'ticket' : (($ticket->type == 2) ? 'call' : (($ticket->type == 3) ? 'omni' : null)),
+            ];
+            $client->post($URI, $params);
 
             if ($newTicketHistory) {
                 if ($request['emails']) {
@@ -479,7 +478,7 @@ class TicketController extends Controller
                         $arrayActionHistory = [
                             'ticket_id' => $id,
                             'ticket_history_id' => $newTicketHistory->id,
-                            'action_id' => 3,
+                            'action_id' => 2,
                             'email' => $email,
                             'message' => $newTicketHistory->notes,
                         ];
@@ -501,7 +500,7 @@ class TicketController extends Controller
                         'ticketStatus' => 'Assign To',
                         'ticketProcessDescription' => $newTicketHistory->notes,
                         'executionBy' => $newTicketHistory->addedBy->division_id === null ? $newTicketHistory->addedBy->name : $newTicketHistory->addedBy->name . ' - ' . $newTicketHistory->addedBy->division->name,
-                        'ticketUrl' => route('admin.ticket.show', $ticket->id),
+                        'ticketUrl' => route('show-email-using-email', $ticket->id),
                     ];
 
                     if (env('APP_SEND_EMAIL') == true) {
@@ -592,14 +591,14 @@ class TicketController extends Controller
 
             $newTicketHistory = TicketHistory::create($arrayTicketHistory);
 
-            // $client = new Client();
-            // $URI = env("APP_URL_PATRA").'/api/pusher/ticket';
-            // $params['form_params'] = [
-            //     'ticket_id' => $id,
-            //     'status' => 'done',
-            //     'type' => ($ticket->type == 1) ? 'ticket' : (($ticket->type == 2) ? 'call' : (($ticket->type == 3) ? 'omni' : null)),
-            // ];
-            // $client->post($URI, $params);
+            $client = new Client();
+            $URI = env("APP_URL_PATRA").'/api/pusher/ticket';
+            $params['form_params'] = [
+                'ticket_id' => $id,
+                'status' => 'done',
+                'type' => ($ticket->type == 1) ? 'ticket' : (($ticket->type == 2) ? 'call' : (($ticket->type == 3) ? 'omni' : null)),
+            ];
+            $client->post($URI, $params);
 
             if ($newTicketHistory) {
                 if ($request['emails']) {
@@ -625,7 +624,7 @@ class TicketController extends Controller
                         $arrayActionHistory = [
                             'ticket_id' => $id,
                             'ticket_history_id' => $newTicketHistory->id,
-                            'action_id' => 3,
+                            'action_id' => 2,
                             'email' => $email,
                             'message' => $newTicketHistory->notes,
                         ];
@@ -717,14 +716,14 @@ class TicketController extends Controller
 
             $newTicketHistory = TicketHistory::create($arrayTicketHistory);
 
-            // $client = new Client();
-            // $URI = env("APP_URL_PATRA").'/api/pusher/ticket';
-            // $params['form_params'] = [
-            //     'ticket_id' => $id,
-            //     'status' => 'reopen',
-            //     'type' => ($ticket->type == 1) ? 'ticket' : (($ticket->type == 2) ? 'call' : (($ticket->type == 3) ? 'omni' : null)),
-            // ];
-            // $client->post($URI, $params);
+            $client = new Client();
+            $URI = env("APP_URL_PATRA").'/api/pusher/ticket';
+            $params['form_params'] = [
+                'ticket_id' => $id,
+                'status' => 'reopen',
+                'type' => ($ticket->type == 1) ? 'ticket' : (($ticket->type == 2) ? 'call' : (($ticket->type == 3) ? 'omni' : null)),
+            ];
+            $client->post($URI, $params);
 
             if ($newTicketHistory) {
                 if ($request['emails']) {
@@ -750,7 +749,7 @@ class TicketController extends Controller
                         $arrayActionHistory = [
                             'ticket_id' => $id,
                             'ticket_history_id' => $newTicketHistory->id,
-                            'action_id' => 3,
+                            'action_id' => 2,
                             'email' => $email,
                             'message' => $newTicketHistory->notes,
                         ];
@@ -863,14 +862,14 @@ class TicketController extends Controller
 
             $newTicketHistory = TicketHistory::create($arrayTicketHistory);
 
-            // $client = new Client();
-            // $URI = env("APP_URL_PATRA").'/api/pusher/ticket';
-            // $params['form_params'] = [
-            //     'ticket_id' => $id,
-            //     'status' => 'closed',
-            //     'type' => ($ticket->type == 1) ? 'ticket' : (($ticket->type == 2) ? 'call' : (($ticket->type == 3) ? 'omni' : null)),
-            // ];
-            // $client->post($URI, $params);
+            $client = new Client();
+            $URI = env("APP_URL_PATRA").'/api/pusher/ticket';
+            $params['form_params'] = [
+                'ticket_id' => $id,
+                'status' => 'closed',
+                'type' => ($ticket->type == 1) ? 'ticket' : (($ticket->type == 2) ? 'call' : (($ticket->type == 3) ? 'omni' : null)),
+            ];
+            $client->post($URI, $params);
 
             if ($newTicketHistory) {
                 if ($request['emails']) {
@@ -897,7 +896,7 @@ class TicketController extends Controller
                         $arrayActionHistory = [
                             'ticket_id' => $id,
                             'ticket_history_id' => $newTicketHistory->id,
-                            'action_id' => 3,
+                            'action_id' => 2,
                             'email' => $email,
                             'message' => $newTicketHistory->notes,
                         ];
@@ -1083,7 +1082,7 @@ class TicketController extends Controller
         $drivers = User::where('status', 1)->where('role_id', 5)->get();
         $divisions = Division::where('status', 1)->get();
         $ticketHistory = TicketHistory::where('ticket_id', $id)->orderBy('created_at', 'DESC')->first();
-        $chats = Chat::where('ticket_id', $id)->get();
+        $chats = Chat::with('user', 'user.fileUpload', 'user.fileUpload.attachments')->where('ticket_id', $id)->get();
 
         $latestTicketHistory = $ticket->ticketHistories()
         ->where('status', 1)
@@ -1124,6 +1123,7 @@ class TicketController extends Controller
 
         $timelines = $ticket->ticketHistories()->latest()->get();
 
+        $checkIfHasOpen = TicketHistory::where('ticket_id', $id)->where('status', 1)->where('activity_id', 1)->exists();
         $checkIfHasForwarding = TicketHistory::where('ticket_id', $id)->where('status', 1)->where('activity_id', 2)->exists();
         $checkIfHasProcess = TicketHistory::where('ticket_id', $id)->where('status', 1)->where('activity_id', 3)->exists();
         $checkIfHasDone = TicketHistory::where('ticket_id', $id)->where('status', 1)->where('activity_id', 4)->exists();
@@ -1142,6 +1142,7 @@ class TicketController extends Controller
             'hasActivityId4',
             'chats',
             'timelines',
+            'checkIfHasOpen',
             'checkIfHasForwarding',
             'checkIfHasProcess',
             'checkIfHasDone',
@@ -1260,13 +1261,12 @@ class TicketController extends Controller
             ];
 
             $pemohon = Pemohon::create($pemohonData);
-            $deadline = Carbon::now()->addHours($request['range_time'])->format('Y-m-d H:i:s');
 
             $array = [
                 'ticket_code' => date('ym') . str_pad((Ticket::max('id') + 1), 4, '0', STR_PAD_LEFT),
                 'category_id' => $request['category_id'],
                 'pemohon_id' => $pemohon->id,
-                'range_time' => $deadline,
+                'range_time' => $request['range_time'],
                 'start_time' => now(),
                 'type' => ($request['ticket_type'] == 'ticket') ? 1 : (($request['ticket_type'] == 'call') ? 2 : (($request['ticket_type'] == 'omni') ? 3 : null)),
             ];
@@ -1385,7 +1385,7 @@ class TicketController extends Controller
                             'ticketStatus' => 'Process',
                             'ticketProcessDescription' => 'Keluhan Anda sedang dalam proses penanganan oleh tim kami. Kami akan memberikan update mengenai perkembangan status keluhan Anda segera.',
                             'executionBy' => $newTicketHistory->addedBy->division_id === null ? $newTicketHistory->addedBy->name : $newTicketHistory->addedBy->name . ' - ' . $newTicketHistory->addedBy->division->name,
-                            'ticketUrl' => route('admin.ticket.show', $ticket->id),
+                            'ticketUrl' => route('show-email-using-email', $ticket->id),
                         ];
 
                         if (env('APP_SEND_EMAIL') == true) {
@@ -1409,7 +1409,7 @@ class TicketController extends Controller
             }
 
             if($request['ticket_type'] == 'call'){
-                return redirect()->route('admin.ticket.call.index')->with('success', 'The data has been successfully created. This action was completed at ' . now());
+                return redirect()->route('admin.ticket.index')->with('success', 'The data has been successfully created. This action was completed at ' . now());
             }elseif($request['ticket_type'] == 'omni'){
                 return redirect()->route('admin.ticket.omni.index')->with('success', 'The data has been successfully created. This action was completed at ' . now());
             }else{
@@ -1430,7 +1430,7 @@ class TicketController extends Controller
         $drivers = User::where('status', 1)->where('role_id', 5)->get();
         $divisions = Division::where('status', 1)->get();
         $ticketHistory = TicketHistory::where('ticket_id', $id)->orderBy('created_at', 'DESC')->first();
-        $chats = Chat::where('ticket_id', $id)->get();
+        $chats = Chat::with('user', 'user.fileUpload', 'user.fileUpload.attachments')->where('ticket_id', $id)->get();
 
         if ($ticketHistory) {
             if ($ticketHistory->activity_id == 2) {
@@ -1489,6 +1489,7 @@ class TicketController extends Controller
 
         $timelines = $ticket->ticketHistories()->latest()->get();
 
+        $checkIfHasOpen = TicketHistory::where('ticket_id', $id)->where('status', 1)->where('activity_id', 1)->exists();
         $checkIfHasForwarding = TicketHistory::where('ticket_id', $id)->where('status', 1)->where('activity_id', 2)->exists();
         $checkIfHasProcess = TicketHistory::where('ticket_id', $id)->where('status', 1)->where('activity_id', 3)->exists();
         $checkIfHasProcessUserId = TicketHistory::where('ticket_id', $id)->where('status', 1)->where('activity_id', 3)->where('division_id', auth()->user()->division_id)->exists();
@@ -1508,6 +1509,7 @@ class TicketController extends Controller
             'hasActivityId4',
             'chats',
             'timelines',
+            'checkIfHasOpen',
             'checkIfHasForwarding',
             'checkIfHasProcessUserId',
             'checkIfHasProcess',
@@ -1525,8 +1527,12 @@ class TicketController extends Controller
         $priorities = Priority::all();
         $vehicles = Vehicle::where('status', 1)->get();
         $drivers = Driver::where('status', 1)->get();
-        $ticket = Ticket::with('detailTicket', 'detailTicket.fileUpload', 'detailTicket.fileUpload.attachments')->find($id);
         $provinces = Province::all();
+        $ticket = Ticket::with('detailTicket', 'detailTicket.fileUpload', 'detailTicket.fileUpload.attachments')->find($id);
+        $numberPlateId = $ticket->detailTicket->number_plate;
+        $vehicleWithSameNumberPlate = Vehicle::where('number_plate', $numberPlateId)->first();
+        $driverCodeId = $ticket->detailTicket->driver_code;
+        $driverWithSameDriverCode = Vehicle::where('number_plate', $driverCodeId)->first();
         return view('admin.pages.tickets.edit', compact(
             'categories',
             'priorities',
@@ -1534,6 +1540,8 @@ class TicketController extends Controller
             'drivers',
             'ticket',
             'provinces',
+            'vehicleWithSameNumberPlate',
+            'driverWithSameDriverCode',
         ));
     }
 
@@ -1543,6 +1551,7 @@ class TicketController extends Controller
     public function update(Request $request, $id){
         try {
             $ticket = Ticket::with('detailTicket', 'detailTicket.fileUpload', 'detailTicket.fileUpload.attachments')->find($id);
+            dd($request, $ticket);
 
             $request->validate([
                 'category_id' => 'required',

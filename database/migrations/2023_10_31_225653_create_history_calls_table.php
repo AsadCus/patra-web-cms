@@ -10,14 +10,15 @@ return new class extends Migration
     {
         Schema::create('history_calls', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('customer_id')->nullable();
+            $table->unsignedBigInteger('call_id')->nullable();
             $table->unsignedBigInteger('pemohon_id')->nullable();
-            $table->string('call_type_text');
-            $table->string('to_number');
-            $table->string('from_number');
-            $table->string('duration')->nullable();
-            $table->dateTime('call_start_time_local');
-            $table->dateTime('call_end_time_local')->nullable();
+            $table->string('status');
+            $table->string('dn');
+            $table->string('queue_name');
+            $table->string('queue_number')->nullable();
+            $table->string('ep');
+            $table->string('rec')->nullable();
+            $table->integer('aktif')->default(0);
             $table->timestamps();
         });
     }
