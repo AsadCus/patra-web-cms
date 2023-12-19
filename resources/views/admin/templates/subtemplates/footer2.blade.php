@@ -33,10 +33,13 @@
 
         channel.bind('incoming-call-event', function (data) {
             let caller = (data.message);
+            let x = 0
             $.each( data.message, function( i, val ) {
+                if (val.from_number == "7002" || val.from_number == "7001") {
+                    return true;
+                }
                 if ($.inArray(val.from_number, arr) == -1 && (val.from_number != ext || val.to_number != ext)) {
-                    let x = 0
-                    if (val.call_type_text == 'Ringing') {
+                    if (val.call_type_text == 'Connected' && val.rec == 'Stop') {
                         arr[x] = val.from_number
                         x++
                         if ($(document).find('#incomingCalls').find('#phone_tr_'+val.from_number).length == 0) {
@@ -44,41 +47,26 @@
                                 <td></td>
                                 <td>${val.from_number}</td>
                                 <td>${today}</td>
-                                <td><label class="badge badge-xs bg-info"><i class="fas fa-loading fa-spin"></i> Waiting</label></td>
+                                <td><label class="badge badge-xs bg-info"><i class="fas fa-refresh fa-spin"></i> Waiting</label></td>
                                 <td>-</td>
                             </tr>`)
                         }
                     }
                 }
                 else{}
-                if (val.call_type_text == 'Connected' && val.queue_nummer == null) {
+                if (val.call_type_text == 'Connected' && val.queue_nummer != null && val.rec == 'Start') {
                     if ($(document).find("#phone_tr_"+ val.from_number).attr('data-status') == 'waiting') {
                         $(document).find("#phone_tr_"+ val.from_number).remove()
                         rmvarray(val.from_number)
                     }
                     if ($(document).find('#incomingCalls').find('#phone_tr_'+val.from_number).length == 0) {
-                    $('#incomingCalls').append(`<tr id="phone_tr_${val.from_number}">
-                        <td></td>
-                        <td>${val.from_number} - ${val.to_number}</td>
-                        <td>${today}</td>
-                        <td><label class="badge badge-xs bg-success"><i class="fas fa-phone"></i> Waiting</label></td>
-                        <td>-</td>
-                    </tr>`)
-                    }
-                }
-                if (val.call_type_text == 'Connected' && val.queue_nummer != null) {
-                    if ($(document).find("#phone_tr_"+ val.from_number).attr('data-status') == 'waiting') {
-                        $(document).find("#phone_tr_"+ val.from_number).remove()
-                        rmvarray(val.from_number)
-                    }
-                    if ($(document).find('#incomingCalls').find('#phone_tr_'+val.from_number).length == 0) {
-                    $('#incomingCalls').append(`<tr id="phone_tr_${val.from_number}">
-                        <td></td>
-                        <td>${val.from_number} - ${val.to_number}</td>
-                        <td>${today}</td>
-                        <td><label class="badge badge-xs bg-success"><i class="fas fa-phone"></i> Online</label></td>
-                        <td>-</td>
-                    </tr>`)
+                        $('#incomingCalls').append(`<tr id="phone_tr_${val.from_number}">
+                            <td></td>
+                            <td>${val.from_number} - ${val.to_number}</td>
+                            <td>${today}</td>
+                            <td><label class="badge badge-xs bg-success"><i class="fas fa-phone"></i> Online</label></td>
+                            <td>-</td>
+                        </tr>`)
                     }
                 }
             });
@@ -97,22 +85,24 @@
         second_channel.bind('post-call-event', function (data) {
             console.log('POST=-call')
             console.log(data)
-            let from = (data.message.from_number);
+            let from = (data.message.from_no);
             let caller = from
-            // let caller = from.replace('Ext.', '')
             console.log('runn-close')
             $(document).find("#incomingCalls tr").each(function() {
                 let idTr = $(this).attr('id')
                 if (idTr == ('phone_tr_' + caller)) {
                     $(this).remove()
                     rmvarray(caller)
-                }else if (idTr == ('phone_tr_' + data.message.dial_number)){
+                }else if (idTr == ('phone_tr_' + data.message.from_no)){
+                    $(this).remove()
+                    rmvarray(caller)
+                }else if (idTr == ('phone_tr_' + data.message.to_no)){
                     $(this).remove()
                     rmvarray(caller)
                 }
             });
 
-            if($(document).find('#callingModal').find('#callingNumber').text() == data.message.dial_number){
+            if($(document).find('#callingModal').find('#callingNumber').text() == data.message.from_no){
                 $(document).find('#callingModal').find('.hangupCalling').trigger('click')
             }
 
@@ -133,6 +123,7 @@
             }else{
                 console.log('no found callHistories func')
             }
+            rmvarray(caller)
         });
 
         function rmvarray(removeItem){

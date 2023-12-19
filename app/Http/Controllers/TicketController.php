@@ -233,27 +233,6 @@ class TicketController extends Controller
                         ActionHistory::create($arrayActionHistory);
                     }
                 }
-
-                if ($ticket->pemohon['email']) {
-                    $dataEmail = [
-                        'email' => $ticket->pemohon['email'],
-                        'subject' => 'Process Ticket ' . $ticket->ticket_code,
-                        'ticketCode' => $ticket->ticket_code,
-                        'ticketSubject' => $ticket->detailTicket->subject,
-                        'ticketCategory' => $ticket->category->name,
-                        'ticketComplaint' => $ticket->detailTicket->content,
-                        'ticketStatus' => 'Process',
-                        'ticketProcessDescription' => $newTicketHistory->notes,
-                        'executionBy' => $newTicketHistory->addedBy->division_id === null ? $newTicketHistory->addedBy->name : $newTicketHistory->addedBy->name . ' - ' . $newTicketHistory->addedBy->division->name,
-                        'ticketUrl' => route('show-email-using-email', $ticket->id),
-                    ];
-
-                    if (env('APP_SEND_EMAIL') == true) {
-                        Mail::to($ticket->pemohon['email'])->send(new SendEmail($dataEmail));
-                    }
-                }
-
-
             }
 
             DB::commit();
@@ -337,25 +316,6 @@ class TicketController extends Controller
                         ];
 
                         ActionHistory::create($arrayActionHistory);
-                    }
-                }
-
-                if ($ticket->pemohon['email']) {
-                    $dataEmail = [
-                        'email' => $ticket->pemohon['email'],
-                        'subject' => 'Forwarding Ticket ' . $ticket->ticket_code . ' to ' . $newTicketHistory->division->name,
-                        'ticketCode' => $ticket->ticket_code,
-                        'ticketSubject' => $ticket->detailTicket->subject,
-                        'ticketCategory' => $ticket->category->name,
-                        'ticketComplaint' => $ticket->detailTicket->content,
-                        'ticketStatus' => 'Forwarding',
-                        'ticketProcessDescription' => $newTicketHistory->notes,
-                        'executionBy' => $newTicketHistory->addedBy->division_id === null ? $newTicketHistory->addedBy->name : $newTicketHistory->addedBy->name . ' - ' . $newTicketHistory->addedBy->division->name,
-                        'ticketUrl' => route('show-email-using-email', $ticket->id),
-                    ];
-
-                    if (env('APP_SEND_EMAIL') == true) {
-                        Mail::to($ticket->pemohon['email'])->send(new SendEmail($dataEmail));
                     }
                 }
 
@@ -508,25 +468,6 @@ class TicketController extends Controller
                     }
                 }
 
-                if ($ticket->pemohon['email']) {
-                    $dataEmail = [
-                        'email' => $ticket->pemohon['email'],
-                        'subject' => 'Assign To Ticket ' . $ticket->ticket_code . ' to ' . $newTicketHistory->user->driver->driver_code,
-                        'ticketCode' => $ticket->ticket_code,
-                        'ticketSubject' => $ticket->detailTicket->subject,
-                        'ticketCategory' => $ticket->category->name,
-                        'ticketComplaint' => $ticket->detailTicket->content,
-                        'ticketStatus' => 'Assign To',
-                        'ticketProcessDescription' => $newTicketHistory->notes,
-                        'executionBy' => $newTicketHistory->addedBy->division_id === null ? $newTicketHistory->addedBy->name : $newTicketHistory->addedBy->name . ' - ' . $newTicketHistory->addedBy->division->name,
-                        'ticketUrl' => route('show-email-using-email', $ticket->id),
-                    ];
-
-                    if (env('APP_SEND_EMAIL') == true) {
-                        Mail::to($ticket->pemohon['email'])->send(new SendEmail($dataEmail));
-                    }
-                }
-
                 if (auth()->user()->email) {
 
                     $dataEmail = [
@@ -633,26 +574,6 @@ class TicketController extends Controller
                     }
                 }
 
-                if ($ticket->pemohon['email']) {
-
-                    $dataEmail = [
-                        'email' => $ticket->pemohon['email'],
-                        'subject' => 'Done Ticket ' . $ticket->ticket_code,
-                        'ticketCode' => $ticket->ticket_code,
-                        'ticketSubject' => $ticket->detailTicket->subject,
-                        'ticketCategory' => $ticket->category->name,
-                        'ticketComplaint' => $ticket->detailTicket->content,
-                        'ticketStatus' => 'Done',
-                        'ticketProcessDescription' => $newTicketHistory->notes,
-                        'executionBy' => $newTicketHistory->addedBy->division_id === null ? $newTicketHistory->addedBy->name : $newTicketHistory->addedBy->name . ' - ' . $newTicketHistory->addedBy->division->name,
-                        'ticketUrl' => route('show-email-using-email', $ticket->id),
-                    ];
-
-                    if (env('APP_SEND_EMAIL') == true) {
-                        Mail::to($ticket->pemohon['email'])->send(new SendEmail($dataEmail));
-                    }
-                }
-
                 if (auth()->user()->email) {
                     $dataEmail = [
                         'email' => auth()->user()->email,
@@ -755,25 +676,6 @@ class TicketController extends Controller
                         ];
 
                         ActionHistory::create($arrayActionHistory);
-                    }
-                }
-
-                if ($ticket->pemohon['email']) {
-                    $dataEmail = [
-                        'email' => $ticket->pemohon['email'],
-                        'subject' => 'Reopen Ticket ' . $ticket->ticket_code,
-                        'ticketCode' => $ticket->ticket_code,
-                        'ticketSubject' => $ticket->detailTicket->subject,
-                        'ticketCategory' => $ticket->category->name,
-                        'ticketComplaint' => $ticket->detailTicket->content,
-                        'ticketStatus' => 'Reopen',
-                        'ticketProcessDescription' => $newTicketHistory->notes,
-                        'executionBy' => $newTicketHistory->addedBy->division_id === null ? $newTicketHistory->addedBy->name : $newTicketHistory->addedBy->name . ' - ' . $newTicketHistory->addedBy->division->name,
-                        'ticketUrl' => route('show-email-using-email', $ticket->id),
-                    ];
-
-                    if (env('APP_SEND_EMAIL') == true) {
-                        Mail::to($ticket->pemohon['email'])->send(new SendEmail($dataEmail));
                     }
                 }
 
@@ -902,26 +804,6 @@ class TicketController extends Controller
                         ];
 
                         ActionHistory::create($arrayActionHistory);
-                    }
-                }
-
-                if ($ticket->pemohon['email']) {
-
-                    $dataEmail = [
-                        'email' => $ticket->pemohon['email'],
-                        'subject' => 'Closed Ticket ' . $ticket->ticket_code,
-                        'ticketCode' => $ticket->ticket_code,
-                        'ticketSubject' => $ticket->detailTicket->subject,
-                        'ticketCategory' => $ticket->category->name,
-                        'ticketComplaint' => $ticket->detailTicket->content,
-                        'ticketStatus' => 'Closed',
-                        'ticketProcessDescription' => $newTicketHistory->notes,
-                        'executionBy' => $newTicketHistory->addedBy->division_id === null ? $newTicketHistory->addedBy->name : $newTicketHistory->addedBy->name . ' - ' . $newTicketHistory->addedBy->division->name,
-                        'ticketUrl' => route('show-email-using-email', $ticket->id),
-                    ];
-
-                    if (env('APP_SEND_EMAIL') == true) {
-                        Mail::to($ticket->pemohon['email'])->send(new SendEmail($dataEmail));
                     }
                 }
 
@@ -1265,6 +1147,7 @@ class TicketController extends Controller
             $array = [
                 'ticket_code' => date('ym') . str_pad((Ticket::max('id') + 1), 4, '0', STR_PAD_LEFT),
                 'category_id' => $request['category_id'],
+                'subcategory_id' => $request['subcategory_id'],
                 'pemohon_id' => $pemohon->id,
                 'range_time' => $request['range_time'],
                 'start_time' => now(),
@@ -1426,7 +1309,7 @@ class TicketController extends Controller
     /* -------------------------------------------------------------------------- */
     public function show($id){
         $userEmails = User::where('status', 1)->get();
-        $ticket = Ticket::find($id);
+        $ticket = Ticket::with('detailTicket', 'detailTicket.fileUpload', 'detailTicket.fileUpload.attachments')->find($id);
         $drivers = User::where('status', 1)->where('role_id', 5)->get();
         $divisions = Division::where('status', 1)->get();
         $ticketHistory = TicketHistory::where('ticket_id', $id)->orderBy('created_at', 'DESC')->first();
@@ -1550,61 +1433,27 @@ class TicketController extends Controller
     /* -------------------------------------------------------------------------- */
     public function update(Request $request, $id){
         try {
+            DB::beginTransaction();
+
             $ticket = Ticket::with('detailTicket', 'detailTicket.fileUpload', 'detailTicket.fileUpload.attachments')->find($id);
-            dd($request, $ticket);
 
             $request->validate([
                 'category_id' => 'required',
-                'subject' => 'required',
-                'content' => 'required',
             ]);
 
-            $array = [
+            $ticket->pemohon->update([
+                'driver_id' => $request['driver_id'],
+                'name' => $request['name'],
+                'email' => $request['email'],
+                'phone_number' => $request['phone_number'],
+                'gender' => $request['gender'],
+            ]);
+
+            $ticket->update([
                 'category_id' => $request['category_id'],
-                'priority_id' => $request['priority_id'],
+                'subcategory_id' => $request['subcategory_id'],
                 'range_time' => $request['range_time'],
-            ];
-
-            $ticket->update($array);
-
-            $detailTicket = DetailTicket::find($ticket->id);
-
-            $fileUpload = FileUpload::find($detailTicket->id);
-
-            if ($request->has('preloaded')) {
-                $preloadedArray = $request->input('preloaded');
-
-                $ticketPreloadedArray = $ticket->detailTicket->fileUpload->attachments->pluck('id')->toArray();
-
-                $divArrays = array_diff($ticketPreloadedArray, $preloadedArray);
-                foreach($divArrays as $divArray){
-                    Attachment::find($divArray)->update([
-                        'status' => 0,
-                    ]);
-                }
-            }
-
-            if($request->has('attachment')){
-                foreach ($request->file('attachment') as $attachment) {
-                    $originalFileName = $attachment->getClientOriginalName();
-
-                    $fileNameWithoutExtension = pathinfo($originalFileName, PATHINFO_FILENAME);
-
-                    $fileName = date('YmdHis') . '-' . $originalFileName;
-                    $publicPath = public_path('attachments/tickets/');
-                    $filePath = url('/attachments/tickets/');
-
-                    $fileHash = hash('sha256', $fileNameWithoutExtension);
-                    $fileExtension = $attachment->getClientOriginalExtension();
-                    $attachment->move($publicPath, $fileHash . '.' . $fileExtension);
-                    Attachment::create([
-                        'file_upload_id' => $ticket->fileUpload->id,
-                        'file_name' => $fileName,
-                        'file_path' => $filePath,
-                        'file_hash' => $fileHash . '.' . $fileExtension,
-                    ]);
-                }
-            }
+            ]);
 
             $array3 = [
                 'subject' => $request['subject'],
@@ -1613,18 +1462,98 @@ class TicketController extends Controller
                 'location_details' => $request['location_details'],
                 'lat' => $request['lat'],
                 'long' => $request['long'],
-                'file_upload_id' => $fileUpload->id,
+                'file_upload_id' => $ticket->detailTicket->file_upload_id ?? null,
                 'number_plate' => $request['number_plate'],
                 'driver_code' => $request['driver_code'],
             ];
 
-            $detailTicket->update($array3);
+            if ($ticket->detailTicket->file_upload_id == null) {
+
+                $fileUpload = null;
+
+                if ($request->hasFile('attachment')) {
+                    $fileUpload = FileUpload::create([
+                        'name' => 'vehicle',
+                        'table_ref' => 'users',
+                        'pk_ref' => 'id',
+                    ]);
+
+                    foreach ($request->file('attachment') as $attachment) {
+                        $fileNameWithoutExtension = pathinfo($attachment->getClientOriginalName(), PATHINFO_FILENAME);
+                        $fileExtension = $attachment->getClientOriginalExtension();
+                        $fileHash = hash('sha256', $fileNameWithoutExtension);
+                        $fileName = date('YmdHis') . '-' . $fileHash . '.' . $fileExtension;
+                        $publicPath = public_path('attachments/tickets/');
+                        $filePath = url('/attachments/tickets/');
+                        $attachment->move($publicPath, $fileName);
+
+                        Attachment::create([
+                            'file_upload_id' => $fileUpload->id,
+                            'file_name' => $fileNameWithoutExtension . '.' . $fileExtension,
+                            'file_path' => $filePath,
+                            'file_hash' => $fileName,
+                        ]);
+                    }
+                }
+
+                $array3 = [
+                    'file_upload_id' => optional($fileUpload)->id,
+                ];
+
+                $ticket->detailTicket->update($array3);
+
+            } else {
+                $existFile = $ticket->detailTicket->fileUpload->attachments->pluck('file_name')->toArray();
+                $tmpNewFile = collect($request->file('attachment'));
+                $newFile = $tmpNewFile->map(function ($el) {
+                    return $el->getClientOriginalName();
+                })->toArray();
+
+                if ($request->has('preloaded')) {
+                    $preloadedArray = $request->input('preloaded');
+
+                    $vehiclePreloadedArray = $ticket->detailTicket->fileUpload->attachments->pluck('id')->toArray();
+
+                    $divArrays = array_diff($vehiclePreloadedArray, $preloadedArray);
+                    foreach($divArrays as $divArray){
+                        Attachment::find($divArray)->update([
+                            'status' => 0,
+                        ]);
+                    }
+                }
+
+                if($request->has('attachment')){
+
+                    foreach ($request->file('attachment') as $attachment) {
+                        $originalFileName = $attachment->getClientOriginalName();
+
+                        $fileNameWithoutExtension = pathinfo($originalFileName, PATHINFO_FILENAME);
+
+                        $fileName = date('YmdHis') . '-' . $originalFileName;
+                        $publicPath = public_path('attachments/tickets/');
+                        $filePath = url('/attachments/tickets/');
+
+                        $fileHash = hash('sha256', $fileNameWithoutExtension);
+                        $fileExtension = $attachment->getClientOriginalExtension();
+                        $attachment->move($publicPath, $fileHash . '.' . $fileExtension);
+                        Attachment::create([
+                            'file_upload_id' => $ticket->detailTicket->fileUpload->id,
+                            'file_name' => $fileNameWithoutExtension . '.' . $fileExtension,
+                            'file_path' => $filePath,
+                            'file_hash' => $fileHash . '.' . $fileExtension,
+                        ]);
+                    }
+                }
+
+                $ticket->detailTicket->update($array3);
+            }
+
+            DB::commit();
 
             return redirect()->route('admin.ticket.index')->with('success', 'Data has been edited successfully at ' . now());
         } catch (ValidationException $e) {
+            DB::rollBack();
             return back()->withErrors($e->validator)->withInput();
-        } catch (\Exception $e) {
-            return back()->with($e->getMessage());
         }
     }
 

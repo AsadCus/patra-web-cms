@@ -1,6 +1,6 @@
 <div class="row g-3">
   <div class="col-md-4">
-    <div class="card h-100 shadow-none bg-transparent border border-primary mb-3" data-bs-toggle="modal" data-bs-target="#waiting">
+    <div class="card h-100 shadow-none bg-transparent border border-primary mb-3">
       <div class="card-body p-3">
         <div class="avatar flex-shrink-0 mb-1">
           <span class="avatar-initial bg-warning rounded"><i class="fa-solid fa-phone-volume"></i></span>
@@ -35,11 +35,9 @@
   <div class="col-md-4">
     <div class="card h-100 shadow-none bg-transparent border border-primary mb-3">
       <div class="card-body p-3">
-        <a href="{{ route('admin.call.history.index') }}">
-          <div class="avatar flex-shrink-0 mb-1">
-            <span class="avatar-initial rounded" style="background-color: #696CFF;"><i class="fa-solid fa-tag"></i></span>
-          </div>
-        </a>
+        <div class="avatar flex-shrink-0 mb-1">
+        <span class="avatar-initial rounded" style="background-color: #696CFF;"><i class="fa-solid fa-tag"></i></span>
+        </div>
         <small class="fw-semibold d-block mb-1">Total</small>
         <h6 class="card-title m-0 mb-1 fw-bold" id="totalCallStatistics"></h6>
       </div>

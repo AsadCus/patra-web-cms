@@ -1,6 +1,6 @@
 <div id="placeCall" class="position-fixed" style="right: 1%; z-index: 999999999999999999999999999;">
   <div class="card bg-white border pt-4 incomingCalls" id="forCopy" style="width: 200px; height: 260px; top: 30%; display: none;">
-    <label style="position: absolute; left:0px; top:0; border-radius:0; text-transform: none; border-top-left-radius:0.5rem; border-bottom-right-radius:0.5rem" class="badge badge-xs bg-danger"><i class="fa fa-phone trin-trin"></i> Incoming Call</label>
+    <label style="position: absolute; left:0px; top:0; border-radius:0; text-transform: none; border-top-left-radius:0.5rem; border-bottom-right-radius:0.5rem" class="badge badge-xs bg-danger cekcb"><i class="fa fa-phone trin-trin"></i> Incoming Call</label>
     <p style="position: absolute; right:0px; top:0px;text-transform: none; border-radius:0;border-bottom-left-radius:0.5rem;" class="badge badge-xs bg-dark placeStatusCard"><i class="fa fa-tag"></i></p>
     <img src="{{ asset('admin/assets/img/avatars/default.png') }}" alt="" class="d-block rounded-circle mx-auto mt-2" height="95" width="95" id="uploadedAvatar">
     <div class="text-center mt-3">
@@ -24,25 +24,41 @@
 <script>
     const ext = "{{auth()->user()->extension ?? ''}}"
     let arr = [];
-    $(document).ready(function() {
+    let arrCB = [];
+    if (ext != '') {
+        $(document).ready(function() {
 
-        let searchParams = new URLSearchParams(window.location.search)
+            let searchParams = new URLSearchParams(window.location.search)
 
-        var pusher = new Pusher("{{env('PUSHER_APP_KEY')}}", {
-            cluster: "{{env('PUSHER_APP_CLUSTER')}}"
-        });
-        var channel = pusher.subscribe('incoming-call');
-        console.log(channel)
-        channel.bind('incoming-call-event', function (data) {
-            let x = 0
-            console.log(data);
-            $.each( data.message, function( i, val ) {
-                // console.log(arr);
-                // if ($.inArray(val.from_number, arr) == -1 && (val.from_number != ext || val.to_number != ext)) {
+            var pusher = new Pusher("{{env('PUSHER_APP_KEY')}}", {
+                cluster: "{{env('PUSHER_APP_CLUSTER')}}"
+            });
+            var channel = pusher.subscribe('incoming-call');
+            console.log(channel)
+            channel.bind('incoming-call-event', function (data) {
+                let x = 0
+                console.log(data);
+
+                $.each( data.message, function( i, val ) {
+                    if (val.from_number == "7002" || val.from_number == "7001") {
+                        return true;
+                    }
+                    if ($.inArray(val.from_number, arr) == -1) {
+                        arr[x] = val.from_number
+                        x++
+                    }
                     if (val.call_type_text == 'Ringing') {
                         if ($(document).find('#placeCall').find('#phone-'+val.from_number).length == 0 && ext != '' && val.to_number == ext) {
-                            arr[x] = val.from_number
-                            x++
+                            $.get( "{{url('/')}}/admin/call/cekCallBack/" + val.from_number, function( data ) {
+                                if (data != null) {
+                                    forClone.find('.cekcb').removeClass('bg-danger').addClass('bg-primary').html('<i class="fa fa-sign-out trin-trin"></i> Callback')
+                                    forClone.find('.callBtn').removeClass('bg-success').addClass('bg-info').html('<i class="fa-solid fa-phone"></i> Do Callback')
+                                }else{
+                                    forClone.find('.cekcb').removeClass('bg-primary').addClass('bg-danger').html('<i class="fa fa-phone trin-trin"></i> Incoming Call')
+                                    forClone.find('.callBtn').removeClass('bg-info').addClass('bg-success').html('<i class="fa-solid fa-phone"></i> Answer')
+
+                                }
+                            });
                             let matches = val.queue_name.match(/\b(\w)/g);
                             let acronym = matches.join('');
                             let forClone = $('#forCopy').clone()
@@ -58,62 +74,63 @@
                                 }
                             });
                             forClone.find('.placeStatusCard').html(`${forClone.find('.placeStatusCard').html()} ${acronym}`)
-                            forClone.find('.callBtn').attr('href', (forClone.find('.callBtn').attr('href') + '?ticket_type=call&phone_number=' + val.from_number))
                             forClone.attr('style', 'width: 200px; height: 250px; top: 30%; margin-top: 10px; margin-right: 10px')
+                            forClone.find('.callBtn').attr('href', (forClone.find('.callBtn').attr('href') + '?ticket_type=call&phone_number=' + val.from_number))
                             console.log($('#placeCall').append(forClone))
                         }
                     }
-                // }
-                if (val.call_type_text == 'Connected' && val.rec == 'Start') {
-                    $(document).find("#phone-"+ val.from_number).remove()
-                    rmvarray(val.from_number)
-                }
-                else{
-                }
-            });
-            if ($(document).find('#waitingCallStatistics').length > 0) {
-                $('#waitingCallStatistics').text(arr.length);
-            }
-        });
-
-
-        var secondPusher = new Pusher("{{env('PUSHER_APP_KEY')}}", {
-            cluster: "{{env('PUSHER_APP_CLUSTER')}}"
-        });
-
-        var second_channel = secondPusher.subscribe('post-call');
-        console.log(second_channel);
-        second_channel.bind('post-call-event', function (data) {
-            let from = (data.message.from_number);
-            // let caller = from.replace('Ext.', '')
-            let caller = from
-
-            $(document).find(".incomingCalls").each(function() {
-                let idInc = $(this).attr('id')
-                if (idInc == ('phone-' + caller)) {
-                    $(this).remove()
-                    rmvarray(caller)
+                    if (val.call_type_text == 'Connected' && val.rec == 'Start') {
+                        $(document).find("#phone-"+ val.from_number).remove()
+                        rmvarray(val.from_number)
+                    }
+                    else{
+                    }
+                });
+                if ($(document).find('#waitingCallStatistics').length > 0) {
+                    $('#waitingCallStatistics').text(arr.length);
                 }
             });
 
-            if (searchParams.has('phone_number')) {
-                if ($(document).find('#hang-up-button').length > 0 && searchParams.get('phone_number') == caller) {
-                    $(document).find('#hang-up-button').trigger('click')
+
+            var secondPusher = new Pusher("{{env('PUSHER_APP_KEY')}}", {
+                cluster: "{{env('PUSHER_APP_CLUSTER')}}"
+            });
+
+            var second_channel = secondPusher.subscribe('post-call');
+            console.log(second_channel);
+            second_channel.bind('post-call-event', function (data) {
+                let from = (data.message.from_no);
+                // let caller = from.replace('Ext.', '')
+                let caller = from
+
+                $(document).find(".incomingCalls").each(function() {
+                    let idInc = $(this).attr('id')
+                    if (idInc == ('phone-' + caller)) {
+                        $(this).remove()
+                        rmvarray(caller)
+                    }
+                });
+
+                if (searchParams.has('phone_number')) {
+                    if ($(document).find('#hang-up-button').length > 0 && searchParams.get('phone_number') == caller) {
+                        $(document).find('#hang-up-button').trigger('click')
+                    }
                 }
-            }
 
-            if ($(document).find('#waitingCallStatistics').length > 0) {
-                $('#waitingCallStatistics').text(arr.length);
-            }
+                if ($(document).find('#waitingCallStatistics').length > 0) {
+                    $('#waitingCallStatistics').text(arr.length);
+                }
 
-            if ( $(document).find('#answered').length > 0 ) {
-                callStatistics();
-                callHistories();
-            }else{
-                console.log('no found callHistories func')
-            }
+                if ( $(document).find('#answered').length > 0 ) {
+                    callStatistics();
+                    callHistories();
+                }else{
+                    console.log('no found callHistories func')
+                }
+            });
         });
-    });
+    }
+
     function rmvarray(removeItem){
         arr = jQuery.grep(arr, function(value) {
             return value != removeItem;

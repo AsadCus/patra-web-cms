@@ -18,7 +18,7 @@
   @endif
 
   <div class="row">
-    <div class="col-md-8">
+    <div class="col-md-12">
       <div class="card mb-4">
         <div class="card-header d-flex justify-content-between align-items-center">
           <h5 class="mb-0">Caller</h5>
@@ -148,99 +148,6 @@
               </tr>
             </tbody>
           </table>
-        </div>
-      </div>
-    </div>
-    <div class="col-md-4">
-      <div class="sticky-top">
-
-        {{-- /* -------------------------------- log -------------------------------- */ --}}
-        <div class="card">
-          <h5 class="card-header">Log</h5>
-          <div class="card-body">
-            <div class="mb-3" style="min-height: max-content; max-height: 200px; overflow-y: auto; overflow-x: hidden;">
-              <div class="timeline">
-                @foreach($timelines as $timeline)
-                  <div class="tl-item @if($timeline->status == 1) active @endif">
-                    <div class="tl-dot b-danger"></div>
-                    <div class="tl-content w-100">
-                      <div class="d-flex justify-content-between">
-                        <div class="d-flex gap-2">
-                          <button type="button" class="btn btn-xs btn-icon btn-primary" data-bs-toggle="modal" data-bs-target="#basicModal{{ $timeline->id }}"><i class="fa-solid fa-eye" style="font-size: 9px"></i></button>
-                          <div class="fw-bold" style="color: {{ $timeline->activity->color }}">{{ $timeline->activity->after_status ?? $timeline->activity->public_name  }}</div>
-                        </div>
-                        <div class="text-muted" style="font-size: 11px;">{{ \Carbon\Carbon::parse($timeline->time_in)->format('d M Y H:i:s') }}</div>
-                      </div>
-                      <span class="badge @if($timeline->status == 1) bg-primary @else bg-secondary @endif small" style="font-size: 11px!important;">
-                        @if($timeline->addedBy->role_id == 4) <span>{{ $timeline->addedBy->role->name }}</span> @else <span>{{ $timeline->addedBy->role->name }}</span> @if($timeline->division_id && $timeline->activity_id == 2) - <span>{{ $timeline->division->name }}</span>@endif @endif
-                        @if(!$timeline->addedBy->role_id == 4) @if($timeline->division_id) - <span>{{ $timeline->division->name }}</span>@endif @endif
-                        @if($timeline->user_id) - <span>{{ $timeline->user->name }}</span>@endif
-                      </span>
-                      @if($timeline->read_by)<div style="font-size: 11px;">Read By {{ $timeline->readBy->name }} @if($timeline->read_by && $timeline->readBy->division)- {{ $timeline->readBy->division->name }}@endif</div>@endif
-                    </div>
-                  </div>
-                @endforeach
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {{-- /* ---------------------------------- chat ---------------------------------- */ --}}
-        <div class="card">
-          <h5 class="card-header">Chat</h5>
-          <div class="card-body">
-            <div class="mb-2 p-2 pb-0 rounded border" style="min-height: min-content; max-height: max-content; background-color: rgba(67,89,113, 0.05);">
-              <div class="@if($checkIfHasOpen || $checkIfHasDone || $checkIfHasClosed) mb-2 @endif" id="scrollable-container" style="min-height: min-content; max-height: 200px; overflow-y: auto; overflow-x: hidden;">
-
-                <div class="mb-2 d-flex gap-2 justify-content-end" id="chatDuplicate" style="display:none !important">
-                  <div class="bg-primary text-white rounded-start rounded-top p-2 ms-4">
-                    <div class="d-flex justify-content-between mb-2 gap-2">
-                      <div style="font-size: 11px;" class="placeTimeChat"></div>
-                      <div class="fw-bold small placeNameChat"></div>
-                    </div>
-                    <div class="small lh-sm placeContentChat" style="font-size: 11px;"></div>
-                  </div>
-                  <div class="avatar avatar-sm mt-auto">
-                    <img src="" class="rounded-circle placeImageChat">
-                  </div>
-                </div>
-
-                <div class=" mb-2 d-flex gap-2 justify-content-start" id="chatDuplicate2" style="display:none !important">
-                  <div class="avatar avatar-sm mt-auto">
-                    <img src="" class="rounded-circle placeImageChat">
-                  </div>
-                  <div class="bg-light border rounded-end rounded-top p-2 me-4">
-                    <div class="d-flex justify-content-between mb-2 gap-2">
-                      <div class="fw-bold small placeNameChat"></div>
-                      <div style="font-size: 11px;" class="placeTimeChat"></div>
-                    </div>
-                    <div class="small lh-sm placeContentChat" style="font-size: 11px;"></div>
-                  </div>
-                </div>
-
-                @forelse($chats as $chat)
-                  <div class="mb-2 d-flex gap-2 justify-content-start">
-                    <div class="avatar avatar-sm mt-auto">
-                      <img src="{{ asset('admin/assets/img/avatars/1.png') }}" class="rounded-circle" />
-                    </div>
-                    <div class="bg-light border rounded-end rounded-top p-2 me-4">
-                      <div class="d-flex justify-content-between mb-2 gap-2">
-                        <div class="fw-bold small">{{ $chat->user->name }}</div>
-                        <div style="font-size: 11px;">{{ \Carbon\Carbon::parse($chat->created_at)->format('H:i:s') }}</div>
-                      </div>
-                      <div class="small lh-sm" style="font-size: 11px;">{{ $chat->content }}</div>
-                    </div>
-                  </div>
-                @empty
-                  @if($checkIfHasOpen || $checkIfHasDone || $checkIfHasClosed)
-                    <div class="bg-light text-center rounded-start rounded-top p-2">
-                      <div>This ticket has no conversation</div>
-                    </div>
-                  @endif
-                @endforelse
-              </div>
-            </div>
-          </div>
         </div>
       </div>
     </div>

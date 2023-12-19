@@ -44,6 +44,33 @@ class CallHistoryController extends Controller
         }
     }
 
+    public function editContact(Request $request, $id){
+        try {
+            DB::beginTransaction();
+
+            $contact = ContactPerson::find($id);
+
+            $request->validate([
+                'name' => 'required',
+                'phone_number' => 'required',
+            ]);
+
+            $array = [
+                'name' => $request['name'],
+                'phone_number' => $request['phone_number'],
+            ];
+
+            $contact->update($array);
+
+            DB::commit();
+
+            return back()->with('success', 'The new contact has been successfully added. This action was completed at ' . now());
+        } catch (ValidationException $e) {
+            DB::rollBack();
+            return back()->withErrors($e->validator)->withInput();
+        }
+    }
+
     public function history(){
         // $callHistories = CallHistory::latest()->get()->take(5);
         // $html = view('admin.pages.calls.recentCallHistory', compact('callHistories'))->render();

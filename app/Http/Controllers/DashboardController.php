@@ -71,12 +71,12 @@ class DashboardController extends Controller
         }
 
         $ticketOmniHistories = Ticket::where('type', 3)->where('status', 1)->latest()->paginate(5);
-        $ticketOmniOpen = Ticket::where('type', 2)->whereHas('ticketHistories', function ($query) { $query->where('status', 1)->where('activity_id', 1); })->count();
-        $ticketOmniForwarding = Ticket::where('type', 2)->whereHas('ticketHistories', function ($query) { $query->where('status', 1)->where('activity_id', 2); })->count();
-        $ticketOmniProcess = Ticket::where('type', 2)->whereHas('ticketHistories', function ($query) { $query->where('status', 1)->where('activity_id', 3); })->count();
-        $ticketOmniDone = Ticket::where('type', 2)->whereHas('ticketHistories', function ($query) { $query->where('status', 1)->where('activity_id', 4); })->count();
-        $ticketOmniClosed = Ticket::where('type', 2)->whereHas('ticketHistories', function ($query) { $query->where('status', 1)->where('activity_id', 5); })->count();
-        $ticketOmniReopen = Ticket::where('type', 2)->whereHas('ticketHistories', function ($query) { $query->where('status', 1)->where('activity_id', 6); })->count();
+        $ticketOmniOpen = Ticket::where('type', 3)->whereHas('ticketHistories', function ($query) { $query->where('status', 1)->where('activity_id', 1); })->count();
+        $ticketOmniForwarding = Ticket::where('type', 3)->whereHas('ticketHistories', function ($query) { $query->where('status', 1)->where('activity_id', 2); })->count();
+        $ticketOmniProcess = Ticket::where('type', 3)->whereHas('ticketHistories', function ($query) { $query->where('status', 1)->where('activity_id', 3); })->count();
+        $ticketOmniDone = Ticket::where('type', 3)->whereHas('ticketHistories', function ($query) { $query->where('status', 1)->where('activity_id', 4); })->count();
+        $ticketOmniClosed = Ticket::where('type', 3)->whereHas('ticketHistories', function ($query) { $query->where('status', 1)->where('activity_id', 5); })->count();
+        $ticketOmniReopen = Ticket::where('type', 3)->whereHas('ticketHistories', function ($query) { $query->where('status', 1)->where('activity_id', 6); })->count();
 
         $activeTicket = $totalTicket - $ticketClosed;
         $sources = Source::where('status', 1)->get();

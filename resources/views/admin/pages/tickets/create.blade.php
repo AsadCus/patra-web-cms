@@ -27,13 +27,54 @@
         </div>
       </div>
       <div class="col-md-4 d-flex justify-content-end align-items-center gap-1">
-        <div id="redial" class="btn btn-info mt-auto"><i class="fa-solid fa-phone"></i> Redial</div>
+        {{-- <div id="redial" class="btn btn-info mt-auto"><i class="fa-solid fa-phone"></i> Redial</div> --}}
+        <div id="transfer" class="btn btn-info mt-auto" data-bs-toggle="modal" data-bs-target="#dialPadNumberModal"><i class="fa-solid fa-phone"></i> Transfer</div>
         <div class="d-block text-center">
           <div class="mb-0">Status :</div>
           <div id="status" class="btn btn-success">Active</div>
         </div>
       </div>
     </div>
+
+    <div class="modal fade" id="dialPadNumberModal" data-bs-backdrop="static" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-sm">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h1 class="modal-title fs-5" id="exampleModalLabel">Dial Pad Number</h1>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" onclick="clearAllInput();"></button>
+            </div>
+            <div class="modal-body">
+              <div class="d-flex justify-content-center" style="width: 100%;">
+                <div class="btn-group-vertical" role="group" style="width: 100%;" aria-label="Basic example">
+                  <input class="text-center form-control-lg mb-3 border-1" style="width: 100%;" id="inputPhoneNumber" placeholder="Enter the phone number or contact name" autocomplete="off">
+                  <div class="btn-group">
+                    <button type="button" class="btn btn-outline-dark" style="width: 30%; height: 50px;" onclick="appendToInput('1');">1</button>
+                    <button type="button" class="btn btn-outline-dark" style="width: 30%; height: 50px;" onclick="appendToInput('2');">2</button>
+                    <button type="button" class="btn btn-outline-dark" style="width: 30%; height: 50px;" onclick="appendToInput('3');">3</button>
+                  </div>
+                  <div class="btn-group">
+                    <button type="button" class="btn btn-outline-dark" style="width: 30%; height: 50px;" onclick="appendToInput('4');">4</button>
+                    <button type="button" class="btn btn-outline-dark" style="width: 30%; height: 50px;" onclick="appendToInput('5');">5</button>
+                    <button type="button" class="btn btn-outline-dark" style="width: 30%; height: 50px;" onclick="appendToInput('6');">6</button>
+                  </div>
+                  <div class="btn-group">
+                    <button type="button" class="btn btn-outline-dark" style="width: 30%; height: 50px;" onclick="appendToInput('7');">7</button>
+                    <button type="button" class="btn btn-outline-dark" style="width: 30%; height: 50px;" onclick="appendToInput('8');">8</button>
+                    <button type="button" class="btn btn-outline-dark" style="width: 30%; height: 50px;" onclick="appendToInput('9');">9</button>
+                  </div>
+                  <div class="btn-group">
+                    <button type="button" class="btn btn-outline-dark" style="width: 30%; height: 50px;" onclick="removeLastDigit();"><i class="fa-solid fa-xmark"></i></button>
+                    <button type="button" class="btn btn-outline-dark" style="width: 30%; height: 50px;" onclick="appendToInput('0');">0</button>
+
+                    <button type="button" class="btn btn-outline-dark" id="transCall" style="width: 30%; height: 50px;"><i class="fa-solid fa-phone"></i></button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
   @endif
 
   {{-- /* ---------------------------------- form ---------------------------------- */ --}}
@@ -523,71 +564,71 @@
   });
 </script>
 
-  <script>
-    $(document).ready(function () {
-      $('#category').change(function () {
-        var categoryId = $(this).val();
-        var inputLocation = $(this).find(':selected').data('input-location');
-        var inputFile = $(this).find(':selected').data('input-file');
-        var inputNumberPlate = $(this).find(':selected').data('input-number-plate');
-        var inputDriverCode = $(this).find(':selected').data('input-driver-code');
-        var inputRangeTime = $(this).find(':selected').data('input-range-time');
+<script>
+  $(document).ready(function () {
+    $('#category').change(function () {
+      var categoryId = $(this).val();
+      var inputLocation = $(this).find(':selected').data('input-location');
+      var inputFile = $(this).find(':selected').data('input-file');
+      var inputNumberPlate = $(this).find(':selected').data('input-number-plate');
+      var inputDriverCode = $(this).find(':selected').data('input-driver-code');
+      var inputRangeTime = $(this).find(':selected').data('input-range-time');
 
-        let deadline = addDate(parseInt(inputRangeTime));
-        $('#rangetime').val(inputRangeTime);
-        $("#placeDeadline").html(deadline);
+      let deadline = addDate(parseInt(inputRangeTime));
+      $('#rangetime').val(inputRangeTime);
+      $("#placeDeadline").html(deadline);
 
-        $('#subcategory').empty();
-        $('#subcategoryContainer').hide();
-        $('#inputLocationContainer').hide();
-        $('#inputFileContainer').hide();
-        $('#inputNumberPlateContainer').hide();
-        $('#inputDriverCodeContainer').hide();
-        $('#inputRangeTimeContainer').hide();
+      $('#subcategory').empty();
+      $('#subcategoryContainer').hide();
+      $('#inputLocationContainer').hide();
+      $('#inputFileContainer').hide();
+      $('#inputNumberPlateContainer').hide();
+      $('#inputDriverCodeContainer').hide();
+      $('#inputRangeTimeContainer').hide();
 
-        if (categoryId) {
-            $.ajax({
-                url: "{{ route('admin.get-subcategories', ':categoryId') }}".replace(':categoryId', categoryId),
-                type: 'GET',
-                success: function (data) {
+      if (categoryId) {
+          $.ajax({
+              url: "{{ route('admin.get-subcategories', ':categoryId') }}".replace(':categoryId', categoryId),
+              type: 'GET',
+              success: function (data) {
                   if (data.length > 0) {
                       $('#subcategory').append('<option value="" selected>Open this select menu</option>');
                       $.each(data, function (key, value) {
-                        $('#subcategory').append('<option value="' + value.id + '" ' + 'data-input-location="' + value.input_location + '" ' + 'data-input-file="' + value.input_file + '" ' + 'data-input-number-plate="' + value.input_number_plate + '" ' + 'data-input-driver-code="' + value.input_driver_code + '" ' + 'data-input-range-time="' + value.range_time + '">' + value.name + '</option>');
+                      $('#subcategory').append('<option value="' + value.id + '" ' + 'data-input-location="' + value.input_location + '" ' + 'data-input-file="' + value.input_file + '" ' + 'data-input-number-plate="' + value.input_number_plate + '" ' + 'data-input-driver-code="' + value.input_driver_code + '" ' + 'data-input-range-time="' + value.range_time + '">' + value.name + '</option>');
                       });
                       $('#subcategoryContainer').show();
 
                       showInputContainers();
                   } else {
-                    showInputContainers(
+                  showInputContainers(
                       inputLocation,
                       inputFile,
                       inputNumberPlate,
                       inputDriverCode,
                       inputRangeTime
-                    );
+                  );
                   }
-                }
-            });
-        } else {
-            hideInputContainers();
-        }
+              }
+          });
+      } else {
+          hideInputContainers();
+      }
 
-        $('#subcategory').change(function () {
-            var inputLocation = $('#subcategory').find(':selected').data('input-location');
-            var inputFile = $('#subcategory').find(':selected').data('input-file');
-            var inputNumberPlate = $('#subcategory').find(':selected').data('input-number-plate');
-            var inputDriverCode = $('#subcategory').find(':selected').data('input-driver-code');
-            var inputRangeTime = $('#subcategory').find(':selected').data('input-range-time');
+      $('#subcategory').change(function () {
+          var inputLocation = $('#subcategory').find(':selected').data('input-location');
+          var inputFile = $('#subcategory').find(':selected').data('input-file');
+          var inputNumberPlate = $('#subcategory').find(':selected').data('input-number-plate');
+          var inputDriverCode = $('#subcategory').find(':selected').data('input-driver-code');
+          var inputRangeTime = $('#subcategory').find(':selected').data('input-range-time');
 
-            let deadline = addDate(parseInt(inputRangeTime));
-            $('#rangetime').val(inputRangeTime);
-            $("#placeDeadline").html(deadline);
+          let deadline = addDate(parseInt(inputRangeTime));
+          $('#rangetime').val(inputRangeTime);
+          $("#placeDeadline").html(deadline);
 
-            showInputContainers();
-        });
+          showInputContainers();
+      });
 
-        function showInputContainers() {
+      function showInputContainers() {
           var inputLocation = $('#subcategory').find(':selected').attr('data-input-location') !== undefined ?
               $('#subcategory').find(':selected').attr('data-input-location') :
               $('#category').find(':selected').attr('data-input-location');
@@ -605,8 +646,8 @@
               $('#category').find(':selected').attr('data-input-driver-code');
 
           var inputRangeTime = $('#subcategory').find(':selected').attr('data-input-range-time') !== undefined ?
-                $('#subcategory').find(':selected').attr('data-input-range-time') :
-                $('#category').find(':selected').attr('data-input-range-time');
+              $('#subcategory').find(':selected').attr('data-input-range-time') :
+              $('#category').find(':selected').attr('data-input-range-time');
 
           $('#inputLocationContainer input, #inputFileContainer input, #inputNumberPlateContainer input, #inputDriverCodeContainer input, #inputRangeTimeContainer input').prop('required', false);
           $('#inputLocationContainer select, #inputFileContainer select, #inputNumberPlateContainer select, #inputDriverCodeContainer select, #inputRangeTimeContainer select').prop('required', false);
@@ -623,7 +664,7 @@
               $('#inputFileContainer').show();
               $(document).find('.drag-drop-image-uploader').html('')
               $('.drag-drop-image-uploader').imageUploader({
-                imagesInputName: 'attachment',
+              imagesInputName: 'attachment',
               });
           } else {
               $('#inputFileContainer').hide();
@@ -654,18 +695,18 @@
           } else {
               $('#inputRangeTimeContainer').hide();
           }
-        }
+      }
 
-        function hideInputContainers() {
-            $('#inputLocationContainer').hide();
-            $('#inputFileContainer').hide();
-            $('#inputNumberPlateContainer').hide();
-            $('#inputDriverCodeContainer').hide();
-            $('#inputRangeTimeContainer').hide();
-        }
-      });
+      function hideInputContainers() {
+          $('#inputLocationContainer').hide();
+          $('#inputFileContainer').hide();
+          $('#inputNumberPlateContainer').hide();
+          $('#inputDriverCodeContainer').hide();
+          $('#inputRangeTimeContainer').hide();
+      }
     });
-  </script>
+  });
+</script>
 
 <script>
   function checkInputs() {
@@ -1058,6 +1099,7 @@
           // $("#redial").show();
           $("#hang-up-button").attr('disabled', true);
           $("#hold").prop('disabled', true);
+          $("#transfer").hide();
           $.ajax({
             url: '/dropping-call/'+ extNow,
             type: 'GET',
@@ -1106,5 +1148,10 @@
         }
       });
     });
+
+    $('#transCall').click(function() {
+        transferCalling($(document).find('#inputPhoneNumber').val())
+    })
   </script>
+  @include('admin.templates.scripts.calls')
 @endpush

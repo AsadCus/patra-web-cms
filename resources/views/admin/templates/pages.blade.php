@@ -71,6 +71,7 @@
     @include('admin.templates.scripts.sweetalert')
     @include('admin.templates.scripts.timeline')
     @include('admin.templates.scripts.year-selector')
+    @include('admin.templates.scripts.input')
 
     @stack('scripts')
   </body>

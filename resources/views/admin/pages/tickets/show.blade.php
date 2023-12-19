@@ -111,7 +111,7 @@
               </tr>
               <tr>
                 <td class="align-top" style="width: 25%;">Range Time:</td>
-                <td><span class="badge bg-danger">{{ \Carbon\Carbon::parse($ticket->start_time)->addHours($ticket->Category->range_time)->diffForHumans() }}</span></td>
+                <td><span class="badge bg-danger">{{ \Carbon\Carbon::parse($ticket->start_time)->addHours($ticket->range_time)->diffForHumans() }}</span></td>
               </tr>
               <tr>
                 <td class="align-top" style="width: 25%;">Subject:</td>
@@ -138,11 +138,13 @@
               <tr>
                 <td class="align-top" style="width: 25%;">Attachment:</td>
                 <td>
-                  @forelse($ticket->detailTicket->fileUpload->attachments as $attachment)
-                    <a href="{{ $attachment->file_path . '/' . $attachment->file_hash }}" data-lightbox="attachment" data-title="{{ $attachment->file_name }}"><img src="{{ $attachment->file_path . '/' . $attachment->file_hash }}" width="100" height="100"></a>
-                  @empty
+                  @if($ticket->detailTicket->file_upload_id)
+                    @foreach($ticket->detailTicket->fileUpload->attachments as $attachment)
+                      <a href="{{ $attachment->file_path . '/' . $attachment->file_hash }}" data-lightbox="attachment" data-title="{{ $attachment->file_name }}"><img src="{{ $attachment->file_path . '/' . $attachment->file_hash }}" width="100" height="100"></a>
+                    @endforeach
+                  @else
                     -
-                  @endforelse
+                  @endif
                 </td>
               </tr>
               <tr>

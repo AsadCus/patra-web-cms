@@ -45,6 +45,7 @@
               <td class="text-truncate" style="max-width: 300px;">{{ $contact->phone_number }}</td>
               <td class="text-truncate" style="max-width: 300px;">{{ \Carbon\Carbon::parse($contact->created_at)->format('d M Y H:m:s') ?? '-' }}</td>
               <td class="text-truncate" style="max-width: 300px;">
+                <button type="button" class="btn btn-sm btn-icon btn-warning" data-bs-toggle="modal" data-bs-target="#editContactModal{{ $contact->id }}"><i class="fa-solid fa-pen"></i></button>
                 <button type="button" class="btn btn-sm btn-icon btn-primary" data-bs-toggle="modal" data-bs-target="#callHistoriesModal{{ $contact->id }}" data-phone-number="{{ $contact->phone_number }}"><i class="fa-solid fa-clock-rotate-left"></i></button>
                 <button type="button" class="btn btn-sm btn-icon btn-primary" data-bs-toggle="modal" data-bs-target="#ticketHistoriesModal{{ $contact->id }}" data-phone-number="{{ $contact->phone_number }}"><i class="fa-solid fa-tag"></i></button>
               </td>
@@ -55,6 +56,35 @@
     </div>
   </div>
 </div>
+
+@foreach($contacts as $contact)
+<div class="modal fade" id="editContactModal{{ $contact->id }}" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-sm">
+    <form action="{{ route('admin.call.history.edit-contact', $contact->id) }}" method="POST" class="modal-content">
+      @csrf
+      @method('PUT')
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="exampleModalLabel">Contact</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="col mb-3">
+          <label class="form-label">Name</label>
+          <input type="text" class="form-control" name="name" placeholder="Name" value="{{ $contact->name }}">
+        </div>
+        <div class="col">
+          <label class="form-label">Phone Number</label>
+          <input type="text" class="form-control phoneNumber" name="phone_number" placeholder="Phone Number" value="{{ $contact->phone_number }}">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="submit" class="btn btn-primary">Submit</button>
+      </div>
+    </form>
+  </div>
+</div>
+@endforeach
 
 @foreach($contacts as $contact)
 <div class="modal fade" id="callHistoriesModal{{ $contact->id }}" data-bs-backdrop="static" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
@@ -156,7 +186,7 @@
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
-        <h1 class="modal-title fs-5" id="exampleModalLabel">Agents Busy</h1>
+        <h1 class="modal-title fs-5" id="exampleModalLabel">Ticket</h1>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
@@ -244,7 +274,7 @@
                   </td>
                   <td>
                     @if(auth()->user()->hasPermission('ticket-show'))
-                        <a href="{{ route('admin.ticket.show', $ticket->id) }}" class="btn btn-sm btn-icon btn-primary"><i class="fa-solid fa-eye"></i></a>
+                      <a href="{{ route('admin.ticket.show', $ticket->id) }}" class="btn btn-sm btn-icon btn-primary"><i class="fa-solid fa-eye"></i></a>
                     @endif
                   </td>
                 </tr>

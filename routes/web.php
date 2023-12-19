@@ -97,6 +97,7 @@ Route::prefix('admin')->name('admin.')->group(function(){
         Route::get('/ticket/forwarding', [TicketController::class, 'forwarding'])->name('ticket.forwarding');
 
         Route::get('/ticket/contact/{phone_number}', [CallController::class, 'contact'])->name('ticket.contact');
+        Route::get('/call/cekCallBack/{phone_number}', [CallController::class, 'callbackChecking']);
 
         Route::post('/ticket/post-process/{id}', [TicketController::class, 'postProcess'])->name('ticket.post-process');
         Route::post('/ticket/post-forwarding/{id}', [TicketController::class, 'postForwarding'])->name('ticket.post-forwarding');
@@ -109,6 +110,7 @@ Route::prefix('admin')->name('admin.')->group(function(){
         Route::post('/call/make', [CallController::class, 'make'])->name('call.make');
         Route::post('/call/hangup', [CallController::class, 'hangup'])->name('call.hangup');
         Route::post('/call/history/add-new-contact', [CallHistoryController::class, 'addNewContact'])->name('call.history.add-new-contact');
+        Route::put('/call/history/edit-contact/{id}', [CallHistoryController::class, 'editContact'])->name('call.history.edit-contact');
         Route::get('/call/outbound', [CallHistoryController::class, 'outbound'])->name('call.outbound');
         Route::get('/call/answered', [CallHistoryController::class, 'answered'])->name('call.answered');
         Route::get('/call/agent-busy', [CallHistoryController::class, 'agentBusy'])->name('call.agent-busy');

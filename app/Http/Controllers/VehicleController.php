@@ -64,7 +64,7 @@ class VehicleController extends Controller
                     'table_ref' => 'vehicles',
                     'pk_ref' => 'id',
                 ]);
-        
+
                 foreach ($request->file('attachment') as $attachment) {
                     $fileNameWithoutExtension = pathinfo($attachment->getClientOriginalName(), PATHINFO_FILENAME);
                     $fileExtension = $attachment->getClientOriginalExtension();
@@ -73,7 +73,7 @@ class VehicleController extends Controller
                     $publicPath = public_path('attachments/vehicles/');
                     $filePath = url('/attachments/vehicles/');
                     $attachment->move($publicPath, $fileName);
-        
+
                     Attachment::create([
                         'file_upload_id' => $fileUpload->id,
                         'file_name' => $fileName,
@@ -82,7 +82,7 @@ class VehicleController extends Controller
                     ]);
                 }
             }
-    
+
             $array2 = [
                 'name' => $request['name'],
                 'vehicle_type' => $request['vehicle_type'],
@@ -92,11 +92,11 @@ class VehicleController extends Controller
                 'number_plate' => $request['number_plate'],
                 'file_upload_id' => optional($fileUpload)->id,
             ];
-    
+
             Vehicle::create($array2);
 
             DB::commit();
-    
+
             return redirect()->route('admin.vehicle.index')->with('success', 'The data has been successfully created. This action was completed at ' . now());
         } catch (ValidationException $e) {
             DB::rollBack();
@@ -156,10 +156,8 @@ class VehicleController extends Controller
                 'number_plate' => $request['number_plate'],
             ];
 
-            /* ------------------------------- file upload ------------------------------ */
             if ($vehicle->file_upload_id == null) {
 
-                /* ---------------------------------- null ---------------------------------- */
                 $fileUpload = null;
 
                 if ($request->hasFile('attachment')) {
@@ -168,7 +166,7 @@ class VehicleController extends Controller
                         'table_ref' => 'users',
                         'pk_ref' => 'id',
                     ]);
-            
+
                     foreach ($request->file('attachment') as $attachment) {
                         $fileNameWithoutExtension = pathinfo($attachment->getClientOriginalName(), PATHINFO_FILENAME);
                         $fileExtension = $attachment->getClientOriginalExtension();
@@ -177,7 +175,7 @@ class VehicleController extends Controller
                         $publicPath = public_path('attachments/vehicles/');
                         $filePath = url('/attachments/vehicles/');
                         $attachment->move($publicPath, $fileName);
-            
+
                         Attachment::create([
                             'file_upload_id' => $fileUpload->id,
                             'file_name' => $fileNameWithoutExtension . '.' . $fileExtension,
@@ -200,15 +198,12 @@ class VehicleController extends Controller
                 $newFile = $tmpNewFile->map(function ($el) {
                     return $el->getClientOriginalName();
                 })->toArray();
-                
-                dd($existFile, $newFile);
-                $hapusFile = array_diff($existFile,$newFile);
-                $tambahFile = array_diff($newFile,$existFile);
+
                 if ($request->has('preloaded')) {
                     $preloadedArray = $request->input('preloaded');
-                
+
                     $vehiclePreloadedArray = $vehicle->fileUpload->attachments->pluck('id')->toArray();
-                
+
                     $divArrays = array_diff($vehiclePreloadedArray, $preloadedArray);
                     foreach($divArrays as $divArray){
                         Attachment::find($divArray)->update([
@@ -216,19 +211,19 @@ class VehicleController extends Controller
                         ]);
                     }
                 }
-    
+
                 if($request->has('attachment')){
 
                     /* ---------- compare preload attachment dengan request attachment ---------- */
                     foreach ($request->file('attachment') as $attachment) {
                         $originalFileName = $attachment->getClientOriginalName();
-                        
+
                         $fileNameWithoutExtension = pathinfo($originalFileName, PATHINFO_FILENAME);
-                        
+
                         $fileName = date('YmdHis') . '-' . $originalFileName;
                         $publicPath = public_path('attachments/vehicles/');
                         $filePath = url('/attachments/vehicles/');
-                        
+
                         $fileHash = hash('sha256', $fileNameWithoutExtension);
                         $fileExtension = $attachment->getClientOriginalExtension();
                         $attachment->move($publicPath, $fileHash . '.' . $fileExtension);
@@ -244,7 +239,6 @@ class VehicleController extends Controller
                 $vehicle->update($array);
             }
 
-
             DB::commit();
 
             return redirect()->route('admin.vehicle.index')->with('success', 'The data has been successfully edited. This action was completed at ' . now());
@@ -258,11 +252,11 @@ class VehicleController extends Controller
     public function destroy($id){
         try {
             $vehicle = Vehicle::find($id);
-    
+
             $vehicle->update([
                 'status' => 0,
             ]);
-    
+
             return redirect()->route('admin.vehicle.index')->with('success', 'The data has been successfully deleted. This action was completed at ' . now());
         } catch (ValidationException $e) {
             return back()->withErrors($e->validator)->withInput();

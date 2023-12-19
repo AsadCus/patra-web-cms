@@ -13,7 +13,7 @@
 
   function updateModalPhoneNumber(phoneNumber) {
     var numericPart = phoneNumber.replace(/\D/g, '');
-    document.getElementById('modalPhoneNumber').value = numericPart;
+    $('#modalPhoneNumber').val(numericPart);
   }
 
   function openDialPadNumberModal(event) {
@@ -150,7 +150,7 @@
         type: 'POST',
         data: formDataPusher,
         success: function (data) {
-          channel.trigger('call-modal-event');
+        //   channel.trigger('call-modal-event');
         },
         error: function (error) {
           console.log(error);
@@ -167,15 +167,17 @@
         type: 'POST',
         data: formDataPusher,
         success: function (data) {
-          channel.trigger('call-modal-event', {
-              message: 'Lorem ipsum dolor sit amet consectetur adipiscing elit praesent, nibh ante sociis rhoncus cursus'
-          });
+        //   channel.trigger('call-modal-event', {
+        //       message: 'Lorem ipsum dolor sit amet consectetur adipiscing elit praesent, nibh ante sociis rhoncus cursus'
+        //   });
         },
         error: function (error) {
           console.log(error);
         }
       });
     }
+    $('#dialPadNumberModal').find('#dialPhoneButton').attr('disabled', true);
+
   }
 
   function transferCalling(value){
@@ -185,63 +187,95 @@
     let phoneNumber = value;
     $('#dialPadNumberModal').modal('hide');
 
-    if(phoneNumber.substr(0, 2) == '08' || phoneNumber.substr(0, 2) == '+6' || phoneNumber.substr(0, 2) == '02'){
-        $.ajax({
-        url: '{{ env('APP_URL_PATRA') }}/api/v2/transfer/' + userExtension + '/' + phoneNumber,
-        type: 'GET',
+    // if(phoneNumber.substr(0, 2) == '08' || phoneNumber.substr(0, 2) == '+6' || phoneNumber.substr(0, 2) == '02'){
+
+    // }else{
+    //     if (phoneNumber.trim() !== '') {
+            if ($(document).find('#hang-up-button').length > 0) {
+                let searchParams = new URLSearchParams(window.location.search)
+                currentNumber = searchParams.get('phone_number')
+
+            }else{
+                currentNumber = document.getElementById('callingModal').querySelector('#callingNumber').innerText;
+            }
+
+        //   var formDataPusher = {
+        //     status: 'transfer',
+        //     userExtension: phoneNumber,
+        //     phoneNumber: userExtension,
+        //     currentNumber: currentNumber,
+        //     historyId: currentId ?? null,
+        //     token: token,
+        //   };
+
+        //   console.log(formDataPusher);
+
+        //   $.ajax({
+        //     url: '{{ env('APP_URL_PATRA') }}/api/pusher/call-modal',
+        //     type: 'POST',
+        //     data: formDataPusher,
+        //     success: function (data) {
+        //       channel.trigger('call-modal-event');
+        //     },
+        //     error: function (error) {
+        //       console.log(error);
+        //     }
+        //   });
+        // } else {
+        //   var formDataPusher = {
+        //     ext: userExtension,
+        //     status: 'close',
+        //   };
+
+        //   $.ajax({
+        //     url: '{{ env('APP_URL_PATRA') }}/api/pusher/call-modal',
+        //     type: 'POST',
+        //     data: formDataPusher,
+        //     success: function (data) {
+        //       channel.trigger('call-modal-event', {
+        //           message: 'Lorem ipsum dolor sit amet consectetur adipiscing elit praesent, nibh ante sociis rhoncus cursus'
+        //       });
+        //     },
+        //     error: function (error) {
+        //       console.log(error);
+        //     }
+        //   });
+    //     }
+    // }
+
+    // if(phoneNumber.substr(0, 2) == '08' || phoneNumber.substr(0, 2) == '+6' || phoneNumber.substr(0, 2) == '02'){
+
+
+    var formDataPusher = {
+        status: 'transfer',
+        userExtension: userExtension,
+        phoneNumber: phoneNumber,
+        currentNumber: currentNumber,
+        historyId: currentId ?? null,
+        token: token,
+        };
+
+    $.ajax({
+        // url: '{{ env('APP_URL_PATRA') }}/api/v2/transfer/' + userExtension + '/' + phoneNumber,
+        url: '{{ env('APP_URL_PATRA') }}/api/v2/transfer-custom',
+        type: 'POST',
+        data: formDataPusher,
         success: function () {
             $('#callingModal').modal('hide');
+
         },
         error: function (error) {
         },
 
-        });
-    }else{
-        if (phoneNumber.trim() !== '') {
-          currentNumber = document.getElementById('callingModal').querySelector('#callingNumber').innerText;
+    });
 
-          var formDataPusher = {
-            status: 'transfer',
-            userExtension: phoneNumber,
-            phoneNumber: userExtension,
-            currentNumber: currentNumber,
-            historyId: currentId ?? null,
-            token: token,
-          };
-
-          console.log(formDataPusher);
-
-          $.ajax({
-            url: '{{ env('APP_URL_PATRA') }}/api/pusher/call-modal',
-            type: 'POST',
-            data: formDataPusher,
-            success: function (data) {
-              channel.trigger('call-modal-event');
-            },
-            error: function (error) {
-              console.log(error);
-            }
-          });
-        } else {
-          var formDataPusher = {
-            ext: userExtension,
-            status: 'close',
-          };
-
-          $.ajax({
-            url: '{{ env('APP_URL_PATRA') }}/api/pusher/call-modal',
-            type: 'POST',
-            data: formDataPusher,
-            success: function (data) {
-              channel.trigger('call-modal-event', {
-                  message: 'Lorem ipsum dolor sit amet consectetur adipiscing elit praesent, nibh ante sociis rhoncus cursus'
-              });
-            },
-            error: function (error) {
-              console.log(error);
-            }
-          });
-        }
+    if ($(document).find('#hang-up-button').length > 0) {
+        $(document).find('#hang-up-button').attr('disabled', true)
+        $(document).find('#transfer').attr('style', 'display:none')
+        // Update the status text to "Stopped" and change the class to "btn-danger"
+        $("#status").text("Stopped").removeClass("btn-success").addClass("btn-danger");
+        clearInterval(timerInterval);
+        timerIsRunning = false;
     }
 
   }

@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Models\Ticket;
 use App\Models\Pemohon;
 use App\Models\CallHistory;
+use App\Models\HistoryCall;
 use App\Models\LogCall;
 use Illuminate\Http\Request;
 use App\Models\ContactPerson;
@@ -114,9 +115,9 @@ class CallController extends Controller
 
     public function abandoned(){
         $data = LogCall::where('reason_terminated', 'TerminatedBySrc')->whereNot('final_dn', null)->whereNot('from_dn', 'QCB')->orWhere(function ($query) {
-            $query->where('reason_terminated', 'TerminatedBySrc')
+            $query->whereIn('reason_terminated', ['TerminatedBySrc', 'TerminatedByDst'])
                 ->where('reason_changed', 'ReplacedDst')
-                ->whereIn('final_dn', ["7001", "7002"]);
+                ->whereIn('final_dn', ["7001", "7002", "8004"]);
         })->count();
         return response()->json($data);
     }
@@ -149,6 +150,12 @@ class CallController extends Controller
         $contactPerson = ContactPerson::where('phone_number', $phone_number)->first();
         $name = $contactPerson->name;
         return response()->json($name);
+    }
+
+    public function callbackChecking($phone_number){
+        $contactPerson = HistoryCall::where('ep', $phone_number)->where('aktif', 1)->first();
+        $check = $contactPerson->check;
+        return response()->json($check);
     }
 
 }

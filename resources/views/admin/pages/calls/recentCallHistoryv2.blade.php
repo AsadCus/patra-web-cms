@@ -8,17 +8,34 @@
   <tr>
     <td class="text-truncate text-center" style="max-width: 300px;">
         @if(($callHistory->final_dn == "7001" || $callHistory->final_dn == "7002" || $callHistory->final_dn == "8000" || $callHistory->final_dn == "" || $callHistory->final_dn == null) && $callHistory->final_dispname == '')
+            <span class="badge bg-danger"><i class="fa-solid fa-arrow-up"></i></span>
+
+        @elseif($callHistory->from_dn == 'QCB')
+            <span class="badge bg-info"><i class="fa-solid fa-rotate-left"></i></span>
+
+        @elseif($callHistory->time_answered != null && $callHistory->final_dn != "7001" && $callHistory->final_dn != "7002" && $callHistory->final_dn != "8004" && $callHistory->final_dn != "" && $callHistory->final_dn != null)
+            <span class="badge bg-success"><i class="fa-solid fa-phone"></i></span>
+
+        @elseif(!strpos($callHistory->from_no, 'Ext.') == 0)
+            <span class="badge bg-danger"><i class="fa-solid fa-arrow-up"></i></span>
+        @else
+            <span class="badge bg-danger"><i class="fa-solid fa-volume-xmark"></i></span>
+        @endif
+
+        {{-- @if(($callHistory->final_dn == "7001" || $callHistory->final_dn == "7002" || $callHistory->final_dn == "8000" || $callHistory->final_dn == "" || $callHistory->final_dn == null) && $callHistory->final_dispname == '' && str_contains($callHistory->from_no, 'Ext.') == 0)
             <span class="badge bg-danger"><i class="fa-solid fa-volume-xmark"></i></span>
 
         @elseif($callHistory->from_dn == 'QCB')
             <span class="badge bg-info"><i class="fa-solid fa-rotate-left"></i></span>
 
-        @elseif($callHistory->time_answered != null && $callHistory->final_dn != "7001" && $callHistory->final_dn != "7002" && $callHistory->final_dn != "" && $callHistory->final_dn != null)
+        @elseif($callHistory->time_answered != null && $callHistory->final_dn != "7001" && $callHistory->final_dn != "7002" && $callHistory->final_type == 'Line')
             <span class="badge bg-success"><i class="fa-solid fa-phone"></i></span>
 
-        @elseif(!strpos($callHistory->from_no, 'Ext.') == 0)
+        @elseif(str_contains($callHistory->from_no, 'Ext.') == 1)
             <span class="badge bg-danger"><i class="fa-solid fa-arrow-up"></i></span>
-        @endif
+        @else
+            <span class="badge bg-danger"><i class="fa-solid fa-volume-xmark"></i></span>
+        @endif --}}
     </td>
     <td class="text-truncate text-center" style="max-width: 300px;">
         @if(!$contactPersonFrom)
@@ -57,7 +74,7 @@
     @if(!$contactPersonFrom)
         <button type="button" class="btn btn-sm btn-icon btn-primary" id="addContactButton" data-bs-toggle="modal" data-bs-target="#addNewContactModal" onclick="updateModalPhoneNumber('{{ $callHistory->from_no }}')"><i class="fa-solid fa-user-plus"></i></button>
     @endif
-        <button type="button" class="btn btn-sm btn-icon btn-danger" id="callingButton" onclick="showCallingModal('{{ $callHistory->to_number }}', {{ $callHistory->id }})"><i class="fa-solid fa-phone"></i></button>
+        <button type="button" class="btn btn-sm btn-icon btn-danger" id="callingButton" onclick="showCallingModal('{{ $callHistory->from_no }}', {{ $callHistory->id }})"><i class="fa-solid fa-phone"></i></button>
     </td>
   </tr>
 @endforeach
