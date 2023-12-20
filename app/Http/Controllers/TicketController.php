@@ -1308,19 +1308,22 @@ class TicketController extends Controller
     /*                                    show                                    */
     /* -------------------------------------------------------------------------- */
     public function show($id){
+        $chats = Chat::with('user', 'user.fileUpload', 'user.fileUpload.attachments')->where('ticket_id', $id)->get();
+        $currentUser = auth()->user();
+        $currentUserId = $currentUser->id;
+        foreach ($chats as $chat) {
+            $unreadUserIds = $chat->unread_user_id ? explode(',', $chat->unread_user_id) : [];
+            if (!in_array($currentUserId, $unreadUserIds)) {
+                $unreadUserIds[] = $currentUserId;
+                $chat->update(['read_user_id' => implode(',', $unreadUserIds)]);
+            }
+        }
+
         $userEmails = User::where('status', 1)->get();
         $ticket = Ticket::with('detailTicket', 'detailTicket.fileUpload', 'detailTicket.fileUpload.attachments')->find($id);
         $drivers = User::where('status', 1)->where('role_id', 5)->get();
         $divisions = Division::where('status', 1)->get();
         $ticketHistory = TicketHistory::where('ticket_id', $id)->orderBy('created_at', 'DESC')->first();
-        $chats = Chat::with('user', 'user.fileUpload', 'user.fileUpload.attachments')->where('ticket_id', $id)->get();
-        // $userId = auth()->user()->id;
-        // foreach ($chats as $chat) {
-        //     $unreadChatId = $chat->unread_chat_id ?? '';
-        //     $unreadChatId .= $unreadChatId ? ",$userId" : "$userId";
-        //     $chat->update(['unread_user_id' => $unreadChatId]);
-        // }
-
 
         if ($ticketHistory) {
             if ($ticketHistory->activity_id == 2) {
@@ -1474,86 +1477,7 @@ class TicketController extends Controller
                 'driver_code' => $request['driver_code'],
             ];
 
-            if ($ticket->detailTicket->file_upload_id == null) {
-
-                $fileUpload = null;
-
-                if ($request->hasFile('attachment')) {
-                    $fileUpload = FileUpload::create([
-                        'name' => 'vehicle',
-                        'table_ref' => 'users',
-                        'pk_ref' => 'id',
-                    ]);
-
-                    foreach ($request->file('attachment') as $attachment) {
-                        $fileNameWithoutExtension = pathinfo($attachment->getClientOriginalName(), PATHINFO_FILENAME);
-                        $fileExtension = $attachment->getClientOriginalExtension();
-                        $fileHash = hash('sha256', $fileNameWithoutExtension);
-                        $fileName = date('YmdHis') . '-' . $fileHash . '.' . $fileExtension;
-                        $publicPath = public_path('attachments/tickets/');
-                        $filePath = url('/attachments/tickets/');
-                        $attachment->move($publicPath, $fileName);
-
-                        Attachment::create([
-                            'file_upload_id' => $fileUpload->id,
-                            'file_name' => $fileNameWithoutExtension . '.' . $fileExtension,
-                            'file_path' => $filePath,
-                            'file_hash' => $fileName,
-                        ]);
-                    }
-                }
-
-                $array3 = [
-                    'file_upload_id' => optional($fileUpload)->id,
-                ];
-
-                $ticket->detailTicket->update($array3);
-
-            } else {
-                $existFile = $ticket->detailTicket->fileUpload->attachments->pluck('file_name')->toArray();
-                $tmpNewFile = collect($request->file('attachment'));
-                $newFile = $tmpNewFile->map(function ($el) {
-                    return $el->getClientOriginalName();
-                })->toArray();
-
-                if ($request->has('preloaded')) {
-                    $preloadedArray = $request->input('preloaded');
-
-                    $vehiclePreloadedArray = $ticket->detailTicket->fileUpload->attachments->pluck('id')->toArray();
-
-                    $divArrays = array_diff($vehiclePreloadedArray, $preloadedArray);
-                    foreach($divArrays as $divArray){
-                        Attachment::find($divArray)->update([
-                            'status' => 0,
-                        ]);
-                    }
-                }
-
-                if($request->has('attachment')){
-
-                    foreach ($request->file('attachment') as $attachment) {
-                        $originalFileName = $attachment->getClientOriginalName();
-
-                        $fileNameWithoutExtension = pathinfo($originalFileName, PATHINFO_FILENAME);
-
-                        $fileName = date('YmdHis') . '-' . $originalFileName;
-                        $publicPath = public_path('attachments/tickets/');
-                        $filePath = url('/attachments/tickets/');
-
-                        $fileHash = hash('sha256', $fileNameWithoutExtension);
-                        $fileExtension = $attachment->getClientOriginalExtension();
-                        $attachment->move($publicPath, $fileHash . '.' . $fileExtension);
-                        Attachment::create([
-                            'file_upload_id' => $ticket->detailTicket->fileUpload->id,
-                            'file_name' => $fileNameWithoutExtension . '.' . $fileExtension,
-                            'file_path' => $filePath,
-                            'file_hash' => $fileHash . '.' . $fileExtension,
-                        ]);
-                    }
-                }
-
-                $ticket->detailTicket->update($array3);
-            }
+            $ticket->detailTicket->update($array3);
 
             DB::commit();
 

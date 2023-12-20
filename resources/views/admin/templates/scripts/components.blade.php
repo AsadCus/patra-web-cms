@@ -207,6 +207,8 @@
         }
       });
     }
-    setInterval(busyHistories, 7000);
+    if ($(document).find('#agentBusyCallStatistics').length > 0) {
+        setInterval(busyHistories, 7000);
+    }
 
 </script>

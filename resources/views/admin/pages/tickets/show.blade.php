@@ -252,7 +252,7 @@
                           </div>
                           <div class="mb-3">
                           <label class="form-label" for="">Process Owner <span class="text-danger">*</span></label>
-                          <select class="form-select" name="division_id" required>
+                          <select class="form-select select2" style="width: 100%;" name="division_id" required>
                               <option value="" selected>Open this select menu</option>
                               @foreach($divisions as $division)
                                   <option value="{{ $division->id }}">{{ $division->name }}</option>
@@ -284,7 +284,7 @@
                           </div>
                           <div class="mb-3">
                           <label class="form-label" for="">Driver <span class="text-danger">*</span></label>
-                          <select class="form-select" name="user_id" required>
+                          <select class="form-select select2" style="width: 100%;" name="user_id" required>
                               <option value="" disabled selected>Open this select menu</option>
                               @foreach($drivers as $driver)
                                   <option value="{{ $driver->id }}">{{ $driver->driver->driver_code }} - {{ $driver->name }}</option>

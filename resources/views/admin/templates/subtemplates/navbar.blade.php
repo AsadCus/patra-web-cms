@@ -12,7 +12,7 @@
   <div class="navbar-nav-right d-flex align-items-center" id="navbar-collapse">
     <div class="navbar-nav align-items-center"><span class="badge bg-primary" style="text-transform: capitalize"><i class="fa fa-calendar-day"></i>&nbsp; {{ \Carbon\Carbon::now()->format('l, d M Y') }}</span></div>
     <ul class="navbar-nav flex-row align-items-center ms-auto gap-3">
-      {{-- <li class="nav-item navbar-dropdown dropdown-user dropdown">
+      <li class="nav-item navbar-dropdown dropdown-user dropdown">
         <a class="nav-link dropdown-toggle hide-arrow" href="javascript:void(0);" data-bs-toggle="dropdown">
           <button type="button" class="btn text-nowrap d-inline-block me-3">
             <i class="fa-solid fa-bell"></i>
@@ -34,7 +34,7 @@
             <div class="dropdown-divider"></div>
           </li>
         </ul>
-      </li> --}}
+      </li>
       <li class="nav-item lh-1">{{ auth()->user()->name }} @if(auth()->user()->division_id != null)- {{ auth()->user()->division->name }}@endif <label class="badge badge-xs bg-{{ $lastLogAuth->label->color ?? ''}}">{{ $lastLogAuth->label->label ?? ''}}</label></li>
       <li class="nav-item navbar-dropdown dropdown-user dropdown">
         <a class="nav-link dropdown-toggle hide-arrow" href="javascript:void(0);" data-bs-toggle="dropdown">

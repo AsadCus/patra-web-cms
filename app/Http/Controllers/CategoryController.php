@@ -21,7 +21,7 @@ class CategoryController extends Controller
     }
 
     public function index(){
-        $categories = Category::where('status', 1)->latest()->paginate(10);
+        $categories = Category::where('status', 1)->latest()->get();
         return view('admin.pages.categories.index', compact(
             'categories',
         ));
@@ -116,6 +116,7 @@ class CategoryController extends Controller
                 'acronym' => strtoupper(implode('', array_map(fn($word) => $word[0], preg_split('/\s+/', $request['name'])))),
                 'icon_url' => $request['icon_url'],
                 'range_time' => $request['range_time'],
+                'priority_id' => $request['priority_id'],
                 'input_file' => $request->has('input_file') ? 1 : null,
                 'input_location' => $request->has('input_location') ? 1 : null,
                 'input_number_plate' => $request->has('input_number_plate') ? 1 : null,
