@@ -1,9 +1,9 @@
 <?php
 
 // use App\Models\HistoryCall;
+use App\Models\User;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Route;
-use App\Models\User;
 use App\Http\Controllers\CallController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\AdminController;
@@ -23,6 +23,7 @@ use App\Http\Controllers\PermissionController;
 use App\Http\Controllers\TicketCallController;
 use App\Http\Controllers\TicketOmniController;
 use App\Http\Controllers\CallHistoryController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProcessOwnerController;
 use App\Http\Controllers\AuthenticationController;
 
@@ -139,6 +140,8 @@ Route::prefix('admin')->name('admin.')->group(function(){
         Route::get('/get-user-phone-numbers', [TicketController::class, 'getUserPhoneNumbers']);
         Route::get('/get-user-by-driver-code', [TicketController::class, 'getUserByDriverCode']);
         Route::get('/follow-up-by-phone-number', [TicketController::class, 'followUpByPhoneNumber']);
+
+        Route::get('/notification', [NotificationController::class, 'notification']);
 
         Route::get('/contact/get-contact', [CallController::class, 'getContact']);
 

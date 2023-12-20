@@ -1226,15 +1226,15 @@ class TicketController extends Controller
                 $newTicketHistory = TicketHistory::create($array3);
             }
 
-            if (env('APP_3CX') == true) {
-                $client = new Client();
-                $client->get(env("APP_URL_PATRA").'/api/v2/answer/'.(Auth::user()->extension ?? ''), [
-                ]);
+            // if (env('APP_3CX') == true) {
+                // $client = new Client();
+                // $client->get(env("APP_URL_PATRA").'/api/v2/answer/'.(Auth::user()->extension ?? ''), [
+                // ]);
 
                 // $client = new Client();
                 // $client->get(env("APP_URL_PATRA").'/record/'.(Auth::user()->extension ?? '').'/0', [
                 // ]);
-            }
+            // }
 
             if ($newTicketHistory) {
                 if (auth()->user()->email) {
@@ -1314,6 +1314,13 @@ class TicketController extends Controller
         $divisions = Division::where('status', 1)->get();
         $ticketHistory = TicketHistory::where('ticket_id', $id)->orderBy('created_at', 'DESC')->first();
         $chats = Chat::with('user', 'user.fileUpload', 'user.fileUpload.attachments')->where('ticket_id', $id)->get();
+        // $userId = auth()->user()->id;
+        // foreach ($chats as $chat) {
+        //     $unreadChatId = $chat->unread_chat_id ?? '';
+        //     $unreadChatId .= $unreadChatId ? ",$userId" : "$userId";
+        //     $chat->update(['unread_user_id' => $unreadChatId]);
+        // }
+
 
         if ($ticketHistory) {
             if ($ticketHistory->activity_id == 2) {

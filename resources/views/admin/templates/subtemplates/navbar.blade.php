@@ -11,8 +11,31 @@
 
   <div class="navbar-nav-right d-flex align-items-center" id="navbar-collapse">
     <div class="navbar-nav align-items-center"><span class="badge bg-primary" style="text-transform: capitalize"><i class="fa fa-calendar-day"></i>&nbsp; {{ \Carbon\Carbon::now()->format('l, d M Y') }}</span></div>
-    <ul class="navbar-nav flex-row align-items-center ms-auto">
-      <i class="nav-item lh-1 me-3">{{ auth()->user()->name }} @if(auth()->user()->division_id != null)- {{ auth()->user()->division->name }}@endif <label class="badge badge-xs bg-{{ $lastLogAuth->label->color ?? ''}}">{{ $lastLogAuth->label->label ?? ''}}</label></i>
+    <ul class="navbar-nav flex-row align-items-center ms-auto gap-3">
+      {{-- <li class="nav-item navbar-dropdown dropdown-user dropdown">
+        <a class="nav-link dropdown-toggle hide-arrow" href="javascript:void(0);" data-bs-toggle="dropdown">
+          <button type="button" class="btn text-nowrap d-inline-block me-3">
+            <i class="fa-solid fa-bell"></i>
+            <span class="badge rounded-pill bg-danger badge-notifications">10</span>
+          </button>
+        </a>
+        <ul class="dropdown-menu dropdown-menu-end" id="notification-dropdown" style="min-width: 300px; max-width: 300px; min-height: 400px; max-height: 400px; overflow: scroll;">
+          <li>
+            <a class="dropdown-item px-2 py-0" href="#">
+              <div class="d-flex">
+                <div class="flex-grow-1 lh-sm">
+                  <div class="fw-semibold d-block small">{{ auth()->user()->name }}</div>
+                  <div class="text-muted small">Lorem ipsum dolor sit amet consectetur...</div>
+                </div>
+              </div>
+            </a>
+          </li>
+          <li>
+            <div class="dropdown-divider"></div>
+          </li>
+        </ul>
+      </li> --}}
+      <li class="nav-item lh-1">{{ auth()->user()->name }} @if(auth()->user()->division_id != null)- {{ auth()->user()->division->name }}@endif <label class="badge badge-xs bg-{{ $lastLogAuth->label->color ?? ''}}">{{ $lastLogAuth->label->label ?? ''}}</label></li>
       <li class="nav-item navbar-dropdown dropdown-user dropdown">
         <a class="nav-link dropdown-toggle hide-arrow" href="javascript:void(0);" data-bs-toggle="dropdown">
           <div class="avatar avatar-{{ $lastLogAuth->label->status_label ?? ''}}">
@@ -96,6 +119,33 @@
             error: function (error) {
             }
         });
+    });
+
+    $.ajax({
+      url: '/admin/notification',
+      method: 'GET',
+      dataType: 'json',
+      success: function (data) {
+        $('#notification-dropdown').empty();
+
+        $.each(data, function (index, notification) {
+          var listItem = '<li>' +
+            '<a class="dropdown-item px-2 py-0" href="#">' +
+            '<div class="d-flex">' +
+            '<div class="flex-grow-1 lh-sm">' +
+            '<div class="fw-semibold d-block small">' + notification.user.name + '</div>' +
+            '<div class="text-muted small">' + notification.content + '</div>' +
+            '</div>' +
+            '</div>' +
+            '</a>' +
+            '</li>';
+
+          $('#notification-dropdown').append(listItem);
+        });
+      },
+      error: function (error) {
+        console.error(error);
+      }
     });
 </script>
 @endpush
