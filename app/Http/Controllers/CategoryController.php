@@ -41,7 +41,7 @@ class CategoryController extends Controller
     public function store(Request $request){
         try {
             DB::beginTransaction();
-            
+
             $request->validate([
                 'category_or_subcategory' => 'required',
                 'ref_id' => 'required_if:category_or_subcategory,subcategory',
@@ -50,7 +50,7 @@ class CategoryController extends Controller
                 'range_time' => 'required',
                 'icon_url' => 'required',
             ]);
-    
+
             $array = [
                 'ref_id' => $request['ref_id'],
                 'name' => $request['name'],
@@ -63,11 +63,11 @@ class CategoryController extends Controller
                 'input_number_plate' => $request['input_number_plate'],
                 'input_driver_code' => $request['input_driver_code'],
             ];
-    
+
             Category::create($array);
-    
+
             DB::commit();
-            
+
             return redirect()->route('admin.category.index')->with('success', 'The data has been successfully created. This action was completed at ' . now());
         } catch (ValidationException $e) {
             DB::rollBack();
@@ -98,7 +98,7 @@ class CategoryController extends Controller
     public function update(Request $request, $id){
         try {
             DB::beginTransaction();
-            
+
             $category = Category::with('priority')->find($id);
 
             $request->validate([
@@ -115,6 +115,7 @@ class CategoryController extends Controller
                 'name' => $request['name'],
                 'acronym' => strtoupper(implode('', array_map(fn($word) => $word[0], preg_split('/\s+/', $request['name'])))),
                 'icon_url' => $request['icon_url'],
+                'range_time' => $request['range_time'],
                 'input_file' => $request->has('input_file') ? 1 : null,
                 'input_location' => $request->has('input_location') ? 1 : null,
                 'input_number_plate' => $request->has('input_number_plate') ? 1 : null,
@@ -124,7 +125,7 @@ class CategoryController extends Controller
             $category->update($array);
 
             DB::commit();
-            
+
             return redirect()->route('admin.category.index')->with('success', 'The data has been successfully edited. This action was completed at ' . now());
         } catch (ValidationException $e) {
             DB::rollBack();
@@ -135,13 +136,13 @@ class CategoryController extends Controller
     public function destroy($id){
         try {
             DB::beginTransaction();
-            
+
             $category = Category::find($id);
-    
+
             $category->update([
                 'status' => 0,
             ]);
-    
+
             DB::commit();
             return redirect()->route('admin.category.index')->with('success', 'The data has been successfully deleted. This action was completed at ' . now());
         } catch (ValidationException $e) {
