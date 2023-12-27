@@ -314,8 +314,9 @@
             </div>
 
             <div class="mb-3" id="inputFileContainer" style="display: none;">
-              <label class="form-label" for="">Attachment (Optional)</label>
-              <div class="drag-drop-image-uploader"></div>
+              <label class="form-label" for="">File <span class="text-danger">*</span></label>
+              <div id="inputMultipleFileContainer"></div>
+              <button type="button" class="btn btn-icon btn-primary" onclick="addInput()"><i class="fa fa-plus"></i></button>
               @error('attachment')<div class="form-text text-danger">{{ $message }}</div>@enderror
             </div>
 
@@ -467,6 +468,58 @@
     document.querySelector('input[name="phone_number"]').removeAttribute('required');
     document.querySelector('input[name="email"]').removeAttribute('required');
     document.querySelector('form').submit();
+  }
+
+  function addInput() {
+      var container = document.getElementById('inputMultipleFileContainer');
+      var fileInputTemplate = `
+          <div class="mb-1">
+              <div class="d-flex gap-1 mb-1">
+                  <input type="file" class="form-control" name="attachment[]" onchange="previewFile(this)" />
+                  <button type="button" class="btn btn-icon btn-danger" onclick="removeInput(this)"><i class="fa fa-minus"></i></button>
+              </div>
+              <div class="filePreview" style="display: none;"></div>
+          </div>
+      `;
+      var template = document.createElement('template');
+      template.innerHTML = fileInputTemplate.trim();
+      container.appendChild(template.content.firstChild);
+  }
+
+  function removeInput(element) {
+      var container = document.getElementById('inputMultipleFileContainer');
+      container.removeChild(element.parentNode.parentNode);
+  }
+
+  function previewFile(input) {
+      var previewContainer = input.parentNode.parentNode.querySelector('.filePreview');
+      var file = input.files[0];
+
+      if (file) {
+          var reader = new FileReader();
+
+          reader.onload = function (e) {
+              if (file.type.match('image.*')) {
+                  var img = document.createElement('img');
+                  img.src = e.target.result;
+                  img.width = 100;
+                  img.height = 100;
+                  previewContainer.innerHTML = '';
+                  previewContainer.appendChild(img);
+              } else {
+                  var link = document.createElement('a');
+                  link.href = e.target.result;
+                  link.target = '_blank';
+                  link.innerText = file.name;
+                  previewContainer.innerHTML = '';
+                  previewContainer.appendChild(link);
+              }
+
+              previewContainer.style.display = 'block';
+          };
+
+          reader.readAsDataURL(file);
+      }
   }
 </script>
 <script>
@@ -668,13 +721,10 @@
 
           if (inputFile == 1) {
               $('#inputFileContainer').show();
-              $(document).find('.drag-drop-image-uploader').html('')
-              $('.drag-drop-image-uploader').imageUploader({
-              imagesInputName: 'attachment',
-              });
           } else {
               $('#inputFileContainer').hide();
-              $(document).find('.drag-drop-image-uploader').html('')
+              $('#inputFileContainer input').val('');
+              $('#existingFileInput').hide();
           }
 
           if (inputNumberPlate == 1) {

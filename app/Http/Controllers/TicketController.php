@@ -48,6 +48,15 @@ class TicketController extends Controller
         $this->middleware('permission:ticket-reopen')->only('reopen');
     }
 
+    public function deteleFile($id){
+        $attachment = Attachment::find($id);
+        $attachment->update([
+            'status' => 0,
+        ]);
+
+        return back();
+    }
+
     /* -------------------------------------------------------------------------- */
     /*                              get subcategories                             */
     /* -------------------------------------------------------------------------- */

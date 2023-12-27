@@ -95,6 +95,7 @@ Route::prefix('admin')->name('admin.')->group(function(){
         Route::resource('/category', CategoryController::class);
         Route::resource('/source', SourceController::class);
         Route::resource('/faq', FrequentlyAskedQuestionsController::class);
+        Route::get('/ticket/delete-file/{id}', [TicketController::class, 'deteleFile'])->name('ticket.delete-file');
         Route::post('/ticket/save-draft', [TicketController::class, 'saveDraft'])->name('ticket.save-draft');
         Route::get('/ticket/open', [TicketController::class, 'open'])->name('ticket.open');
         Route::get('/ticket/forwarding', [TicketController::class, 'forwarding'])->name('ticket.forwarding');

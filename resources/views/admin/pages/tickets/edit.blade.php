@@ -257,8 +257,22 @@
             </div>
 
             <div class="mb-3" id="inputFileContainer" style="display: none;">
-              <label class="form-label" for="">Attachment (Optional)</label>
-              <div class="drag-drop-image-uploader"></div>
+              <label class="form-label" for="">File <span class="text-danger">*</span></label>
+              @foreach($ticket->detailTicket->fileUpload->attachments->where('status', 1) as $attachment)
+                <div class="mb-1">
+                  <div class="d-flex gap-1 mb-1">
+                    <input type="file" class="form-control" name="attachment[]" value="{{ $attachment->file_name }}" placeholder="File">
+                    <a href="{{ route('admin.ticket.delete-file', $attachment->id) }}" class="btn btn-icon btn-danger"><i class="fa fa-minus"></i></a>
+                  </div>
+                  @if (in_array(pathinfo($attachment->file_name, PATHINFO_EXTENSION), ['png', 'jpg', 'jpeg', 'gif']))
+                    <img src="{{ $attachment->file_path . '/' . $attachment->file_hash }}" width="100px" height="100px" alt="">
+                  @else
+                    <a href="{{ $attachment->file_path . '/' . $attachment->file_hash }}" target="_blank">{{ $attachment->file_name }}</a>
+                  @endif                    
+                </div>
+              @endforeach
+              <div id="inputMultipleFileContainer"></div>
+              <button type="button" class="btn btn-icon btn-primary" onclick="addInput()"><i class="fa fa-plus"></i></button>
               @error('attachment')<div class="form-text text-danger">{{ $message }}</div>@enderror
             </div>
 
@@ -354,6 +368,58 @@
       imagesInputName: 'attachment',
     });
   });
+
+  function addInput() {
+      var container = document.getElementById('inputMultipleFileContainer');
+      var fileInputTemplate = `
+          <div class="mb-1">
+              <div class="d-flex gap-1 mb-1">
+                  <input type="file" class="form-control" name="attachment[]" onchange="previewFile(this)" />
+                  <button type="button" class="btn btn-icon btn-danger" onclick="removeInput(this)"><i class="fa fa-minus"></i></button>
+              </div>
+              <div class="filePreview" style="display: none;"></div>
+          </div>
+      `;
+      var template = document.createElement('template');
+      template.innerHTML = fileInputTemplate.trim();
+      container.appendChild(template.content.firstChild);
+  }
+
+  function removeInput(element) {
+      var container = document.getElementById('inputMultipleFileContainer');
+      container.removeChild(element.parentNode.parentNode);
+  }
+
+  function previewFile(input) {
+      var previewContainer = input.parentNode.parentNode.querySelector('.filePreview');
+      var file = input.files[0];
+
+      if (file) {
+          var reader = new FileReader();
+
+          reader.onload = function (e) {
+              if (file.type.match('image.*')) {
+                  var img = document.createElement('img');
+                  img.src = e.target.result;
+                  img.width = 100;
+                  img.height = 100;
+                  previewContainer.innerHTML = '';
+                  previewContainer.appendChild(img);
+              } else {
+                  var link = document.createElement('a');
+                  link.href = e.target.result;
+                  link.target = '_blank';
+                  link.innerText = file.name;
+                  previewContainer.innerHTML = '';
+                  previewContainer.appendChild(link);
+              }
+
+              previewContainer.style.display = 'block';
+          };
+
+          reader.readAsDataURL(file);
+      }
+  }
 </script>
 <script>
   $(document).ready(function () {

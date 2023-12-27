@@ -134,13 +134,21 @@
               <tr>
                 <td class="align-top" style="width: 25%;">Attachment:</td>
                 <td>
-                  @if($ticket->detailTicket->file_upload_id)
-                    @foreach($ticket->detailTicket->fileUpload->attachments as $attachment)
-                      <a href="{{ $attachment->file_path . '/' . $attachment->file_hash }}" data-lightbox="attachment" data-title="{{ $attachment->file_name }}"><img src="{{ $attachment->file_path . '/' . $attachment->file_hash }}" width="100" height="100"></a>
-                    @endforeach
-                  @else
-                    -
-                  @endif
+                    @if($ticket->detailTicket->file_upload_id)
+                        @foreach($ticket->detailTicket->fileUpload->attachments as $attachment)
+                            @if (in_array(pathinfo($attachment->file_name, PATHINFO_EXTENSION), ['png', 'jpg', 'jpeg', 'gif']))
+                                <a href="{{ $attachment->file_path . '/' . $attachment->file_hash }}" data-lightbox="attachment" data-title="{{ $attachment->file_name }}">
+                                    <img src="{{ $attachment->file_path . '/' . $attachment->file_hash }}" width="100" height="100" alt="Image">
+                                </a>
+                            @else
+                              <a href="{{ $attachment->file_path . '/' . $attachment->file_hash }}" target="_blank">
+                                <img src="{{ asset('document-file-logo.png') }}" width="100" height="100" alt="PDF Logo">
+                              </a>
+                            @endif
+                        @endforeach
+                    @else
+                        -
+                    @endif
                 </td>
               </tr>
               <tr>
