@@ -18,6 +18,7 @@ return new class extends Migration
             $table->string('queue_number')->nullable();
             $table->string('ep');
             $table->string('rec')->nullable();
+            $table->string('for')->nullable();
             $table->integer('aktif')->default(0);
             $table->timestamps();
         });

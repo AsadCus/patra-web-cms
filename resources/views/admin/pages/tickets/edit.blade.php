@@ -3,7 +3,7 @@
 @section('content')
 <div class="container-xxl flex-grow-1 container-p-y">
   <div class="d-flex justify-content-between">
-    <h4 class="fw-bold py-3 mb-4"><span class="text-muted fw-light"><a href="{{ route('admin.ticket.index') }}" class="text-muted">Ticket</a></span> / Edit</h4>
+    <h4 class="fw-bold py-3 mb-4"><span class="text-muted fw-light"><a href="{{ route('admin.ticket.index') }}" class="text-muted">Ticket</a></span> / @if($ticket->status == 3) Draft @else Edit @endif</h4>
   </div>
 
   @if(Session::get('error'))
@@ -19,7 +19,7 @@
       <div class="col-md-5">
         <div class="card mb-3">
           <div class="card-header d-flex justify-content-between align-items-center">
-            <h5 class="mb-0">Caller</h5>
+            <h5 class="mb-0">Customer</h5>
             <div>
               <div class="form-check">
                 <input class="form-check-input" type="checkbox" value="" id="showDriverCode" {{ $ticket->pemohon->driver_id ? 'checked' : '' }}>
@@ -194,7 +194,7 @@
             </div>
 
             <div class="mb-3" id="inputRangeTimeContainer" style="display: none;">
-              <label class="form-label" for="">Range Time (Hour)</label>
+              <label class="form-label" for="">Rentang Waktu Pengerjaan (Day)</label>
               <input readonly type="number" class="form-control" name="range_time" id="rangetime">
               @error('range_time')<div class="form-text text-danger">{{ $message }}</div>@enderror
             </div>
@@ -589,10 +589,18 @@
     });
 
     function initMap() {
-      let myLatlng ;
-      const map = new google.maps.Map(document.getElementById("map"), {
+      const lat = parseFloat("{{ $ticket->detailTicket->lat }}");
+      const long = parseFloat("{{ $ticket->detailTicket->long }}");
+      const myLatlng = { lat, lng: long };
+      const map = new google.maps.Map(document.getElementById("map2"), {
         zoom: 15,
         center: myLatlng,
+      });
+
+      var marker = new google.maps.Marker({
+        position: myLatLng,
+        map: map,
+        title: latitude + ', ' + longitude
       });
 
       let requestQuery = subdistrictName + ', ' + districtName + ', ' + cityName + ', ' + provinceName
@@ -608,6 +616,7 @@
           map.setCenter(results[0].geometry.location);
         }
       });
+
       let infoWindow = new google.maps.InfoWindow({
         content: "",
         position: myLatlng,

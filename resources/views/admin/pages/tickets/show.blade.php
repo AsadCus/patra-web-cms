@@ -22,7 +22,7 @@
     <div class="col-md-8">
       <div class="card mb-4">
         <div class="card-header d-flex justify-content-between align-items-center">
-          <h5 class="mb-0">Caller</h5>
+          <h5 class="mb-0">Customer</h5>
         </div>
         <div class="card-body">
           <table style="width: 100%;">
@@ -95,11 +95,7 @@
               </tr>
               <tr>
                 <td class="align-top" style="width: 25%;">Category:</td>
-                <td>{{ $ticket->category->name ?? '-' }}</td>
-              </tr>
-              <tr>
-                  <td class="align-top" style="width: 25%;">Subcategory:</td>
-                  <td>{{ $ticket->category->name ?? '-' }}</td>
+                <td><span class="@if($ticket->subcategory_id) text-muted @endif">{{ $ticket->category->name ?? '-' }}</span>@if($ticket->subcategory_id) - {{ $ticket->subcategory->name ?? '-' }}@endif</td>
               </tr>
               <tr>
                 <td class="align-top" style="width: 25%;">Number Plate:</td>
@@ -110,8 +106,8 @@
                 <td>{{ $ticket->detailTicket->driver_code ?? '-' }}</td>
               </tr>
               <tr>
-                <td class="align-top" style="width: 25%;">Range Time:</td>
-                <td><span class="badge bg-danger">{{ \Carbon\Carbon::parse($ticket->start_time)->addHours($ticket->range_time)->diffForHumans() }}</span></td>
+                <td class="align-top" style="width: 25%;">Rentang Waktu Pengerjaan:</td>
+                <td><span class="badge bg-danger">{{ \Carbon\Carbon::parse($ticket->start_time)->addDays($ticket->range_time)->isPast() ? 'Time out' : \Carbon\Carbon::parse($ticket->start_time)->addDays($ticket->range_time)->diffForHumans() }}</span> <span class="badge bg-danger">{{ \Carbon\Carbon::parse($ticket->start_time)->addDays($ticket->range_time)->diffForHumans() }}</span></td>
               </tr>
               <tr>
                 <td class="align-top" style="width: 25%;">Subject:</td>

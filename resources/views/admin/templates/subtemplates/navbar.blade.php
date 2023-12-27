@@ -10,29 +10,15 @@
   @endphp
 
   <div class="navbar-nav-right d-flex align-items-center" id="navbar-collapse">
-    <div class="navbar-nav align-items-center"><span class="badge bg-primary" style="text-transform: capitalize"><i class="fa fa-calendar-day"></i>&nbsp; {{ \Carbon\Carbon::now()->format('l, d M Y') }}</span></div>
     <ul class="navbar-nav flex-row align-items-center ms-auto gap-3">
       <li class="nav-item navbar-dropdown dropdown-user dropdown">
         <a class="nav-link dropdown-toggle hide-arrow" href="javascript:void(0);" data-bs-toggle="dropdown">
-          <button type="button" class="btn text-nowrap d-inline-block me-3">
+          <button type="button" class="btn text-nowrap d-inline-block px-2">
             <i class="fa-solid fa-bell"></i>
-            <span class="badge rounded-pill bg-danger badge-notifications">10</span>
+            <span id="notificationCount" class="badge rounded-pill bg-danger badge-notifications"></span>
           </button>
         </a>
-        <ul class="dropdown-menu dropdown-menu-end" id="notification-dropdown" style="min-width: 300px; max-width: 300px; min-height: 400px; max-height: 400px; overflow: scroll;">
-          <li>
-            <a class="dropdown-item px-2 py-0" href="#">
-              <div class="d-flex">
-                <div class="flex-grow-1 lh-sm">
-                  <div class="fw-semibold d-block small">{{ auth()->user()->name }}</div>
-                  <div class="text-muted small">Lorem ipsum dolor sit amet consectetur...</div>
-                </div>
-              </div>
-            </a>
-          </li>
-          <li>
-            <div class="dropdown-divider"></div>
-          </li>
+        <ul class="dropdown-menu dropdown-menu-end" id="notification-dropdown" style="min-width: 300px; max-width: 300px; min-height: 400px; max-height: 400px; overflow-y: scroll;">
         </ul>
       </li>
       <li class="nav-item lh-1">{{ auth()->user()->name }} @if(auth()->user()->division_id != null)- {{ auth()->user()->division->name }}@endif <label class="badge badge-xs bg-{{ $lastLogAuth->label->color ?? ''}}">{{ $lastLogAuth->label->label ?? ''}}</label></li>
@@ -121,31 +107,48 @@
         });
     });
 
-    $.ajax({
-      url: '/admin/notification',
-      method: 'GET',
-      dataType: 'json',
-      success: function (data) {
-        $('#notification-dropdown').empty();
+    function loadData() {
+      $.ajax({
+        url: '/admin/notification',
+        method: 'GET',
+        dataType: 'json',
+        success: function (data) {
+          $('#notification-dropdown').empty();
 
-        $.each(data, function (index, notification) {
-          var listItem = '<li>' +
-            '<a class="dropdown-item px-2 py-0" href="#">' +
-            '<div class="d-flex">' +
-            '<div class="flex-grow-1 lh-sm">' +
-            '<div class="fw-semibold d-block small">' + notification.user.name + '</div>' +
-            '<div class="text-muted small">' + notification.content + '</div>' +
-            '</div>' +
-            '</div>' +
-            '</a>' +
-            '</li>';
+          $.each(data.notifications, function (index, notification) {
+            var listItem = `
+              <li>
+                <a class="dropdown-item px-2 py-0" href="/admin/ticket/${notification.ticket_id}">
+                  <div class="d-flex">
+                    <div class="flex-grow-1 lh-sm">
+                      <div class="d-flex justify-content-between">
+                        <div class="fw-semibold d-block small">${notification.user.name}</div>
+                        <div style="font-size: 11px;">${moment(notification.created_at).format('YYYY-MM-DD HH:mm:ss')}</div>
+                      </div>
+                      <div class="text-muted text-truncate" style="max-width: 250px; font-size: 11px;">${notification.content}</div>
+                    </div>
+                  </div>
+                </a>
+              </li>
+              <li>
+                <div class="dropdown-divider"></div>
+              </li>
+            `;
 
-          $('#notification-dropdown').append(listItem);
-        });
-      },
-      error: function (error) {
-        console.error(error);
-      }
-    });
+            $('#notification-dropdown').append(listItem);
+          });
+
+          var notificationCount = data.notification_count;
+          $('#notificationCount').text(notificationCount);
+        },
+        error: function (error) {
+          console.error(error);
+        }
+      });
+    }
+
+    loadData();
+
+    setInterval(loadData, 7000);
 </script>
 @endpush

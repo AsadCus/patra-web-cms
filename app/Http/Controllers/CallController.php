@@ -153,9 +153,14 @@ class CallController extends Controller
     }
 
     public function callbackChecking($phone_number){
-        $contactPerson = HistoryCall::where('ep', $phone_number)->where('aktif', 1)->first();
+        $contactPerson = HistoryCall::where('ep', $phone_number)->where('for', 'QCB')->where('aktif', 1)->first();
         $check = $contactPerson->check;
         return response()->json($check);
+    }
+
+    public function keren(){
+        return response()->json(true);
+
     }
 
 }

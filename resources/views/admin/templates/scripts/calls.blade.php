@@ -117,7 +117,7 @@
     }
   }
 
-  function makePhoneCall(value) {
+  function makePhoneCall(value, stat='makecall') {
     let phoneNumber = value;
     let token = $("meta[name='csrf-token']").attr("content");
     $('#dialPadNumberModal').modal('hide');
@@ -141,21 +141,29 @@
         userExtension: userExtension,
         phoneNumber: phoneNumber,
         historyId: null,
-        status: 'makecall',
+        status: stat,
         token: token,
       };
 
       $.ajax({
-        url: '{{ env('APP_URL_PATRA') }}/api/pusher/call-modal',
-        type: 'POST',
-        data: formDataPusher,
-        success: function (data) {
-        //   channel.trigger('call-modal-event');
-        },
-        error: function (error) {
-          console.log(error);
-        }
-      });
+          url: '{{ env('APP_URL_PATRA') }}/api/v2/makecall/' + userExtension + '/' + phoneNumber + '/soft',
+          type: 'GET',
+          success: function (data) {
+            if (stat == 'makecall') {
+                $.ajax({
+                  url: '{{ env('APP_URL_PATRA') }}/api/pusher/call-modal',
+                  type: 'POST',
+                  data: formDataPusher,
+                  success: function (data) {
+                  },
+                  error: function (error) {
+                    console.log(error);
+                  }
+                });
+            }
+          }
+      })
+
     } else {
       var formDataPusher = {
         ext: userExtension,
@@ -176,7 +184,7 @@
         }
       });
     }
-    $('#dialPadNumberModal').find('#dialPhoneButton').attr('disabled', true);
+    // $('#dialPadNumberModal').find('#dialPhoneButton').attr('disabled', true);
 
   }
 
@@ -200,7 +208,7 @@
             }
 
         //   var formDataPusher = {
-        //     status: 'transfer',
+        //     status: 'transfer-dropext',
         //     userExtension: phoneNumber,
         //     phoneNumber: userExtension,
         //     currentNumber: currentNumber,
@@ -208,14 +216,14 @@
         //     token: token,
         //   };
 
-        //   console.log(formDataPusher);
+        // //   console.log(formDataPusher);
 
         //   $.ajax({
         //     url: '{{ env('APP_URL_PATRA') }}/api/pusher/call-modal',
         //     type: 'POST',
         //     data: formDataPusher,
         //     success: function (data) {
-        //       channel.trigger('call-modal-event');
+        //     //   channel.trigger('call-modal-event');
         //     },
         //     error: function (error) {
         //       console.log(error);
@@ -271,11 +279,10 @@
 
     if ($(document).find('#hang-up-button').length > 0) {
         $(document).find('#hang-up-button').attr('disabled', true)
-        $(document).find('#transfer').attr('style', 'display:none')
+        $(document).find('#transfer').attr('disabled', true)
         // Update the status text to "Stopped" and change the class to "btn-danger"
         $("#status").text("Stopped").removeClass("btn-success").addClass("btn-danger");
-        clearInterval(timerInterval);
-        timerIsRunning = false;
+        $(document).find('#countdown').attr('id', 'countdown-disabled');
     }
 
   }
@@ -297,7 +304,7 @@
       type: 'POST',
       data: formDataPusher,
       success: function (data) {
-        channel.trigger('call-modal-event');
+        // channel.trigger('call-modal-event');
       },
       error: function (error) {
         console.log(error);
@@ -305,7 +312,7 @@
     });
   }
 
-  function hangupCalling(){
+  function hangupCalling(doTransTo = 0){
     let token = $("meta[name='csrf-token']").attr("content");
 
     $.ajax({
@@ -341,7 +348,7 @@
           type: 'POST',
           data: formDataPusher,
           success: function (data) {
-            channel.trigger('call-modal-event');
+            // channel.trigger('call-modal-event');
           },
           error: function (error) {
             console.log(error);
@@ -352,6 +359,59 @@
         console.error(error);
       }
     });
+
+    if (doTransTo == 1) {
+        console.log('test')
+        let currentId = $(document).find('#callingModal').attr('data-historyId')
+        let token = $("meta[name='csrf-token']").attr("content");
+        let phoneNumber =$(document).find('#inputPhoneNumber').val();
+        let phoneNo = $(document).find('#phoneNumber').val();
+        $('#dialPadNumberModal').modal('hide');
+
+        $.ajax({
+        url: "{{ env('APP_URL_PATRA') }}/api/v2/unparkv2/"+ userExtension +"/" + phoneNo,
+        type: 'GET',
+        data: {},
+        success: function (response) {
+            $.ajax({
+                url: '{{ env('APP_URL_PATRA') }}/api/v2/transfer-custom',
+                type: 'POST',
+                data: formDataPusher,
+                success: function () {
+                console.log('test3')
+
+                    $('#callingModal').modal('hide');
+
+                },
+                error: function (error) {
+                },
+
+            });
+        },
+        error: function (error) {
+            alert('Terjadi Kesalahan')
+        }
+        });
+
+        if ($(document).find('#hang-up-button').length > 0) {
+            let searchParams = new URLSearchParams(window.location.search)
+            currentNumber = searchParams.get('phone_number')
+
+        }else{
+            currentNumber = document.getElementById('callingModal').querySelector('#callingNumber').innerText;
+        }
+
+        var formDataPusher = {
+            status: 'transfer',
+            userExtension: userExtension,
+            phoneNumber: phoneNumber,
+            currentNumber: currentNumber,
+            historyId: currentId ?? null,
+            token: token,
+        };
+
+
+    }
   }
 
   function updateCallingTime() {

@@ -56,7 +56,6 @@
                                 }else{
                                     forClone.find('.cekcb').removeClass('bg-primary').addClass('bg-danger').html('<i class="fa fa-phone trin-trin"></i> Incoming Call')
                                     forClone.find('.callBtn').removeClass('bg-info').addClass('bg-success').html('<i class="fa-solid fa-phone"></i> Answer')
-
                                 }
                             });
                             let matches = val.queue_name.match(/\b(\w)/g);
@@ -91,7 +90,6 @@
                 }
             });
 
-
             var secondPusher = new Pusher("{{env('PUSHER_APP_KEY')}}", {
                 cluster: "{{env('PUSHER_APP_CLUSTER')}}"
             });
@@ -112,8 +110,11 @@
                 });
 
                 if (searchParams.has('phone_number')) {
-                    if ($(document).find('#hang-up-button').length > 0 && searchParams.get('phone_number') == caller) {
-                        $(document).find('#hang-up-button').trigger('click')
+                    let hangupBtn = $(document).find('#hang-up-button');
+                    if (hangupBtn.length > 0 && searchParams.get('phone_number') == caller) {
+                        if (hangupBtn.attr('data-normal') == '1') {
+                            hangupBtn.trigger('click')
+                        }
                     }
                 }
 

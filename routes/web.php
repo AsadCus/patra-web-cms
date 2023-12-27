@@ -26,6 +26,7 @@ use App\Http\Controllers\CallHistoryController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProcessOwnerController;
 use App\Http\Controllers\AuthenticationController;
+use App\Http\Controllers\FrequentlyAskedQuestionsController;
 
 /*
 |--------------------------------------------------------------------------
@@ -93,6 +94,7 @@ Route::prefix('admin')->name('admin.')->group(function(){
         Route::resource('/driver', DriverController::class);
         Route::resource('/category', CategoryController::class);
         Route::resource('/source', SourceController::class);
+        Route::resource('/faq', FrequentlyAskedQuestionsController::class);
         Route::post('/ticket/save-draft', [TicketController::class, 'saveDraft'])->name('ticket.save-draft');
         Route::get('/ticket/open', [TicketController::class, 'open'])->name('ticket.open');
         Route::get('/ticket/forwarding', [TicketController::class, 'forwarding'])->name('ticket.forwarding');
@@ -114,6 +116,7 @@ Route::prefix('admin')->name('admin.')->group(function(){
         Route::put('/call/history/edit-contact/{id}', [CallHistoryController::class, 'editContact'])->name('call.history.edit-contact');
         Route::get('/call/outbound', [CallHistoryController::class, 'outbound'])->name('call.outbound');
         Route::get('/call/answered', [CallHistoryController::class, 'answered'])->name('call.answered');
+        Route::get('/keren', [CallController::class, 'keren'])->name('keren');
         Route::get('/call/agent-busy', [CallHistoryController::class, 'agentBusy'])->name('call.agent-busy');
         Route::get('/call/abandoned', [CallHistoryController::class, 'abandoned'])->name('call.abandoned');
         Route::get('/call/callback', [CallHistoryController::class, 'callback'])->name('call.callback');

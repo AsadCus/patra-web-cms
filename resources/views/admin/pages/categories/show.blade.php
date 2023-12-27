@@ -44,7 +44,7 @@
                 @endif
               </td>
               <tr>
-                <td class="align-top" style="width: 25%;">Target Time:</td>
+                <td class="align-top" style="width: 25%;">Rentang Waktu Pengerjaan:</td>
                 <td><span class="badge bg-danger">{!! $category->range_time ?? '-' !!} Day</span></td>
               </tr>
               <tr>

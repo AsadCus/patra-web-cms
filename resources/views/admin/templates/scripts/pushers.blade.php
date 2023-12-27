@@ -16,6 +16,13 @@
 
         $('#callingModal').modal('show');
         console.log(data);
+      } else if (data.message.status == 'transfer-dropext') {
+
+        console.log(data);
+      } else if (data.message.status == 'makecallv2') {
+        callAjaxv2(data.message.phoneNumber, data.message.userExtension, data.message.historyId, data.message.token);
+
+        console.log(data);
       } else if (data.message.status == 'close') {
         $('#callingModal').modal('hide');
         $('#dialPadNumberModal').modal('hide');
@@ -46,7 +53,7 @@
 
   function callAjax(phoneNumber, userExtension, historyId, token) {
     $.ajax({
-      url: '{{ env('APP_URL_PATRA') }}/api/v2/makecall/' + userExtension + '/' + phoneNumber + '/soft',
+      url: '{{url("/")}}/admin/keren',
       type: 'GET',
       success: function (data) {
         let formData = new FormData();
@@ -86,7 +93,7 @@
           type: 'POST',
           data: formDataPusher,
           success: function (data) {
-            channel.trigger('call-modal-event');
+            // channel.trigger('call-modal-event');
           },
           error: function (error) {
             console.log(error);
@@ -96,12 +103,65 @@
     });
   }
 
+  function callAjaxv2(phoneNumber, userExtension, historyId, token) {
+    // $.ajax({
+    //   url: '{{ env('APP_URL_PATRA') }}/api/v2/makecall/' + userExtension + '/' + phoneNumber + '/soft',
+    //   type: 'GET',
+    //   success: function (data) {
+    //     let formData = new FormData();
+    //     formData.append('phoneNumber', phoneNumber);
+    //     formData.append('userExtension', userExtension);
+    //     formData.append('historyId', historyId);
+    //     formData.append('status', 'makecall');
+    //     formData.append('_token', token);
+
+    //     fetch('{{ route("admin.call.make") }}', {
+    //       method: 'POST',
+    //       body: formData,
+    //       headers: {
+    //         'X-CSRF-TOKEN': token,
+    //       },
+    //     })
+    //       .then(response => response.json())
+    //       .then(data => {
+    //         console.log(data.id);
+    //         $(document).find('#callingModal').attr('data-historyId', data.id);
+    //       })
+    //       .catch(error => {
+    //         console.error(error);
+    //       });
+
+        startTime = new Date();
+        updateCallingTime();
+    //   },
+    //   error: function (error) {
+    //     var formDataPusher = {
+    //       ext: userExtension,
+    //       status: 'close',
+    //     };
+
+    //     $.ajax({
+    //       url: '{{ env('APP_URL_PATRA') }}/api/pusher/call-modal',
+    //       type: 'POST',
+    //       data: formDataPusher,
+    //       success: function (data) {
+    //         // channel.trigger('call-modal-event');
+    //       },
+    //       error: function (error) {
+    //         console.log(error);
+    //       },
+    //     });
+    //   },
+    // });
+  }
+
   function transferCallAjax(phoneNumber, userExtension, currentNumber, historyId, token) {
     console.log(phoneNumber);
     console.log(userExtension);
     console.log(currentNumber);
     console.log(historyId);
     console.log(token);
+
     $.ajax({
       url: '{{ env('APP_URL_PATRA') }}/api/v2/transfer/' + userExtension + '/' + phoneNumber,
       type: 'GET',
@@ -143,7 +203,7 @@
           type: 'POST',
           data: formDataPusher,
           success: function (data) {
-            channel.trigger('call-modal-event');
+            // channel.trigger('call-modal-event');
           },
           error: function (error) {
             console.log(error);

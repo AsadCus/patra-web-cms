@@ -86,6 +86,7 @@
             console.log('POST=-call')
             console.log(data)
             let from = (data.message.from_no);
+            let final_number = data.message.final_number;
             let caller = from
             console.log('runn-close')
             $(document).find("#incomingCalls tr").each(function() {
@@ -99,6 +100,13 @@
                 }else if (idTr == ('phone_tr_' + data.message.to_no)){
                     $(this).remove()
                     rmvarray(caller)
+                }
+
+                if (idTr == ('phone_tr_' + data.message.final_number)){
+                    $(this).remove()
+                    rmvarray(final_number)
+                    rmvarray(caller)
+                    // $('#waitingCallStatistics').text(arr.length);
                 }
             });
 
@@ -124,6 +132,7 @@
                 console.log('no found callHistories func')
             }
             rmvarray(caller)
+            rmvarray(final_number)
         });
 
         function rmvarray(removeItem){

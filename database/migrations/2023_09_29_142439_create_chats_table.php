@@ -20,7 +20,6 @@ return new class extends Migration
             $table->unsignedBigInteger('user_id')->nullable();
             $table->foreign('user_id')->references('id')->on('users')->onDelete('cascade');
             $table->text('content');
-            $table->string('unread_user_id')->nullable();
             $table->string('read_user_id')->nullable();
             $table->dateTime('read_at')->nullable();
             $table->timestamps();

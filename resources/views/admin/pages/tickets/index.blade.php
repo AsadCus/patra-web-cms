@@ -80,8 +80,10 @@
                   @elseif($activityId === 6)
                     <span class="badge bg-danger">Re-Open</span>
                   @endif
+                @elseif($ticket->status == 2)
+                    <span class="badge bg-secondary">Inactive</span>
                 @else
-                  <span class="badge bg-secondary">Inactive</span>
+                    <span class="badge bg-secondary">Draft</span>
                 @endif
               </td>
               <td>
@@ -106,21 +108,25 @@
               <td class="text-truncate" style="max-width: 200px;">{{ $ticket->ticket_code ?? '-' }}</td>
               <td class="text-truncate" style="max-width: 200px;">{{ $ticket->detailTicket->subject ?? '-' }}</td>
               <td class="text-truncate" style="max-width: 200px;">
-                <span class="badge bg-danger">{{ \Carbon\Carbon::parse($ticket->start_time)->addHours($ticket->range_time)->diffForHumans() }}</span>
+                <span class="badge bg-danger">{{ \Carbon\Carbon::parse($ticket->start_time)->addDays($ticket->range_time)->isPast() ? 'Time out' : \Carbon\Carbon::parse($ticket->start_time)->addDays($ticket->range_time)->diffForHumans() }}</span>
               </td>
               <td class="text-truncate" style="max-width: 200px;">
                 <form action="{{ route('admin.ticket.destroy', $ticket->id) }}" method="POST">
                   @csrf
                   @method('DELETE')
                   @if(auth()->user()->hasPermission('ticket-show'))
-                  <a href="{{ route('admin.ticket.show', $ticket->id) }}" class="btn btn-sm btn-icon btn-primary"><i class="fa-solid fa-eye"></i></a>
+                    @if($ticket->status == 1)
+                      <a href="{{ route('admin.ticket.show', $ticket->id) }}" class="btn btn-sm btn-icon btn-primary"><i class="fa-solid fa-eye"></i></a>
+                    @endif
                   @endif
-                  @if($ticket->status == 1)
+                  @if($ticket->status == 1 || $ticket->status == 3)
                     @if ($activityId === 1)
                       @if(auth()->user()->hasPermission('ticket-edit'))
                       <a href="{{ route('admin.ticket.edit', $ticket->id) }}" class="btn btn-sm btn-icon btn-warning"><i class="fa-solid fa-pen"></i></a>
                       @endif
                     @endif
+                  @endif
+                  @if($ticket->status == 1)
                     @if (auth()->user()->role_id === 1)
                       @if(auth()->user()->hasPermission('ticket-delete'))
                         <button type="button" class="btn btn-sm btn-icon btn-danger delete"><i class="fa-solid fa-trash"></i></button>

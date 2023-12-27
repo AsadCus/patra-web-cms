@@ -215,7 +215,7 @@ class TicketController extends Controller
                             'ticketStatus' => 'Process',
                             'ticketProcessDescription' => $newTicketHistory->notes,
                             'executionBy' => $newTicketHistory->addedBy->division_id === null ? $newTicketHistory->addedBy->name : $newTicketHistory->addedBy->name . ' - ' . $newTicketHistory->addedBy->division->name,
-                            'ticketUrl' => route('show-email-using-email', $ticket->id),
+                            'ticketUrl' => config('app.url') . route('show-email-using-email', $ticket->id),
                         ];
 
                         if (env('APP_SEND_EMAIL') == true) {
@@ -300,7 +300,7 @@ class TicketController extends Controller
                             'ticketStatus' => 'Forwarding',
                             'ticketProcessDescription' => $newTicketHistory->notes,
                             'executionBy' => $newTicketHistory->addedBy->division_id === null ? $newTicketHistory->addedBy->name : $newTicketHistory->addedBy->name . ' - ' . $newTicketHistory->addedBy->division->name,
-                            'ticketUrl' => route('show-email-using-email', $ticket->id),
+                            'ticketUrl' => config('app.url') . route('show-email-using-email', $ticket->id),
                         ];
 
                         if (env('APP_SEND_EMAIL') == true) {
@@ -333,7 +333,7 @@ class TicketController extends Controller
                             'ticketStatus' => 'Forwarding',
                             'ticketProcessDescription' => $newTicketHistory->notes,
                             'executionBy' => $newTicketHistory->addedBy->division_id === null ? $newTicketHistory->addedBy->name : $newTicketHistory->addedBy->name . ' - ' . $newTicketHistory->addedBy->division->name,
-                            'ticketUrl' => route('admin.ticket.show', $ticket->id),
+                            'ticketUrl' => config('app.url') . route('admin.ticket.show', $ticket->id),
                         ];
 
                         if (env('APP_SEND_EMAIL') == true) {
@@ -353,7 +353,7 @@ class TicketController extends Controller
                         'ticketStatus' => 'Forwarding',
                         'ticketProcessDescription' => $newTicketHistory->notes,
                         'executionBy' => $newTicketHistory->addedBy->division_id === null ? $newTicketHistory->addedBy->name : $newTicketHistory->addedBy->name . ' - ' . $newTicketHistory->addedBy->division->name,
-                        'ticketUrl' => route('admin.ticket.show', $ticket->id),
+                        'ticketUrl' => config('app.url') . route('admin.ticket.show', $ticket->id),
                     ];
 
                     if (env('APP_SEND_EMAIL') == true) {
@@ -428,7 +428,7 @@ class TicketController extends Controller
                             'ticketStatus' => 'Assign To',
                             'ticketProcessDescription' => $newTicketHistory->notes,
                             'executionBy' => $newTicketHistory->addedBy->division_id === null ? $newTicketHistory->addedBy->name : $newTicketHistory->addedBy->name . ' - ' . $newTicketHistory->addedBy->division->name,
-                            'ticketUrl' => route('show-email-using-email', $ticket->id),
+                            'ticketUrl' => config('app.url') . route('show-email-using-email', $ticket->id),
                         ];
 
                         if (env('APP_SEND_EMAIL') == true) {
@@ -460,7 +460,7 @@ class TicketController extends Controller
                         'ticketStatus' => 'Assign To',
                         'ticketProcessDescription' => $newTicketHistory->notes,
                         'executionBy' => $newTicketHistory->addedBy->division_id === null ? $newTicketHistory->addedBy->name : $newTicketHistory->addedBy->name . ' - ' . $newTicketHistory->addedBy->division->name,
-                        'ticketUrl' => route('show-email-using-email', $ticket->id),
+                        'ticketUrl' => config('app.url') . route('show-email-using-email', $ticket->id),
                     ];
 
                     if (env('APP_SEND_EMAIL') == true) {
@@ -480,7 +480,7 @@ class TicketController extends Controller
                         'ticketStatus' => 'Assign To',
                         'ticketProcessDescription' => $newTicketHistory->notes,
                         'executionBy' => $newTicketHistory->addedBy->division_id === null ? $newTicketHistory->addedBy->name : $newTicketHistory->addedBy->name . ' - ' . $newTicketHistory->addedBy->division->name,
-                        'ticketUrl' => route('admin.ticket.show', $ticket->id),
+                        'ticketUrl' => config('app.url') . route('admin.ticket.show', $ticket->id),
                     ];
 
                     if (env('APP_SEND_EMAIL') == true) {
@@ -555,7 +555,7 @@ class TicketController extends Controller
                             'ticketStatus' => 'Done',
                             'ticketProcessDescription' => $newTicketHistory->notes,
                             'executionBy' => $newTicketHistory->addedBy->division_id === null ? $newTicketHistory->addedBy->name : $newTicketHistory->addedBy->name . ' - ' . $newTicketHistory->addedBy->division->name,
-                            'ticketUrl' => route('show-email-using-email', $ticket->id),
+                            'ticketUrl' => config('app.url') . route('show-email-using-email', $ticket->id),
                         ];
 
                         if (env('APP_SEND_EMAIL') == true) {
@@ -585,7 +585,7 @@ class TicketController extends Controller
                         'ticketStatus' => 'Done',
                         'ticketProcessDescription' => $newTicketHistory->notes,
                         'executionBy' => $newTicketHistory->addedBy->division_id === null ? $newTicketHistory->addedBy->name : $newTicketHistory->addedBy->name . ' - ' . $newTicketHistory->addedBy->division->name,
-                        'ticketUrl' => route('admin.ticket.show', $ticket->id),
+                        'ticketUrl' => config('app.url') . route('admin.ticket.show', $ticket->id),
                     ];
 
                     if (env('APP_SEND_EMAIL') == true) {
@@ -660,7 +660,7 @@ class TicketController extends Controller
                             'ticketStatus' => 'Reopen',
                             'ticketProcessDescription' => $newTicketHistory->notes,
                             'executionBy' => $newTicketHistory->addedBy->division_id === null ? $newTicketHistory->addedBy->name : $newTicketHistory->addedBy->name . ' - ' . $newTicketHistory->addedBy->division->name,
-                            'ticketUrl' => route('show-email-using-email', $ticket->id),
+                            'ticketUrl' => config('app.url') . route('show-email-using-email', $ticket->id),
                         ];
 
                         if (env('APP_SEND_EMAIL') == true) {
@@ -692,7 +692,7 @@ class TicketController extends Controller
                             'ticketStatus' => 'Reopen',
                             'ticketProcessDescription' => $newTicketHistory->notes,
                             'executionBy' => $newTicketHistory->addedBy->division_id === null ? $newTicketHistory->addedBy->name : $newTicketHistory->addedBy->name . ' - ' . $newTicketHistory->addedBy->division->name,
-                            'ticketUrl' => route('show-email-using-email', $ticket->id),
+                            'ticketUrl' => config('app.url') . route('show-email-using-email', $ticket->id),
                         ];
 
                         if (env('APP_SEND_EMAIL') == true) {
@@ -712,7 +712,7 @@ class TicketController extends Controller
                         'ticketStatus' => 'Reopen',
                         'ticketProcessDescription' => $newTicketHistory->notes,
                         'executionBy' => $newTicketHistory->addedBy->division_id === null ? $newTicketHistory->addedBy->name : $newTicketHistory->addedBy->name . ' - ' . $newTicketHistory->addedBy->division->name,
-                        'ticketUrl' => route('admin.ticket.show', $ticket->id),
+                        'ticketUrl' => config('app.url') . route('admin.ticket.show', $ticket->id),
                     ];
 
                     if (env('APP_SEND_EMAIL') == true) {
@@ -788,7 +788,7 @@ class TicketController extends Controller
                             'ticketStatus' => 'Closed',
                             'ticketProcessDescription' => $newTicketHistory->notes,
                             'executionBy' => $newTicketHistory->addedBy->division_id === null ? $newTicketHistory->addedBy->name : $newTicketHistory->addedBy->name . ' - ' . $newTicketHistory->addedBy->division->name,
-                            'ticketUrl' => route('show-email-using-email', $ticket->id),
+                            'ticketUrl' => config('app.url') . route('show-email-using-email', $ticket->id),
                         ];
 
                         if (env('APP_SEND_EMAIL') == true) {
@@ -819,7 +819,7 @@ class TicketController extends Controller
                         'ticketStatus' => 'Closed',
                         'ticketProcessDescription' => $newTicketHistory->notes,
                         'executionBy' => $newTicketHistory->addedBy->division_id === null ? $newTicketHistory->addedBy->name : $newTicketHistory->addedBy->name . ' - ' . $newTicketHistory->addedBy->division->name,
-                        'ticketUrl' => route('admin.ticket.show', $ticket->id),
+                        'ticketUrl' => config('app.url') . route('admin.ticket.show', $ticket->id),
                     ];
 
                     if (env('APP_SEND_EMAIL') == true) {
@@ -1129,9 +1129,6 @@ class TicketController extends Controller
 
             $request->validate([
                 'ticket_type' => 'required',
-                'category_id' => 'required',
-                'subject' => 'required',
-                'content' => 'required',
             ]);
 
             $pemohonData = [
@@ -1146,12 +1143,13 @@ class TicketController extends Controller
 
             $array = [
                 'ticket_code' => date('ym') . str_pad((Ticket::max('id') + 1), 4, '0', STR_PAD_LEFT),
-                'category_id' => $request['category_id'],
+                'category_id' => $request['category_id'] ?? 1,
                 'subcategory_id' => $request['subcategory_id'],
                 'pemohon_id' => $pemohon->id,
                 'range_time' => $request['range_time'],
                 'start_time' => now(),
                 'type' => ($request['ticket_type'] == 'ticket') ? 1 : (($request['ticket_type'] == 'call') ? 2 : (($request['ticket_type'] == 'omni') ? 3 : null)),
+                'status' => $request['status'],
             ];
 
             $ticket = Ticket::create($array);
@@ -1236,30 +1234,11 @@ class TicketController extends Controller
                 // ]);
             // }
 
-            if ($newTicketHistory) {
-                if (auth()->user()->email) {
-                    $dataEmail = [
-                        'email' => auth()->user()->email,
-                        'subject' => 'Ticket Baru ' . $ticket->ticket_code,
-                        'ticketCode' => $ticket->ticket_code,
-                        'ticketSubject' => $ticket->detailTicket->subject,
-                        'ticketCategory' => $ticket->category->name,
-                        'ticketComplaint' => $ticket->detailTicket->content,
-                        'ticketStatus' => 'Process',
-                        'ticketProcessDescription' => 'Keluhan Anda sedang dalam proses penanganan oleh tim kami. Kami akan memberikan update mengenai perkembangan status keluhan Anda segera.',
-                        'executionBy' => $newTicketHistory->addedBy->division_id === null ? $newTicketHistory->addedBy->name : $newTicketHistory->addedBy->name . ' - ' . $newTicketHistory->addedBy->division->name,
-                        'ticketUrl' => route('admin.ticket.show', $ticket->id),
-                    ];
-
-                    if (env('APP_SEND_EMAIL') == true) {
-                        Mail::to(auth()->user()->email)->send(new SendEmail($dataEmail));
-                    }
-                }
-
-                if ($pemohon->email) {
-                    if ($request['email']) {
+            if ($ticket->status == 3) {
+                if ($newTicketHistory) {
+                    if (auth()->user()->email) {
                         $dataEmail = [
-                            'email' => $request['email'],
+                            'email' => auth()->user()->email,
                             'subject' => 'Ticket Baru ' . $ticket->ticket_code,
                             'ticketCode' => $ticket->ticket_code,
                             'ticketSubject' => $ticket->detailTicket->subject,
@@ -1268,11 +1247,32 @@ class TicketController extends Controller
                             'ticketStatus' => 'Process',
                             'ticketProcessDescription' => 'Keluhan Anda sedang dalam proses penanganan oleh tim kami. Kami akan memberikan update mengenai perkembangan status keluhan Anda segera.',
                             'executionBy' => $newTicketHistory->addedBy->division_id === null ? $newTicketHistory->addedBy->name : $newTicketHistory->addedBy->name . ' - ' . $newTicketHistory->addedBy->division->name,
-                            'ticketUrl' => route('show-email-using-email', $ticket->id),
+                            'ticketUrl' => config('app.url') . route('admin.ticket.show', $ticket->id),
                         ];
 
                         if (env('APP_SEND_EMAIL') == true) {
-                            Mail::to($request['email'])->send(new SendEmail($dataEmail));
+                            Mail::to(auth()->user()->email)->send(new SendEmail($dataEmail));
+                        }
+                    }
+
+                    if ($pemohon->email) {
+                        if ($request['email']) {
+                            $dataEmail = [
+                                'email' => $request['email'],
+                                'subject' => 'Ticket Baru ' . $ticket->ticket_code,
+                                'ticketCode' => $ticket->ticket_code,
+                                'ticketSubject' => $ticket->detailTicket->subject,
+                                'ticketCategory' => $ticket->category->name,
+                                'ticketComplaint' => $ticket->detailTicket->content,
+                                'ticketStatus' => 'Process',
+                                'ticketProcessDescription' => 'Keluhan Anda sedang dalam proses penanganan oleh tim kami. Kami akan memberikan update mengenai perkembangan status keluhan Anda segera.',
+                                'executionBy' => $newTicketHistory->addedBy->division_id === null ? $newTicketHistory->addedBy->name : $newTicketHistory->addedBy->name . ' - ' . $newTicketHistory->addedBy->division->name,
+                                'ticketUrl' => config('app.url') . route('show-email-using-email', $ticket->id),
+                            ];
+
+                            if (env('APP_SEND_EMAIL') == true) {
+                                Mail::to($request['email'])->send(new SendEmail($dataEmail));
+                            }
                         }
                     }
                 }
@@ -1463,6 +1463,7 @@ class TicketController extends Controller
                 'category_id' => $request['category_id'],
                 'subcategory_id' => $request['subcategory_id'],
                 'range_time' => $request['range_time'],
+                'status' => 1,
             ]);
 
             $array3 = [

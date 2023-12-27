@@ -16,8 +16,8 @@
     <div class="row mb-3">
       <div class="col-md-4 d-flex justify-content-start align-items-center">
         <div class="mt-auto">
-          <button type="button" class="btn btn-danger" id="hang-up-button"><i class="fa-solid fa-phone-slash"></i> Hang Up</button>
-          {{-- <button type="button" class="btn btn-warning" id="hold"><i class="fa-solid fa-phone-volume"></i> Hold</button> --}}
+          <button type="button" class="btn btn-danger" id="hang-up-button" data-normal="1"><i class="fa-solid fa-phone-slash"></i> Hang Up</button>
+          <button type="button" class="btn btn-warning" id="hold"><i class="fa-solid fa-hand"></i> Hold</button>
         </div>
       </div>
       <div class="col-md-4 d-flex justify-content-center align-items-center">
@@ -28,7 +28,8 @@
       </div>
       <div class="col-md-4 d-flex justify-content-end align-items-center gap-1">
         {{-- <div id="redial" class="btn btn-info mt-auto"><i class="fa-solid fa-phone"></i> Redial</div> --}}
-        <div id="transfer" class="btn btn-info mt-auto" data-bs-toggle="modal" data-bs-target="#dialPadNumberModal"><i class="fa-solid fa-phone"></i> Transfer</div>
+        <button id="doCallTrans" class="btn mt-auto btn-info" data-bs-toggle="modal" disabled data-bs-target="#dialPadNumberModal"><i class="fa-solid fa-phone"></i> Make Call + transfer</button>
+        {{-- <button id="transfer" class="btn mt-auto btn-outline-info hidden" data-bs-toggle="modal" disabled data-bs-target="#dialPadNumberModal"><i class="fa-solid fa-sign-out"></i> Transfer</button> --}}
         <div class="d-block text-center">
           <div class="mb-0">Status :</div>
           <div id="status" class="btn btn-success">Active</div>
@@ -36,11 +37,11 @@
       </div>
     </div>
 
-    <div class="modal fade" id="dialPadNumberModal" data-bs-backdrop="static" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal fade" id="dialPadNumberModal" data-bs-backdrop="static" tabindex="-1" aria-labelledby="dialLabel" aria-hidden="true">
         <div class="modal-dialog modal-sm">
           <div class="modal-content">
             <div class="modal-header">
-              <h1 class="modal-title fs-5" id="exampleModalLabel">Dial Pad Number</h1>
+              <h1 class="modal-title fs-5" id="dialLabel">Dial Pad Number</h1>
               <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" onclick="clearAllInput();"></button>
             </div>
             <div class="modal-body">
@@ -66,7 +67,7 @@
                     <button type="button" class="btn btn-outline-dark" style="width: 30%; height: 50px;" onclick="removeLastDigit();"><i class="fa-solid fa-xmark"></i></button>
                     <button type="button" class="btn btn-outline-dark" style="width: 30%; height: 50px;" onclick="appendToInput('0');">0</button>
 
-                    <button type="button" class="btn btn-outline-dark" id="transCall" style="width: 30%; height: 50px;"><i class="fa-solid fa-phone"></i></button>
+                    <button type="button" class="btn btn-outline-dark triggerNextCall" id="transCall" style="width: 30%; height: 50px;"><i class="fa-solid fa-phone"></i> Call</button>
                   </div>
                 </div>
               </div>
@@ -75,18 +76,36 @@
         </div>
       </div>
 
+      <div class="modal fade" id="callingModal" data-bs-backdrop="static" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-sm">
+          <div class="modal-content">
+            <div class="modal-body">
+              <div class="h-100 d-flex flex-column justify-content-between gap-3">
+                <img src="{{ asset('admin/assets/img/avatars/default.png') }}" alt="" class="d-block rounded-circle mx-auto" height="100" width="100" id="uploadedAvatar">
+                <h4 class="mb-0 text-center" id="callingNumber"></h4>
+                <div class="mb-0 text-center text-danger" id="callingTime">Waiting...</div>
+                <div class="text-center">
+                  {{-- <button type="button" class="btn btn-primary" onclick="openDialPadNumberModal(event);" data-status="transfer"><i class="fa-solid fa-share"></i></button> --}}
+                  <button type="button" class="btn btn-danger" onclick="hangupCalling(1);"><i class="fa-solid fa-phone"></i> Do Transfer</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
   @endif
 
   {{-- /* ---------------------------------- form ---------------------------------- */ --}}
-  <form id="draftTicket" action="{{ route('admin.ticket.store') }}" method="POST" enctype="multipart/form-data">
+  <form id="formTicket" action="{{ route('admin.ticket.store') }}" method="POST" enctype="multipart/form-data">
     @csrf
+    <input type="hidden" class="form-control" name="status" value="1">
     <div class="row">
 
       {{-- /* --------------------------------- pemohon -------------------------------- */ --}}
       <div class="col-md-5">
         <div class="card mb-3">
           <div class="card-header d-flex justify-content-between align-items-center">
-            <h5 class="mb-0">Caller</h5>
+            <h5 class="mb-0">Customer</h5>
             <div>
               <div class="form-check">
                 <input class="form-check-input" type="checkbox" value="" id="showDriverCode">
@@ -155,7 +174,7 @@
             </div>
 
             <div>
-              <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#followUp">Follow Up</button>
+              <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#followUp"><i class="fa fa-search"></i> Follow Up</button>
             </div>
           </div>
         </div>
@@ -166,6 +185,8 @@
         <div class="card">
           <div class="card-header d-flex justify-content-between align-items-center">
             <h5 class="mb-0">Ticket</h5>
+
+            <button type="submit" class="btn btn-danger float-right" id="saveDraftButton" onclick="setTicketType(3)"><i class="fa-solid fa-floppy-disk"></i> Save Draft</button>
           </div>
           <div class="card-body">
             {{-- /* --------------------------------- user id -------------------------------- */ --}}
@@ -190,10 +211,8 @@
               <input type="hidden" class="form-control" name="ticket_type" value="ticket">
             @endif
 
-            {{-- /* -------------------------------- category -------------------------------- */ --}}
             <div class="mb-3">
               <label class="form-label" for="">Category <span class="text-danger">*</span></label>
-              {{-- <select class="form-select select2 category" name="category_id" id="category" required> --}}
               <select class="form-select select2" name="category_id" id="category" style="width: 100%" required>
                 <option disabled selected value="">Open this select menu</option>
                 @foreach($categories as $category)
@@ -209,10 +228,9 @@
               @error('subcategory_id')<div class="form-text text-danger">{{ $message }}</div>@enderror
             </div>
 
-            {{-- /* --------------------------- input number plate --------------------------- */ --}}
             <div class="mb-3" id="inputNumberPlateContainer" style="display: none;">
-              <label class="form-label" for="">Number Plate <span class="text-danger">*</span></label>
-              <select class="form-select select3 required" name="number_plate" id="number_plate" style="width: 100%;">
+              <label class="form-label" for="">Number Plate (Optional)</label>
+              <select class="form-select select3" name="number_plate" id="number_plate" style="width: 100%;">
                 <option disabled selected value="">Open this select menu</option>
                 @foreach($vehicles as $vehicle)
                   <option value="{{ $vehicle->number_plate }}">{{ $vehicle->number_plate }}</option>
@@ -221,10 +239,9 @@
               @error('number_plate')<div class="form-text text-danger">{{ $message }}</div>@enderror
             </div>
 
-            {{-- /* ---------------------------- input driver code --------------------------- */ --}}
             <div class="mb-3" id="inputDriverCodeContainer" style="display: none;">
-              <label class="form-label" for="">Driver Code / Name <span class="text-danger">*</span></label>
-              <select class="form-select select3 required" name="driver_code" id="driver_code" style="width: 100%;">
+              <label class="form-label" for="">Driver Code / Name (Optional)</label>
+              <select class="form-select select3" name="driver_code" id="driver_code" style="width: 100%;">
                 <option disabled selected value="">Open this select menu</option>
                 @foreach($drivers as $driver)
                   <option value="{{ $driver->driver_code }}">{{ $driver->driver_code }}</option>
@@ -233,47 +250,32 @@
               @error('driver_code')<div class="form-text text-danger">{{ $message }}</div>@enderror
             </div>
 
-            {{-- /* ------------------------------- range time ------------------------------- */ --}}
-            {{-- <div class="mb-3">
-              <label class="form-label" for="">Range Time (deadline : <span id="placeDeadline"></span>) <span class="text-danger">*</span></label>
-              <div class="input-group">
-                <input type="number" class="form-control" placeholder="Range Time" name="range_time" id="rangetime">
-                <span class="input-group-text">Hours</span>
-              </div>
-              @error('range_time')<div class="form-text text-danger">{{ $message }}</div>@enderror
-            </div> --}}
-
-            {{-- /* --------------------------- input range time --------------------------- */ --}}
             <div class="mb-3" id="inputRangeTimeContainer" style="display: none;">
-              <label class="form-label" for="">Range Time (Hour)</label>
+              <label class="form-label" for="">Rentang Waktu Pengerjaan (Day)</label>
               <input readonly type="number" class="form-control" name="range_time" id="rangetime">
               @error('range_time')<div class="form-text text-danger">{{ $message }}</div>@enderror
             </div>
 
-
-            {{-- /* --------------------------------- subject -------------------------------- */ --}}
             <div class="mb-3">
               <label class="form-label" for="">Subject <span class="text-danger">*</span></label>
               <input type="text" class="form-control" name="subject" id="subject" placeholder="Subject" required>
               @error('subject')<div class="form-text text-danger">{{ $message }}</div>@enderror
             </div>
 
-            {{-- /* --------------------------------- content -------------------------------- */ --}}
             <div class="mb-3">
               <label class="form-label" for="">Content <span class="text-danger">*</span></label>
               <textarea class="form-control rounded-0 rounded-bottom" name="content" id="content" rows="3" placeholder="Content" required></textarea>
               @error('content')<div class="form-text text-danger">{{ $message }}</div>@enderror
             </div>
 
-            {{-- /* -------------------------------- input location -------------------------------- */ --}}
             <div class="mb-3" id="inputLocationContainer" style="display: none;">
               <input type="hidden" class="form-control" name="location" id="location">
               <input type="hidden" class="form-control" name="lat" id="lat">
               <input type="hidden" class="form-control" name="long" id="long">
               <div class="row g-3">
                 <div class="mb-3 col-md-6">
-                  <label class="form-label" for="">Provinsi <span class="text-danger">*</span></label>
-                  <select class="form-select select2 required" id="province" name="province" style="width: 100%;">
+                  <label class="form-label" for="">Provinsi (Optional)</label>
+                  <select class="form-select select2" id="province" name="province" style="width: 100%;">
                     <option disabled selected value="">Open this select menu</option>
                     @foreach ($provinces as $province)
                       <option value="{{ $province->prov_id }}">{{ $province->prov_name }}</option>
@@ -281,8 +283,8 @@
                   </select>
                 </div>
                 <div class="mb-3 col-md-6">
-                  <label class="form-label" for="">Kabupaten/Kota <span class="text-danger">*</span></label>
-                  <select class="form-select select2 required" id="city" name="city" style="width: 100%;">
+                  <label class="form-label" for="">Kabupaten/Kota (Optional)</label>
+                  <select class="form-select select2" id="city" name="city" style="width: 100%;">
                     <option disabled selected value="">Open this select menu</option>
                   </select>
                 </div>
@@ -318,11 +320,11 @@
             </div>
 
             @if(request()->input('ticket_type') == 'call')
-                <a href="{{ route('admin.dashboard') }}" class="btn btn-secondary">Cancel</a>
+                <a href="{{ route('admin.dashboard') }}" class="btn btn-secondary"><i class="fa fa-times"></i> Cancel</a>
             @else
-                <a href="{{ route('admin.ticket.index') }}" class="btn btn-secondary">Cancel</a>
+                <a href="{{ route('admin.ticket.index') }}" class="btn btn-secondary"><i class="fa fa-times"></i> Cancel</a>
             @endif
-            <button type="submit" class="btn btn-primary" id="submitButton">Submit</button>
+            <button type="submit" class="btn btn-primary float-right" id="submitTicketButton"><i class="fa fa-paper-plane"></i> Submit</button>
           </div>
         </div>
       </div>
@@ -457,6 +459,17 @@
 @endsection
 @push('scripts')
 <script>
+  function setTicketType(value) {
+    document.querySelector('input[name="status"]').value = value;
+    document.querySelector('select[name="category_id"]').removeAttribute('required');
+    document.querySelector('input[name="subject"]').removeAttribute('required');
+    document.querySelector('textarea[name="content"]').removeAttribute('required');
+    document.querySelector('input[name="phone_number"]').removeAttribute('required');
+    document.querySelector('input[name="email"]').removeAttribute('required');
+    document.querySelector('form').submit();
+  }
+</script>
+<script>
   $(document).ready(function () {
       $('#phoneNumber').on('keyup', function () {
           var phoneNumber = $(this).val();
@@ -573,10 +586,7 @@
       var inputNumberPlate = $(this).find(':selected').data('input-number-plate');
       var inputDriverCode = $(this).find(':selected').data('input-driver-code');
       var inputRangeTime = $(this).find(':selected').data('input-range-time');
-
-      let deadline = addDate(parseInt(inputRangeTime));
       $('#rangetime').val(inputRangeTime);
-      $("#placeDeadline").html(deadline);
 
       $('#subcategory').empty();
       $('#subcategoryContainer').hide();
@@ -620,10 +630,7 @@
           var inputNumberPlate = $('#subcategory').find(':selected').data('input-number-plate');
           var inputDriverCode = $('#subcategory').find(':selected').data('input-driver-code');
           var inputRangeTime = $('#subcategory').find(':selected').data('input-range-time');
-
-          let deadline = addDate(parseInt(inputRangeTime));
           $('#rangetime').val(inputRangeTime);
-          $("#placeDeadline").html(deadline);
 
           showInputContainers();
       });
@@ -655,7 +662,6 @@
 
           if (inputLocation == 1) {
               $('#inputLocationContainer').show();
-              $('#inputLocationContainer input, #inputLocationContainer #province, #inputLocationContainer #city').prop('required', true);
           } else {
               $('#inputLocationContainer').hide();
           }
@@ -673,14 +679,12 @@
 
           if (inputNumberPlate == 1) {
               $('#inputNumberPlateContainer').show();
-              $('#inputNumberPlateContainer input, #inputNumberPlateContainer select, #inputNumberPlateContainer textarea').prop('required', true);
           } else {
               $('#inputNumberPlateContainer').hide();
           }
 
           if (inputDriverCode == 1) {
               $('#inputDriverCodeContainer').show();
-              $('#inputDriverCodeContainer input, #inputDriverCodeContainer select, #inputDriverCodeContainer textarea').prop('required', true);
           } else {
               $('#inputDriverCodeContainer').hide();
           }
@@ -688,10 +692,7 @@
           if (inputRangeTime) {
               $('#inputRangeTimeContainer').show();
               $('#inputRangeTimeContainer input, #inputRangeTimeContainer select, #inputRangeTimeContainer textarea').prop('required', true);
-
-              let deadline = addDate(parseInt(inputRangeTime));
               $('#rangetime').val(inputRangeTime);
-              $("#placeDeadline").html(deadline);
           } else {
               $('#inputRangeTimeContainer').hide();
           }
@@ -814,21 +815,6 @@
             $('#driverCode select').html('');
         }
       });
-    });
-  </script>
-
-  {{-- /* ---------------------- div show if selected category --------------------- */ --}}
-  <script>
-    function addDate(h) {
-      let res = moment().add(h, 'hours').format('D-M-YYYY H:mm:ss');
-      console.log(res + ' ' + h);
-      return res;
-    }
-
-    $('#rangetime').on('change', function() {
-      let deadline = addDate(parseInt($(this).val()));
-      $("#placeDeadline").html(deadline);
-      $("#rangetime2").html(deadline);
     });
   </script>
 
@@ -1099,7 +1085,8 @@
           // $("#redial").show();
           $("#hang-up-button").attr('disabled', true);
           $("#hold").prop('disabled', true);
-          $("#transfer").hide();
+        //   $("#transfer").hide();
+          $("#doCallTrans").hide();
           $.ajax({
             url: '/dropping-call/'+ extNow,
             type: 'GET',
@@ -1122,36 +1109,77 @@
         if ($("#status").text() === "Active") {
           $("#status").text("Hold").removeClass("btn-success").addClass("btn-warning");
           $("#hold").html('<i class="fa-solid fa-phone-volume"></i> Unhold').removeClass("btn-warning").addClass("btn-success");
+          $(document).find("#doCallTrans").attr('disabled', false);
           $.ajax({
-            url: '/pause/'+ extNow,
+            url: "{{ env('APP_URL_PATRA') }}/api/v2/park/"+ extNow,
             type: 'GET',
             data: {},
             success: function (response) {
-
             },
             error: function (error) {
+                alert('Terjadi Kesalahan')
             }
           });
         } else if ($("#status").text() === "Hold") {
+          let phoneNo = $(document).find('#phoneNumber').val();
           $("#status").text("Active").removeClass("btn-warning").addClass("btn-success");
           $("#hold").html('<i class="fa-solid fa-phone-volume"></i> Hold').removeClass("btn-success").addClass("btn-warning");
+          $(document).find("#doCallTrans").attr('disabled', true);
           $.ajax({
-            url: '/unpause/'+ extNow,
+            url: "{{ env('APP_URL_PATRA') }}/api/v2/unparkv2/"+ extNow +"/" +phoneNo,
             type: 'GET',
             data: {},
             success: function (response) {
-
+                // $(document).find("#transfer").attr('disabled', false);
             },
             error: function (error) {
+                alert('Terjadi Kesalahan')
             }
           });
         }
       });
     });
 
-    $('#transCall').click(function() {
+    $('#doCallTrans').click(function() {
+        $('#dialLabel').text('Make Call')
+        $(document).find('#dialPadNumberModal').find('.triggerNextCall').attr('id', 'makePhoneCall')
+    })
+
+    $('#transfer').click(function() {
+        $('#dialLabel').text('Do Transfer')
+        $(document).find('#dialPadNumberModal').find('.triggerNextCall').attr('id', 'transCall')
+
+    })
+
+    $(document).on( "click", "#transCall", function() {
+        // $(document).find('#hang-up-button').trigger('click')
+        $(document).find('#hang-up-button').attr('data-normal', 2)
+        // alert('here')
         transferCalling($(document).find('#inputPhoneNumber').val())
     })
+
+    $(document).on( "click", "#makePhoneCall", function() {
+        makePhoneCall($(document).find('#inputPhoneNumber').val(), "makecallv2")
+        $('#callingModal').modal('show');
+        startTime = new Date();
+        function updateCallingTimev2() {
+            let currentTime = new Date();
+
+            let elapsedTime = new Date(currentTime - startTime);
+
+            let formattedTime =
+            ('0' + elapsedTime.getUTCHours()).slice(-2) + ':' +
+            ('0' + elapsedTime.getUTCMinutes()).slice(-2) + ':' +
+            ('0' + elapsedTime.getUTCSeconds()).slice(-2);
+
+            document.getElementById('callingModal').querySelector('#callingTime').innerText = formattedTime;
+
+            setTimeout(updateCallingTimev2, 1000);
+        }
+        updateCallingTime();
+    })
+
   </script>
   @include('admin.templates.scripts.calls')
+  @include('admin.templates.scripts.pushers')
 @endpush

@@ -149,5 +149,13 @@
       </a>
     </li>
     @endif
+    @if(auth()->user()->hasPermission('faq-index'))
+    <li class="menu-item {{ in_array(Route::currentRouteName(), ['admin.faq.index']) ? 'active' : '' }}">
+      <a href="{{ route('admin.faq.index') }}" class="menu-link">
+        <i class="menu-icon fa-solid fa-magnifying-glass"></i>
+        <div>FAQ</div>
+      </a>
+    </li>
+    @endif
   </ul>
 </aside>

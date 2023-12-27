@@ -18,7 +18,7 @@
   @endif
 
   <div class="row">
-    <div class="col-md-12">
+    <div class="col-md-8">
       <div class="card mb-4">
         <div class="card-header d-flex justify-content-between align-items-center">
           <h5 class="mb-0">Caller</h5>
@@ -148,6 +148,39 @@
               </tr>
             </tbody>
           </table>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="sticky-top">
+        <div class="card">
+          <h5 class="card-header">Log</h5>
+          <div class="card-body">
+            <div class="mb-3" style="min-height: max-content; max-height: 200px; overflow-y: auto; overflow-x: hidden;">
+              <div class="timeline">
+                @foreach($timelines as $timeline)
+                  <div class="tl-item @if($timeline->status == 1) active @endif">
+                    <div class="tl-dot b-danger"></div>
+                    <div class="tl-content w-100">
+                      <div class="d-flex justify-content-between">
+                        <div class="d-flex gap-2">
+                          <button type="button" class="btn btn-xs btn-icon btn-primary" data-bs-toggle="modal" data-bs-target="#basicModal{{ $timeline->id }}"><i class="fa-solid fa-eye" style="font-size: 9px"></i></button>
+                          <div class="fw-bold" style="color: {{ $timeline->activity->color }}">{{ $timeline->activity->after_status ?? $timeline->activity->public_name  }}</div>
+                        </div>
+                        <div class="text-muted" style="font-size: 11px;">{{ \Carbon\Carbon::parse($timeline->time_in)->timezone('Asia/Jakarta')->format('d M Y H:i:s') }}</div>
+                      </div>
+                      <span class="badge @if($timeline->status == 1) bg-primary @else bg-secondary @endif small" style="font-size: 11px!important;">
+                        @if($timeline->dibuatOleh->role_id == 4) <span>{{ $timeline->dibuatOleh->role->name }}</span> @else <span>{{ $timeline->dibuatOleh->role->name }}</span> @if($timeline->division_id && $timeline->activity_id == 2) - <span>{{ $timeline->division->name }}</span>@endif @endif
+                        @if(!$timeline->dibuatOleh->role_id == 4) @if($timeline->division_id) - <span>{{ $timeline->division->name }}</span>@endif @endif
+                        @if($timeline->user_id) - <span>{{ $timeline->user->name }}</span>@endif
+                      </span>
+                      @if($timeline->read_by)<div style="font-size: 11px;">Read By {{ $timeline->readBy->name }} @if($timeline->read_by && $timeline->readBy->division)- {{ $timeline->readBy->division->name }}@endif</div>@endif
+                    </div>
+                  </div>
+                @endforeach
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>

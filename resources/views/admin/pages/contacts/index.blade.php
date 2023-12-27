@@ -393,14 +393,14 @@
                   var row = `<tr>
                       <td>${call.to_dn}</td>
                       <td>${call.from_dn}</td>
-                      <td><button type="button" class="btn btn-danger" onclick="makePhoneCall('${userExtension}', '${call.to_dn}');"><i class="fa-solid fa-phone"></i></button></td>
+                      <td><button type="button" class="btn btn-danger" onclick="makePhoneCallv2('${userExtension}', '${call.to_dn}');"><i class="fa-solid fa-phone"></i></button></td>
                       <td>${formattedDate}</td>
                   </tr>`;
 
                   $('#listCall').append(row);
               });
 
-              window.makePhoneCall = function(userExtension, toNumber) {
+              window.makePhoneCallv2 = function(userExtension, toNumber) {
                   $.ajax({
                       url: '{{ env('APP_URL_PATRA') }}/api/v2/makecall/' + userExtension + '/' + toNumber + '/soft',
                       type: 'GET',
