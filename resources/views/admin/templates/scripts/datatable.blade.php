@@ -14,11 +14,16 @@
 
 <script type="text/javascript">
   $(document).ready( function () {
-    var table = $('.datatable').DataTable( {
+    var table = $('.datatable').DataTable({});
+  });
+</script>
+
+<script type="text/javascript">
+  $(document).ready( function () {
+    var table = $('.datatableTicket').DataTable( {
       dom: 'Bfrtip',
       scrollX: true,
-      buttons: [ 'copy', 'excel', 'pdf', 'colvis' ]
-    } );
-
+      buttons: ['excel', 'pdf']
+    });
   });
 </script>

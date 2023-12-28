@@ -22,7 +22,7 @@
 
   <div class="card">
     <div class="text-nowrap p-4">
-      <table class="table row-border hover compact datatable" style="width: 100%;">
+      <table class="table row-border hover compact datatableTicket" style="width: 100%;">
         <thead>
           <tr>
             <th>No.</th>

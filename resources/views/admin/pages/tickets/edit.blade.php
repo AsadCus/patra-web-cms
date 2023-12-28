@@ -258,19 +258,21 @@
 
             <div class="mb-3" id="inputFileContainer" style="display: none;">
               <label class="form-label" for="">File <span class="text-danger">*</span></label>
-              @foreach($ticket->detailTicket->fileUpload->attachments->where('status', 1) as $attachment)
-                <div class="mb-1">
-                  <div class="d-flex gap-1 mb-1">
-                    <input type="file" class="form-control" name="attachment[]" value="{{ $attachment->file_name }}" placeholder="File">
-                    <a href="{{ route('admin.ticket.delete-file', $attachment->id) }}" class="btn btn-icon btn-danger"><i class="fa fa-minus"></i></a>
+              @if($ticket->detailTicket->fileUpload)
+                @foreach($ticket->detailTicket->fileUpload->attachments->where('status', 1) as $attachment)
+                  <div class="mb-1">
+                    <div class="d-flex gap-1 mb-1">
+                      <input type="file" class="form-control" name="attachment[]" value="{{ $attachment->file_name }}" placeholder="File">
+                      <a href="{{ route('admin.ticket.delete-file', $attachment->id) }}" class="btn btn-icon btn-danger"><i class="fa fa-minus"></i></a>
+                    </div>
+                    @if (in_array(pathinfo($attachment->file_name, PATHINFO_EXTENSION), ['png', 'jpg', 'jpeg', 'gif']))
+                      <img src="{{ $attachment->file_path . '/' . $attachment->file_hash }}" width="100px" height="100px" alt="">
+                    @else
+                      <a href="{{ $attachment->file_path . '/' . $attachment->file_hash }}" target="_blank">{{ $attachment->file_name }}</a>
+                    @endif
                   </div>
-                  @if (in_array(pathinfo($attachment->file_name, PATHINFO_EXTENSION), ['png', 'jpg', 'jpeg', 'gif']))
-                    <img src="{{ $attachment->file_path . '/' . $attachment->file_hash }}" width="100px" height="100px" alt="">
-                  @else
-                    <a href="{{ $attachment->file_path . '/' . $attachment->file_hash }}" target="_blank">{{ $attachment->file_name }}</a>
-                  @endif                    
-                </div>
-              @endforeach
+                @endforeach
+              @endif
               <div id="inputMultipleFileContainer"></div>
               <button type="button" class="btn btn-icon btn-primary" onclick="addInput()"><i class="fa fa-plus"></i></button>
               @error('attachment')<div class="form-text text-danger">{{ $message }}</div>@enderror

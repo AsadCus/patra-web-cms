@@ -21,9 +21,9 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
       $currenturl = URL::current();
-        if(str_contains($currenturl, '172.16.16.3')){
+      if(str_contains($currenturl, '172.16.16.3')){
       }else{
-        // URL::forceScheme('https');
+        URL::forceScheme('https');
       }
     }
 }
