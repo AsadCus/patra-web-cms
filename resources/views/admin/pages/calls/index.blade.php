@@ -312,7 +312,7 @@
           <div class="mb-0 text-center text-danger" id="callingTime">Waiting...</div>
           <div class="text-center">
             <button type="button" class="btn btn-primary" onclick="openDialPadNumberModal(event);" data-status="transfer"><i class="fa-solid fa-share"></i></button>
-            <button type="button" class="btn btn-danger" onclick="hangupCalling();"><i class="fa-solid fa-phone"></i></button>
+            <button type="button" class="btn btn-danger hangupCalling" onclick="hangupCalling();"><i class="fa-solid fa-phone"></i></button>
           </div>
         </div>
       </div>

@@ -147,14 +147,24 @@ class CallController extends Controller
     }
 
     public function contact($phone_number){
+        $phone_number = str_replace("+62", "0", $phone_number);
         $contactPerson = ContactPerson::where('phone_number', $phone_number)->first();
-        $name = $contactPerson->name;
+        if ($contactPerson) {
+            $name = $contactPerson->name;
+        }else{
+            $name = '';
+        }
         return response()->json($name);
     }
 
     public function callbackChecking($phone_number){
+        // $phone_number = str_replace("+62", "0", urldecode($phone_number));
         $contactPerson = HistoryCall::where('ep', $phone_number)->where('for', 'QCB')->where('aktif', 1)->first();
-        $check = $contactPerson->check;
+        if ($contactPerson) {
+            $check = $contactPerson->check;
+        }else{
+            $check = '';
+        }
         return response()->json($check);
     }
 

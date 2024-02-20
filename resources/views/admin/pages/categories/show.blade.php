@@ -21,6 +21,10 @@
                 </td>
               </tr>
               <tr>
+                <td class="align-top" style="width: 25%;">Division:</td>
+                <td>{{ $category->division->name ?? '-' }}</td>
+              </tr>
+              <tr>
                 <td class="align-top" style="width: 25%;">Name:</td>
                 <td>{{ $category->name ?? '-' }}</td>
               </tr>

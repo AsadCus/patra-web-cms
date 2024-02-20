@@ -53,6 +53,10 @@ class User extends Authenticatable
         return $this->belongsTo(FileUpload::class, 'file_upload_id');
     }
 
+    public function tickets(){
+        return $this->hasMany(Ticket::class);
+    }
+
     public function driver(){
         return $this->hasOne(Driver::class, 'user_id');
     }

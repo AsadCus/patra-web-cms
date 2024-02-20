@@ -1,6 +1,13 @@
 <script>
   let userExtension = '{{ auth()->user()->extension }}';
   let currentNumber = '';
+  let urlPhoneAjax = '';
+
+  if (window.location.href.indexOf("operator.par.co.id") > -1) {
+      urlPhoneAjax = "{{ env('APP_URL_LOCAL_PATRA')}}"
+    }else{
+      urlPhoneAjax = "{{ env('APP_URL_LOCALIP_PATRA')}}"
+  }
 
   function appendToInput(value) {
     document.getElementById('inputPhoneNumber').value += value;
@@ -144,14 +151,14 @@
         status: stat,
         token: token,
       };
-
+        $('#callingModal').modal('show');
       $.ajax({
-          url: '{{ env('APP_URL_PATRA') }}/api/v2/makecall/' + userExtension + '/' + phoneNumber + '/soft',
+          url: urlPhoneAjax + '/api/v2/makecall/' + userExtension + '/' + phoneNumber + '/soft',
           type: 'GET',
           success: function (data) {
             if (stat == 'makecall') {
                 $.ajax({
-                  url: '{{ env('APP_URL_PATRA') }}/api/pusher/call-modal',
+                  url: urlPhoneAjax + '/api/pusher/call-modal',
                   type: 'POST',
                   data: formDataPusher,
                   success: function (data) {
@@ -171,7 +178,7 @@
       };
 
       $.ajax({
-        url: '{{ env('APP_URL_PATRA') }}/api/pusher/call-modal',
+        url: urlPhoneAjax + '/api/pusher/call-modal',
         type: 'POST',
         data: formDataPusher,
         success: function (data) {
@@ -219,7 +226,7 @@
         // //   console.log(formDataPusher);
 
         //   $.ajax({
-        //     url: '{{ env('APP_URL_PATRA') }}/api/pusher/call-modal',
+        //     url: urlPhoneAjax + '/api/pusher/call-modal',
         //     type: 'POST',
         //     data: formDataPusher,
         //     success: function (data) {
@@ -236,7 +243,7 @@
         //   };
 
         //   $.ajax({
-        //     url: '{{ env('APP_URL_PATRA') }}/api/pusher/call-modal',
+        //     url: urlPhoneAjax + '/api/pusher/call-modal',
         //     type: 'POST',
         //     data: formDataPusher,
         //     success: function (data) {
@@ -264,8 +271,8 @@
         };
 
     $.ajax({
-        // url: '{{ env('APP_URL_PATRA') }}/api/v2/transfer/' + userExtension + '/' + phoneNumber,
-        url: '{{ env('APP_URL_PATRA') }}/api/v2/transfer-custom',
+        // url: urlPhoneAjax + '/api/v2/transfer/' + userExtension + '/' + phoneNumber,
+        url: urlPhoneAjax + '/api/v2/transfer-custom',
         type: 'POST',
         data: formDataPusher,
         success: function () {
@@ -300,7 +307,7 @@
     };
 
     $.ajax({
-      url: '{{ env('APP_URL_PATRA') }}/api/pusher/call-modal',
+      url: urlPhoneAjax + '/api/pusher/call-modal',
       type: 'POST',
       data: formDataPusher,
       success: function (data) {
@@ -316,7 +323,7 @@
     let token = $("meta[name='csrf-token']").attr("content");
 
     $.ajax({
-      url: '{{ env('APP_URL_PATRA') }}/api/v2/drop/' + userExtension,
+      url: urlPhoneAjax + '/api/v2/drop/' + userExtension,
       type: 'GET',
       success: function (data) {
         let formData = new FormData();
@@ -344,7 +351,7 @@
         };
 
         $.ajax({
-          url: '{{ env('APP_URL_PATRA') }}/api/pusher/call-modal',
+          url: urlPhoneAjax + '/api/pusher/call-modal',
           type: 'POST',
           data: formDataPusher,
           success: function (data) {
@@ -365,22 +372,35 @@
         let currentId = $(document).find('#callingModal').attr('data-historyId')
         let token = $("meta[name='csrf-token']").attr("content");
         let phoneNumber =$(document).find('#inputPhoneNumber').val();
-        let phoneNo = $(document).find('#phoneNumber').val();
+        let phoneNo = '';
+        if ($(document).find('#phoneNumber').length > 0) {
+            phoneNo = $(document).find('#phoneNumber').val();
+        }else{
+            phoneNo = $(document).find('input[name="phone_number"]').val();
+        }
+        let phoneNoClear = phoneNo.replace('+','')
         $('#dialPadNumberModal').modal('hide');
 
         $.ajax({
-        url: "{{ env('APP_URL_PATRA') }}/api/v2/unparkv2/"+ userExtension +"/" + phoneNo,
+        url: urlPhoneAjax + "/api/v2/unparkv2/"+ userExtension +"/" + phoneNoClear,
         type: 'GET',
         data: {},
         success: function (response) {
             $.ajax({
-                url: '{{ env('APP_URL_PATRA') }}/api/v2/transfer-custom',
+                url: urlPhoneAjax + '/api/v2/transfer-custom',
                 type: 'POST',
                 data: formDataPusher,
                 success: function () {
                 console.log('test3')
 
-                    $('#callingModal').modal('hide');
+                    $(document).find('#callingModal').modal('hide');
+                    if ($(document).find('#hang-up-button').length > 0) {
+                        $(document).find('#hang-up-button').attr('disabled', true)
+                        $(document).find('#transfer').attr('disabled', true)
+                        // Update the status text to "Stopped" and change the class to "btn-danger"
+                        $("#status").text("Stopped").removeClass("btn-success").addClass("btn-danger");
+                        $(document).find('#countdown').attr('id', 'countdown-disabled');
+                    }
 
                 },
                 error: function (error) {
@@ -412,6 +432,8 @@
 
 
     }
+    $('#callingModal').modal('hide');
+    $('#dialPadNumberModal').modal('hide');
   }
 
   function updateCallingTime() {

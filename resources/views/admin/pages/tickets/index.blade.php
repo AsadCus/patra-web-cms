@@ -33,6 +33,7 @@
             <th>Ticket Code</th>
             <th>Subject</th>
             <th>Target time</th>
+            <th>Created By</th>
             <th>Actions</th>
           </tr>
         </thead>
@@ -76,7 +77,7 @@
                   @elseif($activityId === 4)
                     <span class="badge bg-success">Done</span>
                   @elseif($activityId === 5)
-                    <span class="badge bg-secondary">Closed</span>
+                    <span class="badge bg-dark">Closed</span>
                   @elseif($activityId === 6)
                     <span class="badge bg-danger">Re-Open</span>
                   @endif
@@ -110,6 +111,7 @@
               <td class="text-truncate" style="max-width: 200px;">
                 <span class="badge bg-danger">{{ \Carbon\Carbon::parse($ticket->start_time)->addDays($ticket->range_time)->isPast() ? 'Time out' : \Carbon\Carbon::parse($ticket->start_time)->addDays($ticket->range_time)->diffForHumans() }}</span>
               </td>
+              <td class="text-truncate" style="max-width: 200px;">{{ $ticket->user->name ?? '-' }}</td>
               <td class="text-truncate" style="max-width: 200px;">
                 <form action="{{ route('admin.ticket.destroy', $ticket->id) }}" method="POST">
                   @csrf

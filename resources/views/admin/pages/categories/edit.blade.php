@@ -40,6 +40,16 @@
               </div>
             </div>
             <div class="mb-3">
+                <label class="form-label" for="">Division <span class="text-danger">*</span></label>
+                <select class="form-select select2" name="division_id">
+                  <option disabled selected>Open this select menu</option>
+                  @foreach($divisions as $division)
+                    <option value="{{ $division->id }}" @if($category->division_id == $division->id)@selected(true)@endif>{{ $division->name }}</option>
+                  @endforeach
+                </select>
+                @error('division_id')<div class="form-text text-danger">{{ $message }}</div>@enderror
+              </div>
+            <div class="mb-3">
               <label class="form-label" for="">Name <span class="text-danger">*</span></label>
               <input type="text" class="form-control" name="name" value="{{ $category->name }}" placeholder="Name">
               @error('name')<div class="form-text text-danger">{{ $message }}</div>@enderror

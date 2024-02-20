@@ -135,7 +135,7 @@
                 <td class="align-top" style="width: 25%;">Attachment:</td>
                 <td>
                     @if($ticket->detailTicket->file_upload_id)
-                        @foreach($ticket->detailTicket->fileUpload->attachments as $attachment)
+                        @forelse($ticket->detailTicket->fileUpload->attachments as $attachment)
                             @if (in_array(pathinfo($attachment->file_name, PATHINFO_EXTENSION), ['png', 'jpg', 'jpeg', 'gif']))
                                 <a href="{{ $attachment->file_path . '/' . $attachment->file_hash }}" data-lightbox="attachment" data-title="{{ $attachment->file_name }}">
                                     <img src="{{ $attachment->file_path . '/' . $attachment->file_hash }}" width="100" height="100" alt="Image">
@@ -145,7 +145,9 @@
                                 <img src="{{ asset('document-file-logo.png') }}" width="100" height="100" alt="PDF Logo">
                               </a>
                             @endif
-                        @endforeach
+                        @empty
+                            -
+                        @endforelse
                     @else
                         -
                     @endif
@@ -579,25 +581,30 @@
 @endsection
 @push('scripts')
 <script type="text/javascript">
-  var map;
+function initMap() {
+  var latitude = {{ $ticket->detailTicket->lat }};
+  var longitude = {{ $ticket->detailTicket->long }};
 
-  function initMap() {
-    var latitude = {{ $ticket->detailTicket->lat }};
-    var longitude = {{ $ticket->detailTicket->long }};
-
+  // Check if latitude and longitude have valid values
+  if (!isNaN(latitude) && !isNaN(longitude)) {
     var myLatLng = {lat: latitude, lng: longitude};
 
-    map = new google.maps.Map(document.getElementById('map2'), {
+    var map2 = new google.maps.Map(document.getElementById('map2'), {
       center: myLatLng,
       zoom: 14
     });
 
     var marker = new google.maps.Marker({
       position: myLatLng,
-      map: map,
+      map: map2,
       title: latitude + ', ' + longitude
     });
   }
+}
+
+window.onload = function() {
+  initMap();
+};
 </script>
 
 {{-- chat --}}
@@ -724,7 +731,7 @@ $currentUserID = auth()->user()->id;
         };
 
         $.ajax({
-            url: '{{ env("APP_URL_PATRA") }}/api/ticket/post-message',
+            url: '{{ env("APP_URL_LOCAL_PATRA") }}/api/ticket/post-message',
             type: 'POST',
             data: formData,
             success: function (response) {

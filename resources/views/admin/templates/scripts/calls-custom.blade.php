@@ -146,7 +146,7 @@
       };
 
       $.ajax({
-        url: '{{ env('APP_URL_PATRA') }}/api/pusher/call-modal',
+        url: '{{ env('APP_URL_LOCAL_PATRA') }}/api/pusher/call-modal',
         type: 'POST',
         data: formDataPusher,
         success: function (data) {
@@ -163,7 +163,7 @@
       };
 
       $.ajax({
-        url: '{{ env('APP_URL_PATRA') }}/api/pusher/call-modal',
+        url: '{{ env('APP_URL_LOCAL_PATRA') }}/api/pusher/call-modal',
         type: 'POST',
         data: formDataPusher,
         success: function (data) {
@@ -211,7 +211,7 @@
         //   console.log(formDataPusher);
 
         //   $.ajax({
-        //     url: '{{ env('APP_URL_PATRA') }}/api/pusher/call-modal',
+        //     url: '{{ env('APP_URL_LOCAL_PATRA') }}/api/pusher/call-modal',
         //     type: 'POST',
         //     data: formDataPusher,
         //     success: function (data) {
@@ -228,7 +228,7 @@
         //   };
 
         //   $.ajax({
-        //     url: '{{ env('APP_URL_PATRA') }}/api/pusher/call-modal',
+        //     url: '{{ env('APP_URL_LOCAL_PATRA') }}/api/pusher/call-modal',
         //     type: 'POST',
         //     data: formDataPusher,
         //     success: function (data) {
@@ -256,8 +256,8 @@
         };
 
     $.ajax({
-        // url: '{{ env('APP_URL_PATRA') }}/api/v2/transfer/' + userExtension + '/' + phoneNumber,
-        url: '{{ env('APP_URL_PATRA') }}/api/v2/transfer-custom',
+        // url: '{{ env('APP_URL_LOCAL_PATRA') }}/api/v2/transfer/' + userExtension + '/' + phoneNumber,
+        url: '{{ env('APP_URL_LOCAL_PATRA') }}/api/v2/transfer-custom',
         type: 'POST',
         data: formDataPusher,
         success: function () {
@@ -292,7 +292,7 @@
     };
 
     $.ajax({
-      url: '{{ env('APP_URL_PATRA') }}/api/pusher/call-modal',
+      url: '{{ env('APP_URL_LOCAL_PATRA') }}/api/pusher/call-modal',
       type: 'POST',
       data: formDataPusher,
       success: function (data) {
@@ -308,7 +308,7 @@
     let token = $("meta[name='csrf-token']").attr("content");
 
     $.ajax({
-      url: '{{ env('APP_URL_PATRA') }}/api/v2/drop/' + userExtension,
+      url: '{{ env('APP_URL_LOCALIP_PATRA') }}/api/v2/drop/' + userExtension,
       type: 'GET',
       success: function (data) {
         let formData = new FormData();
@@ -336,7 +336,7 @@
         };
 
         $.ajax({
-          url: '{{ env('APP_URL_PATRA') }}/api/pusher/call-modal',
+          url: '{{ env('APP_URL_LOCAL_PATRA') }}/api/pusher/call-modal',
           type: 'POST',
           data: formDataPusher,
           success: function (data) {
@@ -361,7 +361,7 @@
         $('#dialPadNumberModal').modal('hide');
 
         $.ajax({
-            url: "{{ env('APP_URL_PATRA') }}/api/v2/unparkv2/"+ userExtension +"/" + phoneNo,
+            url: "{{ env('APP_URL_LOCALIP_PATRA') }}/api/v2/unparkv2/"+ userExtension +"/" + phoneNo,
             type: 'GET',
             data: {},
             success: function (response) {
@@ -389,7 +389,7 @@
         };
 
         $.ajax({
-            url: '{{ env('APP_URL_PATRA') }}/api/v2/transfer-custom',
+            url: '{{ env('APP_URL_LOCAL_PATRA') }}/api/v2/transfer-custom',
             type: 'POST',
             data: formDataPusher,
             success: function () {

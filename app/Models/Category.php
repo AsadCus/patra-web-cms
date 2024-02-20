@@ -28,6 +28,10 @@ class Category extends Model
         });
     }
 
+    public function division(){
+        return $this->belongsTo(Division::class, 'division_id');
+    }
+
     public function priority(){
         return $this->belongsTo(Priority::class, 'priority_id');
     }

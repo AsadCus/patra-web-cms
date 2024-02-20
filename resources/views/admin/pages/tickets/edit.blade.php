@@ -212,43 +212,53 @@
             </div>
 
             <div class="mb-3" id="inputLocationContainer" style="display: none;">
-              <input type="text" readonly class="form-control mb-3" name="location" id="location" value="{{ $ticket->detailTicket->location }}">
-              <input type="text" readonly class="form-control mb-3" name="lat" id="lat" value="{{ $ticket->detailTicket->lat }}">
-              <input type="text" readonly class="form-control" name="long" id="long" value="{{ $ticket->detailTicket->long }}">
-              <div class="row g-3">
-                <div class="mb-3 col-md-6">
-                  <label class="form-label" for="">Provinsi <span class="text-danger">*</span></label>
-                  <select class="form-select select2 required" id="province" name="province" style="width: 100%;">
-                    <option disabled selected value="">Open this select menu</option>
-                    @foreach ($provinces as $province)
-                      <option value="{{ $province->prov_id }}">{{ $province->prov_name }}</option>
-                    @endforeach
-                  </select>
-                </div>
-                <div class="mb-3 col-md-6">
-                  <label class="form-label" for="">Kabupaten/Kota <span class="text-danger">*</span></label>
-                  <select class="form-select select2 required" id="city" name="city" style="width: 100%;">
-                    <option disabled selected value="">Open this select menu</option>
-                  </select>
-                </div>
+              <div class="form-check mb-2" id="newMapCheckContainer">
+                <input class="form-check-input" type="checkbox" name="new_map" id="newMap">
+                <label class="form-check-label">
+                  New Map Location
+                </label>
               </div>
-              <div class="row g-3">
-                <div class="mb-3 col-md-6">
-                  <label class="form-label" for="">Kecamatan (Optional)</label>
-                  <select class="form-select select2" id="district" name="district" style="width: 100%;">
-                    <option disabled selected value="">Open this select menu</option>
-                  </select>
-                </div>
-                <div class="mb-3 col-md-6">
-                  <label class="form-label" for="">Kelurahan (Optional)</label>
-                  <select class="form-select select2" id="subdistrict" name="subdistrict" style="width: 100%;">
-                    <option disabled selected value="">Open this select menu</option>
-                  </select>
-                </div>
+              <div id="newMapContainer2">
+                  <div id="map2" style="height: 400px; width: 100%;" class="mb-2"></div>
               </div>
+              <div id="newMapContainer" style="display: none;">
+                <input type="hidden" readonly class="form-control mb-3" name="location" id="location" value="{{ $ticket->detailTicket->location }}">
+                <input type="hidden" readonly class="form-control mb-3" name="lat" id="lat" value="{{ $ticket->detailTicket->lat }}">
+                <input type="hidden" readonly class="form-control" name="long" id="long" value="{{ $ticket->detailTicket->long }}">
+                <div class="row g-3">
+                  <div class="mb-3 col-md-6">
+                    <label class="form-label" for="">Provinsi (Optional)</label>
+                    <select class="form-select select2" id="province" name="province" style="width: 100%;">
+                      <option disabled selected value="">Open this select menu</option>
+                      @foreach ($provinces as $province)
+                        <option value="{{ $province->prov_id }}">{{ $province->prov_name }}</option>
+                      @endforeach
+                    </select>
+                  </div>
+                  <div class="mb-3 col-md-6">
+                    <label class="form-label" for="">Kabupaten/Kota (Optional)</label>
+                    <select class="form-select select2" id="city" name="city" style="width: 100%;">
+                      <option disabled selected value="">Open this select menu</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="row g-3">
+                  <div class="mb-3 col-md-6">
+                    <label class="form-label" for="">Kecamatan (Optional)</label>
+                    <select class="form-select select2" id="district" name="district" style="width: 100%;">
+                      <option disabled selected value="">Open this select menu</option>
+                    </select>
+                  </div>
+                  <div class="mb-3 col-md-6">
+                    <label class="form-label" for="">Kelurahan (Optional)</label>
+                    <select class="form-select select2" id="subdistrict" name="subdistrict" style="width: 100%;">
+                      <option disabled selected value="">Open this select menu</option>
+                    </select>
+                  </div>
+                </div>
 
-              <div id="map" class="mb-3" style="height: 400px; width: 100%;"></div>
-
+                <div id="map" class="mb-3" style="height: 400px; width: 100%;" class="mb-2"></div>
+              </div>
               <div class="mb-3">
                 <label class="form-label" for="">Location Details (Optional)</label>
                 <textarea class="form-control" name="location_details" id="location_details" rows="3">{{ $ticket->detailTicket->location_details }}</textarea>
@@ -263,7 +273,7 @@
                   <div class="mb-1">
                     <div class="d-flex gap-1 mb-1">
                       <input type="file" class="form-control" name="attachment[]" value="{{ $attachment->file_name }}" placeholder="File">
-                      <a href="{{ route('admin.ticket.delete-file', $attachment->id) }}" class="btn btn-icon btn-danger"><i class="fa fa-minus"></i></a>
+                      <a href="{{ route('admin.ticket.delete-file', $attachment->id) }}" class="btn btn-icon btn-danger deleteImage"><i class="fa fa-minus"></i></a>
                     </div>
                     @if (in_array(pathinfo($attachment->file_name, PATHINFO_EXTENSION), ['png', 'jpg', 'jpeg', 'gif']))
                       <img src="{{ $attachment->file_path . '/' . $attachment->file_hash }}" width="100px" height="100px" alt="">
@@ -354,6 +364,99 @@
 </div>
 @endsection
 @push('scripts')
+<script>
+  $(document).ready(function() {
+    $('#newMap').change(function() {
+      if ($(this).is(':checked')) {
+        $('#newMapContainer').show();
+        $('#newMapContainer2').hide();
+      } else {
+        $('#newMapContainer').hide();
+        $('#newMapContainer2').show();
+      }
+    });
+
+    $('#newMapContainer').hide();
+    $('#newMapContainer2').show();
+  });
+
+  function initMap() {
+  let myLatlng;
+  const map1 = new google.maps.Map(document.getElementById("map"), {
+    zoom: 15,
+    center: myLatlng,
+  });
+
+  let requestQuery = subdistrictName + ', ' + districtName + ', ' + cityName + ', ' + provinceName;
+  let request = {
+    query: requestQuery,
+    fields: ["name", "geometry"],
+  };
+
+  const service1 = new google.maps.places.PlacesService(map1);
+  service1.findPlaceFromQuery(request, (results, status) => {
+    console.log(results);
+    if (status === google.maps.places.PlacesServiceStatus.OK && results) {
+      map1.setCenter(results[0].geometry.location);
+    }
+  });
+
+  let infoWindow1 = new google.maps.InfoWindow({
+    content: "",
+    position: myLatlng,
+  });
+
+  infoWindow1.open(map1);
+  map1.addListener("click", (mapsMouseEvent) => {
+    infoWindow1.close();
+    infoWindow1 = new google.maps.InfoWindow({
+      position: mapsMouseEvent.latLng,
+      disableAutoPan: true,
+    });
+    infoWindow1.setContent(
+      JSON.stringify(mapsMouseEvent.latLng.toJSON(), null, 2),
+    );
+    infoWindow1.open(map1);
+
+    const locationInput = document.querySelector('input[name="location"]');
+    locationInput.value = subdistrictName + ', ' + districtName + ', ' + cityName + ', ' + provinceName;
+    const latInput = document.querySelector('input[name="lat"]');
+    latInput.value = mapsMouseEvent.latLng.lat();
+    const longInput = document.querySelector('input[name="long"]');
+    longInput.value = mapsMouseEvent.latLng.lng();
+  });
+}
+
+window.initMap = initMap;
+
+// Second initMap function
+function initMap2() {
+  var latitude = {{ $ticket->detailTicket->lat }};
+  var longitude = {{ $ticket->detailTicket->long }};
+
+  // Check if latitude and longitude have valid values
+  if (!isNaN(latitude) && !isNaN(longitude)) {
+    var myLatLng = {lat: latitude, lng: longitude};
+
+    var map2 = new google.maps.Map(document.getElementById('map2'), {
+      center: myLatLng,
+      zoom: 14
+    });
+
+    var marker = new google.maps.Marker({
+      position: myLatLng,
+      map: map2,
+      title: latitude + ', ' + longitude
+    });
+  }
+}
+
+// Call both initMap functions on page load
+window.onload = function() {
+  initMap();
+  initMap2();
+};
+</script>
 <script type="text/javascript">
     let preloaded = [
       @if($ticket->detailTicket->file_upload_id == null)
@@ -520,6 +623,9 @@
           } else {
               $('#inputLocationContainer').hide();
               $('#inputLocationContainer input, #inputLocationContainer select, #inputLocationContainer textarea').val('');
+              $('#newMapContainer2').hide();
+              $('#newMapCheckContainer').hide();
+              $('#newMapContainer').show();
               $('#inputLocationContainer select').prop('selectedIndex', 0);
           }
 
@@ -655,63 +761,6 @@
           initMap();
       });
     });
-
-    function initMap() {
-      const lat = parseFloat("{{ $ticket->detailTicket->lat }}");
-      const long = parseFloat("{{ $ticket->detailTicket->long }}");
-      const myLatlng = { lat, lng: long };
-      const map = new google.maps.Map(document.getElementById("map2"), {
-        zoom: 15,
-        center: myLatlng,
-      });
-
-      var marker = new google.maps.Marker({
-        position: myLatLng,
-        map: map,
-        title: latitude + ', ' + longitude
-      });
-
-      let requestQuery = subdistrictName + ', ' + districtName + ', ' + cityName + ', ' + provinceName
-      let request = {
-        query: requestQuery,
-        fields: ["name", "geometry"],
-      };
-
-      service = new google.maps.places.PlacesService(map);
-      service.findPlaceFromQuery(request, (results, status) => {
-        console.log(results);
-      if (status === google.maps.places.PlacesServiceStatus.OK && results) {
-          map.setCenter(results[0].geometry.location);
-        }
-      });
-
-      let infoWindow = new google.maps.InfoWindow({
-        content: "",
-        position: myLatlng,
-      });
-
-      infoWindow.open(map);
-      map.addListener("click", (mapsMouseEvent) => {
-        infoWindow.close();
-        infoWindow = new google.maps.InfoWindow({
-          position: mapsMouseEvent.latLng,
-          disableAutoPan: true,
-        });
-        infoWindow.setContent(
-          JSON.stringify(mapsMouseEvent.latLng.toJSON(), null, 2),
-        );
-        infoWindow.open(map);
-
-        const locationInput = document.querySelector('input[name="location"]');
-        locationInput.value = subdistrictName + ', ' + districtName + ', ' + cityName + ', ' + provinceName;
-        const latInput = document.querySelector('input[name="lat"]');
-        latInput.value = mapsMouseEvent.latLng.lat();
-        const longInput = document.querySelector('input[name="long"]');
-        longInput.value = mapsMouseEvent.latLng.lng();
-      });
-    }
-
-    window.initMap = initMap;
   </script>
 
 
@@ -735,15 +784,24 @@
     var driverId = "{{ $ticket->pemohon->driver_id }}";
     var showDriverCodeCheckbox = document.getElementById('showDriverCode');
     var driverCodeDiv = document.getElementById('driverCode');
+    var driverSelect = document.querySelector('select[name="driver_id"]');
 
+    // Check if driverId is not null or empty
     if (driverId !== null && driverId !== "") {
-        showDriverCodeCheckbox.checked = true;
+      showDriverCodeCheckbox.checked = true;
     }
 
     showDriverCodeCheckbox.addEventListener('change', function () {
-        driverCodeDiv.style.display = showDriverCodeCheckbox.checked ? 'block' : 'none';
+      if (showDriverCodeCheckbox.checked) {
+        driverCodeDiv.style.display = 'block';
+      } else {
+        driverCodeDiv.style.display = 'none';
+        // Set the value of the driver select to null when the checkbox is unchecked
+        driverSelect.value = '';
+      }
     });
 
+    // Initialize the display based on the initial checkbox state
     driverCodeDiv.style.display = showDriverCodeCheckbox.checked ? 'block' : 'none';
   });
 </script>

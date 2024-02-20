@@ -95,7 +95,7 @@
         let colorBfr = $(document).find('.placeLabel').attr('data-color')
 
         $.ajax({
-            url: '{{ env("APP_URL_PATRA") }}/api/v2/setstatus/'+ ext + '/' + status,
+            url: '{{ env("APP_URL_LOCAL_PATRA") }}/api/v2/setstatus/'+ ext + '/' + status,
             type: 'GET',
             data: {},
             success: function (response) {

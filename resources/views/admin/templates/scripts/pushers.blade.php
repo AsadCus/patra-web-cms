@@ -28,14 +28,14 @@
         $('#dialPadNumberModal').modal('hide');
       }
     } else {
-      $('#callingModal').modal('hide');
-      $('#dialPadNumberModal').modal('hide');
+    //   $('#callingModal').modal('hide');
+    //   $('#dialPadNumberModal').modal('hide');
     }
   });
 
   $(document).ready(function() {
       $.ajax({
-          url: "{{ env('APP_URL_PATRA') }}/api/v2/dashboard",
+          url: "{{ env('APP_URL_LOCAL_PATRA') }}/api/v2/dashboard",
           type: 'GET',
           success: function(response) {
             console.log(response);
@@ -89,7 +89,7 @@
         };
 
         $.ajax({
-          url: '{{ env('APP_URL_PATRA') }}/api/pusher/call-modal',
+          url: '{{ env('APP_URL_LOCAL_PATRA') }}/api/pusher/call-modal',
           type: 'POST',
           data: formDataPusher,
           success: function (data) {
@@ -105,7 +105,7 @@
 
   function callAjaxv2(phoneNumber, userExtension, historyId, token) {
     // $.ajax({
-    //   url: '{{ env('APP_URL_PATRA') }}/api/v2/makecall/' + userExtension + '/' + phoneNumber + '/soft',
+    //   url: '{{ env('APP_URL_LOCAL_PATRA') }}/api/v2/makecall/' + userExtension + '/' + phoneNumber + '/soft',
     //   type: 'GET',
     //   success: function (data) {
     //     let formData = new FormData();
@@ -141,7 +141,7 @@
     //     };
 
     //     $.ajax({
-    //       url: '{{ env('APP_URL_PATRA') }}/api/pusher/call-modal',
+    //       url: '{{ env('APP_URL_LOCAL_PATRA') }}/api/pusher/call-modal',
     //       type: 'POST',
     //       data: formDataPusher,
     //       success: function (data) {
@@ -163,7 +163,7 @@
     console.log(token);
 
     $.ajax({
-      url: '{{ env('APP_URL_PATRA') }}/api/v2/transfer/' + userExtension + '/' + phoneNumber,
+      url: '{{ env('APP_URL_LOCAL_PATRA') }}/api/v2/transfer/' + userExtension + '/' + phoneNumber,
       type: 'GET',
       success: function (data) {
         let formData = new FormData();
@@ -199,7 +199,7 @@
         };
 
         $.ajax({
-          url: '{{ env('APP_URL_PATRA') }}/api/pusher/call-modal',
+          url: '{{ env('APP_URL_LOCAL_PATRA') }}/api/pusher/call-modal',
           type: 'POST',
           data: formDataPusher,
           success: function (data) {

@@ -85,8 +85,8 @@
                 <h4 class="mb-0 text-center" id="callingNumber"></h4>
                 <div class="mb-0 text-center text-danger" id="callingTime">Waiting...</div>
                 <div class="text-center">
-                  {{-- <button type="button" class="btn btn-primary" onclick="openDialPadNumberModal(event);" data-status="transfer"><i class="fa-solid fa-share"></i></button> --}}
-                  <button type="button" class="btn btn-danger" onclick="hangupCalling(1);"><i class="fa-solid fa-phone"></i> Do Transfer</button>
+                  <button type="button" class="btn btn-secondary cancelTransfer" data-bs-dismiss="modal" style="display:none"><i class="fa fa-arrow-left"></i> Batalkan</button>
+                  <button type="button" class="btn btn-danger doTransferBtn" onclick="hangupCalling(1);"><i class="fa-solid fa-phone"></i> Do Transfer</button>
                 </div>
               </div>
             </div>
@@ -99,6 +99,8 @@
   <form id="formTicket" action="{{ route('admin.ticket.store') }}" method="POST" enctype="multipart/form-data">
     @csrf
     <input type="hidden" class="form-control" name="status" value="1">
+    <input type="hidden" class="form-control" name="ticket_id" id="ticket_id" value="">
+    <input type="hidden" class="form-control" name="response_ticket" id="response_ticket" value="">
     <div class="row">
 
       {{-- /* --------------------------------- pemohon -------------------------------- */ --}}
@@ -151,7 +153,7 @@
             {{-- /* ------------------------------ phone number ------------------------------ */ --}}
             <div class="mb-3">
               <label class="form-label" for="">Phone Number <span class="text-danger">*</span></label>
-              <input type="number" class="form-control" name="phone_number" id="phoneNumber" placeholder="Phone Number" @if(request()->input('ticket_type') == 'call') readonly value="{{ request()->input('phone_number') }}" @endif required>
+              <input type="number" class="form-control" name="phone_number" @if(request()->input('ticket_type') == 'call') id="" @else id="phoneNumber" @endif placeholder="Phone Number" @if(request()->input('ticket_type') == 'call') readonly value="{{ request()->input('phone_number') }}" @endif required>
               @error('phone_number')<div class="form-text text-danger">{{ $message }}</div>@enderror
             </div>
 
@@ -185,8 +187,8 @@
         <div class="card">
           <div class="card-header d-flex justify-content-between align-items-center">
             <h5 class="mb-0">Ticket</h5>
-
-            <button type="submit" class="btn btn-danger float-right" id="saveDraftButton" onclick="setTicketType(3)"><i class="fa-solid fa-floppy-disk"></i> Save Draft</button>
+            <button type="button" class="btn btn-danger float-right" id="saveDraftButton"><i class="fa-solid fa-floppy-disk"></i> Save Draft</button>
+            {{-- <button type="submit" class="btn btn-danger float-right" id="saveDraftButton" onclick="setTicketType(3)"><i class="fa-solid fa-floppy-disk"></i> Save Draft</button> --}}
           </div>
           <div class="card-body">
             {{-- /* --------------------------------- user id -------------------------------- */ --}}
@@ -210,6 +212,12 @@
             @else
               <input type="hidden" class="form-control" name="ticket_type" value="ticket">
             @endif
+
+            <div class="mb-3">
+              <label class="form-label" for="">Ticket Code <span class="text-danger">*</span></label>
+              <input readonly type="text" class="form-control" name="ticket_code" placeholder="Ticket Code" value="{{ $ticketCode->ticket_code }}" required>
+              @error('ticket_code')<div class="form-text text-danger">{{ $message }}</div>@enderror
+            </div>
 
             <div class="mb-3">
               <label class="form-label" for="">Category <span class="text-danger">*</span></label>
@@ -342,117 +350,119 @@
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
-        <table class="table row-border hover compact datatable" style="width: 100%;">
-          <thead>
-            <tr>
-              <th>No.</th>
-              <th>Status</th>
-              <th>Priority</th>
-              <th>Channel</th>
-              <th>Category</th>
-              <th>Ticket Code</th>
-              <th>Subject</th>
-              <th>Target time</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            @foreach($tickets as $ticket)
-            @php
-              $latestHistory = $ticket->ticketHistories->where('status', 1)->last();
-              $activityId = $latestHistory ? $latestHistory->activity_id : null;
-            @endphp
-            <tr class="
-              @if($ticket->status == 1)
-                @if (in_array(auth()->user()->role_id, [1, 2, 3, 4]))
-                  @if ($ticket->ticketHistories->last() && $ticket->ticketHistories->last()->status == 1 && is_null($ticket->ticketHistories->last()->read_by)) table-active @endif
-                @elseif (auth()->user()->division_id == $ticket->ticketHistories->last()->division_id &&
-                  is_null($ticket->ticketHistories->last()->read_by) && $ticket->ticketHistories->last()->status == 1 && $ticket->ticketHistories->last()->activity_id == 2) table-active
-                @endif
-              @else
-              @endif
-            ">
-              <td class="text-truncate" style="max-width: 200px;">{{ $loop->iteration }}</td>
-              <td>
-                @if($ticket->status == 1)
-                  @if($activityId === 1)
-                    <span class="badge bg-primary">Open</span>
-                  @elseif($activityId === 2)
-                    <div class="text-center">
-                      <span class="badge bg-info">
-                          <span>Forwarding</span>
-                          <br>
-                          <small>
-                          @if ($ticket->ticketHistories->last()->user_id !== null)
-                              to {{ $ticket->ticketHistories->last()->user->name }}
-                          @elseif ($ticket->ticketHistories->last()->division_id !== null)
-                              to {{ $ticket->ticketHistories->last()->division->name }}
-                          @endif
-                          </small>
-                      </span>
-                    </div>
-                  @elseif($activityId === 3)
-                    <span class="badge bg-warning">Process</span>
-                  @elseif($activityId === 4)
-                    <span class="badge bg-success">Done</span>
-                  @elseif($activityId === 5)
-                    <span class="badge bg-secondary">Closed</span>
-                  @elseif($activityId === 6)
-                    <span class="badge bg-danger">Re-Open</span>
-                  @endif
-                @else
-                  <span class="badge bg-secondary">Inactive</span>
-                @endif
-              </td>
-              <td>
-                @if($ticket->category->priority_id == 1)
-                  <span class="badge bg-success">Low</span>
-                @elseif($ticket->category->priority_id == 2)
-                  <span class="badge bg-warning">Medium</span>
-                @elseif($ticket->category->priority_id == 3)
-                  <span class="badge bg-danger">High</span>
-                @endif
-              </td>
-              <td>
-                @if($ticket->type == 1)
-                  <span class="badge bg-primary">Ticket</span>
-                @elseif($ticket->type == 2)
-                  <span class="badge bg-warning">Call</span>
-                @elseif($ticket->type == 3)
-                  <span class="badge bg-danger">Omni</span>
-                @endif
-              </td>
-              <td class="text-truncate" style="max-width: 200px;">{{ $ticket->Category->name ?? '-' }}</td>
-              <td class="text-truncate" style="max-width: 200px;">{{ $ticket->ticket_code ?? '-' }}</td>
-              <td class="text-truncate" style="max-width: 200px;">{{ $ticket->detailTicket->subject ?? '-' }}</td>
-              <td class="text-truncate" style="max-width: 200px;">
-                <span class="badge bg-danger">{{ \Carbon\Carbon::parse($ticket->start_time)->addHours($ticket->Category->range_time)->diffForHumans() }}</span>
-              </td>
-              <td class="text-truncate" style="max-width: 200px;">
-                <form action="{{ route('admin.ticket.destroy', $ticket->id) }}" method="POST">
-                  @csrf
-                  @method('DELETE')
-                  @if(auth()->user()->hasPermission('ticket-show'))
-                  <a href="{{ route('admin.ticket.show', $ticket->id) }}" class="btn btn-sm btn-icon btn-primary"><i class="fa-solid fa-eye"></i></a>
-                  @endif
+        <div class="table-responsive">
+            <table class="table datatable" style="width: 100%;">
+              <thead>
+                <tr>
+                  <th>No.</th>
+                  <th>Status</th>
+                  <th>Priority</th>
+                  <th>Channel</th>
+                  <th>Category</th>
+                  <th>Ticket Code</th>
+                  <th>Subject</th>
+                  <th>Target time</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                @foreach($tickets as $ticket)
+                @php
+                  $latestHistory = $ticket->ticketHistories->where('status', 1)->last();
+                  $activityId = $latestHistory ? $latestHistory->activity_id : null;
+                @endphp
+                <tr class="
                   @if($ticket->status == 1)
-                    @if ($activityId === 1)
-                      @if(auth()->user()->hasPermission('ticket-edit'))
-                      <a href="{{ route('admin.ticket.edit', $ticket->id) }}" class="btn btn-sm btn-icon btn-warning"><i class="fa-solid fa-pen"></i></a>
-                      @endif
+                    @if (in_array(auth()->user()->role_id, [1, 2, 3, 4]))
+                      @if ($ticket->ticketHistories->last() && $ticket->ticketHistories->last()->status == 1 && is_null($ticket->ticketHistories->last()->read_by)) table-active @endif
+                    @elseif (auth()->user()->division_id == $ticket->ticketHistories->last()->division_id &&
+                      is_null($ticket->ticketHistories->last()->read_by) && $ticket->ticketHistories->last()->status == 1 && $ticket->ticketHistories->last()->activity_id == 2) table-active
                     @endif
-                    @if (auth()->user()->role_id === 1)
-                      @if(auth()->user()->hasPermission('ticket-delete'))
-                        <button type="button" class="btn btn-sm btn-icon btn-danger delete"><i class="fa-solid fa-trash"></i></button>
-                      @endif
-                    @endif
+                  @else
                   @endif
-                </form>
-              </td>
-            </tr>
-          @endforeach
-          </tbody>
-        </table>
+                ">
+                  <td class="text-truncate" style="max-width: 200px;">{{ $loop->iteration }}</td>
+                  <td>
+                    @if($ticket->status == 1)
+                      @if($activityId === 1)
+                        <span class="badge bg-primary">Open</span>
+                      @elseif($activityId === 2)
+                        <div class="text-center">
+                          <span class="badge bg-info">
+                              <span>Forwarding</span>
+                              <br>
+                              <small>
+                              @if ($ticket->ticketHistories->last()->user_id !== null)
+                                  to {{ $ticket->ticketHistories->last()->user->name }}
+                              @elseif ($ticket->ticketHistories->last()->division_id !== null)
+                                  to {{ $ticket->ticketHistories->last()->division->name }}
+                              @endif
+                              </small>
+                          </span>
+                        </div>
+                      @elseif($activityId === 3)
+                        <span class="badge bg-warning">Process</span>
+                      @elseif($activityId === 4)
+                        <span class="badge bg-success">Done</span>
+                      @elseif($activityId === 5)
+                        <span class="badge bg-secondary">Closed</span>
+                      @elseif($activityId === 6)
+                        <span class="badge bg-danger">Re-Open</span>
+                      @endif
+                    @else
+                      <span class="badge bg-secondary">Inactive</span>
+                    @endif
+                  </td>
+                  <td>
+                    @if($ticket->category->priority_id == 1)
+                      <span class="badge bg-success">Low</span>
+                    @elseif($ticket->category->priority_id == 2)
+                      <span class="badge bg-warning">Medium</span>
+                    @elseif($ticket->category->priority_id == 3)
+                      <span class="badge bg-danger">High</span>
+                    @endif
+                  </td>
+                  <td>
+                    @if($ticket->type == 1)
+                      <span class="badge bg-primary">Ticket</span>
+                    @elseif($ticket->type == 2)
+                      <span class="badge bg-warning">Call</span>
+                    @elseif($ticket->type == 3)
+                      <span class="badge bg-danger">Omni</span>
+                    @endif
+                  </td>
+                  <td class="text-truncate" style="max-width: 200px;">{{ $ticket->Category->name ?? '-' }}</td>
+                  <td class="text-truncate" style="max-width: 200px;">{{ $ticket->ticket_code ?? '-' }}</td>
+                  <td class="text-truncate" style="max-width: 200px;">{{ $ticket->detailTicket->subject ?? '-' }}</td>
+                  <td class="text-truncate" style="max-width: 200px;">
+                    <span class="badge bg-danger">{{ \Carbon\Carbon::parse($ticket->start_time)->addHours($ticket->Category->range_time)->diffForHumans() }}</span>
+                  </td>
+                  <td class="text-truncate" style="max-width: 200px;">
+                    <form action="{{ route('admin.ticket.destroy', $ticket->id) }}" method="POST">
+                      @csrf
+                      @method('DELETE')
+                      @if(auth()->user()->hasPermission('ticket-show'))
+                      <a href="{{ route('admin.ticket.show', $ticket->id) }}" class="btn btn-sm btn-icon btn-primary"><i class="fa-solid fa-eye"></i></a>
+                      @endif
+                      @if($ticket->status == 1)
+                        @if ($activityId === 1)
+                          @if(auth()->user()->hasPermission('ticket-edit'))
+                          <a href="{{ route('admin.ticket.edit', $ticket->id) }}" class="btn btn-sm btn-icon btn-warning"><i class="fa-solid fa-pen"></i></a>
+                          @endif
+                        @endif
+                        @if (auth()->user()->role_id === 1)
+                          @if(auth()->user()->hasPermission('ticket-delete'))
+                            <button type="button" class="btn btn-sm btn-icon btn-danger delete"><i class="fa-solid fa-trash"></i></button>
+                          @endif
+                        @endif
+                      @endif
+                    </form>
+                  </td>
+                </tr>
+              @endforeach
+              </tbody>
+            </table>
+        </div>
       </div>
     </div>
   </div>
@@ -460,6 +470,70 @@
 @endsection
 @push('scripts')
 <script>
+$(document).ready(function () {
+    $("#saveDraftButton").on("click", function () {
+        document.querySelector('input[name="response_ticket"]').value = 'draft';
+        document.querySelector('input[name="status"]').value = 3;
+        document.querySelector('select[name="category_id"]').removeAttribute('required');
+        document.querySelector('input[name="subject"]').removeAttribute('required');
+        document.querySelector('textarea[name="content"]').removeAttribute('required');
+        document.querySelector('input[name="phone_number"]').removeAttribute('required');
+        document.querySelector('input[name="email"]').removeAttribute('required');
+        var formData = $("#formTicket").serialize();
+
+        var ticketId = document.querySelector('input[name="ticket_id"]').value;
+        if (ticketId === "") {
+            $.ajax({
+                type: "POST",
+                url: "{{ route('admin.ticket.store') }}",
+                data: formData,
+                success: function (response) {
+                    console.log(response);
+
+                    document.querySelector('input[name="ticket_id"]').value = response.ticket_id;
+
+                    alert("Your draft has been saved successfully.");
+                },
+                error: function (error) {
+                    console.error(error);
+
+                    alert("There was an error while saving your draft. Please try again.");
+                }
+            });
+        } else {
+            $.ajax({
+                type: "PUT",
+                url: "/admin/ticket/" + ticketId,
+                data: formData,
+                success: function (response) {
+                    console.log(response);
+
+                    document.querySelector('input[name="ticket_id"]').value = response.ticket_id;
+
+                    alert("Your draft has been saved successfully.");
+                },
+                error: function (error) {
+                    console.error(error);
+
+                    alert("There was an error while saving your draft. Please try again.");
+                }
+            });
+        }
+    });
+});
+</script>
+<script>
+window.onload = function() {
+    var statusDiv = document.getElementById("status");
+
+    var submitButton = document.getElementById("submitTicketButton");
+
+    if (statusDiv.textContent.trim() === "Active") {
+        submitButton.disabled = false;
+    } else {
+        submitButton.disabled = true;
+    }
+};
   function setTicketType(value) {
     document.querySelector('input[name="status"]').value = value;
     document.querySelector('select[name="category_id"]').removeAttribute('required');
@@ -954,6 +1028,8 @@
           console.log(subdistrictName);
           initMap();
       });
+
+      initMap();
     });
 
     /* ----------------------------------- pin ---------------------------------- */
@@ -1155,13 +1231,19 @@
       });
 
       // Add click event handler for the "Hold" button
+    let urlPhoneAjax = '';
+    if (window.location.href.indexOf("operator.par.co.id") > -1) {
+        urlPhoneAjax = "{{ env('APP_URL_LOCAL_PATRA')}}"
+    }else{
+        urlPhoneAjax = "{{ env('APP_URL_LOCALIP_PATRA')}}"
+    }
       $("#hold").click(function() {
         if ($("#status").text() === "Active") {
           $("#status").text("Hold").removeClass("btn-success").addClass("btn-warning");
           $("#hold").html('<i class="fa-solid fa-phone-volume"></i> Unhold').removeClass("btn-warning").addClass("btn-success");
           $(document).find("#doCallTrans").attr('disabled', false);
           $.ajax({
-            url: "{{ env('APP_URL_PATRA') }}/api/v2/park/"+ extNow,
+            url: urlPhoneAjax + "/api/v2/park/"+ extNow,
             type: 'GET',
             data: {},
             success: function (response) {
@@ -1171,12 +1253,13 @@
             }
           });
         } else if ($("#status").text() === "Hold") {
-          let phoneNo = $(document).find('#phoneNumber').val();
+          let phoneNo = $(document).find('input[name="phone_number"]').val();
+          let phoneNoClear = phoneNo.replace('+','')
           $("#status").text("Active").removeClass("btn-warning").addClass("btn-success");
           $("#hold").html('<i class="fa-solid fa-phone-volume"></i> Hold').removeClass("btn-success").addClass("btn-warning");
           $(document).find("#doCallTrans").attr('disabled', true);
           $.ajax({
-            url: "{{ env('APP_URL_PATRA') }}/api/v2/unparkv2/"+ extNow +"/" +phoneNo,
+            url: urlPhoneAjax + "/api/v2/unparkv2/"+ extNow +"/" +phoneNoClear,
             type: 'GET',
             data: {},
             success: function (response) {

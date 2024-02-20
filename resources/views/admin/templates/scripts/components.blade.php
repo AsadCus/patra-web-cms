@@ -1,7 +1,7 @@
 <script>
     function callStatistics() {
       $.ajax({
-        url: "{{ env('APP_URL_PATRA') }}/api/v2/dashboard",
+        url: "{{ env('APP_URL_LOCAL_PATRA') }}/api/v2/dashboard",
         type: 'GET',
         success: function(response) {
             console.log(response);

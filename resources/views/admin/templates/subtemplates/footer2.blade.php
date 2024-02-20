@@ -34,7 +34,10 @@
         channel.bind('incoming-call-event', function (data) {
             let caller = (data.message);
             let x = 0
+            let fromNum = '';
             $.each( data.message, function( i, val ) {
+                fromNum = (val.from_number).replace('+','')
+                console.log(fromNum)
                 if (val.from_number == "7002" || val.from_number == "7001") {
                     return true;
                 }
@@ -42,8 +45,8 @@
                     if (val.call_type_text == 'Connected' && val.rec == 'Stop') {
                         arr[x] = val.from_number
                         x++
-                        if ($(document).find('#incomingCalls').find('#phone_tr_'+val.from_number).length == 0) {
-                            $('#incomingCalls').append(`<tr id="phone_tr_${val.from_number}" data-status="waiting">
+                        if ($(document).find('#incomingCalls').find('#phone_tr_'+fromNum).length == 0) {
+                            $('#incomingCalls').append(`<tr id="phone_tr_${fromNum}" data-status="waiting">
                                 <td></td>
                                 <td>${val.from_number}</td>
                                 <td>${today}</td>
@@ -55,12 +58,12 @@
                 }
                 else{}
                 if (val.call_type_text == 'Connected' && val.queue_nummer != null && val.rec == 'Start') {
-                    if ($(document).find("#phone_tr_"+ val.from_number).attr('data-status') == 'waiting') {
-                        $(document).find("#phone_tr_"+ val.from_number).remove()
+                    if ($(document).find("#phone_tr_"+ fromNum).attr('data-status') == 'waiting') {
+                        $(document).find("#phone_tr_"+ fromNum).remove()
                         rmvarray(val.from_number)
                     }
-                    if ($(document).find('#incomingCalls').find('#phone_tr_'+val.from_number).length == 0) {
-                        $('#incomingCalls').append(`<tr id="phone_tr_${val.from_number}">
+                    if ($(document).find('#incomingCalls').find('#phone_tr_'+fromNum).length == 0) {
+                        $('#incomingCalls').append(`<tr id="phone_tr_${fromNum}">
                             <td></td>
                             <td>${val.from_number} - ${val.to_number}</td>
                             <td>${today}</td>
@@ -83,23 +86,26 @@
         console.log(second_channel)
 
         second_channel.bind('post-call-event', function (data) {
-            console.log('POST=-call')
+            console.log('POST-call')
             console.log(data)
             let from = (data.message.from_no);
             let final_number = data.message.final_number;
             let caller = from
             console.log('runn-close')
+            let postFromNum = caller.replace('+','')
             $(document).find("#incomingCalls tr").each(function() {
                 let idTr = $(this).attr('id')
-                if (idTr == ('phone_tr_' + caller)) {
+                if (idTr == ('phone_tr_' + postFromNum)) {
                     $(this).remove()
                     rmvarray(caller)
                 }else if (idTr == ('phone_tr_' + data.message.from_no)){
                     $(this).remove()
                     rmvarray(caller)
-                }else if (idTr == ('phone_tr_' + data.message.to_no)){
+                }else if (idTr == ('phone_tr_' + data.message.to_no) || idTr == ('phone_tr_9' + data.message.to_no) ){
                     $(this).remove()
                     rmvarray(caller)
+                    rmvarray('9'+ data.message.to_no)
+                    rmvarray(data.message.to_no)
                 }
 
                 if (idTr == ('phone_tr_' + data.message.final_number)){
@@ -110,7 +116,16 @@
                 }
             });
 
-            if($(document).find('#callingModal').find('#callingNumber').text() == data.message.from_no){
+            const numFrmPage = $(document).find('#callingModal').find('#callingNumber').text();
+            if( numFrmPage == data.message.from_no){
+                console.log('test')
+                $(document).find('#callingModal').find('.hangupCalling').trigger('click')
+            }
+            if(numFrmPage == data.message.to_no){
+                console.log('done')
+                $(document).find('#callingModal').find('.hangupCalling').trigger('click')
+            }
+            if(numFrmPage.substring(1) == data.message.to_no || numFrmPage.substring(1) == data.message.from_no){
                 $(document).find('#callingModal').find('.hangupCalling').trigger('click')
             }
 

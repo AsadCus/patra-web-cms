@@ -38,7 +38,7 @@
             channel.bind('incoming-call-event', function (data) {
                 let x = 0
                 console.log(data);
-
+                let fromNum = '';
                 $.each( data.message, function( i, val ) {
                     if (val.from_number == "7002" || val.from_number == "7001") {
                         return true;
@@ -47,10 +47,11 @@
                         arr[x] = val.from_number
                         x++
                     }
+                    fromNum = (val.from_number).replace('+','')
                     if (val.call_type_text == 'Ringing') {
-                        if ($(document).find('#placeCall').find('#phone-'+val.from_number).length == 0 && ext != '' && val.to_number == ext) {
+                        if ($(document).find('#placeCall').find('#phone-'+fromNum).length == 0 && ext != '' && val.to_number == ext) {
                             $.get( "{{url('/')}}/admin/call/cekCallBack/" + val.from_number, function( data ) {
-                                if (data != null) {
+                                if (data != '') {
                                     forClone.find('.cekcb').removeClass('bg-danger').addClass('bg-primary').html('<i class="fa fa-sign-out trin-trin"></i> Callback')
                                     forClone.find('.callBtn').removeClass('bg-success').addClass('bg-info').html('<i class="fa-solid fa-phone"></i> Do Callback')
                                 }else{
@@ -61,7 +62,7 @@
                             let matches = val.queue_name.match(/\b(\w)/g);
                             let acronym = matches.join('');
                             let forClone = $('#forCopy').clone()
-                            forClone.attr('id', 'phone-' + val.from_number)
+                            forClone.attr('id', 'phone-' + fromNum)
                             forClone.attr('data-phone', val.from_number)
                             forClone.attr('data-time', moment().format('d MMM Y H:m:s'))
                             forClone.find('.placePhoneCard').text(val.from_number)
@@ -74,12 +75,12 @@
                             });
                             forClone.find('.placeStatusCard').html(`${forClone.find('.placeStatusCard').html()} ${acronym}`)
                             forClone.attr('style', 'width: 200px; height: 250px; top: 30%; margin-top: 10px; margin-right: 10px')
-                            forClone.find('.callBtn').attr('href', (forClone.find('.callBtn').attr('href') + '?ticket_type=call&phone_number=' + val.from_number))
+                            forClone.find('.callBtn').attr('href', (forClone.find('.callBtn').attr('href') + '?ticket_type=call&phone_number=' + (val.from_number).replace('+','')))
                             console.log($('#placeCall').append(forClone))
                         }
                     }
                     if (val.call_type_text == 'Connected' && val.rec == 'Start') {
-                        $(document).find("#phone-"+ val.from_number).remove()
+                        $(document).find("#phone-"+ fromNum).remove()
                         rmvarray(val.from_number)
                     }
                     else{
@@ -98,22 +99,36 @@
             console.log(second_channel);
             second_channel.bind('post-call-event', function (data) {
                 let from = (data.message.from_no);
+                let toNo = (data.message.to_no);
                 // let caller = from.replace('Ext.', '')
                 let caller = from
 
+                let postFromNum = caller.replace('+','')
+                let postToNum = toNo.replace('+','')
                 $(document).find(".incomingCalls").each(function() {
                     let idInc = $(this).attr('id')
-                    if (idInc == ('phone-' + caller)) {
+                    if (idInc == ('phone-' + postFromNum)) {
                         $(this).remove()
                         rmvarray(caller)
                     }
                 });
+                // console.log(searchParams.get('phone_number'));
+                // console.log(postFromNum);
 
                 if (searchParams.has('phone_number')) {
                     let hangupBtn = $(document).find('#hang-up-button');
-                    if (hangupBtn.length > 0 && searchParams.get('phone_number') == caller) {
+                    if (hangupBtn.length > 0 && (searchParams.get('phone_number') == postFromNum || searchParams.get('phone_number') == postToNum)) {
                         if (hangupBtn.attr('data-normal') == '1') {
                             hangupBtn.trigger('click')
+                        }
+                        if ($(document).find('#dialPadNumberModal').is(':visible')) {
+                            $(document).find('#dialPadNumberModal').find('#makePhoneCall').attr('disabled', true)
+                            $(document).find('#dialPadNumberModal .modal-body').append(`<br>Status Phone : <label class="badge badge-xs bg-danger"><i class="fas fa-times"></i> Dead</label>`)
+                        }
+                        if ($(document).find('#callingModal').is(':visible')) {
+                            $(document).find('#callingModal').find('.doTransferBtn').attr('disabled', true)
+                            $(document).find('#callingModal').find('.cancelTransfer').attr('style', '')
+                            $(document).find('#callingModal .modal-body').append(`<br>Status Phone : <label class="badge badge-xs bg-danger"><i class="fas fa-times"></i> Dead</label>`)
                         }
                     }
                 }

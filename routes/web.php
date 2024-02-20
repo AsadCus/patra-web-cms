@@ -48,7 +48,7 @@ Route::get('/show-email-using-email/{id}', [TicketController::class, 'showTicket
 // })->name('getFromNumber');
 
 Route::get('/get/dashboard/call', function () {
-    $response = Http::get(env('APP_URL_PATRA').'/api/v2/dashboard');
+    $response = Http::get(env('APP_URL_LOCAL_PATRA').'/api/v2/dashboard');
     return $response->json();
 })->name('get.dashboard.call');
 

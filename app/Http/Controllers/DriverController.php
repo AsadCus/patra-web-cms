@@ -59,7 +59,7 @@ class DriverController extends Controller
             $driver = Driver::create($array3);
 
             $client = new Client();
-            $URI = env("APP_URL_PATRA").'/api/pusher/driver';
+            $URI = env("APP_URL_LOCAL_PATRA").'/api/pusher/driver';
             $params['form_params'] = [
                 'user_id' => $user->id,
             ];

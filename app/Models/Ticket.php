@@ -32,6 +32,10 @@ class Ticket extends Model
         });
     }
 
+    public function user(){
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
     public function pemohon(){
         return $this->belongsTo(Pemohon::class, 'pemohon_id');
     }

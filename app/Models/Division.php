@@ -28,6 +28,10 @@ class Division extends Model
         });
     }
 
+    public function categories(){
+        return $this->hasMany(Category::class);
+    }
+
     public function users(){
         return $this->hasMany(User::class);
     }

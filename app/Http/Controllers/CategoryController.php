@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Icon;
 use App\Models\Category;
+use App\Models\Division;
 use App\Models\Priority;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -21,13 +22,14 @@ class CategoryController extends Controller
     }
 
     public function index(){
-        $categories = Category::where('status', 1)->latest()->get();
+        $categories = Category::with('division')->where('status', 1)->latest()->get();
         return view('admin.pages.categories.index', compact(
             'categories',
         ));
     }
 
     public function create(){
+        $divisions = Division::where('status', 1)->get();
         $iconUrls = Icon::all();
         $priorities = Priority::all();
         $categories = Category::whereNull('ref_id')->get();
@@ -35,6 +37,7 @@ class CategoryController extends Controller
             'iconUrls',
             'priorities',
             'categories',
+            'divisions',
         ));
     }
 
@@ -46,6 +49,7 @@ class CategoryController extends Controller
                 'category_or_subcategory' => 'required',
                 'ref_id' => 'required_if:category_or_subcategory,subcategory',
                 'name' => 'required',
+                'division_id' => 'required',
                 'priority_id' => 'required',
                 'range_time' => 'required',
                 'icon_url' => 'required',
@@ -56,6 +60,7 @@ class CategoryController extends Controller
                 'name' => $request['name'],
                 'acronym' => strtoupper(implode('', array_map(fn($word) => $word[0], preg_split('/\s+/', $request['name'])))),
                 'icon_url' => $request['icon_url'],
+                'division_id' => $request['division_id'],
                 'priority_id' => $request['priority_id'],
                 'range_time' => $request['range_time'],
                 'input_file' => $request['input_file'],
@@ -76,15 +81,16 @@ class CategoryController extends Controller
     }
 
     public function show($id){
-        $category = Category::with('priority', 'icon')->find($id);
+        $category = Category::with('priority', 'icon', 'division')->find($id);
         return view('admin.pages.categories.show', compact(
             'category',
         ));
     }
 
     public function edit($id){
+        $divisions = Division::where('status', 1)->get();
         $iconUrls = Icon::all();
-        $category = Category::with('priority')->find($id);
+        $category = Category::with('priority', 'division')->find($id);
         $priorities = Priority::all();
         $categories = Category::whereNull('ref_id')->whereNotIn('id', [$id])->get();
         return view('admin.pages.categories.edit', compact(
@@ -92,6 +98,7 @@ class CategoryController extends Controller
             'category',
             'priorities',
             'categories',
+            'divisions',
         ));
     }
 
@@ -106,6 +113,7 @@ class CategoryController extends Controller
                 'ref_id' => 'required_if:category_or_subcategory,subcategory',
                 'name' => 'required',
                 'priority_id' => 'required',
+                'division_id' => 'required',
                 'range_time' => 'required',
                 'icon_url' => 'required',
             ]);
@@ -116,6 +124,7 @@ class CategoryController extends Controller
                 'acronym' => strtoupper(implode('', array_map(fn($word) => $word[0], preg_split('/\s+/', $request['name'])))),
                 'icon_url' => $request['icon_url'],
                 'range_time' => $request['range_time'],
+                'division_id' => $request['division_id'],
                 'priority_id' => $request['priority_id'],
                 'input_file' => $request->has('input_file') ? 1 : null,
                 'input_location' => $request->has('input_location') ? 1 : null,
