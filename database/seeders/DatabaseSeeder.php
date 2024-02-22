@@ -29,6 +29,8 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        $this->call(RoleSeeder::class);
+        $this->call(PermissionSeeder::class);
         $this->call(ActionSeeder::class);
         $this->call(ActivitySeeder::class);
         $this->call(AdminSeeder::class);
@@ -40,11 +42,9 @@ class DatabaseSeeder extends Seeder
         $this->call(ManagerSeeder::class);
         $this->call(MessageSeeder::class);
         $this->call(OperatorSeeder::class);
-        $this->call(PermissionSeeder::class);
         $this->call(PrioritySeeder::class);
         $this->call(ProcessOwnerSeeder::class);
         $this->call(ProvincesTableSeeder::class);
-        $this->call(RoleSeeder::class);
         $this->call(SubdistrictsTableSeeder::class);
         $this->call(SuperadminSeeder::class);
     }

@@ -329,11 +329,11 @@
             </div>
 
             @if(request()->input('ticket_type') == 'call')
-                <a href="{{ route('admin.dashboard') }}" class="btn btn-secondary"><i class="fa fa-times"></i> Cancel</a>
+                <a href="{{ route('admin.dashboard') }}" class="btn btn-secondary btnCancelCall" disabled><i class="fa fa-arrow-left"></i> Cancel</a>
             @else
                 <a href="{{ route('admin.ticket.index') }}" class="btn btn-secondary"><i class="fa fa-times"></i> Cancel</a>
             @endif
-            <button type="submit" class="btn btn-primary float-right" id="submitTicketButton"><i class="fa fa-paper-plane"></i> Submit</button>
+            <button type="submit" {!! request()->input('ticket_type') == 'call' ? "disabled" : "" !!} class="btn btn-success" id="submitTicketButton"><i class="fa fa-paper-plane"></i> Submit</button>
           </div>
         </div>
       </div>

@@ -320,7 +320,7 @@ class TicketController extends Controller
                         $arrayActionHistory = [
                             'ticket_id' => $id,
                             'ticket_history_id' => $newTicketHistory->id,
-                            'action_id' => 2,
+                            'action_id' => 1,
                             'email' => $email,
                             'message' => $newTicketHistory->notes,
                         ];
@@ -343,7 +343,7 @@ class TicketController extends Controller
                             'ticketStatus' => 'Forwarding',
                             'ticketProcessDescription' => $newTicketHistory->notes,
                             'executionBy' => $newTicketHistory->addedBy->division_id === null ? $newTicketHistory->addedBy->name : $newTicketHistory->addedBy->name . ' - ' . $newTicketHistory->addedBy->division->name,
-                            'ticketUrl' => env('APP_URL') . "/admin/ticket/," . $ticket->id,
+                            'ticketUrl' => env('APP_URL') . "/admin/ticket/" . $ticket->id,
                         ];
 
                         if (env('APP_SEND_EMAIL') == true) {
@@ -363,7 +363,7 @@ class TicketController extends Controller
                         'ticketStatus' => 'Forwarding',
                         'ticketProcessDescription' => $newTicketHistory->notes,
                         'executionBy' => $newTicketHistory->addedBy->division_id === null ? $newTicketHistory->addedBy->name : $newTicketHistory->addedBy->name . ' - ' . $newTicketHistory->addedBy->division->name,
-                        'ticketUrl' => env('APP_URL') . "/admin/ticket/," . $ticket->id,
+                        'ticketUrl' => env('APP_URL') . "/admin/ticket/" . $ticket->id,
                     ];
 
                     if (env('APP_SEND_EMAIL') == true) {
@@ -490,7 +490,7 @@ class TicketController extends Controller
                         'ticketStatus' => 'Assign To',
                         'ticketProcessDescription' => $newTicketHistory->notes,
                         'executionBy' => $newTicketHistory->addedBy->division_id === null ? $newTicketHistory->addedBy->name : $newTicketHistory->addedBy->name . ' - ' . $newTicketHistory->addedBy->division->name,
-                        'ticketUrl' => env('APP_URL') . "/admin/ticket/," . $ticket->id,
+                        'ticketUrl' => env('APP_URL') . "/admin/ticket/" . $ticket->id,
                     ];
 
                     if (env('APP_SEND_EMAIL') == true) {
@@ -595,7 +595,7 @@ class TicketController extends Controller
                         'ticketStatus' => 'Done',
                         'ticketProcessDescription' => $newTicketHistory->notes,
                         'executionBy' => $newTicketHistory->addedBy->division_id === null ? $newTicketHistory->addedBy->name : $newTicketHistory->addedBy->name . ' - ' . $newTicketHistory->addedBy->division->name,
-                        'ticketUrl' => env('APP_URL') . "/admin/ticket/," . $ticket->id,
+                        'ticketUrl' => env('APP_URL') . "/admin/ticket/" . $ticket->id,
                     ];
 
                     if (env('APP_SEND_EMAIL') == true) {
@@ -722,7 +722,7 @@ class TicketController extends Controller
                         'ticketStatus' => 'Reopen',
                         'ticketProcessDescription' => $newTicketHistory->notes,
                         'executionBy' => $newTicketHistory->addedBy->division_id === null ? $newTicketHistory->addedBy->name : $newTicketHistory->addedBy->name . ' - ' . $newTicketHistory->addedBy->division->name,
-                        'ticketUrl' => env('APP_URL') . "/admin/ticket/," . $ticket->id,
+                        'ticketUrl' => env('APP_URL') . "/admin/ticket/" . $ticket->id,
                     ];
 
                     if (env('APP_SEND_EMAIL') == true) {
@@ -829,7 +829,7 @@ class TicketController extends Controller
                         'ticketStatus' => 'Closed',
                         'ticketProcessDescription' => $newTicketHistory->notes,
                         'executionBy' => $newTicketHistory->addedBy->division_id === null ? $newTicketHistory->addedBy->name : $newTicketHistory->addedBy->name . ' - ' . $newTicketHistory->addedBy->division->name,
-                        'ticketUrl' => env('APP_URL') . "/admin/ticket/," . $ticket->id,
+                        'ticketUrl' => env('APP_URL') . "/admin/ticket/" . $ticket->id,
                     ];
 
                     if (env('APP_SEND_EMAIL') == true) {
@@ -1265,7 +1265,7 @@ class TicketController extends Controller
                             'ticketStatus' => 'Process',
                             'ticketProcessDescription' => 'Keluhan Anda sedang dalam proses penanganan oleh tim kami. Kami akan memberikan update mengenai perkembangan status keluhan Anda segera.',
                             'executionBy' => $newTicketHistory->addedBy->division_id === null ? $newTicketHistory->addedBy->name : $newTicketHistory->addedBy->name . ' - ' . $newTicketHistory->addedBy->division->name,
-                            'ticketUrl' => env('APP_URL') . "/admin/ticket/," . $ticket->id,
+                            'ticketUrl' => env('APP_URL') . "/admin/ticket/" . $ticket->id,
                         ];
 
                         if (env('APP_SEND_EMAIL') == true) {
