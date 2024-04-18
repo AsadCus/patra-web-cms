@@ -61,6 +61,13 @@
             </a>
           </li>
         @endif
+        @if(auth()->user()->hasPermission('driver-index'))
+          <li class="menu-item {{ in_array(Route::currentRouteName(), ['admin.driver.verification']) ? 'active' : '' }}">
+            <a href="{{ route('admin.driver.verification') }}" class="menu-link">
+              <div>Driver Verification</div>
+            </a>
+          </li>
+        @endif
         @if(auth()->user()->hasPermission('manager-index'))
           <li class="menu-item {{ in_array(Route::currentRouteName(), ['admin.manager.index', 'admin.manager.create', 'admin.manager.show', 'admin.manager.edit', 'admin.manager.delete']) ? 'active' : '' }}">
             <a href="{{ route('admin.manager.index') }}" class="menu-link">

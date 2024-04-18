@@ -333,7 +333,8 @@
             @else
                 <a href="{{ route('admin.ticket.index') }}" class="btn btn-secondary"><i class="fa fa-times"></i> Cancel</a>
             @endif
-            <button type="submit" {!! request()->input('ticket_type') == 'call' ? "disabled" : "" !!} class="btn btn-success" id="submitTicketButton"><i class="fa fa-paper-plane"></i> Submit</button>
+            <button type="submit" style="float: right" class="btn btn-success" id="submitTicketButton"><i class="fa fa-paper-plane"></i> Submit</button>
+            {!! request()->input('ticket_type') == 'call' ? '<p class="text-danger text-right" id="textStatPhone"><br>*Ket : Tombol submit dapat aktif ketika status telepon mati</p>' : '' !!}
           </div>
         </div>
       </div>
@@ -528,11 +529,19 @@ window.onload = function() {
 
     var submitButton = document.getElementById("submitTicketButton");
 
-    if (statusDiv.textContent.trim() === "Active") {
-        submitButton.disabled = false;
-    } else {
-        submitButton.disabled = true;
-    }
+    @if (request()->input('ticket_type') == 'call')
+        if (statusDiv.textContent.trim() === "Active") {
+            submitButton.disabled = true;
+        } else {
+            submitButton.disabled = false;
+        }
+    @else
+        if (statusDiv.textContent.trim() === "Active") {
+            submitButton.disabled = false;
+        } else {
+            submitButton.disabled = true;
+        }
+    @endif
 };
   function setTicketType(value) {
     document.querySelector('input[name="status"]').value = value;
@@ -1210,6 +1219,8 @@ window.onload = function() {
           stopTimer();
           // $("#redial").show();
           $("#hang-up-button").attr('disabled', true);
+          $("#submitTicketButton").attr('disabled', false);
+          $("#textStatPhone").remove();
           $("#hold").prop('disabled', true);
         //   $("#transfer").hide();
           $("#doCallTrans").hide();

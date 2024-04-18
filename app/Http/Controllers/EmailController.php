@@ -8,15 +8,10 @@ use Illuminate\Support\Facades\Mail;
 
 class EmailController extends Controller
 {
-    public function sendEmail()
+    public function sendEmail(Request $request)
     {
         try {
-            $dataEmail = [
-                'email' => 'icbpunvr2019@gmail.com',
-                'ticket_code' => 'TH023844',
-                'name' => 'GW',
-            ];
-            Mail::to('icbpunvr2019@gmail.com')->send(new SendEmail($dataEmail));
+            Mail::to($request->to)->send(new SendEmail($request->data));
         } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()]);
         }

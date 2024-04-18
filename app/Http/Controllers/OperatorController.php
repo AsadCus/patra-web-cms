@@ -25,11 +25,35 @@ class OperatorController extends Controller
         $operators = LogAuth::whereHas('user', function ($query){
             $query->where('role_id', 3)->where('status', 1);
 
-        })->where('label_id', '!=', null)->latest()->get();
+        })->where('label_id', '!=', null)->latest()->paginate(10);
         return view('admin.pages.operators.history', compact(
             'operators',
         ));
     }
+
+    public function search(Request $request) {
+        $query = $request->input('search');
+
+    $operators = LogAuth::whereHas('user', function ($query){
+            $query->where('role_id', 3)->where('status', 1);
+        })
+        ->where('label_id', '!=', null)
+        ->where(function($q) use ($query) {
+            $q->whereHas('user', function ($q) use ($query) {
+                    $q->where('email', 'LIKE', "%$query%")
+                      ->orWhere('name', 'LIKE', "%$query%");
+                })
+              ->orWhereHas('label', function ($q) use ($query) {
+                    $q->where('label', 'LIKE', "%$query%");
+                })
+              ->orWhere('status', 'LIKE', "%$query%");
+        })
+        ->latest()
+        ->paginate(10);
+
+        return view('admin.pages.operators.search', compact('operators'));
+    }
+
 
     public function index(){
         $operators = User::where('role_id', 3)->where('status', 1)->latest()->get();

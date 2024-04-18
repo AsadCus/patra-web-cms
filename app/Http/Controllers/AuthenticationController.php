@@ -39,11 +39,14 @@ class AuthenticationController extends Controller
                     'label_id' => 1,
                     'status' => 1,
                 ]);
+                // dd($user);
 
-                // $client = new Client();
-                // $client->get(env("APP_PATRA_3CX").'/setstatus/'.(Auth::user()->extension ?? '').'/avail', [
-                // ]);
-                
+                if($user->role_id == 3){
+                    $client = new Client();
+                    $client->get(env("APP_PATRA_3CX").'/setstatus/'.(Auth::user()->extension ?? '').'/avail', [
+                    ]);
+                }
+
                 return redirect()->route('admin.dashboard');
             } else {
                 Auth::guard('web')->logout();
@@ -64,9 +67,12 @@ class AuthenticationController extends Controller
         ]);
 
 
-        // $client = new Client();
-        // $client->get(env("APP_PATRA_3CX").'/setstatus/'.(Auth::user()->extension ?? '').'/oof', [
-        // ]);
+        if(auth()->user()->role_id == 3){
+            $client = new Client();
+            $client->get(env("APP_PATRA_3CX").'/setstatus/'.(Auth::user()->extension ?? '').'/oof', [
+            ]);
+        }
+
 
         if($logout){
             Auth::guard('web')->logout();

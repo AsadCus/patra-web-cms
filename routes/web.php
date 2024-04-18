@@ -91,6 +91,8 @@ Route::prefix('admin')->name('admin.')->group(function(){
         Route::get('/omni', function () { return view('admin.pages.omni'); })->name('omni');
         Route::resource('/role', RoleController::class);
         Route::resource('/vehicle', VehicleController::class);
+        Route::get('/driver/verification', [DriverController::class, 'driverVerification'])->name('driver.verification');
+        Route::get('/driver/post-verification/{id}', [DriverController::class, 'driverPostVerification'])->name('driver.post-verification');
         Route::resource('/driver', DriverController::class);
         Route::resource('/category', CategoryController::class);
         Route::resource('/source', SourceController::class);
@@ -150,8 +152,10 @@ Route::prefix('admin')->name('admin.')->group(function(){
         Route::get('/contact/get-contact', [CallController::class, 'getContact']);
 
         Route::get('/operator/history', [OperatorController::class, 'history'])->name('operator.history');
+        Route::get('/operator/history/search', [OperatorController::class, 'search'])->name('operator.search');
 
         Route::get('/call/history', [CallHistoryController::class, 'index'])->name('call.history.index');
+        Route::get('/call/history/search', [CallHistoryController::class, 'search'])->name('call.history.search');
         Route::get('/call', [CallController::class, 'index'])->name('call.index');
         Route::get('/ticket/call/', [TicketCallController::class, 'index'])->name('ticket.call.index');
         Route::get('/ticket/omni/', [TicketOmniController::class, 'index'])->name('ticket.omni.index');

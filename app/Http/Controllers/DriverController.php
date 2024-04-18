@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Models\Driver;
 use GuzzleHttp\Client;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\ValidationException;
 
 class DriverController extends Controller
@@ -19,8 +20,57 @@ class DriverController extends Controller
         $this->middleware('permission:driver-delete')->only('delete');
     }
 
+    public function driverVerification(){
+        $users = User::where('status', 1)->where('verification_status', 0)->latest()->paginate(10);
+        return view('admin.pages.drivers.verification', compact(
+            'users',
+        ));
+    }
+
+    public function driverPostVerification($id){
+        $user = User::find($id);
+        $user->update([
+            'verification_status' => 1,
+        ]);
+
+        if($user){
+            $array = [
+                'user_id' => $id,
+                'driver_code' => 'DRIVER' . (Driver::count() + 1),
+            ];
+
+            $driver = Driver::create($array);
+
+            if($driver){
+                $mail_data = [
+                    'recipient' => $user->email,
+                    'from_email' => 'noreply.par@prima-armada-raya.com',
+                    'from_nama' => 'Prima Armada Raya',
+                    'subject' => 'Email Verification',
+                ];
+
+                Mail::send('admin.email.driver-verification', $mail_data, function($message) use ($mail_data){
+                    $message->to($mail_data['recipient'])
+                    ->from($mail_data['from_email'], $mail_data['from_nama'])
+                    ->subject($mail_data['subject']);
+                });
+            }
+        }
+
+        $client = new Client();
+        $URI = env("APP_URL_LOCAL_PATRA").'/api/pusher/driver';
+        $params['form_params'] = [
+            'user_id' => $id,
+        ];
+        $client->post($URI, $params);
+
+        return redirect()->route('admin.driver.verification')->with('success', 'Data has been verification successfully at ' . now());
+    }
+
     public function index(){
-        $drivers = Driver::where('status', 1)->latest()->paginate(10);
+        $drivers = Driver::where('status', 1)->whereHas('user', function($query) {
+                        $query->where('verification_status', 1);
+                    })->latest()->paginate(10);
         return view('admin.pages.drivers.index', compact(
             'drivers',
         ));

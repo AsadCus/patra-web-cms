@@ -13,10 +13,22 @@ use Illuminate\Validation\ValidationException;
 class CallHistoryController extends Controller
 {
     public function index(){
-        $callHistories = LogCall::whereNot('time_start', null)->latest()->get();
+        $callHistories = LogCall::whereNot('time_start', null)->latest()->paginate(10);
         return view('admin.pages.histories.index', compact(
             'callHistories',
         ));
+    }
+
+    public function search(Request $request) {
+        $query = $request->input('search');
+        $callHistories = LogCall::where('final_dn', 'like', "%$query%")
+        ->orWhere('from_no', 'like', "%$query%")
+        ->orWhere('dial_no', 'like', "%$query%")
+        ->orWhere('time_answered', 'like', "%$query%")
+        ->orWhere('final_dispname', 'like', "%$query%")
+        ->orWhere('from_dn', 'like', "%$query%")
+        ->paginate(10);
+        return view('admin.pages.histories.search', compact('callHistories'))->render();
     }
 
     public function addNewContact(Request $request){
