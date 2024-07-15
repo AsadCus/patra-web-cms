@@ -1176,13 +1176,14 @@ class TicketController extends Controller
 
             $ticket = Ticket::create($array);
 
-            $customerMessages = explode(',', request()->input('customer_messages'));
-            foreach ($customerMessages as $customerMessageId) {
-                $customerMessage = CustomerMessage::where('customer_message_id', $customerMessageId)->first();
-                CustomerMessageHistory::create([
-                    'ticket_id' => $ticket->id,
-                    'customer_message_id' => $customerMessage->id,
-                ]);
+            if($request->hasFile('customer_messages')) {
+                $customerMessages = explode(',', request()->input('customer_messages'));
+                foreach ($customerMessages as $customerMessageId) {
+                    CustomerMessageHistory::create([
+                        'ticket_id' => $ticket->id,
+                        'customer_message_id' => $customerMessageId,
+                    ]);
+                }
             }
 
             $fileUpload = null;
