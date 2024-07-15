@@ -156,6 +156,15 @@
       </a>
     </li>
     @endif
+    @if(auth()->user()->hasPermission('omni-index'))
+      <li class="menu-item {{ in_array(Route::currentRouteName(), ['admin.chat']) ? 'active' : '' }}">
+        <a href="{{ route('admin.chat') }}" class="menu-link">
+          <i class="menu-icon fa-solid fa-comments"></i>
+          <div>Chat</div>
+          <div class="ms-auto badge badge-center rounded-pill bg-primary"><span id="unread-messages-count" class="text-white"></span></div>
+        </a>
+      </li>
+    @endif
     @if(auth()->user()->hasPermission('faq-index'))
     <li class="menu-item {{ in_array(Route::currentRouteName(), ['admin.faq.index']) ? 'active' : '' }}">
       <a href="{{ route('admin.faq.index') }}" class="menu-link">
@@ -166,3 +175,28 @@
     @endif
   </ul>
 </aside>
+
+@push('scripts')
+<script>
+    $(document).ready(function () {
+        function unreadMessagesCount() {
+            $.ajax({
+                url: "{{ route('admin.unread.messages.count') }}",
+                type: 'GET',
+                success: function(response) {
+                    $('#unread-messages-count').text(response.count);
+                },
+                error: function(xhr, status, error) {
+                    console.error(xhr.responseText);
+                }
+            });
+        };
+
+        unreadMessagesCount();
+
+        setInterval(function() {
+            unreadMessagesCount();
+        }, 3000);
+    });
+</script>
+@endpush

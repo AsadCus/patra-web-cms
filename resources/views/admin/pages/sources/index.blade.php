@@ -4,7 +4,7 @@
 <div class="container-xxl flex-grow-1 container-p-y">
   <h4 class="fw-bold py-3 mb-4">Source
     @if(auth()->user()->hasPermission('source-create'))
-    <a href="{{ route('admin.source.create') }}" class="btn btn-primary float-end"><i class="fa-solid fa-plus"></i> Add Kategori</a>
+    <a href="{{ route('admin.source.create') }}" class="btn btn-primary float-end"><i class="fa-solid fa-plus"></i> Add Source</a>
     @endif
   </h4>
 

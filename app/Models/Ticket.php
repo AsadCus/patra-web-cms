@@ -63,4 +63,8 @@ class Ticket extends Model
     public function chats(){
         return $this->hasMany(Chat::class);
     }
+
+    public function customerMessages(){
+        return $this->belongsToMany(CustomerMessage::class, 'customer_message_histories', 'ticket_id', 'customer_message_id');
+    }
 }

@@ -68,4 +68,8 @@ class User extends Authenticatable
     public function contacts(){
         return $this->hasMany(Contact::class);
     }
+
+    public function customerMessages(){
+        return $this->hasMany(CustomerMessage::class);
+    }
 }

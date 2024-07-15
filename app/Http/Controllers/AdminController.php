@@ -7,6 +7,7 @@ use App\Models\Attachment;
 use App\Models\FileUpload;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 
 class AdminController extends Controller
@@ -34,7 +35,7 @@ class AdminController extends Controller
     public function store(Request $request){
         try {
             DB::beginTransaction();
-            
+
             $request->validate([
                 'name' => 'required',
                 'email' => 'required|email|unique:users,email',
@@ -115,17 +116,23 @@ class AdminController extends Controller
             DB::beginTransaction();
 
             $admin = User::find($id);
-    
+
             $admin->update([
                 'status' => 0,
             ]);
 
             DB::commit();
-    
+
             return redirect()->route('admin.admin.index')->with('success', 'The data has been successfully deleted. This action was completed at ' . now());
         } catch (\Exception $e) {
             DB::rollBack();
             return back()->with($e->getMessage());
         }
     }
+
+    // public function webhookCustomers(Request $request){
+    //     Storage::disk('public/attachments')->put('request-webhook.json', json_encode($request));
+    //     var_dump(json_encode($request));
+    //     return false;
+    // }
 }

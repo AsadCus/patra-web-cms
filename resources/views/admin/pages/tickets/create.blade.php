@@ -119,18 +119,6 @@
           </div>
           <div class="card-body">
 
-            {{-- /* --------------------------------- channel -------------------------------- */ --}}
-            <div class="mb-3" style="display: none">
-              <label class="form-label" for="">Source (Channel)</label>
-              <select class="form-select select3" name="source_id" id="source_id">
-                <option disabled selected value="">Open this select menu</option>
-                @foreach ($sources as $source)
-                  <option value="{{ $source->id }}">{{ $source->name }}</option>
-                @endforeach
-              </select>
-              @error('source_id')<div class="form-text text-danger">{{ $message }}</div>@enderror
-            </div>
-
             {{-- /* ------------------------- div pemohon driver code ------------------------ */ --}}
             <div class="mb-3" id="driverCode">
               <label class="form-label" for="">Driver Code (Optional)</label>
@@ -153,7 +141,7 @@
             {{-- /* ------------------------------ phone number ------------------------------ */ --}}
             <div class="mb-3">
               <label class="form-label" for="">Phone Number <span class="text-danger">*</span></label>
-              <input type="number" class="form-control" name="phone_number" @if(request()->input('ticket_type') == 'call') id="" @else id="phoneNumber" @endif placeholder="Phone Number" @if(request()->input('ticket_type') == 'call') readonly value="{{ request()->input('phone_number') }}" @endif required>
+              <input type="number" class="form-control" name="phone_number" @if(request()->input('ticket_type') == 'call') id="" @else id="phoneNumber" @endif placeholder="Phone Number" @if(request()->input('ticket_type') == 'call') readonly value="{{ request()->input('phone_number') }}" @endif @if(request()->input('ticket_type') == 'omni') value="{{ request()->input('account_uniq_id') }}" @endif required>
               @error('phone_number')<div class="form-text text-danger">{{ $message }}</div>@enderror
             </div>
 
@@ -196,17 +184,33 @@
 
             {{-- /* ---------------------------------- omni ---------------------------------- */ --}}
             @if(request()->input('ticket_type') == 'omni')
-              <input type="hidden" class="form-control" name="ticket_type" value="omni">
-              <div class="mb-3">
-                <label class="form-label" for="">Source (Channel) <span class="text-danger">*</span></label>
-                <select class="form-select select3" name="source_id" id="source_id" @if(request()->input('ticket_type') == 'omni') required @endif>
-                  <option disabled selected value="">Open this select menu</option>
-                  @foreach ($sources as $source)
-                    <option value="{{ $source->id }}">{{ $source->name }}</option>
-                  @endforeach
-                </select>
-                @error('source_id')<div class="form-text text-danger">{{ $message }}</div>@enderror
-              </div>
+            <input type="hidden" class="form-control" name="ticket_type" value="omni">
+            <input type="hidden" class="form-control" name="customer_messages" value="{{ implode(',', request()->input('checked_values', [])) }}">
+            <div class="mb-3">
+              <label class="form-label" for="">Customer ID <span class="text-danger">*</span></label>
+              <input readonly type="text" class="form-control" name="customer_id" value="{{ request()->input('customer_id') }}" placeholder="Source" @if(request()->input('ticket_type') == 'omni') required @endif>
+              @error('customer_id')<div class="form-text text-danger">{{ $message }}</div>@enderror
+            </div>
+            <div class="mb-3">
+              <label class="form-label" for="">Source (Channel) <span class="text-danger">*</span></label>
+              <select disabled class="form-select select3" name="source_id" id="source_id" @if(request()->input('ticket_type') == 'omni') required @endif>
+                <option disabled selected value="">Open this select menu</option>
+                @foreach ($sources as $source)
+                  <option value="{{ $source->id }}" @if(strtolower(request()->input('channel')) == strtolower($source->channel))@selected(true)@endif>{{ $source->name }}</option>
+                @endforeach
+              </select>
+              @error('source_id')<div class="form-text text-danger">{{ $message }}</div>@enderror
+            </div>
+            <div class="d-none">
+              <label class="form-label" for="">Source (Channel) <span class="text-danger">*</span></label>
+              <select class="form-select select3" name="source_id" id="source_id" @if(request()->input('ticket_type') == 'omni') required @endif>
+                <option disabled selected value="">Open this select menu</option>
+                @foreach ($sources as $source)
+                  <option value="{{ $source->id }}" @if(strtolower(request()->input('channel')) == strtolower($source->channel))@selected(true)@endif>{{ $source->name }}</option>
+                @endforeach
+              </select>
+              @error('source_id')<div class="form-text text-danger">{{ $message }}</div>@enderror
+            </div>
             @elseif(request()->input('ticket_type') == 'call')
               <input type="hidden" class="form-control" name="ticket_type" value="call">
             @else
@@ -322,14 +326,14 @@
             </div>
 
             <div class="mb-3" id="inputFileContainer" style="display: none;">
-              <label class="form-label" for="">File <span class="text-danger">*</span></label>
+              <label class="form-label" for="">File</label>
               <div id="inputMultipleFileContainer"></div>
               <button type="button" class="btn btn-icon btn-primary" onclick="addInput()"><i class="fa fa-plus"></i></button>
               @error('attachment')<div class="form-text text-danger">{{ $message }}</div>@enderror
             </div>
 
             @if(request()->input('ticket_type') == 'call')
-                <a href="{{ route('admin.dashboard') }}" class="btn btn-secondary btnCancelCall" disabled><i class="fa fa-arrow-left"></i> Cancel</a>
+                <a href="{{ route('admin.dashboard') }}" class="btn btn-secondary Re2Mi3Do1@z" disabled><i class="fa fa-arrow-left"></i> Cancel</a>
             @else
                 <a href="{{ route('admin.ticket.index') }}" class="btn btn-secondary"><i class="fa fa-times"></i> Cancel</a>
             @endif

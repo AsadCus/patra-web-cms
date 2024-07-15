@@ -2,6 +2,7 @@
 
 // use App\Models\HistoryCall;
 use App\Models\User;
+use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\CallController;
@@ -15,6 +16,7 @@ use App\Http\Controllers\ContactController;
 use App\Http\Controllers\ManagerController;
 use App\Http\Controllers\VehicleController;
 use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\DivisionController;
 use App\Http\Controllers\LocationController;
 use App\Http\Controllers\OperatorController;
@@ -173,5 +175,15 @@ Route::prefix('admin')->name('admin.')->group(function(){
         Route::get('/get-cities', [LocationController::class, 'getCities']);
         Route::get('/get-districts', [LocationController::class, 'getDistricts']);
         Route::get('/get-subdistricts', [LocationController::class, 'getSubdistricts']);
+
+        Route::get('/chat', [CustomerController::class, 'chat'])->name('chat');
+        Route::get('/get-customers', [CustomerController::class, 'getCustomers'])->name('get-customers');
+        Route::get('/get-message/{customerId}', [CustomerController::class, 'getMessage'])->name('get-message');
+        Route::get('/get-customer/{customerId}', [CustomerController::class, 'getCustomer'])->name('get-customer');
+        Route::post('/post-message/{customerId}', [CustomerController::class, 'postMessage'])->name('post-message');
+        Route::get('/put-read-at/{customerId}', [CustomerController::class, 'putReadAt'])->name('put-read-at');
+        Route::get('/put-status/{customerId}', [CustomerController::class, 'putStatus'])->name('put-status');
+
+        Route::get('/unread-messages-count', [CustomerController::class, 'unreadMessagesCount'])->name('unread.messages.count');
     });
 });

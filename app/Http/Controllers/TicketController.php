@@ -15,6 +15,7 @@ use App\Models\LogCall;
 use App\Models\Pemohon;
 use App\Models\Vehicle;
 use App\Models\Category;
+use App\Models\Customer;
 use App\Models\Division;
 use App\Models\Priority;
 use App\Models\Province;
@@ -27,9 +28,12 @@ use Illuminate\Http\Request;
 use App\Models\ActionHistory;
 use App\Models\LogStatusCall;
 use App\Models\TicketHistory;
+use App\Models\CustomerMessage;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Mail;
+use App\Models\CustomerMessageHistory;
+use Illuminate\Support\Facades\Redirect;
 use Illuminate\Validation\ValidationException;
 
 class TicketController extends Controller
@@ -1171,6 +1175,16 @@ class TicketController extends Controller
             ];
 
             $ticket = Ticket::create($array);
+
+            $customerMessages = explode(',', request()->input('customer_messages'));
+            foreach ($customerMessages as $customerMessageId) {
+                $customerMessage = CustomerMessage::where('customer_message_id', $customerMessageId)->first();
+                CustomerMessageHistory::create([
+                    'ticket_id' => $ticket->id,
+                    'customer_message_id' => $customerMessage->id,
+                ]);
+            }
+
             $fileUpload = null;
 
             $fileUpload = FileUpload::create([
@@ -1202,6 +1216,7 @@ class TicketController extends Controller
                 'ticket_id' => $ticket->id,
                 'source_id' => $request['ticket_type'] == 'omni' ? $request['source_id'] : null,
                 'subject' => $request['subject'],
+                'customer_id' => $request['customer_id'],
                 'content' => $request['content'],
                 'location' => $request['location'],
                 'location_details' => $request['location_details'],
@@ -1309,6 +1324,26 @@ class TicketController extends Controller
                 $oke = $client->post($URI, $params);
             }
 
+            $url = 'https://service-chat.qontak.com/api/open/v1/rooms/' . $request['customer_id'] . '/resolve';
+            $token = env('API_TOKEN');
+
+            $client = new Client();
+            $response = $client->put($url, [
+                'headers' => [
+                    'Authorization' => $token,
+                    'Accept' => 'application/json',
+                ],
+                'json' => [
+                    'id' => $request['customer_id'],
+                ],
+            ]);
+
+            $customer = Customer::where('customer_id', $request['customer_id'])->first();
+            $customer->update([
+                'status' => 'resolved',
+                'resolved_at' => now(),
+            ]);
+
             if($request['response_ticket'] == 'draft'){
                 return response()->json([
                     'status' => 'success',
@@ -1319,7 +1354,10 @@ class TicketController extends Controller
                 if($request['ticket_type'] == 'call'){
                     return redirect()->route('admin.ticket.index')->with('success', 'The data has been successfully created. This action was completed at ' . now());
                 }elseif($request['ticket_type'] == 'omni'){
-                    return redirect()->route('admin.ticket.omni.index')->with('success', 'The data has been successfully created. This action was completed at ' . now());
+                    $customerId = $request->input('customer_id');
+                    $url = route('admin.chat') . "?customer-id=$customerId";
+
+                    return Redirect::to($url)->with('success', 'The data has been successfully created. This action was completed at ' . now());
                 }else{
                     return redirect()->route('admin.ticket.index')->with('success', 'The data has been successfully created. This action was completed at ' . now());
                 }
@@ -1347,7 +1385,7 @@ class TicketController extends Controller
         }
 
         $userEmails = User::where('status', 1)->get();
-        $ticket = Ticket::with(['detailTicket', 'detailTicket.fileUpload' => function ($query) {
+        $ticket = Ticket::with(['customerMessages', 'detailTicket', 'detailTicket.fileUpload' => function ($query) {
             $query->with(['attachments' => function ($query) {
                 $query->where('status', 1);
             }]);

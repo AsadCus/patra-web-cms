@@ -21,9 +21,9 @@
 <script type="text/javascript">
   $(document).ready( function () {
     var table = $('.datatableTicket').DataTable( {
-      dom: 'Bfrtip',
-      scrollX: true,
-      buttons: ['excel', 'pdf']
+        scrollX: true,
+        // dom: 'Bfrtip',
+        // buttons: ['excel', 'pdf']
     });
   });
 </script>

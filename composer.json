@@ -10,8 +10,10 @@
         "guzzlehttp/guzzle": "^7.8",
         "laravel/framework": "^10.10",
         "laravel/sanctum": "^3.2",
+        "laravel/telescope": "^5.0",
         "laravel/tinker": "^2.8",
         "orangehill/iseed": "^3.0",
+        "pusher/pusher-php-server": "^7.2",
         "yajra/laravel-datatables-oracle": "^10.11"
     },
     "require-dev": {

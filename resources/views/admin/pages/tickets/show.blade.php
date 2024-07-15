@@ -117,6 +117,61 @@
                 <td class="align-top" style="width: 25%;">Content:</td>
                 <td>{{ $ticket->detailTicket->content ?? '-' }}</td>
               </tr>
+              @if($ticket->detailTicket->source)
+              @php
+                $customer = \App\Models\Customer::where('customer_id', $ticket->detailTicket->customer_id)->first();
+              @endphp
+              <tr>
+                <td class="align-top" style="width: 25%;">Conversation History:</td>
+                <td>
+                  <div class="d-flex justify-content-between border p-3">
+                    <div class="d-flex">
+                      <div class="avatar flex-shrink-0 me-3">
+                        <div class="avatar">
+                          <img src="{{ $customer->avatar }}" class="w-px-40 h-auto rounded-circle">
+                        </div>
+                      </div>
+                      <div>
+                        <div class="mb-0">{{ $customer->name }}</div>
+                        <div class="small small">{{ $customer->account_uniq_id }}</div>
+                      </div>
+                    </div>
+
+                    @if($customer->channel == 'wa_cloud')
+                    <div class="d-flex align-items-center">
+                      <div class="badge bg-success"><i class="fa-brands fa-whatsapp"></i> Whatsapp</div>
+                    </div>
+                    @elseif($customer->channel == 'telegram')
+                    <div class="d-flex align-items-center">
+                      <div class="badge bg-success"><i class="fa-brands fa-telegram"></i> Telegram</div>
+                    </div>
+                    @endif
+                  </div>
+                  <div class="d-flex flex-column gap-2 mb-2 border rounded p-4" style="min-height: 312px; max-height: 312px; overflow-y: scroll;">
+                    @foreach($ticket->customerMessages as $customerMessage)
+                      @if($customerMessage->participant_type == 'customer')
+                        <div class="me-auto">
+                          <div class="rounded-0 rounded-top rounded-end bg-white border p-2 small">
+                            <div><a href="{{ $customerMessage->url }}" target="_blank">{{ $customerMessage->name }}</a></div>
+                            <div>{{ $customerMessage->text }}</div>
+                        </div>
+                        </div>
+                        <div class="small text-start text-muted">{{ $customerMessage->created_at }}</div>
+                      @else
+                        <div class="ms-auto">
+                          <div class="rounded-0 rounded-top rounded-start bg-primary text-white p-2 small">
+                            <div><a href="{{ $customerMessage->url }}" target="_blank">{{ $customerMessage->name }}</a></div>
+                            <div>{{ $customerMessage->text }}</div>
+                        </div>
+                        </div>
+                        <div class="small text-end text-muted">{{ $customerMessage->created_at }}</div>
+                      @endif
+                    @endforeach
+                  </div>
+                  <a href="{{ route('admin.chat') }}?customer-id={{ $ticket->detailTicket->customer_id }}" class="btn btn-primary w-100">Go to room chat</a>
+                </td>
+              </tr>
+              @endif
               <tr>
                 <td class="align-top" style="width: 25%;">Location:</td>
                 <td>

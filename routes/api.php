@@ -1,8 +1,9 @@
 <?php
 
-use App\Http\Controllers\EmailController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\EmailController;
+use App\Http\Controllers\CustomerController;
 
 /*
 |--------------------------------------------------------------------------
@@ -22,3 +23,5 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
 Route::prefix('email')->name('email.')->group(function () {
     Route::post('/send', [EmailController::class, 'sendEmail'])->name('send');
 });
+
+Route::post('/webhook-customers', [CustomerController::class, 'webhookCustomers'])->name('webhook-customers');
