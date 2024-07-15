@@ -85,8 +85,6 @@ class DriverController extends Controller
             $request->validate([
                 'name' => 'required',
                 'email' => 'required|email|unique:users,email',
-                'phone_number' => 'required',
-                'gender' => 'required',
                 'password' => 'required',
             ]);
 
